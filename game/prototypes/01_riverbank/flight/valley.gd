@@ -26,7 +26,7 @@ func _ready() -> void:
 	_plant_groves()
 
 
-func _stream_x(z: float) -> float:
+func stream_x(z: float) -> float:
 	return 11.0 * sin(z / 26.0) + 4.0 * sin(z / 9.0)
 
 
@@ -47,7 +47,7 @@ func _height(offset: float, z: float, side: int) -> float:
 
 
 func _bank_point(offset: float, z: float, side: int) -> Vector3:
-	var x := _stream_x(z) + side * (STREAM_HALF_WIDTH + offset)
+	var x := stream_x(z) + side * (STREAM_HALF_WIDTH + offset)
 	return Vector3(x, _height(offset, z, side), z)
 
 
@@ -56,7 +56,7 @@ func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 	var columns := BANK_OFFSETS.size() + 1
 	for row in ROW_COUNT:
 		var z := row * ROW_SPACING - HALF_LENGTH
-		var edge := HALF_WIDTH - side * _stream_x(z) - STREAM_HALF_WIDTH
+		var edge := HALF_WIDTH - side * stream_x(z) - STREAM_HALF_WIDTH
 		for column in range(columns):
 			var offset: float = BANK_OFFSETS[column] if column < columns - 1 else edge
 			var point := _bank_point(offset, z, side)

@@ -1,0 +1,96 @@
+extends Node3D
+
+const WindSystem := preload("res://systems/wind/wind_system.gd")
+const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const GRASS_SHADER := preload("res://prototypes/01_riverbank/grass/grass.gdshader")
+
+@export var field: WindSystem
+@export var valley: Valley
+@export var patch_size := Vector2(30.0, 40.0)
+@export_range(1, 40) var tufts_per_meter: int = 15
+@export_range(2.0, 12.0) var chunk_size: float = 5.0
+
+var _material := ShaderMaterial.new()
+
+
+func _ready() -> void:
+	_material.shader = GRASS_SHADER
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 102
+	var tuft := _make_tuft()
+	var chunks: Dictionary[Vector2i, PackedVector3Array] = {}
+	var faces := valley.terrain.mesh.get_faces()
+	# Sample the actual triangles so roots follow the rendered slope at every bend.
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var b := faces[i + 1]
+		var c := faces[i + 2]
+		var center := (a + b + c) / 3.0
+		if absf(center.z) > patch_size.y / 2.0 or center.x > valley.stream_x(center.z):
+			continue
+		if maxf(a.x, maxf(b.x, c.x)) < -patch_size.x:
+			continue
+		var area := (b - a).cross(c - a).length() * 0.5
+		for j in roundi(area * tufts_per_meter):
+			var uv := Vector2(rng.randf(), rng.randf())
+			if uv.x + uv.y > 1.0:
+				uv = Vector2.ONE - uv
+			var point := a + (b - a) * uv.x + (c - a) * uv.y
+			if point.y < 0.14 or point.x < -patch_size.x:
+				continue
+			var cell := Vector2i(floori(point.x / chunk_size), floori(point.z / chunk_size))
+			if not chunks.has(cell):
+				chunks[cell] = PackedVector3Array()
+			chunks[cell].append(point)
+	for cell: Vector2i in chunks:
+		_add_chunk(tuft, chunks[cell], rng)
+
+
+func _make_tuft() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(_material)
+	for i in 6:
+		var outward := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
+		var across := outward.cross(Vector3.UP)
+		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
+		var tip := root + Vector3.UP * (0.74 + 0.05 * i) + outward * (0.12 + i * 0.04)
+		var mid := root.lerp(tip, 0.55) - outward * 0.045
+		var points := [root - across * 0.045, root + across * 0.045, mid - across * 0.031, mid + across * 0.031, tip]
+		for j in 5:
+			surface.set_uv(Vector2(0.0, [0.0, 0.0, 0.55, 0.55, 1.0][j]))
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(points[j])
+		for index: int in [0, 1, 2, 2, 1, 3, 2, 3, 4]:
+			surface.add_index(i * 5 + index)
+	return surface.commit()
+
+
+func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGenerator) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = tuft
+	batch.instance_count = roots.size()
+	for i in roots.size():
+		var point := roots[i]
+		var variation := sin(point.x * 1.3) * cos(point.z * 1.7)
+		var height := rng.randf_range(0.35, 0.72) + 0.12 * variation
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))
+		batch.set_instance_transform(i, Transform3D(basis, point))
+		batch.set_instance_custom_data(i, Color(height, rng.randf() * TAU, rng.randf(), rng.randf()))
+	var chunk := MultiMeshInstance3D.new()
+	chunk.multimesh = batch
+	chunk.extra_cull_margin = 1.0
+	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(chunk)
+
+
+func _process(_delta: float) -> void:
+	_material.set_shader_parameter("elapsed", field.elapsed)
+	_material.set_shader_parameter("breeze", field.breeze)
+	_material.set_shader_parameter("source_count", field.count)
+	if field.count > 0:
+		_material.set_shader_parameter("regions", field.regions)
+		_material.set_shader_parameter("flows", field.flows)
+		_material.set_shader_parameter("previous_regions", field.previous_regions)

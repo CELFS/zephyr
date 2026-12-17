@@ -1,0 +1,88 @@
+extends Node
+
+# Each world owns its clock and sources. The grass shader reads the same spheres.
+const CAPACITY := 24
+const WAKE_INTERVAL := 0.08
+
+@export var player: CharacterBody3D
+@export var breeze := Vector3(0.22, 0.0, -0.12)
+@export_range(1.0, 30.0) var propagation_speed: float = 9.0
+@export_range(0.2, 3.0) var gust_duration: float = 1.15
+@export_range(0.1, 5.0) var wake_radius: float = 1.7
+
+var elapsed: float = 0.0
+var regions := PackedVector4Array()
+var flows := PackedVector4Array()
+var previous_regions := PackedVector4Array()
+var count: int = 0
+var _wake_time: float = 0.0
+var _sources: Array[Source] = []
+
+
+class Source:
+	var origin: Vector3
+	var velocity: Vector3
+	var wind: Vector3
+	var radius: float
+	var duration: float
+	var age: float = 0.0
+
+
+func _ready() -> void:
+	regions.resize(CAPACITY)
+	flows.resize(CAPACITY)
+	previous_regions.resize(CAPACITY)
+
+
+func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> void:
+	var travel := direction.normalized()
+	_add_source(origin, travel * propagation_speed, travel * strength, radius, gust_duration)
+
+
+func _add_source(origin: Vector3, velocity: Vector3, wind: Vector3, radius: float, duration: float) -> void:
+	var source := Source.new()
+	source.origin = origin
+	source.velocity = velocity
+	source.wind = wind
+	source.radius = radius
+	source.duration = duration
+	if _sources.size() == CAPACITY:
+		_sources.pop_front()
+	_sources.append(source)
+
+
+func _physics_process(delta: float) -> void:
+	elapsed += delta
+	_wake_time += delta
+	var motion := player.get_real_velocity()
+	if _wake_time >= WAKE_INTERVAL and motion.length_squared() > 0.01:
+		_wake_time = 0.0
+		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius, 0.55)
+
+	count = 0
+	for i in range(_sources.size() - 1, -1, -1):
+		var source := _sources[i]
+		source.age += delta
+		var previous_age := source.age - 0.22
+		if previous_age >= source.duration:
+			_sources.remove_at(i)
+			continue
+		var center := source.origin + source.velocity * source.age
+		var t := source.age / source.duration
+		var previous := source.origin + source.velocity * maxf(previous_age, 0.0)
+		var residual := smoothstep(0.0, 0.1, previous_age) * (1.0 - smoothstep(0.0, source.duration, previous_age))
+		previous_regions[count] = Vector4(previous.x, previous.y, previous.z, residual)
+		regions[count] = Vector4(center.x, center.y, center.z, source.radius)
+		flows[count] = Vector4(source.wind.x, source.wind.y, source.wind.z, 1.0 - smoothstep(0.0, 1.0, t))
+		count += 1
+
+
+func sample_at(point: Vector3) -> Vector3:
+	var wind := breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
+	for i in count:
+		var region := regions[i]
+		var flow := flows[i]
+		var offset := point - Vector3(region.x, region.y, region.z)
+		var weight := maxf(0.0, 1.0 - offset.length_squared() / (region.w * region.w))
+		wind += Vector3(flow.x, flow.y, flow.z) * flow.w * weight * weight
+	return wind

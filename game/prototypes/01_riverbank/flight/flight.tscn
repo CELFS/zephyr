@@ -1,6 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://main.tscn" id="1_main"]
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/flight/valley.tscn" id="2_riverbank"]
+[ext_resource type="PackedScene" path="res://player/flight_player.tscn" id="3_player"]
 
-[node name="Flight" node_paths=PackedStringArray("player_start") instance=ExtResource("1_main")]
+[node name="Flight" type="Node3D" node_paths=PackedStringArray("player_start")]
+script = ExtResource("1_main")
 player_start = NodePath("World/Riverbank/RidgeStart")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Riverbank" parent="World" instance=ExtResource("2_riverbank")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Debug" type="Node" parent="."]

@@ -1,0 +1,45 @@
+shader_type spatial;
+render_mode cull_disabled, world_vertex_coords, diffuse_lambert_wrap, specular_disabled;
+
+uniform vec4 regions[24];
+uniform vec4 flows[24];
+uniform vec4 previous_regions[24];
+uniform int source_count;
+uniform vec3 breeze;
+uniform float elapsed;
+varying vec3 blade_color;
+
+void vertex() {
+	vec3 root = MODEL_MATRIX[3].xyz;
+	float height = UV.y;
+	float phase = elapsed * 1.7 + root.x * 0.42 + root.z * 0.31;
+	vec2 wind = breeze.xz * (0.75 + 0.25 * sin(phase));
+	float recovery = INSTANCE_CUSTOM.z;
+	for (int i = 0; i < source_count; i++) {
+		vec3 offset = root - regions[i].xyz;
+		float radius = regions[i].w;
+		float weight = max(0.0, 1.0 - dot(offset, offset) / (radius * radius));
+		vec2 push = flows[i].xz;
+		// Vertical movement spreads the grass around the point of contact.
+		push += offset.xz * abs(flows[i].y) / radius;
+		vec3 prior = root - previous_regions[i].xyz;
+		float trailing = max(0.0, 1.0 - dot(prior, prior) / (radius * radius));
+		float pressure = weight * weight * flows[i].w;
+		float residue = trailing * trailing * previous_regions[i].w;
+		wind += push * (pressure + max(0.0, residue - pressure) * recovery * 0.55);
+	}
+	float length_scale = INSTANCE_CUSTOM.x;
+	float lean = height * height * length_scale;
+	vec2 bend = wind / (1.1 + length(wind));
+	vec2 flutter = vec2(sin(phase + INSTANCE_CUSTOM.y), cos(phase * 1.4)) * 0.035;
+	VERTEX.xz += (bend + flutter) * lean;
+	VERTEX.y -= dot(bend, bend) * lean * 0.6;
+	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
+	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
+	vec3 tip = mix(vec3(0.34, 0.57, 0.078), vec3(0.76, 0.75, 0.18), INSTANCE_CUSTOM.w);
+	blade_color = mix(base, tip, height * height) * (1.0 + 0.44 * length(bend));
+}
+
+void fragment() {
+	ALBEDO = blade_color;
+}

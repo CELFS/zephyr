@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/flight/flight.tscn" id="1_flight"]
+[ext_resource type="Script" path="res://systems/wind/wind_system.gd" id="2_wind"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/grass/meadow.gd" id="3_grass"]
+[ext_resource type="Script" path="res://player/wind_input.gd" id="4_input"]
+
+[node name="Grass" node_paths=PackedStringArray("player_start") instance=ExtResource("1_flight")]
+player_start = NodePath("World/GrassStart")
+
+[node name="GrassStart" type="Marker3D" parent="World" index="1"]
+position = Vector3(-10, 2.35, 6)
+rotation_degrees = Vector3(-15, -35, 0)
+
+[node name="WindSystem" type="Node" parent="World" index="2" node_paths=PackedStringArray("player")]
+script = ExtResource("2_wind")
+player = NodePath("../../Player")
+
+[node name="Meadow" type="Node3D" parent="World" index="3" node_paths=PackedStringArray("field", "valley")]
+script = ExtResource("3_grass")
+field = NodePath("../WindSystem")
+valley = NodePath("../Riverbank")
+
+[node name="WindInput" type="Node" parent="Player" index="2" node_paths=PackedStringArray("field", "camera")]
+script = ExtResource("4_input")
+field = NodePath("../../World/WindSystem")
+camera = NodePath("../Camera3D")

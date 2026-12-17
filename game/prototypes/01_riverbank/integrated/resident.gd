@@ -1,5 +1,6 @@
 extends Node3D
 
+const Tailoring := preload("tailoring.gd")
 const Shapes := preload("shapes.gd")
 const BOOT := Color("362923")
 const SKIN := Color("b97a55")
@@ -8,6 +9,8 @@ var chest: MeshInstance3D
 var arms: Array[MeshInstance3D] = []
 var legs: Array[MeshInstance3D] = []
 var parcel: MeshInstance3D
+var forearms: Array[MeshInstance3D] = []
+var head: MeshInstance3D
 var stride := 0.
 
 
@@ -15,36 +18,45 @@ func dress(keeper: bool) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
 	var vest := Shapes.new()
-	vest.rod(Vector3.DOWN*.16,Vector3.UP*.44,.241,coat,.83,14)
-	vest.rod(Vector3.UP*.049,Vector3.UP*.108,.246,BOOT,.94,14)
+	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
+	if not keeper:
+		Tailoring.garment(vest,[Vector4(-.54,.278,.231,.028),Vector4(-.35,.262,.197,.018),Vector4(-.095,.228,.158,.014)],Color("354d50"),.084)
+	Tailoring.garment(vest,[Vector4(.049,.201,.159,0),Vector4(.107,.192,.148,0)],BOOT,.0)
 	vest.rod(Vector3.UP*.405,Vector3.UP*.556,.104,SKIN,1.,10)
 	vest.rod(Vector3.UP*.411,Vector3.UP*.48,.175,SHIRT,.79,12)
-	vest.oval(Vector3(0,.666,-.018),Vector3(.139,.189,.143),SKIN,.07,16)
-	vest.oval(Vector3(0,.739,.028),Vector3(.153,.158,.148),hair,.18,16)
-	vest.oval(Vector3(0,.642,-.156),Vector3(.023,.035,.029),SKIN)
+	var portrait := Shapes.new()
+	Tailoring.face(portrait,SKIN,hair,keeper)
 	if keeper:
-		vest.oval(Vector3(0,.816,0),Vector3(.168,.095,.177),coat)
-		vest.oval(Vector3(0,.784,-.141),Vector3(.139,.022,.116),BOOT)
-		vest.oval(Vector3(0,.573,-.093),Vector3(.103,.088,.076),hair)
+		portrait.oval(Vector3(0,.816,0),Vector3(.168,.095,.177),coat)
+		portrait.oval(Vector3(0,.784,-.141),Vector3(.139,.022,.116),BOOT)
+		portrait.oval(Vector3(0,.565,-.087),Vector3(.098,.062,.07),hair)
+		for j in 4:
+			vest.oval(Vector3(0,.149+j*.064,-.162),Vector3.ONE*.012,Color("cb9352"),0,6)
 	else:
-		vest.oval(Vector3(0,.83,.132),Vector3(.105,.097,.101),hair)
-		vest.box(Vector3(0,.105,-.229),Vector3(.295,.594,.032),Color("476e71"))
+		portrait.oval(Vector3(0,.83,.132),Vector3(.105,.097,.101),hair)
+		portrait.rod(Vector3(-.14,.799,.082),Vector3(.156,.839,.129),.008,Tailoring.STITCH)
+		vest.box(Vector3(0,.105,-.164),Vector3(.295,.594,.032),Color("476e71"))
 		for j in 3:
-			vest.box(Vector3(0,-.132+.044*j,-.247),Vector3(.29,.013,.012),SHIRT)
+			vest.box(Vector3(0,-.132+.044*j,-.182),Vector3(.29,.013,.012),SHIRT)
 	for side: int in [-1,1]:
-		vest.oval(Vector3(side*.057,.681,-.147),Vector3(.016,.011,.009),BOOT)
-		vest.oval(Vector3(side*.133,.657,0),Vector3(.032,.047,.029),SKIN)
+		vest.rod(Vector3(side*.089,.409,-.073),Vector3(side*.021,.312,-.162),.021,SHIRT,.24,5)
+		vest.oval(Vector3(side*.192,.368,.0),Vector3(.084,.084,.102),SHIRT)
 		var arm := Shapes.new()
-		arm.rod(Vector3.ZERO,Vector3(0,-.307,.031),.096,SHIRT,.76,8)
-		arm.rod(Vector3(0,-.295,.031),Vector3(0,-.538,-.14),.073,SKIN,.64,9)
-		arm.oval(Vector3(0,-.548,-.14),Vector3(.059,.088,.053),SKIN,.45)
-		arm.oval(Vector3(0,-.256,.026),Vector3(.088,.069,.09),SHIRT)
-		arms.append(arm.place(self,Vector3(side*.201,1.22,0)))
+		arm.rod(Vector3.ZERO,Vector3.DOWN*.292,.081,SHIRT,.76,10)
+		arm.oval(Vector3.DOWN*.264,Vector3(.086,.065,.085),SHIRT)
+		var shoulder := arm.place(self,Vector3(side*.205,1.19,0))
+		var sleeve := Shapes.new()
+		sleeve.rod(Vector3.ZERO,Vector3.DOWN*.242,.071,SKIN,.63,9)
+		sleeve.oval(Vector3.DOWN*.267,Vector3(.049,.072,.061),SKIN)
+		sleeve.oval(Vector3(-side*.042,-.256,-.028),Vector3(.021,.044,.025),SKIN,.39)
+		forearms.append(sleeve.place(shoulder,Vector3.DOWN*.288))
+		arms.append(shoulder)
 		var leg := Shapes.new()
 		leg.rod(Vector3.ZERO,Vector3.DOWN*.718,.113,Color("454044"),.62,9)
 		leg.oval(Vector3(0,-.707,-.034),Vector3(.084,.072,.152),BOOT)
 		legs.append(leg.place(self,Vector3(side*.108,.79,0)))
 	chest = vest.place(self,Vector3.UP*.83)
+	head = portrait.place(chest)
 	var bundle := Shapes.new()
 	bundle.box(Vector3.ZERO,Vector3(.43,.168,.291),Color("bd8052") if keeper else Color("376b9d"))
 	bundle.box(Vector3.ZERO,Vector3(.036,.174,.303),SHIRT)
@@ -56,17 +68,28 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	var direction := (point if walking else aim)-position
 	if direction.length_squared()>.001:
 		rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.z),minf(1.,delta*6.))
-	position = position.move_toward(point,delta*.92)
+	position = position.move_toward(point,delta*1.12)
 	if walking:
 		stride += delta*6.9
 	var step := sin(stride) if walking else 0.
 	chest.position.y = .83+.026*absf(step)+.006*sin(t*2.)
 	chest.rotation.x = -.08 if walking else -.123-.073*sin(t*2.4)
+	head.rotation.y = sin(t*.86)*(.053 if walking else .143)
+	head.rotation.x = .12 if waving else -.087-.047*cos(t*1.43)
 	for i in 2:
-		legs[i].rotation.x = step*(.38 if i else -.38)
-		arms[i].rotation.x = 1.02 if loaded else (.48 if i else -.48)*step
-		if not walking and not loaded:
-			arms[i].rotation.x = .73+.29*sin(t*3.+i)
-	if waving:
-		arms[1].rotation.x = 2.53+.32*sin(t*6.)
+		var gait := step*(1. if i else -1.)
+		legs[i].rotation.x = gait*.36
+		var lift := .035*maxf(0.,sin(stride-PI*.5+i*PI)) if walking else 0.
+		legs[i].position.y = .79+lift
+		var shoulder := -.31*gait if walking else .25+.15*sin(t*2.7+i)
+		var elbow := .19 if walking else .94+.22*cos(t*2.7+i)
+		if loaded:
+			shoulder = .53
+			elbow = 1.27
+		if waving and i==1:
+			shoulder = 1.97
+			elbow = .75+.31*sin(t*6.)
+		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,shoulder,minf(1.,delta*10.))
+		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,elbow,minf(1.,delta*10.))
+	parcel.position.y = 1.01+.021*absf(step)
 	parcel.visible = loaded and not waving

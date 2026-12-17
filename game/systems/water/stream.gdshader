@@ -5,6 +5,8 @@ uniform vec4 fowl[9];
 uniform int bird_count;
 uniform vec4 shoals[12];
 uniform float night;
+uniform sampler2D bank_cover : filter_linear,repeat_disable;
+uniform float cover_span = 256.;
 uniform bool clear_stream = false;
 uniform int shoal_count;
 uniform vec3 mail_boat;
@@ -59,6 +61,7 @@ void fragment() {
 	float shelter = 1.0 - smoothstep(0.68, 1.0, distance(water_xz, backwater.xy) / max(backwater.z, 0.001));
 	float downstream = UV.y - elapsed * speed;
 	float across = water_xz.x*2.3 + sin(water_xz.y*.42);
+	float drift = dot(water_xz,vec2(.73,.34))-elapsed*.17;
 	float wave = sin(downstream * 5.0 + sin(across)) + 0.42 * sin(downstream * 11.0 - across * 2.0);
 	wave += 0.33 * sin(downstream * 8.0 + across * 4.7 + sin(downstream * 14.0));
 	float strength = length(gust);
@@ -69,7 +72,8 @@ void fragment() {
 	vec2 ripples = sin(phase - sign(direction) * elapsed * 13.0);
 	float ripple = dot(ripples, direction * direction);
 	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
-	vec2 slope = vec2(sin(across + wave), wave) * 0.05;
+	vec2 slope = vec2(sin(across + wave),wave)*.037;
+	slope += .012*vec2(sin(27.*drift+wave),sin(15.*drift-2.*wave));
 	slope *= 1.0 - 0.55 * shelter;
 	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
@@ -77,7 +81,7 @@ void fragment() {
 	vec3 water = mix(vec3(.006,.052,.054), vec3(.023,.147,.114),pools);
 	water = mix(water,vec3(.165,.33,.241), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
-	water += light * lace_edge * vec3(.12,.15,.093) * (.54 + .34 * sin(wave));
+	water += light * lace_edge * vec3(.058,.082,.049) * (.54 + .34 * sin(wave));
 	float glint = smoothstep(.916,1.,crest)*smoothstep(.45,1.31,wave);
 	glint *= smoothstep(-.5,.94,sin(across*1.52+downstream+wave));
 	glint *= 1.0 - 0.72 * shelter;
@@ -85,6 +89,13 @@ void fragment() {
 	float riffle = smoothstep(.039,.15,UV2.y)*smoothstep(.22,1.52,wave+crest);
 	water += vec3(.16,.23,.19)*riffle*light;
 	water *= 1. + .14*ripple*pressure*light;
+	// Project the bank's actual canopy mask onto the disturbed reflection ray.
+	vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+	vec2 bank_uv = (water_xz+ray.xz*(4.1/max(.26,ray.y)))/cover_span+.5;
+	float branches = clear_stream ? texture(bank_cover,bank_uv).r : 0.;
+	branches *= 1.-smoothstep(.42,.5,max(abs(bank_uv.x-.5),abs(bank_uv.y-.5)));
+	water = mix(water,vec3(.024,.068,.036),branches*.72);
+	water += vec3(.027,.043,.021)*light*branches*smoothstep(.71,1.,crest);
 	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (light*(glint*.26+foam*.25));
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
 	// Shallow gravel and the moving silhouettes below the reflected light.
@@ -115,7 +126,7 @@ void fragment() {
 	}
 	ALBEDO = mix(ALBEDO,ALBEDO*vec3(.47,.68,.87)+vec3(.008,.031,.051),night);
 	ROUGHNESS = .33 + pressure*.07 + night*.18;
-	SPECULAR = .21-.14*night;
+	SPECULAR = (.19-.12*night)*(1.-branches*.82);
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);

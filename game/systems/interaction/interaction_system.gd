@@ -19,6 +19,7 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export_range(0.1, 1.0) var pickup_seconds := 0.55
 @export_range(0.2, 3.0) var release_seconds := 1.1
 
+signal form_changed(index: int)
 signal nothing_in_reach
 signal scattered(part: Parts.Part)
 
@@ -30,6 +31,7 @@ var _groups: Dictionary[Current, Array] = {}
 var _actions: Array[StringName] = []
 var _gather_delay := 0.0
 var _brushing := false
+var _trace_time := 0.
 var _previous_drop := Vector3.ZERO
 var cursor: Vector2
 
@@ -105,10 +107,17 @@ func _physics_process(delta: float) -> void:
 			var next: Vector3 = current.next_center(destination, delta)
 			var space := camera.get_world_3d().direct_space_state
 			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
-		if current == active and carrying and Input.is_action_pressed(&"trace_current"):
-			current.trace()
-		elif current == active:
-			current.drawing = false
+		if current == active and carrying:
+			if Input.is_action_pressed(&"trace_current"):
+				_trace_time += delta
+				if _trace_time>=.20:
+					current.trace()
+			else:
+				if _trace_time>0. and _trace_time<.20:
+					current.change_form(camera.global_basis)
+					form_changed.emit(current.form)
+				_trace_time = 0.
+				current.drawing = false
 		current.reshape(delta)
 		var members: Array = _groups[current]
 		for i in range(members.size() - 1, -1, -1):
@@ -147,6 +156,7 @@ func _begin_carry() -> void:
 
 
 func _let_go() -> void:
+	_trace_time = 0.
 	active.drawing = false
 	active.velocity = Vector3.ZERO
 	active = null

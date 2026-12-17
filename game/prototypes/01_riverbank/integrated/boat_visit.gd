@@ -1,5 +1,11 @@
 extends Node3D
 
+const Chime := preload("chime.gd")
+var chime := Chime.new()
+var _window_step := -1
+var _reach := 0.
+const WINDOW_WALK := [Vector3(.36,.05,5.24),Vector3(.34,.19,3.29),Vector3(1.09,.19,2.86)]
+const Tailoring := preload("tailoring.gd")
 const Shapes := preload("shapes.gd")
 const Boat := preload("res://entities/paper_boat/paper_boat.gd")
 const HULL := preload("res://entities/paper_boat/paper_boat.tscn")
@@ -30,6 +36,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 
 
 func _ready() -> void:
+	yard.add_child(chime)
 	_start = yard.land.valley.porch()
 	_shore = yard.land.valley.landing()
 	yard.land.hills.set_shader_parameter("porch", Vector2(_start.x, _start.z))
@@ -58,14 +65,25 @@ func _ready() -> void:
 
 func _model() -> void:
 	var coat := Shapes.new()
-	coat.rod(Vector3(0, -0.06, 0), Vector3(0, 0.42, 0), 0.23, GOLD, 0.69, 10)
-	coat.clump(Vector3(0, 0.58, -0.03), Vector3(0.195, 0.227, 0.187), SKIN, 0.2)
-	coat.clump(Vector3(0, 0.64, 0.042), Vector3(0.235, 0.236, 0.215), Color("482f2c"), 0.7)
+	Tailoring.garment(coat,[Vector4(-.081,.228,.174,.018),Vector4(.07,.19,.14,.013),Vector4(.28,.159,.147,0.),Vector4(.351,.184,.119,0.),Vector4(.403,.09,.085,0.)],GOLD,.047)
+	coat.oval(Vector3(0,.568,-.029),Vector3(.169,.199,.171),SKIN,0,16)
+	coat.oval(Vector3(0,.621,.043),Vector3(.193,.195,.158),Color("482f2c"),.18,16)
+	coat.rod(Vector3(0,.358,0),Vector3(0,.422,0),.132,Color("b4472c"),.9,12)
+	for k in 4:
+		coat.oval(Vector3(0,.072+k*.065,-.143),Vector3.ONE*.011,INDIGO,0,6)
+	for j in 9:
+		var angle := j*.317-1.27
+		var lock := Vector3(.163*sin(angle),.699+.025*sin(3.*angle),-.15*cos(angle))
+		coat.oval(lock,Vector3(.041,.064,.049),Color("50342b"))
+	coat.oval(Vector3(0,.548,-.194),Vector3(.024,.028,.021),SKIN.darkened(.05))
 	coat.rod(Vector3(0, 0.74, 0), Vector3(0, 0.765, 0), 0.33, Color("e7b867"), 1.0, 14)
 	coat.rod(Vector3(0, 0.76, 0), Vector3(0, 0.91, 0), 0.218, Color("f5ce7e"), 0.77, 12)
 	coat.rod(Vector3(0, 0.765, 0), Vector3(0, 0.81, 0), 0.224, Color("b34428"), 0.96, 12)
 	for side: int in [-1, 1]:
-		coat.clump(Vector3(side * 0.076, 0.59, -0.198), Vector3(0.014, 0.024, 0.016), INDIGO, 0.2)
+		coat.oval(Vector3(side*.068,.579,-.184),Vector3(.014,.017,.011),INDIGO)
+		coat.oval(Vector3(side*.066,.587,-.193),Vector3.ONE*.004,Color.WHITE,0,5)
+		coat.rod(Vector3(0,.503,-.188),Vector3(.032*side,.508,-.18),.004,Color("a05943"),.36,4)
+		coat.oval(Vector3(side*.163,.554,.0),Vector3(.024,.041,.027),SKIN)
 		var leg := Shapes.new()
 		leg.rod(Vector3.ZERO, Vector3.DOWN * 0.45, 0.093, INDIGO, 0.66, 8)
 		leg.clump(Vector3(0, -0.45, -0.046), Vector3(0.092, 0.078, 0.15), Color("8c3c2c"), 1.1)
@@ -74,7 +92,8 @@ func _model() -> void:
 	for side: int in [-1, 1]:
 		var arm := Shapes.new()
 		arm.rod(Vector3.ZERO, Vector3.DOWN * 0.316, 0.08, GOLD, 0.76, 8)
-		arm.clump(Vector3(0, -0.346, 0), Vector3.ONE * 0.072, SKIN, 0.6)
+		arm.oval(Vector3(0,-.347,0),Vector3(.057,.074,.058),SKIN)
+		arm.rod(Vector3.DOWN*.267,Vector3.DOWN*.304,.063,Color("d57629"),1.,9)
 		_arms.append(arm.place(_coat, Vector3(side * 0.178, 0.348, 0)))
 
 
@@ -83,6 +102,9 @@ func paper_position() -> Vector3:
 
 
 func reset_simulation() -> void:
+	chime.reset_simulation()
+	_window_step = -1
+	_reach = 0.
 	greeting = 0.
 	stage = Stage.WAIT
 	_clock = 0.0
@@ -107,6 +129,12 @@ func reset_simulation() -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	chime.advance(river.field.sample_at(chime.global_position-Vector3.UP*.61,false),delta)
+	if _window_step<0 and chime.waiting and stage in [Stage.WAIT,Stage.HOME] and yard.land.daylight.night<.55:
+		_window_step = 0
+	if _window_step>=0:
+		_answer_chime(delta)
+		return
 	if stage == Stage.WAIT or stage == Stage.HOME:
 		_child.visible = yard.land.daylight.night < 0.55
 		if not _child.visible:
@@ -176,3 +204,40 @@ func _physics_process(delta: float) -> void:
 func _next(next_stage: Stage) -> void:
 	stage = next_stage
 	_clock = 0.0
+
+
+func _answer_chime(delta: float) -> void:
+	_child.show()
+	var point := _start
+	var count := WINDOW_WALK.size()
+	if _window_step<2*count-1:
+		point = yard.to_global(WINDOW_WALK[mini(_window_step,2*count-2-_window_step)])
+	var gap := point-_child.position
+	var reaching := _window_step==count-1 and gap.length()<.038
+	var direction := chime.global_position-_child.position if reaching else gap
+	_child.rotation.y = lerp_angle(_child.rotation.y,atan2(-direction.x,-direction.z),minf(1.,delta*9.))
+	_child.position = _child.position.move_toward(point,delta*1.81)
+	_stride += delta*10.
+	_coat.rotation.x = -.065
+	_coat.rotation.y = 0.
+	_coat.position.y = .51+(.028*absf(sin(_stride)) if not reaching else .031)
+	for j in 2:
+		var swing := .42*sin(_stride)*(1 if j else -1)
+		_legs[j].rotation.x = .0 if reaching else swing
+		_arms[j].rotation.x = (2.46 if j==1 else .4) if reaching else -swing
+	if gap.length()>.038:
+		return
+	if reaching:
+		_reach += delta
+		if _reach>.45 and chime.waiting:
+			chime.answer()
+		if _reach<1.46:
+			return
+		_reach = 0.
+	_window_step += 1
+	if _window_step==2*count:
+		_window_step = -1
+		_child.rotation.y = yard.rotation.y
+		_coat.position.y = .51
+		for leg in _legs:
+			leg.rotation.x = 0.

@@ -1,5 +1,7 @@
 extends Node3D
 
+const DyerRoute := preload("dyer_route.gd")
+var route := DyerRoute.new()
 const Spray := preload("../water/spray.gd")
 const Houses := preload("river_houses.gd")
 const Resident := preload("resident.gd")
@@ -66,6 +68,8 @@ func _ready() -> void:
 	shop.add_child(weaver)
 	station.add_child(sorter)
 	weaver.dress(false)
+	shop.add_child(route)
+	route.setup(weaver,sky,child.yard)
 	sorter.dress(true)
 	_cloth.fill(THREAD)
 	_print = ImageTexture.create_from_image(_cloth)
@@ -114,6 +118,7 @@ func _wash_line() -> void:
 
 
 func reset_simulation() -> void:
+	route.reset_simulation()
 	_time = 0.
 	_wave = 0.
 	_hoist = 0.
@@ -158,14 +163,22 @@ func _press(part: Parts.Part,_support: CollisionObject3D,leaf: bool) -> void:
 	var center := Vector2(p.x/2.39+.5,p.z/1.49+.5)*Vector2(SIZE)
 	var dye := part.color.lerp(Color("526334") if leaf else Color("a2313c"),.39)
 	var length := 16 if leaf else 9
-	for y in range(-length,length+1):
-		var radius := (6. if leaf else 5.)*(1.-pow(absf(float(y)/length),1.5))
-		for x in range(-ceili(radius),ceili(radius)+1):
-			var uv := Vector2i(center+Vector2(x,y).rotated(part.phase))
-			if uv.x<1 or uv.y<10 or uv.x>=159 or uv.y>85:
+	# Sample backwards so a rotated leaf stays solid even on the diagonal.
+	var inverse := Transform2D(-part.phase,Vector2.ZERO)
+	for y in range(-length-1,length+2):
+		for x in range(-length-1,length+2):
+			var uv := Vector2i(center)+Vector2i(x,y)
+			if uv.x<1 or uv.y<10 or uv.x>=SIZE.x-1 or uv.y>SIZE.y-11:
 				continue
-			var color := dye.lightened(.4) if x==0 and leaf else dye
-			_cloth.set_pixelv(uv,_cloth.get_pixelv(uv).lerp(color,.78))
+			var pos := inverse*(Vector2(uv)-center)
+			var v := pos.y/length
+			var breadth := (6. if leaf else 5.)*(1.-pow(absf(v),1.55))
+			var edge := smoothstep(-.69,.57,breadth-absf(pos.x))
+			if edge==0.:
+				continue
+			var vein := absf(pos.x)<.51 or absf(fposmod(pos.y+absf(pos.x)*.74,4.)-2.)<.32
+			var pigment := dye.lightened(.34) if leaf and vein else dye
+			_cloth.set_pixelv(uv,_cloth.get_pixelv(uv).lerp(pigment,edge*(.81-.099*v)))
 	ink += 1
 	_dirty = true
 	if not _fresh:
@@ -177,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if _dirty:
 		_print.update(_cloth)
+		route.dry(_cloth if ink>0 else null)
 		_dirty = false
 	var eye := sky.field.player.global_position
 	if not _at_loom and eye.distance_to(shop.to_global(Houses.PRESS))<5.6:
@@ -225,7 +239,9 @@ func _routines(delta: float) -> void:
 	var dye := Vector3(-1.21,.025,.13)
 	var loom := Vector3(1.12,.025,1.42)
 	var work := loom if carrying or ink>0 else dye
-	weaver.work(Vector3(.4,.03,-.14) if late else work,Houses.PRESS if work==loom else Vector3(-1.,0,-1.),_time,delta,false,carrying and not late)
+	route.advance(_time,delta)
+	if not route.working():
+		weaver.work(Vector3(.4,.03,-.14) if late else work,Houses.PRESS if work==loom else Vector3(-1.,0,-1.),_time,delta,false,carrying and not late)
 	var mail := post.stage==Post.Stage.APPROACH or post.stage==Post.Stage.LEAVE
 	var watching := mail or _wave>0.
 	var bench := Vector3(1.12,.025,.11)

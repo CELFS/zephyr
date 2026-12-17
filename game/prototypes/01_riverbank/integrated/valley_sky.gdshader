@@ -66,8 +66,8 @@ vec3 companion(vec3 sky, vec3 ray) {
 void sky() {
 	vec3 ray = EYEDIR;
 	float h = clamp(ray.y, 0.0, 1.0);
-	vec3 horizon = mix(vec3(.92,.87,.71),vec3(1.,.36,.135),amber);
-	vec3 top = mix(vec3(.016,.187,.47),vec3(.111,.095,.29),amber);
+	vec3 horizon = mix(vec3(.69,.824,.88),vec3(1.,.36,.135),amber);
+	vec3 top = mix(vec3(.026,.225,.462),vec3(.111,.095,.29),amber);
 	horizon = mix(horizon,vec3(.033,.078,.152),night);
 	top = mix(top,vec3(.002,.005,.029),night);
 	vec3 air = mix(horizon,top,pow(h,.52));

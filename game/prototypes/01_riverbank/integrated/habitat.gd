@@ -38,7 +38,9 @@ func _ready() -> void:
 	_shade(Vector3(-4.8,0,5.55),4.2)
 	_shade(valley.get_node("Cottage").position,6.0)
 	land.hills.set_shader_parameter("cover_span", COVER_SPAN)
-	land.hills.set_shader_parameter("cover",ImageTexture.create_from_image(_cover))
+	var mask := ImageTexture.create_from_image(_cover)
+	land.hills.set_shader_parameter("cover",mask)
+	land.river.set_canopy(mask,COVER_SPAN)
 
 
 func _shade(point: Vector3, radius: float) -> void:
@@ -101,6 +103,9 @@ func _fern() -> Mesh:
 
 func _broadleaf(tint: Color,tall: bool) -> Mesh:
 	var shape := Shapes.new()
+	var lace := SurfaceTool.new()
+	lace.begin(Mesh.PRIMITIVE_TRIANGLES)
+	lace.set_material(land.leaf_paint)
 	shape.rod(Vector3.DOWN*.55,Vector3.UP*4.21,.242,BRANCH,.33)
 	var form := Vector3(1.81,2.31,1.72) if tall else Vector3(2.26,1.81,2.09)
 	for k in 4:
@@ -126,9 +131,11 @@ func _broadleaf(tint: Color,tall: bool) -> Mesh:
 			var tuft := center+a+Vector3.UP*(.39*cos(k+j*3.1))
 			var wide := dir.cross(Vector3.UP)*.34
 			var tip := tuft+dir*.42-Vector3.UP*.19
-			shape.quad(tuft-wide-dir*.36,tuft+Vector3.UP*.43,tuft+wide-dir*.33,tip,shade.lightened(.04))
-			shape.triangle(tuft-dir*.29,tuft+wide*.84,tip-Vector3.UP*.28,shade)
-	return shape.finish(Surfaces.paint(Surfaces.Kind.CANOPY))
+			var sprig := tip-tuft+dir*.51+Vector3.UP*(.23+.6*sin(j+k))
+			land.Arbor.card(lace,tuft-dir*.37,dir,sprig,wide.rotated(dir,j*.83)*2.2,shade.lightened(.09))
+	var mesh := shape.finish(Surfaces.paint(Surfaces.Kind.CANOPY))
+	lace.commit(mesh)
+	return mesh
 
 
 func _outcrop() -> Mesh:

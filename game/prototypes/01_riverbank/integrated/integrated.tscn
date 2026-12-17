@@ -28,6 +28,8 @@
 
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/apiary.gd" id="24_bees"]
 
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/ferry_garden.gd" id="25_garden"]
+
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
 
@@ -156,6 +158,9 @@ script = ExtResource("23_village")
 [node name="Apiary" type="Node3D" parent="World" index="29"]
 script = ExtResource("24_bees")
 
+[node name="FerryGarden" type="Node3D" parent="World" index="30"]
+script = ExtResource("25_garden")
+
 [node name="Guide" type="CanvasLayer" parent="." index="3"]
 
 [node name="FieldGuide" type="Control" parent="Guide"]
@@ -164,6 +169,7 @@ script = ExtResource("11_demo")
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="World/FerryGarden" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Apiary" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Village" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Plants/PaperFish" method="reset_simulation"]

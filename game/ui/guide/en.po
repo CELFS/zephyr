@@ -61,10 +61,10 @@ msgid "LIFT"
 msgstr "E   Carry the swirl     ·     F   Leave it here     ·     R   Let go"
 
 msgid "TRAIL"
-msgstr "T   Draw     ·     Hold B to scatter     ·     F   Park     ·     R   Let go"
+msgstr "T   Change shape or hold to draw    ·    B   Scatter    ·    F   Leave    ·    R   Release"
 
 msgid "INK"
-msgstr "Trace a curve in the air. Release T to keep its shape."
+msgstr "Fly a curve. Release T to keep your stroke."
 
 msgid "RETURN"
 msgstr "F   Pick up the swirl you left here"
@@ -199,7 +199,7 @@ msgid "TRACE_KEY"
 msgstr "T"
 
 msgid "TRACE"
-msgstr "Hold to draw, release to keep"
+msgstr "Tap to shape, hold to draw"
 
 msgid "PARK_KEY"
 msgstr "F"
@@ -527,3 +527,72 @@ msgstr "Another Friday"
 
 msgid "TEXT_RINSE"
 msgstr "The colours ran to the edge.\nA single blue thread held fast.\n\nThe dyer spread the linen out again."
+
+msgid "FREE_FORM"
+msgstr "Loose swirl    ·    Tap T to shape it again"
+
+msgid "WREATH"
+msgstr "Wreath    ·    F   Leave it turning here"
+
+msgid "FISH_FORM"
+msgstr "River fish    ·    Q   Add more leaves or petals"
+
+msgid "SPIRAL"
+msgstr "Spiral    ·    Hold T to draw your own shape"
+
+msgid "CHIME"
+msgstr "Blow twice at the red strip. Pause between gusts."
+
+msgid "HEARD"
+msgstr "Listen for footsteps and a third tap."
+
+msgid "FOLLOW_DYER"
+msgstr "Follow the dyer to the line beside the cottage."
+
+msgid "TITLE_THIRD"
+msgstr "The third tap"
+
+msgid "TEXT_THIRD"
+msgstr "I touched the strip twice.\nA small hand came up from below\nthe sill to finish the greeting.\n\nFor once I knew exactly\nwhere to stop."
+
+msgid "TITLE_PASSENGER"
+msgstr "A seat in the fold"
+
+msgid "TEXT_PASSENGER"
+msgstr "A seed caught in the fold.\nThe boat turned under it and the tuft\nbrushed the date on the ticket.\n\nJust before the bridge, the clerk\nkeeps a box of soil on the landing."
+
+msgid "TITLE_BOX"
+msgstr "Across the bend"
+
+msgid "TEXT_BOX"
+msgstr "As the boat passed the landing,\na tuft lifted over the rail.\n\nThe clerk had watered the soil\nbefore the first boat was in sight."
+
+msgid "TITLE_MOTH"
+msgstr "The late crossing"
+
+msgid "TEXT_MOTH"
+msgstr "A pale wing passed the boat lamp.\nThen another. They settled\nwhere the seed had landed.\n\nThe clerk had already put away\nthe book for the night."
+
+msgid "TITLE_LINE"
+msgstr "Still damp"
+
+msgid "TEXT_LINE"
+msgstr "She carried the print by its edges.\nAt the cottage she chose a peg,\nthen another for the loose corner.\n\nI could wash the table now.\nThe print would stay on the line."
+
+msgid "TITLE_THREE_PRINTS"
+msgstr "Three afternoons"
+
+msgid "TEXT_THREE_PRINTS"
+msgstr "The line holds three lengths of cloth.\nWhen she needs another peg,\nshe takes the oldest one indoors.\n\nToday I recognised a leaf\nby the gap beside it."
+
+msgid "TITLE_BESIDE"
+msgstr "For a little way"
+
+msgid "TEXT_BESIDE"
+msgstr "Halfway home the finch tucked\nits wings in. For a moment\nwe travelled at the same speed.\n\nIt stopped on a branch.\nI went straight through the leaves."
+
+msgid "TITLE_SCENT"
+msgstr "Through the open sash"
+
+msgid "TEXT_SCENT"
+msgstr "The petals stayed on the bank.\nThe curtains lifted first.\n\nFor a moment the room smelled\nlike the other side of the water."

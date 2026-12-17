@@ -23,6 +23,7 @@ void fragment() {
 		float dapple = dot(weights,vec3(texture(grain,local.zy*.139).r,texture(grain,local.xz*.139).r,texture(grain,local.xy*.139).r));
 		float veins = texture(grain,(local.xz+local.y*vec2(.57,.21))*.48).r;
 		tone = .48+.65*dapple+.33*veins;
+		tone *= .84+.19*smoothstep(-.85,1.1,local.y);
 		tint = mix(tint,tint*vec3(1.28,1.12,.78),smoothstep(.51,.75,dapple));
 		BACKLIGHT = tint*.36;
 	} else if (finish_kind == 2) {
@@ -34,7 +35,9 @@ void fragment() {
 		vec2 boards = abs(direction.y)>.67 ? local.xz : plane;
 		float wash = texture(grain,boards*.18).r;
 		float fleck = texture(grain,boards*vec2(.16,1.72)+wash*.05).r;
-		tone = .64+.37*wash+.35*fleck;
+		tone = .71+.29*wash+.31*fleck;
+		float eave = smoothstep(2.48,3.36,local.y)*(1.-smoothstep(3.36,3.65,local.y));
+		tone *= 1.-.28*eave-.22*(1.-smoothstep(.08,.57,local.y))*abs(direction.z);
 	}
 	ALBEDO = tint*tone;
 }

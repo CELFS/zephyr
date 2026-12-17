@@ -1,0 +1,55 @@
+extends RefCounted
+
+const Shapes := preload("shapes.gd")
+const INK := Color("322727")
+const STITCH := Color("d4b887")
+
+
+# Sections run from hem to shoulder. The two radii allow a fitted back and a flared skirt.
+static func garment(body: Shapes, rows: Array[Vector4], dye: Color, pleats: float) -> void:
+	for j in rows.size()-1:
+		for k in 20:
+			var u := TAU*k/20.
+			var v := TAU*(k+1)/20.
+			var tone := dye.darkened(.16*maxf(.0,sin(u))+.055*(k%2))
+			var a := _hem(rows[j],u,pleats)
+			var b := _hem(rows[j],v,pleats)
+			var c := _hem(rows[j+1],v,pleats)
+			var d := _hem(rows[j+1],u,pleats)
+			body.quad(a,b,c,d,tone)
+			if j==0:
+				body.triangle(Vector3(0,a.y,0),b,a,tone.darkened(.33))
+				body.rod(a,b,.004,STITCH,1.,3)
+
+
+static func _hem(row: Vector4,angle: float,pleats: float) -> Vector3:
+	var fold := 1.+pleats*cos(angle*10.)*(1.-smoothstep(-.28,.39,row.x))
+	return Vector3(cos(angle)*row.y*fold,row.x,sin(angle)*row.z*fold+row.w)
+
+
+static func face(body: Shapes, skin: Color, hair: Color, keeper: bool) -> void:
+	var center := Vector3(0,.658,-.022)
+	body.oval(center,Vector3(.137,.182,.147),skin,.06,18)
+	body.oval(center+Vector3(0,.068,.043),Vector3(.153,.151,.152),hair,.14,16)
+	body.oval(center+Vector3(0,-.018,-.142),Vector3(.023,.037,.022),skin.darkened(.07))
+	var lip := center+Vector3(0,-.065,-.139)
+	for sign_x: int in [-1,1]:
+		var eye := center+Vector3(sign_x*.053,.012,-.135)
+		body.oval(eye,Vector3(.022,.011,.009),INK,0,9)
+		body.oval(eye+Vector3(.004,.005,-.007),Vector3.ONE*.004,STITCH,0,6)
+		body.rod(eye+Vector3(-sign_x*.019,.029,.001),eye+Vector3(sign_x*.029,.033,.013),.006,hair,.65)
+		body.rod(lip,lip+Vector3(sign_x*.032,.006,.004),.004,Color("854534"),.51,4)
+		body.oval(center+Vector3(sign_x*.129,-.004,.008),Vector3(.028,.044,.024),skin)
+		body.oval(center+Vector3(sign_x*.121,.055,-.041),Vector3(.031,.074,.055),hair,.23)
+		if not keeper:
+			body.oval(center+Vector3(sign_x*.142,-.046,-.004),Vector3.ONE*.014,STITCH,0,6)
+			for k in 3:
+				var lock := center+Vector3(sign_x*(.059+.023*k),.123-.013*k,-.061)
+				body.oval(lock,Vector3(.045,.053,.044),hair.lightened(.018*k),.37)
+		else:
+			body.rod(lip+Vector3(0,.02,-.004),lip+Vector3(sign_x*.063,.011,.011),.012,hair,.42)
+			body.rod(eye+Vector3(0,.002,-.014),eye+Vector3(sign_x*.084,.014,.129),.003,STITCH)
+			for k in 14:
+				var edge := eye+Vector3.FORWARD*.012
+				var axis := Vector3.RIGHT.rotated(Vector3.BACK,k*TAU/14.)*.039
+				body.rod(edge+axis,edge+axis.rotated(Vector3.BACK,TAU/14.),.0027,STITCH,1.,3)

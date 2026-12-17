@@ -94,8 +94,20 @@ func water_distance(point: Vector3) -> float:
 	var fork := fork_at(point.z)
 	if fork != Vector4.ZERO:
 		var arm := channel(point.z, fork)
-		distance = minf(distance, absf(point.x - arm.x) - arm.y)
+		distance = shore_distance(point.x,distance,arm)
 	return distance
+
+
+# Smooth union near the mouths. Terrain, planting and water use the same edge.
+func shore_distance(x: float,main: float,arm: Vector2) -> float:
+	if arm.y<=.001:
+		return main
+	var side := absf(x-arm.x)-arm.y
+	var span := 2.65*smoothstep(.0,1.3,arm.y)
+	if span<.001:
+		return main
+	var blend := maxf(0.,1.-absf(side-main)/span)
+	return minf(main,side)-.25*span*blend*blend
 
 
 func waterline(z: float) -> float:
@@ -124,7 +136,7 @@ func _height(offset: float, z: float, side: int) -> float:
 	var fork := fork_at(z)
 	if fork.z == side:
 		var arm := channel(z, fork)
-		var edge := absf(x - arm.x) - arm.y
+		var edge := shore_distance(x,offset,arm)
 		var bank := minf(level, 0.016 + 0.24 * edge + 0.014 * edge * edge)
 		if edge < 0.0:
 			return waterline(z)+maxf(-.64,edge*.46)
@@ -178,7 +190,7 @@ func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 			var point := _bank_point(offset, z, side)
 			var tone := 0.5 + 0.25 * sin(point.x / 21.0) + 0.25 * cos(z / 17.0)
 			var grass := Color("86ac43").lerp(Color("c2ce63"), tone)
-			surface.set_uv2(Vector2(waterline(z),0.))
+			surface.set_uv2(Vector2(waterline(z),1.))
 			surface.set_color(Color("d5be88") if column == 0 else grass)
 			surface.add_vertex(point)
 			if row == 0 or column == 0:
@@ -216,6 +228,8 @@ func cultivated(point: Vector3, margin := .0) -> bool:
 	if absf(point.x-13.)<10. and absf(point.z+13.)<10.:
 		var local := ($Cottage as Node3D).to_local(point)
 		if absf(local.x)<3.71+margin and local.z> -2.6-margin and local.z<3.92+margin:
+			return true
+		if absf(local.x-4.84)<1.96+margin and absf(local.z-3.31)<.74+margin:
 			return true
 		if absf(local.x-1.35)<1.54+margin and absf(local.z-4.52)<.87+margin:
 			return true

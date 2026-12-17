@@ -54,6 +54,7 @@ func _ready() -> void:
 	hours.setup($"../../World", _font)
 	wind.wind_sent.connect(_on_stroke)
 	control.nothing_in_reach.connect(_missed)
+	control.form_changed.connect(_changed_shape)
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 	reset_simulation()
@@ -80,11 +81,21 @@ func reset_simulation() -> void:
 	_looked = false
 	_last_count = 0
 	_until = 0.0
+	_figure_until = 0.
 	_age = 0.0
 	_tick = 0.0
 	_hint = ""
 	_wind_values = Vector2(wind.strength, wind.radius)
 	queue_redraw()
+
+
+var _figure_until := 0.
+var _figure_label := ""
+
+
+func _changed_shape(index: int) -> void:
+	_figure_label = tr(["FREE_FORM","WREATH","FISH_FORM","SPIRAL"][index])
+	_figure_until = wind.field.elapsed+2.6
 
 
 func _missed() -> void:
@@ -184,6 +195,13 @@ func _context() -> String:
 		return tr("GIFT")
 	var starlight := hours.watch.guidance(eye)
 	var village := hours.village
+	var chime := visit.chime
+	if control.active and _figure_until>wind.field.elapsed:
+		return _figure_label
+	if not control.active and eye.distance_to(chime.global_position)<3.6 and not chime.replied and hours.sky.night<.5:
+		return tr("HEARD" if chime.waiting else "CHIME")
+	if not control.active and village.route.working() and eye.distance_to(village.weaver.global_position)<4.5:
+		return tr("FOLLOW_DYER")
 	var near_table := eye.distance_to(village.shop.to_global(village.Houses.PRESS))<4.8
 	if near_table:
 		if control.active and control.carrying and starlight.is_empty():

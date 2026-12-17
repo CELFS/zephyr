@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.7.0 · The Friday flag** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.8.0 · The third tap** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -19,6 +19,18 @@ The boat starts in a slow eddy behind a stone. Watch it drift, then sweep upward
 Once the boat clears the eddy, look up the path across the stream. Follow the child in the straw hat down to the shallows. Try steering the two boats together, or skim the water to scatter the fish and catch spray. At the cottage, blow along the clothesline and turn the paper pinwheel on the table.
 
 For a different crossing, face a white dandelion head. Press **Q**, then **E**. Hold **T** while flying a curve above the water and release **T** to keep the shape. Park it with **F**, watch for butterflies, then reclaim it. Drop the seeds over open ground with **Shift + R**. Wait a few seconds for flowers to open. Their petals can travel back across the river with you.
+
+## The third tap
+
+**At the window.** Come close to the red paper strip by the cottage window during the day. Send two separate short gusts, leaving a second or so of quiet between them. Wait for the child to finish the greeting. If the child is down at the stream, listen again when they get home.
+
+**Along the washing line.** Leave a print on the linen in the dye house. Give the dyer a few seconds to pick it up, then follow her out of the workshop. A print she has picked up survives a rinse of the table. The small line beside the cottage keeps the three most recent deliveries for this visit.
+
+**A passenger in the fold.** Drop dandelion seeds onto the first boat from low down. Give the paper a push without blowing the seeds away. When it reaches the station, look for a tuft crossing the rail into the planter. Come back after dark for the moths.
+
+**Shapes in flight.** Gather loose material with **Q** and carry it with **E**. Tap **T** to cycle through a wreath, a fish, a spiral and a loose swirl. Hold **T** and move to trace a shape of your own. Park it with **F** or carry it along the river.
+
+**Small encounters.** Fly beside a finch for the last stretch to its perch. Blow from a flower through an open sash to lift the curtains. Use **C** to wait until early morning and skim the grass while the tips still catch the light.
 
 ## The Friday flag
 
@@ -92,6 +104,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Hold B while carrying | Scatter one piece at a time along your path. Hover to stop scattering. |
+| Tap T while carrying | Cycle through wreath, fish, spiral and free swirl. |
 | Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |

@@ -127,6 +127,10 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 	add_child(chunk)
 
 
+func morning(amount: float) -> void:
+	_material.set_shader_parameter("dew",amount)
+
+
 func _process(_delta: float) -> void:
 	_material.set_shader_parameter("elapsed", field.elapsed)
 	_material.set_shader_parameter("breeze", field.breeze)

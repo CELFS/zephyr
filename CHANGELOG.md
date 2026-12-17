@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
+### Added
+
+- Blow twice at the cottage chime and wait for the child to answer. Follow a finch home or carry flower scent through an open window.
+- The dyer takes finished prints to the cottage. Three independent swatches hang on the new line, even after the worktable is rinsed.
+- Carry seeds on the first paper boat to the station planter. Moths visit the blooms and lights after dark.
+- Tap T while carrying to shape a wreath, a swimming fish or a spiral. Hold T to draw freely. Eight new journal entries record encounters in English and Simplified Chinese.
+
+### Changed
+
+- Reworked tree silhouettes, translucent leaves, morning dew, daylight and reflected shoreline shade. Unified the bank profile at the river mouths.
+- Added roof and shutter details, hanging lamps, coils of rope and thread spools. Refined the residents’ faces, clothing, posture and gestures.
+- Improved the edges and veins of rotated leaf prints.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added

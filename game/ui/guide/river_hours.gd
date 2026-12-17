@@ -46,6 +46,15 @@ func setup(world: Node, face: Font) -> void:
 	house = world.get_node("Homestead") as House
 	font = face
 	village = world.get_node("Village") as Village
+	var garden := world.get_node("FerryGarden")
+	garden.connect("boarded",remember.bind("PASSENGER"))
+	garden.connect("planted",remember.bind("BOX"))
+	garden.connect("visited",remember.bind("MOTH"))
+	world.get_node("Pollen").connect("scent_arrived",remember.bind("SCENT"))
+	world.get_node("Birds").connect("flew_home",remember.bind("BESIDE"))
+	village.child.chime.response.connect(remember.bind("THIRD"))
+	village.route.hung.connect(remember.bind("LINE"))
+	village.route.collection_full.connect(remember.bind("THREE_PRINTS"))
 	village.met_weaver.connect(remember.bind("DYER"))
 	village.first_print.connect(remember.bind("LINEN"))
 	village.station_seen.connect(remember.bind("QUAY"))

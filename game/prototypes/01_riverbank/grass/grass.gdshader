@@ -8,6 +8,8 @@ uniform int source_count;
 uniform int swirl_count;
 uniform vec3 breeze;
 uniform float elapsed;
+uniform float dew;
+varying float bead;
 varying vec3 blade_color;
 
 void vertex() {
@@ -50,6 +52,7 @@ void vertex() {
 	float meadow = .5 + .23 * sin(root.x * .52 + sin(root.z * .66)) + .27 * cos(root.z * .36 + root.x * .14);
 	vec3 tip = mix(vec3(.078,.246,.084), vec3(.66,.611,.128), meadow * .72 + INSTANCE_CUSTOM.w * .28);
 	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
+	bead = dew*(1.-response)*smoothstep(.82,.97,INSTANCE_CUSTOM.z)*smoothstep(.28,.93,sin(root.x*7.4+root.z*5.1+phase*.34));
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }
@@ -57,5 +60,7 @@ void vertex() {
 void fragment() {
 	float rib = 1.-smoothstep(.04,.36,abs(UV.x-.5));
 	ALBEDO = blade_color*(.89+.14*rib+.12*UV.x);
-	BACKLIGHT = blade_color*UV.y*.27;
+	BACKLIGHT = blade_color*UV.y*.36;
+	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
+	EMISSION = vec3(1.35,1.17,.76)*drop*bead;
 }

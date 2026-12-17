@@ -17,6 +17,8 @@ var _shelves := Shapes.new()
 var _dust := MultiMeshInstance3D.new()
 var _phase := 0.0
 var _light := OmniLight3D.new()
+var _curtains: Array[MeshInstance3D] = []
+var _draft := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -43,7 +45,7 @@ func _ready() -> void:
 			for j in 8:
 				for row in 10:
 					drape.quad(_pleat(j, row), _pleat(j + 1, row), _pleat(j + 1, row + 1), _pleat(j, row + 1), BLUE if row == 8 else Color("fff7dc"))
-			drape.place(self, Vector3(side * 1.85 + k * 0.63, 2.78, 1.7), yard.land.fabric)
+			_curtains.append(drape.place(self, Vector3(side * 1.85 + k * 0.63, 2.78, 1.7), yard.land.fabric))
 		_shelves.box(Vector3(side * 1.54, 3.26, 0), Vector3(0.15, 0.23, 4), WOOD)
 	_wall.box(Vector3(0, 3.37, 0), Vector3(6, 0.06, 4), PLASTER)
 	_furnish()
@@ -119,7 +121,23 @@ func _sketches() -> void:
 	pages.prepare(sheet.finish(), yard.land.field.player)
 
 
+func air_through_window(side: int) -> void:
+	_draft[0 if side<0 else 1] = 1.
+
+
+func clear_air() -> void:
+	_draft = Vector2.ZERO
+	for drape in _curtains:
+		drape.rotation.x = 0.
+		drape.rotation.z = 0.
+
+
 func _physics_process(delta: float) -> void:
+	_draft = _draft.move_toward(Vector2.ZERO,delta*.31)
+	for j in _curtains.size():
+		var pull := sin(PI*_draft[floori(j/2.)])
+		_curtains[j].rotation.x = pull*.38
+		_curtains[j].rotation.z = (.23 if j%2 else -.23)*pull
 	var field := yard.land.field
 	pages.advance(field, delta)
 	_light.light_energy = 0.82 + yard.land.dusk * 1.52

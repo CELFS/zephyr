@@ -61,10 +61,10 @@ msgid "LIFT"
 msgstr "E   带着飞     ·     F   留在这里     ·     R   松开"
 
 msgid "TRAIL"
-msgstr "T   绘形     ·     按住 B 沿途撒下     ·     F   留驻     ·     R   松开"
+msgstr "T 轻点换形，按住描绘    ·    B 撒落    ·    F 留下    ·    R 松开"
 
 msgid "INK"
-msgstr "在空中画一道弧线，松开 T 保留形状。"
+msgstr "飞出一道弧线，松开 T 留下形状。"
 
 msgid "RETURN"
 msgstr "F   接回留在这里的风"
@@ -199,7 +199,7 @@ msgid "TRACE_KEY"
 msgstr "T"
 
 msgid "TRACE"
-msgstr "按住绘形，松开保留"
+msgstr "轻点换形，按住描绘"
 
 msgid "PARK_KEY"
 msgstr "F"
@@ -527,3 +527,72 @@ msgstr "又一个周五"
 
 msgid "TEXT_RINSE"
 msgstr "水把颜色带到布边。\n一根蓝线还牢牢缝在那里。\n\n她把麻布重新铺平。"
+
+msgid "FREE_FORM"
+msgstr "自由回旋    ·    轻点 T 再次塑形"
+
+msgid "WREATH"
+msgstr "花环    ·    F 让它留在这里旋转"
+
+msgid "FISH_FORM"
+msgstr "游鱼    ·    Q 再聚一些花叶"
+
+msgid "SPIRAL"
+msgstr "螺旋    ·    按住 T 画出自己的形状"
+
+msgid "CHIME"
+msgstr "朝窗边的红纸条轻吹两次。中间，留一点安静。"
+
+msgid "HEARD"
+msgstr "听听脚步声，等一等第三响。"
+
+msgid "FOLLOW_DYER"
+msgstr "跟染布人走到小屋旁的晾绳。"
+
+msgid "TITLE_THIRD"
+msgstr "第三声风铃"
+
+msgid "TEXT_THIRD"
+msgstr "我碰了两下纸条。\n窗台下伸出一只小手，\n替我补上了最后那一声。\n\n这一次，我很清楚\n该在哪里停下来。"
+
+msgid "TITLE_PASSENGER"
+msgstr "折痕里的座位"
+
+msgid "TEXT_PASSENGER"
+msgstr "一粒种子落在了折痕里。\n船在底下转了个身，绒毛轻轻\n扫过船票上的日期。\n\n木桥前的渡站，有一箱松土。\n售票人把它搁在了栈桥边。"
+
+msgid "TITLE_BOX"
+msgstr "过了河弯"
+
+msgid "TEXT_BOX"
+msgstr "船靠近渡站时，\n一小团绒毛翻过了栏杆。\n\n第一只船露面之前，\n售票人就把土浇透了。"
+
+msgid "TITLE_MOTH"
+msgstr "末班之后"
+
+msgid "TEXT_MOTH"
+msgstr "一片浅色的翅膀掠过船灯。\n又一片。它们停在了\n那颗种子落下的地方。\n\n售票人早已合上了今天的账簿。"
+
+msgid "TITLE_LINE"
+msgstr "还没干"
+
+msgid "TEXT_LINE"
+msgstr "她捏着布边走到小屋旁。\n先夹住一头，又找来一枚木夹，\n夹住总在翻身的那个角。\n\n现在可以去洗桌上那幅了。\n晾绳上这幅会留下来。"
+
+msgid "TITLE_THREE_PRINTS"
+msgstr "三个下午"
+
+msgid "TEXT_THREE_PRINTS"
+msgstr "晾绳刚好挂下三幅布。\n再有新的，她就把最早的那幅\n收进屋里。\n\n今天，我靠旁边那一小块留白，\n认出了一片叶子。"
+
+msgid "TITLE_BESIDE"
+msgstr "陪你飞一段"
+
+msgid "TEXT_BESIDE"
+msgstr "飞到半路，雀儿收了收翅膀。\n有那么一会儿，我们飞得一样快。\n\n它停在枝头。\n我穿过了叶子。"
+
+msgid "TITLE_SCENT"
+msgstr "花香到了窗边"
+
+msgid "TEXT_SCENT"
+msgstr "花瓣都留在了岸上。\n窗帘先动了一下。\n\n有那么一会儿，屋子里\n闻起来像河的另一边。"

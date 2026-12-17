@@ -164,18 +164,38 @@ func _trails() -> void:
 			var banner := Shapes.new()
 			banner.quad(Vector3.ZERO, Vector3(0.0, 0.0, 0.22), Vector3(0.12, -0.77, 0.2), Vector3(0.07, -0.9, 0), Color("f56737"))
 			banner.place(self, post + Vector3.UP * 1.45, land.fabric)
+	var autumn: Array[ArrayMesh] = []
+	var leaves := RandomNumberGenerator.new()
+	leaves.seed = 840
+	for tone: Color in [Color("ae6026"),Color("cc942e"),Color("a44724")]:
+		autumn.append(land.Arbor.crown(tone,leaves,land.leaf_paint))
+	var sites := PackedVector3Array()
 	for i in 54:
 		var z := _rng.randf_range(-26, -11)
-		var root := _ground(Vector3(land.valley.stream_x(z) - _rng.randf_range(10.0, 17.0), 0, z))
-		if root.distance_to(grove.position) < 4.0:
+		var root := _ground(Vector3(land.valley.stream_x(z)-_rng.randf_range(10.,17.),0,z))
+		if root.distance_to(grove.position)<3.9 or not land.valley.plantable(root):
 			continue
-		var height := _rng.randf_range(3.6, 9.0)
-		bank.rod(root - Vector3.UP * 0.28, root + Vector3.UP * height, 0.125, Color("d2b38b"), 0.41)
-		for j in 6:
-			var branch := Vector3(1.34, 0.3, 0).rotated(Vector3.UP, j * 2.4 + i)
-			var tip := root + Vector3.UP * (height - j * 0.41)
-			bank.rod(tip - Vector3.UP * 0.61, tip + branch, 0.046, WOOD, 0.45)
-			bank.clump(tip + branch, Vector3(1.46, 0.81, 1.39), [Color("dc6e24"), Color("efb838"), Color("ae4d25")][i % 3], i + j)
+		var crowded := false
+		for other in sites:
+			if other.distance_squared_to(root)<3.22:
+				crowded = true
+				break
+		if crowded:
+			continue
+		sites.append(root)
+		var h := _rng.randf_range(3.65,7.14)
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,i*2.4)
+		var elbow := root+Vector3.UP*h*.51-axis*.18
+		var high := root+Vector3.UP*h+axis*.49
+		bank.bough([root-Vector3.UP*.26,elbow,high],[.179,.125,.039],Color("946449"))
+		for j in 3:
+			var end := high+axis.rotated(Vector3.UP,j*2.34)*1.22-Vector3.UP*(.31+j*.53)
+			bank.bough([elbow,elbow.lerp(end,.63)+Vector3.UP*.18,end],[.079,.051,.014],WOOD)
+		var canopy := MeshInstance3D.new()
+		canopy.mesh = autumn[i%3]
+		canopy.transform = Transform3D(Basis(Vector3.UP,i*1.4).scaled(Vector3(.73,.89,.78)),high-Vector3.UP*.48)
+		canopy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i%3==0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(canopy)
 	bank.place(self)
 
 

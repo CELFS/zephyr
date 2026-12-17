@@ -1,5 +1,16 @@
 extends MultiMeshInstance3D
 
+const Studio := preload("studio.gd")
+signal scent_arrived
+class Scent:
+	var point: Vector3
+	var motion: Vector3
+	var life := 6.5
+
+@onready var room: Studio = $"../Studio"
+var _scent: Array[Scent] = []
+var _sample := 0.
+var _reached := false
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Daylight := preload("daylight.gd")
@@ -51,6 +62,10 @@ func _start(point: Vector3, luminous: bool, opening: bool) -> void:
 
 func reset_simulation() -> void:
 	_air.clear()
+	_scent.clear()
+	room.clear_air()
+	_reached = false
+	_sample = 0.
 	_bursts.clear()
 	_refresh = 0.0
 	multimesh.visible_instance_count = 0
@@ -64,6 +79,59 @@ func _spark(point: Vector3, size: float, color: Color) -> void:
 	_index += 1
 
 
+func _lift_scent(point: Vector3,eye: Vector3) -> bool:
+	if point.distance_squared_to(eye)>100.:
+		return false
+	var wind := light.field.sample_at(point,false)
+	if wind.length_squared()<.84:
+		return false
+	for prior in _scent:
+		if prior.life>5.65 and prior.point.distance_squared_to(point)<1.:
+			return false
+	var trail := Scent.new()
+	trail.point = point
+	trail.motion = wind.limit_length(5.)
+	_scent.append(trail)
+	return true
+
+
+func _fragrance(delta: float,eye: Vector3) -> void:
+	_sample -= delta
+	if _sample<=0. and _scent.size()<14 and light.field.count>0:
+		_sample = .047
+		# A short gust may cross a flower box in less than a tenth of a second.
+		for side: int in [-1,1]:
+			var sill := room.to_global(Vector3(side*1.85,1.46,2.36))
+			if _lift_scent(sill,eye):
+				break
+		for flower in plants.nectar:
+			if _scent.size()>=14 or _lift_scent(flower.global_position,eye):
+				break
+	for i in range(_scent.size()-1,-1,-1):
+		var trail := _scent[i]
+		trail.life -= delta
+		if trail.life<=0.:
+			_scent.remove_at(i)
+			continue
+		var start := room.to_local(trail.point)
+		var airflow := light.field.sample_at(trail.point)
+		trail.motion = trail.motion.lerp(airflow+Vector3.UP*.093,1.-exp(-delta*.67))
+		trail.point += trail.motion*delta
+		var end := room.to_local(trail.point)
+		if start.z>2. and end.z<=2.:
+			if absf(absf(end.x)-1.85)<.68 and absf(end.y-1.91)<.75:
+				room.air_through_window(-1 if end.x<0. else 1)
+				if not _reached:
+					_reached = true
+					scent_arrived.emit()
+			elif absf(end.x)<3. and end.y<3.4:
+				_scent.remove_at(i)
+				continue
+		for k in 5:
+			var drift := Vector3(sin(k*2.4+trail.life),sin(k*.41+trail.life*2.),cos(k*2.4))*.103
+			_spark(trail.point+drift-trail.motion*k*.035,.046,Color(1.,.85,.45,.45*minf(1.,trail.life)))
+
+
 func _process(delta: float) -> void:
 	_refresh -= delta
 	var time := light.field.elapsed
@@ -75,6 +143,7 @@ func _process(delta: float) -> void:
 			if part.state == Parts.State.AIRBORNE and part.pose.origin.distance_squared_to(eye) < 900.0:
 				_air.append(part)
 	_index = 0
+	_fragrance(delta,eye)
 	for i in range(_bursts.size() - 1, -1, -1):
 		var burst := _bursts[i]
 		burst.age += delta

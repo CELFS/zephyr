@@ -24,6 +24,7 @@ static func build(site: Node3D, quay: bool) -> void:
 	var ridge := .96 if quay else 1.69
 	var front := 3.02 if quay else 3.76
 	var wall := INDIGO if quay else LIME
+	preload("joinery.gd").fittings(site,w,eave,h,ridge,quay)
 	shell.box(Vector3(0,-.115,(front-eave)*.5),Vector3(w*2+.26,.22,front+eave),BEAM)
 	for k in 26:
 		var x := (k-12.5)*w/13.

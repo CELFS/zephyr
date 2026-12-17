@@ -1,5 +1,7 @@
 extends Node3D
 
+const Arbor := preload("arbor.gd")
+var leaf_paint := ShaderMaterial.new()
 const Surfaces := preload("surfaces.gd")
 const Daylight := preload("daylight.gd")
 const Shapes := preload("shapes.gd")
@@ -9,6 +11,8 @@ const Wind := preload("res://systems/wind/wind_system.gd")
 
 @onready var valley: Valley = $"../Riverbank"
 @onready var field: Wind = $"../WindSystem"
+const Meadow := preload("../grass/meadow.gd")
+@onready var meadow: Meadow = $"../Meadow"
 const River := preload("../water/riverbank_water.gd")
 @onready var river: River = $"../WaterSystem"
 var hills := ShaderMaterial.new()
@@ -26,9 +30,9 @@ func _ready() -> void:
 	_sky.shader = preload("valley_sky.gdshader")
 	environment.sky = Sky.new()
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.tonemap_exposure = 0.94
+	environment.tonemap_exposure = .98
 	environment.tonemap_white = 4.7
-	environment.fog_density = 0.00184
+	environment.fog_density = .00151
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.055
 	environment.adjustment_saturation = 1.015
@@ -42,6 +46,8 @@ func _ready() -> void:
 	foliage.shader = FOLIAGE
 	fabric.shader = FOLIAGE
 	fabric.set_shader_parameter("fabric", true)
+	leaf_paint.shader = preload("leaf_spray.gdshader")
+	leaf_paint.set_shader_parameter("branch",Arbor.texture())
 	_canopies()
 	_borders()
 
@@ -50,14 +56,22 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
 	dusk = daylight.dusk
 	var night := daylight.night
+	leaf_paint.set_shader_parameter("elapsed",field.elapsed)
+	leaf_paint.set_shader_parameter("breeze",field.breeze)
+	leaf_paint.set_shader_parameter("eye",field.player.position)
+	leaf_paint.set_shader_parameter("eye_wind",field.sample_at(field.player.position,false))
+	leaf_paint.set_shader_parameter("dusk",dusk)
 	river.set_night(night)
+	var dew := smoothstep(5.62,6.47,daylight.hour)*(1.-smoothstep(7.18,9.28,daylight.hour))
+	meadow.morning(dew)
+	environment.fog_density = .00151+.00105*dew
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
-	environment.fog_light_color = Color("b1cfe8").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
-	environment.ambient_light_color = Color("d2e5ff").lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = 0.38 - night * 0.157
+	environment.fog_light_color = Color("9dbfd2").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
+	environment.ambient_light_color = Color("c5e1ef").lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
+	environment.ambient_light_energy = .322 - night * .092
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", field.breeze)
@@ -77,9 +91,8 @@ func _canopies() -> void:
 	var sprays: Array[ArrayMesh] = []
 	var twigs := RandomNumberGenerator.new()
 	twigs.seed = 520
-	for shade: Color in [Color("214d42"), Color("427044"), Color("81a645"), Color("ca7332")]:
+	for shade: Color in [Color("1d4333"), Color("436432"), Color("759334"), Color("ca7332")]:
 		var leaves := Shapes.new()
-		var spray := Shapes.new()
 		for i in 27:
 			var t := float(i) / 27.0
 			var point := Vector3(sqrt(t) * 2.16, 1.45 - 2.5 * t + rng.randf_range(-0.45, 0.45), 0).rotated(Vector3.UP, i * 2.4)
@@ -87,7 +100,7 @@ func _canopies() -> void:
 			var paint := shade.darkened(t * 0.29).lightened(rng.randf() * 0.068)
 			var lean := Vector3(.37*sin(i*1.74),.26*sin(i*2.78),.21*cos(i*3.71))
 			point += lean
-			var tuft := Vector3(1.13,.46+.14*cos(i),.86)*size
+			var tuft := Vector3(.94,.42+.14*cos(i),.78)*size
 			for lobe in 3:
 				var step := Vector3.RIGHT.rotated(Vector3.UP,i+lobe*2.12)
 				var root := point+step*size*.43-Vector3.UP*(lobe-.6)*.18
@@ -100,28 +113,8 @@ func _canopies() -> void:
 					var peak := root+Vector3.UP*tuft.y+step*.18
 					leaves.triangle(peak,b,a,dye.lightened(.04*sin(i+k)))
 					leaves.triangle(root-Vector3.UP*tuft.y*.68,a,b,dye.darkened(.24))
-			for j in 14:
-				var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4 + i)
-				var bud := point + axis * size * 0.76 + Vector3.UP * rng.randf_range(-0.32, 0.34)
-				var wide := axis.cross(Vector3.UP) * rng.randf_range(0.14, 0.31)
-				var end := bud + axis * 0.46 + Vector3.UP * rng.randf_range(-0.41, 0.33)
-				leaves.quad(bud - wide, bud - axis * 0.21, bud + wide, end, paint.lightened(rng.randf() * 0.13))
-			for k in 38:
-				var angle := k * 2.39996 + i
-				var y := 1.0 - (k + 0.5) / 19.0
-				var radial := Vector3.RIGHT.rotated(Vector3.UP,angle)
-				var stem := radial * sqrt(1.0 - y*y) + Vector3.UP * y * 0.66
-				var origin := point + stem * size * twigs.randf_range(0.79,1.12)
-				var tone := paint.lerp(Color("f6c663") if shade.r > 0.74 else Color("d2e468"),twigs.randf_range(0.02,0.43))
-				for side: int in [-1,1]:
-					var axis := radial.rotated(Vector3.UP,side*0.67)
-					var broad := axis.cross(Vector3.UP) * 0.143
-					var mid := origin + axis * 0.157 + Vector3.UP * 0.051
-					var end := origin + axis * twigs.randf_range(0.24,0.43) + Vector3.UP * twigs.randf_range(-0.19,0.15)
-					spray.triangle(origin,mid-broad,end,tone)
-					spray.triangle(origin,end,mid+broad,tone.darkened(.15))
+		sprays.append(Arbor.crown(shade,twigs,leaf_paint))
 		crowns.append(leaves.finish(Surfaces.paint(Surfaces.Kind.CANOPY)))
-		sprays.append(spray.finish(Surfaces.paint(Surfaces.Kind.CANOPY)))
 	var bark := Shapes.new()
 	for foot: Vector3 in [Vector3(-.96,-.19,-.49),Vector3(.58,-.23,-.77),Vector3(.76,-.11,.39),Vector3(-.21,-.16,1.08)]:
 		bark.rod(Vector3.UP*.86,foot,.31,Color("53372b"),.21,7)
@@ -161,10 +154,14 @@ func _canopies() -> void:
 			if tree != daylight.tree:
 				crown.scale *= Vector3(1.0+.24*sin(tree.position.x+level),1.0+.31*cos(tree.position.z),1.0+.18*sin(tree.position.z+level))
 			if tree.position.length_squared() < 10000.0:
+				# Close passes see through the branches. Only distant trees need a solid core.
+				crown.visibility_range_begin = 23.
+				crown.visibility_range_begin_margin = 2.
 				var details := MeshInstance3D.new()
 				details.mesh = sprays[tint]
-				details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				details.visibility_range_end = 46.0
+				details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tree.position.length_squared()<550. else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				details.visibility_range_end = 54.
+				details.visibility_range_end_margin = 4.
 				crown.add_child(details)
 			crown.rotation.y = rng.randf() * TAU
 			level += 1

@@ -13,6 +13,8 @@ const FISHING := -2.45
 
 signal fled(point: Vector3)
 signal reached_marsh
+signal flew_home
+var _accompanied := false
 @onready var habitat: Habitat = $"../Habitat"
 @onready var river: Water = $"../WaterSystem"
 @onready var valley: Valley = river.valley
@@ -24,6 +26,7 @@ class Finch:
 	var dest := Vector3.ZERO
 	var phase := 0.0
 	var rest := 0.0
+	var beside := 0.
 	var perch := 0
 
 var heron := Node3D.new()
@@ -151,6 +154,7 @@ func _spot(index: int) -> Vector3:
 
 func reset_simulation() -> void:
 	_pool = 0
+	_accompanied = false
 	_airborne = false
 	_flight = 0.0
 	_wait = 0.0
@@ -159,10 +163,11 @@ func reset_simulation() -> void:
 	for i in _finches.size():
 		var f := _finches[i]
 		f.phase = 0.0
+		f.beside = 0.
 		f.rest = 1.4 + i * 0.81
 		f.perch = i
 		f.bird.position = habitat.perches[i].global_position
-		f.bird.rotation.y = i * 2.4
+		f.bird.rotation = Vector3(0,i*2.4,0)
 	_alarm.fill(0.0)
 	for i in _ducks.size():
 		_ducks[i].position = _swim_to(i, 0.0)
@@ -223,6 +228,7 @@ func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 		f.bird.position = habitat.perches[f.perch].global_position
 		var startled := river.field.sample_at(f.bird.position, false).length_squared() > 1.16 or f.bird.position.distance_to(river.field.player.position) < 1.7
 		if startled or (f.rest <= 0.0 and habitat.land.dusk < 0.7):
+			f.beside = 0.
 			f.source = f.bird.position
 			f.perch = (f.perch + 5) % habitat.perches.size()
 			f.dest = habitat.perches[f.perch].global_position
@@ -232,12 +238,24 @@ func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 	if f.phase > 0.0:
 		f.phase = maxf(0.0, f.phase - delta / (1.25 + f.dest.distance_to(f.source) * 0.094))
 		var u := 1.0 - f.phase
+		var player := river.field.player
+		var along := f.source.direction_to(f.dest)
+		var gap := player.position.distance_to(f.bird.position)
+		if gap<4.6 and player.velocity.dot(along)>1.15:
+			f.beside += delta
+		elif gap>7.:
+			f.beside = maxf(.0,f.beside-delta)
+		if f.phase<=0. and f.beside>.68 and not _accompanied and gap<5.5:
+			_accompanied = true
+			flew_home.emit()
 		f.bird.position = f.source.lerp(f.dest,u) + Vector3.UP * sin(PI*u) * (1.6 + i * 0.091)
 		f.bird.rotation.y = atan2(f.source.x-f.dest.x,f.source.z-f.dest.z)
+		f.bird.rotation.z = sin(u*TAU)*.19
+		f.bird.rotation.x = .32*cos(u*PI)*sin(PI*u)
 		f.rest = 4.8 + 3.0 * sin(i*2.33 + t)
 	for j in 2:
 		f.wings[j].visible = f.phase > 0.0
-		f.wings[j].rotation.z = sin(t * 34 + i) * (1 if j else -1)
+		f.wings[j].rotation.z = sin(t * 34 + i) * (1 if j else -1)*(.23 if f.beside>.44 and f.phase>.21 else 1.)
 
 
 func _swim_to(i: int, t: float) -> Vector3:

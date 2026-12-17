@@ -60,17 +60,13 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 		var right := mid+half+.24
 		var fork := valley.fork_at(z)
 		var arm := valley.channel(z,fork) if fork!=Vector4.ZERO else Vector2(mid,0.)
-		left = minf(left,arm.x-arm.y-.49)
-		right = maxf(right,arm.x+arm.y+.49)
+		left = minf(left,arm.x-arm.y-.87)
+		right = maxf(right,arm.x+arm.y+.87)
 		var base := valley.waterline(z)
 		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
 		for col in CUTS+1:
 			var x := lerpf(left,right,float(col)/CUTS)
-			var distance := absf(x-mid)-half
-			if arm.y>.01:
-				var other := absf(x-arm.x)-arm.y
-				var join := maxf(0.,1.-absf(other-distance)/2.45)
-				distance = minf(distance,other)-join*join*.6125
+			var distance := valley.shore_distance(x,absf(x-mid)-half,arm)
 			mesh.set_uv(Vector2((x-mid)/half,z))
 			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
 			mesh.set_normal(Vector3(0,1,grade).normalized())
@@ -103,6 +99,11 @@ func _flight_floor(water: StaticBody3D) -> void:
 
 func height_at(point: Vector3) -> float:
 	return valley.waterline(point.z)+super.height_at(point)
+
+
+func set_canopy(mask: Texture2D,span: float) -> void:
+	_material.set_shader_parameter("bank_cover",mask)
+	_material.set_shader_parameter("cover_span",span)
 
 
 func set_night(value: float) -> void:

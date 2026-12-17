@@ -27,7 +27,7 @@ void vertex() {
 
 void fragment() {
 	// Both channels reveal the same gravel mesh under the waterline.
-	if (terrain.y < UV2.x-.009 && abs(terrain.y-UV2.x)<1.0) discard;
+	if (UV2.y > .5 && terrain.y < UV2.x-.003) discard;
 	vec2 p = terrain.xz;
 	float ground = texture(grain,p*.0016).r;
 	float patch = texture(grain,p*.005+ground*.043).r;
@@ -60,6 +60,10 @@ void fragment() {
 	vec2 local = p / cover_span;
 	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
 	float shade = texture(cover,local+.5).r * edge;
+	float canopy = texture(grain,p*.064).r;
+	shade *= .81+.38*smoothstep(.29,.71,canopy);
+	float low = 1.-smoothstep(.0,.38,max(.0,terrain.y-level));
+	turf *= 1.-.16*low;
 	float depth = max(0.,level-terrain.y);
 	vec3 wet = mix(vec3(.036,.098,.079),vec3(.013,.063,.065),smoothstep(.0,.3,depth));
 	turf = mix(turf,wet,1.-smoothstep(-.055,.061,terrain.y-level));

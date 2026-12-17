@@ -8,6 +8,7 @@ signal settled(part: Part, support: CollisionObject3D)
 
 class Part:
 	var current: Current
+	var dormant := false
 	var carrier: Node3D
 	var attachment: Transform3D
 	var pose: Transform3D

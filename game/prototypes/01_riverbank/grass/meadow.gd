@@ -6,6 +6,7 @@ const GRASS_SHADER := preload("res://prototypes/01_riverbank/grass/grass.gdshade
 
 @export var field: WindSystem
 @export var valley: Valley
+@export var both_banks := false
 @export var patch_size := Vector2(30.0, 40.0)
 @export_range(1, 40) var tufts_per_meter: int = 15
 @export_range(2.0, 12.0) var chunk_size: float = 5.0
@@ -27,18 +28,24 @@ func _ready() -> void:
 		var b := faces[i + 1]
 		var c := faces[i + 2]
 		var center := (a + b + c) / 3.0
-		if absf(center.z) > patch_size.y / 2.0 or center.x > valley.stream_x(center.z):
+		if absf(center.z) > patch_size.y / 2.0 or (not both_banks and center.x > valley.stream_x(center.z)):
 			continue
 		if maxf(a.x, maxf(b.x, c.x)) < -patch_size.x:
 			continue
+		if center.x > patch_size.x:
+			continue
 		var area := (b - a).cross(c - a).length() * 0.5
-		for j in roundi(area * tufts_per_meter):
+		for j in roundi(area * tufts_per_meter * (0.52 if center.x > valley.stream_x(center.z) else 1.0)):
 			var uv := Vector2(rng.randf(), rng.randf())
 			if uv.x + uv.y > 1.0:
 				uv = Vector2.ONE - uv
 			var point := a + (b - a) * uv.x + (c - a) * uv.y
 			if point.y < 0.14 or point.x < -patch_size.x:
 				continue
+			if both_banks:
+				var edge := maxf(absf(point.z) / (patch_size.y * 0.5), absf(point.x) / patch_size.x)
+				if smoothstep(0.54, 1.0, edge) > rng.randf():
+					continue
 			var cell := Vector2i(floori(point.x / chunk_size), floori(point.z / chunk_size))
 			if not chunks.has(cell):
 				chunks[cell] = PackedVector3Array()
@@ -73,6 +80,9 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 	batch.use_custom_data = true
 	batch.mesh = tuft
 	batch.instance_count = roots.size()
+	var yard := valley.get_node("Cottage") as Node3D
+	var porch := valley.porch()
+	var end := Vector2(valley.landing().x, valley.landing().z)
 	for i in roots.size():
 		var point := roots[i]
 		# Retain a sparse set of real roots without reading back the render batch.
@@ -80,6 +90,13 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 			sample_roots.append(point)
 		var variation := sin(point.x * 1.3) * cos(point.z * 1.7)
 		var height := rng.randf_range(0.35, 0.72) + 0.12 * variation
+		if both_banks and point.x > 0.0:
+			var xz := Vector2(point.x, point.z)
+			var distance := xz.distance_to(Geometry2D.get_closest_point_to_segment(xz, Vector2(porch.x, porch.z), end))
+			height *= lerpf(0.08, 1.0, smoothstep(0.43, 0.97, distance))
+			var local := yard.to_local(point)
+			if absf(local.x) < 4.0 and local.z < 7.0 and local.z > -3.0:
+				height *= 0.25
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))
 		batch.set_instance_transform(i, Transform3D(basis, point))
 		batch.set_instance_custom_data(i, Color(height, rng.randf() * TAU, rng.randf(), rng.randf()))

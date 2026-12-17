@@ -86,7 +86,8 @@ func _physics_process(delta: float) -> void:
 	var motion := player.get_real_velocity()
 	if _wake_time >= WAKE_INTERVAL and motion.length_squared() > 0.01:
 		_wake_time = 0.0
-		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius, 0.55)
+		var rush := smoothstep(6.0, 24.0, motion.length())
+		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius * (1.0 + 0.46 * rush), 0.55 + 0.23 * rush)
 
 	# Persistent currents take the first slots so a gust cannot evict them.
 	swirl_count = currents.size()

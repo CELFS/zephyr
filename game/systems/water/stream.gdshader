@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode world_vertex_coords, cull_disabled;
 
+uniform vec4 shoals[5];
+uniform int shoal_count;
 uniform float elapsed;
 uniform float speed;
 uniform vec4 regions[24];
@@ -71,6 +73,23 @@ void fragment() {
 	water = mix(water, vec3(0.16, 0.46, 0.50), pressure * 0.56);
 	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.48 + foam * 0.42);
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
+	// Shallow gravel and the moving silhouettes below the reflected light.
+	float lace = sin(across * 4.2 + wave) * sin(downstream * 9.0 + wave);
+	ALBEDO += vec3(0.21, 0.16, 0.07) * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
+	for (int i = 0; i < shoal_count; i++) {
+		vec2 delta = (UV - shoals[i].xy) * vec2(4., 1.);
+		if (dot(delta,delta) > 1.6) continue;
+		float dart = shoals[i].z;
+		for (int j = 0; j < 4; j++) {
+			vec2 p = delta + vec2(sin(float(j) * 4.1) * 0.29, float(j) * 0.23);
+			p.x += 0.035 * sin(elapsed * 8. + p.y * 13. + float(j)) + wave * 0.012;
+			float body = length(p * vec2(19., 6.5));
+			float fin = length((p - vec2(0., 0.17)) * vec2(16., 19.));
+			ALBEDO *= 0.44 + 0.56 * smoothstep(0.62, 1.12, min(body,fin));
+		}
+		float ring = abs(length(delta) - (1. - dart) * 1.14);
+		ALBEDO += vec3(0.48,0.68,0.72) * (1. - smoothstep(0., 0.048, ring)) * dart;
+	}
 	ROUGHNESS = 0.21 + pressure * 0.18;
 	SPECULAR = 0.65;
 }

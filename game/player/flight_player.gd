@@ -33,6 +33,7 @@ func start_at(marker: Marker3D) -> void:
 	global_position = marker.global_position
 	camera.global_basis = marker.global_basis
 	heading = camera.global_basis
+	camera.fov = 65.0
 	camera.make_current()
 	reset_physics_interpolation()
 
@@ -80,6 +81,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 	move_and_slide()
+	var rush := smoothstep(cruise_speed, fast_speed, get_real_velocity().length())
+	camera.fov = lerpf(camera.fov, 65.0 + rush * 9.0, 1.0 - exp(-4.5 * delta))
 	# A blocked input must not leave momentum pointing into the surface.
 	for index in get_slide_collision_count():
 		var normal := get_slide_collision(index).get_normal()

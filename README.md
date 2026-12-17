@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.13 · Back to the starting point** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.2.0 · The second paper boat** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Using a trackpad?** Press **V** once and slide one finger to look around. Use WASD to fly while looking. Press **V** again to keep that view and use the same gesture to blow. With a mouse, you can also hold the right button and drag to look.
 
 The boat starts in a slow eddy behind a stone. Watch it drift, then sweep upward in short strokes. Can you turn the bow twice without sending the boat out of the sheltered water? Sustain a stronger gust to push it into the faster current. Press **Backspace** (Delete on a Mac) to try again.
+
+Once the boat clears the eddy, look up the path across the stream. Follow the child in the straw hat down to the shallows. Try steering the two boats together, or skim the water to scatter the fish and catch spray. At the cottage, blow along the clothesline and turn the paper pinwheel on the table.
+
+For a different crossing, face a white dandelion head. Press **Q**, then **E**. Hold **T** while flying a curve above the water and release **T** to keep the shape. Park it with **F**, watch for butterflies, then reclaim it. Drop the seeds over open ground with **Shift + R**. Wait a few seconds for flowers to open. Their petals can travel back across the river with you.
 
 To stir the flowers, turn toward them, fly closer and hold **X** to stop. Leave look mode and sweep upward. Wind starts beside you and weakens as it travels. A light stroke can bend a stem while a stronger one scatters petals. Clicking a flower alone creates no wind. Hold the left button during a stroke to keep blowing.
 
@@ -41,16 +45,17 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 
 | Input | Action |
 | --- | --- |
-| Q | Gather up to 24 nearby seeds, petals and leaves around a visible piece within five meters near the center of the view. |
+| Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves or airborne spray. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
+| Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |
 | R / Shift + R | Gradually ease off the lift or let go immediately. |
 
 Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
 
-The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents last within the scene and clear on restart.
+The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and up to 96 new flowers last within the scene and clear on restart. Seeds need space between roots and only sprout on terrain. The child launches one boat per visit to the scene.
 
 ### Beyond the valley
 

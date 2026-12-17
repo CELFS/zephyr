@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+### Added
+
+- A path leads from the cottage to the shallows. Send the first boat away and a child brings a second one down from the table.
+- Seeds take root on open ground. Butterflies visit the new flowers, follow nearby currents and scatter in gusts. Swallows travel along the bends and fish dart away from the boats.
+- Hold T while carrying to draw a shape in the air. Carry it across the river, leave it suspended or release it over the hillside.
+- Low passes and strong gusts throw up spray that can be gathered with petals and leaves. Wind also moves the laundry and spins the paper pinwheel.
+
+### Changed
+
+- Both banks now have grass, flowering patches, reeds, stones and layered tree crowns. The integrated scene supports 96 pieces per current and continuous gathering.
+- Fast flight widens the view and leaves a broader wake. Reset restores the garden, wildlife, courtyard and both boats.
+
 ## [0.1.13] - 2026-12-17
 
 ### Changed

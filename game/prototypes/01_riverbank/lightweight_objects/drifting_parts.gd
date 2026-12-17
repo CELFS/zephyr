@@ -7,6 +7,9 @@ const Response := preload("res://prototypes/01_riverbank/lightweight_objects/win
 @export var response: Response
 @export_range(1.0, 60.0) var rest_seconds: float = 9.0
 
+signal recovered(part: Part)
+
+var _frame := 0
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -36,9 +39,18 @@ func prepare(mesh: Mesh, player: CollisionObject3D) -> void:
 
 
 func advance(field: WindSystem, delta: float) -> void:
+	_frame += 1
+	var eye := field.player.global_position
 	var inverse := global_transform.affine_inverse()
 	for i in parts.size():
 		var part := parts[i]
+		if part.dormant:
+			continue
+		# Distant attached heads can sleep until a moving source approaches.
+		if part.state == State.ATTACHED:
+			var distance := eye.distance_squared_to(part.pose.origin)
+			if distance > 625.0 or (distance > 144.0 and (i + _frame) % 5 != 0):
+				continue
 		part.age += delta
 		if part.state == State.AIRBORNE or part.state == State.RESTING:
 			# A carried or parked piece belongs to its current until released.
@@ -46,6 +58,7 @@ func advance(field: WindSystem, delta: float) -> void:
 				part.outside_seconds += delta
 				if part.outside_seconds >= Valley.RECOVERY_DELAY:
 					part.regrow()
+					recovered.emit(part)
 			else:
 				part.outside_seconds = 0.0
 		var scale_factor := 1.0

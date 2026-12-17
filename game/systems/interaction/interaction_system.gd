@@ -13,7 +13,7 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export var camera: Camera3D
 @export_range(1.0, 10.0) var reach := 5.0
 @export_range(0.2, 3.0) var gather_radius := 1.15
-@export_range(1, 64) var capacity := 24
+@export_range(1, 128) var capacity := 24
 @export_range(0.1, 1.0) var orbit_radius := 0.36
 @export_range(1.0, 4.0) var carry_distance := 2.3
 @export_range(0.1, 1.0) var pickup_seconds := 0.55
@@ -25,6 +25,7 @@ var _origin: Vector3
 var _path := CarryPath.new()
 var _groups: Dictionary[Current, Array] = {}
 var _actions: Array[StringName] = []
+var _gather_delay := 0.0
 var cursor: Vector2
 
 
@@ -33,6 +34,7 @@ func reset_simulation() -> void:
 		_let_go()
 	_actions.clear()
 	_groups.clear()
+	_gather_delay = 0.0
 	cursor = Vector2.ZERO
 	_origin = Vector3.ZERO
 
@@ -74,6 +76,11 @@ func _physics_process(delta: float) -> void:
 						active.support = 0.0
 					_let_go()
 	_actions.clear()
+	_gather_delay -= delta
+	if carrying and Input.is_action_pressed(&"gather") and _gather_delay <= 0.0:
+		if _groups[active].size() < capacity:
+			_gather()
+		_gather_delay = 0.16
 
 	if _groups.is_empty():
 		return
@@ -87,12 +94,17 @@ func _physics_process(delta: float) -> void:
 			var next: Vector3 = current.next_center(destination, delta)
 			var space := camera.get_world_3d().direct_space_state
 			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
+		if current == active and carrying and Input.is_action_pressed(&"trace_current"):
+			current.trace()
+		elif current == active:
+			current.drawing = false
+		current.reshape(delta)
 		var members: Array = _groups[current]
 		for i in range(members.size() - 1, -1, -1):
 			var part: Parts.Part = members[i]
 			if part.current != current:
 				members.remove_at(i)
-			elif current.support <= 0.0 or part.pose.origin.distance_to(current.center) > gather_radius + 1.5:
+			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > gather_radius + 1.5:
 				part.current = null
 				members.remove_at(i)
 		if members.is_empty():
@@ -108,6 +120,7 @@ func _begin_carry() -> void:
 
 
 func _let_go() -> void:
+	active.drawing = false
 	active.velocity = Vector3.ZERO
 	active = null
 	carrying = false
@@ -138,7 +151,7 @@ func _select(screen: Vector2, single: bool) -> void:
 		if not batch is Parts:
 			continue
 		for part: Parts.Part in batch.parts:
-			if part.current != active or part.state == Parts.State.REGROWING:
+			if part.current != active or part.state == Parts.State.REGROWING or part.dormant:
 				continue
 			var offset := part.pose.origin - camera.global_position
 			if offset.length_squared() > reach * reach:
@@ -170,7 +183,7 @@ func _gather() -> void:
 		if not batch is Parts or (active.material != null and batch != active.material):
 			continue
 		for part: Parts.Part in batch.parts:
-			if part.current != null or part.state == Parts.State.REGROWING:
+			if part.current != null or part.state == Parts.State.REGROWING or part.dormant:
 				continue
 			if part.pose.origin.distance_to(active.center) <= gather_radius:
 				candidates.append(part)

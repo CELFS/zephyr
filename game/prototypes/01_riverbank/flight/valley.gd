@@ -36,6 +36,15 @@ func stream_x(z: float) -> float:
 	return 11.0 * sin(z / 26.0) + 4.0 * sin(z / 9.0)
 
 
+func porch() -> Vector3:
+	return $Cottage.to_global(Vector3(1.35, 0.05, 5.25))
+
+
+func landing() -> Vector3:
+	var z := -4.6
+	return Vector3(stream_x(z) + STREAM_HALF_WIDTH + 0.36, 0.0, z)
+
+
 func _height(offset: float, z: float, side: int) -> float:
 	var rise := smoothstep(0.0, 1.5, offset)
 	var hills := sin(z * 0.041 + offset * 0.02) + 0.5 * cos(z * 0.079 - offset * 0.045)

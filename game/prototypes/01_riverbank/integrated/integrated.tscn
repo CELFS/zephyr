@@ -3,12 +3,31 @@
 [ext_resource type="PackedScene" path="res://prototypes/01_riverbank/carry/carry.tscn" id="1_carry"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/daylight.gd" id="2_light"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/soundscape.gd" id="3_sound"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/landscape.gd" id="4_land"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/courtyard.gd" id="5_yard"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/wildlife.gd" id="6_life"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/boat_visit.gd" id="7_visit"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/water/spray.gd" id="8_spray"]
 
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
 
 [node name="WindSystem" parent="World" index="2"]
 full_reach_strength = 4.5
+
+[node name="Meadow" parent="World" index="3"]
+both_banks = true
+
+[node name="Plants" parent="World" index="4" node_paths=PackedStringArray("valley")]
+valley = NodePath("../Riverbank")
+
+[node name="Spray" type="MultiMeshInstance3D" parent="World/Plants" node_paths=PackedStringArray("river")]
+script = ExtResource("8_spray")
+river = NodePath("../../WaterSystem")
+
+[node name="InteractionSystem" parent="World" index="10"]
+capacity = 96
+gather_radius = 1.6
 
 [node name="BankStart" type="Marker3D" parent="World" index="11"]
 position = Vector3(-6.1, 2.04, 1.35)
@@ -30,8 +49,24 @@ daylight = NodePath("../Daylight")
 boat = NodePath("../PaperBoat")
 camera = NodePath("../../Player/Camera3D")
 
+[node name="Landscape" type="Node3D" parent="World" index="14"]
+script = ExtResource("4_land")
+
+[node name="Courtyard" type="Node3D" parent="World" index="15"]
+script = ExtResource("5_yard")
+
+[node name="Wildlife" type="Node3D" parent="World" index="16"]
+script = ExtResource("6_life")
+
+[node name="BoatVisit" type="Node3D" parent="World" index="17"]
+script = ExtResource("7_visit")
+
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="World/Plants/Spray" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/BoatVisit" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Courtyard" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Wildlife" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Daylight" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Soundscape" method="reset_simulation"]

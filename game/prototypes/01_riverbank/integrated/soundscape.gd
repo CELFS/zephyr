@@ -22,6 +22,7 @@ var _ripples: AudioStreamPlayer3D
 var _grass: AudioStreamPlayer3D
 var _leaves: AudioStreamPlayer3D
 var _paper: AudioStreamPlayer3D
+var _cloth: AudioStreamPlayer3D
 var _roots := PackedVector3Array()
 var _last_contact := -1.0
 var _last_sample := -1.0
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_grass = _voice(RUSTLE, &"Vegetation", 2.4, 13.0)
 	_leaves = _voice(RUSTLE, &"Vegetation", 3.0, 17.0)
 	_leaves.pitch_scale = 0.76
+	_cloth = _voice(RUSTLE, &"Vegetation", 2.4, 12.0)
+	_cloth.global_position = valley.get_node("Cottage").to_global(Vector3(-2.4, 1.68, 5.15))
 	_paper = _voice(PAPER, &"Contact", 3.0, 14.0)
 	boat.max_contacts_reported = 4
 	boat.contact_monitor = true
@@ -90,6 +93,9 @@ func _physics_process(_delta: float) -> void:
 	_stream(ear, dt)
 	_wind(ear, dt)
 	_rustle(ear, dt)
+	var tug := field.sample_at(_cloth.global_position).length()
+	_cloth.pitch_scale = 0.52 + 0.16 * minf(tug, 3.0)
+	_level(_cloth, 0.64 * tug / (1.8 + tug), dt)
 
 
 func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:

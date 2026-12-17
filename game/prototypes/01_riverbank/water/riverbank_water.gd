@@ -34,6 +34,11 @@ func _ready() -> void:
 			batch.settled.connect(_settled.bind(water))
 
 
+func set_shoals(points: PackedVector4Array) -> void:
+	_material.set_shader_parameter("shoals", points)
+	_material.set_shader_parameter("shoal_count", points.size())
+
+
 func reset_simulation() -> void:
 	_floating.clear()
 	_on_board.clear()
@@ -41,6 +46,8 @@ func reset_simulation() -> void:
 
 
 func _settled(part: Parts.Part, support: CollisionObject3D, water: StaticBody3D) -> void:
+	if part.dormant:
+		return
 	if support == water:
 		_floating.append(part)
 	elif support == boat:

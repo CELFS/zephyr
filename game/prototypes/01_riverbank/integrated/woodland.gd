@@ -1,0 +1,113 @@
+extends Node3D
+
+const Shapes := preload("shapes.gd")
+const Parts := preload("../lightweight_objects/drifting_parts.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+const Bark := Color("71432e")
+const Fur := Color("d8a977")
+const White := Color("fff3d8")
+
+var rabbit := Node3D.new()
+var _ears: Array[MeshInstance3D] = []
+var _hop := 0.0
+var _target := Vector3.ZERO
+var _from := Vector3.ZERO
+var _rest := 0.0
+var _rng := RandomNumberGenerator.new()
+var _field: Wind
+var _litter: Parts
+var _ground: Callable
+var _flight := false
+var _home: Vector3
+
+
+func setup(field: Wind, leaves: Parts, ground: Callable) -> void:
+	_field = field
+	_litter = leaves
+	_ground = ground
+	_rng.seed = 304
+	var log_mesh := Shapes.new()
+	var a := Vector3(-2.6, 0.38, -1.0)
+	var b := Vector3(1.6, 0.32, -1.0)
+	log_mesh.rod(a, b, 0.47, Bark, 0.85, 10)
+	for i in 5:
+		log_mesh.rod(b + Vector3.RIGHT * (0.005 * i), b + Vector3.RIGHT * (0.005 * (i + 1)), 0.33 - i * 0.063, Color("d9a670") if i % 2 else Color("ba8153"), 1.0, 11)
+	for i in 23:
+		var root := a.lerp(b, _rng.randf()) + Vector3(0, 0.38, _rng.randf_range(-0.19, 0.19))
+		log_mesh.clump(root, Vector3(0.35, 0.12, 0.2), Color("759532"), i)
+	log_mesh.place(self).create_trimesh_collision()
+	var fungi := Shapes.new()
+	for i in 31:
+		var base := Vector3(_rng.randf_range(-2.7, 2.0), 0, _rng.randf_range(-0.51, -0.12))
+		base = _ground.call(position + base) - position
+		var cap := base + Vector3.UP * _rng.randf_range(0.09, 0.27)
+		fungi.rod(base, cap, 0.035, White)
+		fungi.clump(cap, Vector3(0.115, 0.082, 0.115), Color("d95825"), i * 0.37)
+		fungi.clump(cap + Vector3.UP * 0.061, Vector3.ONE * 0.026, White, i)
+	fungi.place(self)
+	for i in 230:
+		var offset := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * _rng.randf_range(0.28, 3.6)
+		var root: Vector3 = _ground.call(position + offset)
+		root.y += _rng.randf_range(0.045, 0.148)
+		_litter.attach(self, Transform3D(Basis(Vector3.UP, i * 2.4), root - position), [Color("f1aa30"), Color("cd4826"), Color("ffd456")][i % 3], _rng)
+	_litter.prepare(preload("../lightweight_objects/plant_meshes.gd").leaf(), field.player)
+	_bunny()
+	_home = _ground.call(position + Vector3(1.4, 0, 0.62)) - position
+	reset_simulation()
+
+
+func _bunny() -> void:
+	add_child(rabbit)
+	var body := Shapes.new()
+	body.clump(Vector3(0, 0.23, 0.08), Vector3(0.24, 0.255, 0.34), Fur, 2.0)
+	body.clump(Vector3(0, 0.29, 0.41), Vector3.ONE * 0.111, White, 1.4)
+	body.clump(Vector3(0, 0.41, -0.2), Vector3(0.195, 0.21, 0.18), Fur, 0.6)
+	body.clump(Vector3(0, 0.36, -0.36), Vector3.ONE * 0.065, White, 0.1)
+	body.clump(Vector3(0, 0.39, -0.42), Vector3.ONE * 0.029, Color("a55945"), 1.7)
+	for side: int in [-1, 1]:
+		body.clump(Vector3(0.12 * side, 0.437, -0.32), Vector3.ONE * 0.036, Color("341d15"), 0.4)
+		body.clump(Vector3(0.12 * side, 0.08, -0.15), Vector3(0.075, 0.083, 0.16), White, 1.0)
+		body.clump(Vector3(0.145 * side, 0.145, 0.15), Vector3(0.11, 0.148, 0.18), Fur, 0.6)
+		var ear := Shapes.new()
+		ear.clump(Vector3(side * 0.046, 0.18, 0), Vector3(0.082, 0.236, 0.055), Fur, 0.32)
+		ear.clump(Vector3(side * 0.046, 0.18, -0.025), Vector3(0.055, 0.18, 0.042), Color("e39b81"), 0.43)
+		_ears.append(ear.place(rabbit, Vector3(0.078 * side, 0.53, -0.17)))
+	body.place(rabbit)
+
+
+func reset_simulation() -> void:
+	_rng.seed = 305
+	_hop = 0.0
+	_rest = 1.45
+	_flight = false
+	_litter.reset_simulation()
+	rabbit.position = _home
+	rabbit.rotation.y = PI
+
+
+func advance(delta: float) -> void:
+	_litter.advance(_field, delta)
+	var air := _field.sample_at(rabbit.global_position + Vector3.UP * 0.35)
+	var t := _field.elapsed
+	for i in 2:
+		_ears[i].rotation.x = clampf(0.19 + sin(2.9 * t + i) * 0.12 + air.length() * 0.26, -0.2, 1.5)
+	if _hop > 0.0:
+		_hop = maxf(0.0, _hop - delta * (1.9 if _flight else 1.54))
+		rabbit.position = _from.lerp(_target, 1.0 - _hop) + Vector3.UP * sin(_hop * PI) * (0.48 if _flight else 0.25)
+		return
+	_rest -= delta
+	_flight = air.length() > 1.3
+	if _rest > 0.0 and not _flight:
+		return
+	var offset := Vector3.RIGHT.rotated(Vector3.UP, _rng.randf_range(-PI, PI))
+	if _flight:
+		offset = (rabbit.global_position - _field.player.global_position).slide(Vector3.UP).normalized() * 2.1
+	var goal := rabbit.position + offset
+	goal.x = clampf(goal.x, -2.7, 2.7)
+	goal.z = clampf(goal.z, 0.0, 3.2)
+	_from = rabbit.position
+	_target = _ground.call(position + goal) - position
+	_rest = _rng.randf_range(1.8, 5.0)
+	if _from.distance_to(_target) > 0.16:
+		rabbit.rotation.y = atan2(_from.x - _target.x, _from.z - _target.z)
+		_hop = 1.0

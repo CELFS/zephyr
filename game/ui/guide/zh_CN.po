@@ -1,0 +1,256 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "OPEN"
+msgstr "H   操作手册"
+
+msgid "TITLE"
+msgstr "和风 · 随风手册"
+
+msgid "PAUSE"
+msgstr "山谷已暂停"
+
+msgid "FLIGHT"
+msgstr "飞行与吹风"
+
+msgid "MATERIAL"
+msgstr "携带与创作"
+
+msgid "HINT_ON"
+msgstr "J    关闭情境提示"
+
+msgid "HINT_OFF"
+msgstr "J    开启情境提示"
+
+msgid "RESUME"
+msgstr "Esc    返回河岸"
+
+msgid "BLOWING"
+msgstr "划风   ·   V 转头"
+
+msgid "LOOKING"
+msgstr "转头   ·   V 划风"
+
+msgid "HELD"
+msgstr "风中   ·   %d 件"
+
+msgid "POWER"
+msgstr "风力  %.2f     ·     半径  %.2f 米"
+
+msgid "FIRST"
+msgstr "向上滑动鼠标或触控板，朝纸船吹一阵风。"
+
+msgid "FLY"
+msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
+
+msgid "LOOK"
+msgstr "按 V 后移动鼠标转头，再按一次 V 恢复划风。"
+
+msgid "SWITCH"
+msgstr "按 V 恢复划风。按住 Shift 加速，按住 X 停下。"
+
+msgid "FIND"
+msgstr "找找溪边白色的蒲公英，按住 X 悬停。"
+
+msgid "COLLECT"
+msgstr "Q   收拢眼前的东西     ·     E   带着它们飞"
+
+msgid "LIFT"
+msgstr "E   带着飞     ·     F   留在这里     ·     R   松开"
+
+msgid "TRAIL"
+msgstr "按住 T 边飞边画     ·     F   留驻     ·     R   在泥土上方松开"
+
+msgid "INK"
+msgstr "在空中画一道弧线，松开 T 保留形状。"
+
+msgid "RETURN"
+msgstr "F   接回留在这里的风"
+
+msgid "NEW_ROOTS"
+msgstr "一粒种子扎了根。等一会儿，看它开花。"
+
+msgid "FOLLOW"
+msgstr "看看对岸，有人沿着小路走下来了。"
+
+msgid "BOAT"
+msgstr "朝纸船划动，划动时按住左键，让风继续吹。"
+
+msgid "BOAT_LOOK"
+msgstr "面朝纸船，按 V 切回划风，再向上划动。"
+
+msgid "YARD"
+msgstr "吹动晾衣绳和纸风车。从敞开的窗户可以飞进屋里。"
+
+msgid "DIVE"
+msgstr "转头向下，按住 Shift + W 俯冲，按住 X 刹停。"
+
+msgid "KITE"
+msgstr "向风筝吹风，把它托起来。沿着尾穗飞上山坡。"
+
+msgid "GROVE"
+msgstr "吹动树下的落叶，看看倒木旁的小兔子。"
+
+msgid "ROOM"
+msgstr "试试用 Q 收拢画纸，再按 E 带它们飞出窗外。"
+
+msgid "BEND"
+msgstr "跟着花瓣穿过桥洞。按 F 可以把旋涡留在这里。"
+
+msgid "MEADOW"
+msgstr "用 Q 和 E 带种子来这里，按 R 种下一小片花。"
+
+msgid "DRAWINGS"
+msgstr "风里有一张画纸。把它带到山坡上的风筝旁吧。"
+
+msgid "GIFT"
+msgstr "画纸来到了风筝旁。看看风筝的尾巴。"
+
+msgid "MOVE_KEY"
+msgstr "W A S D"
+
+msgid "MOVE"
+msgstr "向前、向左、向后或向右飞"
+
+msgid "VERTICAL_KEY"
+msgstr "空格 / Ctrl"
+
+msgid "VERTICAL"
+msgstr "上升或下降"
+
+msgid "SPEED_KEY"
+msgstr "Shift"
+
+msgid "SPEED"
+msgstr "按住加速"
+
+msgid "STOP_KEY"
+msgstr "X"
+
+msgid "STOP"
+msgstr "按住制动至悬停"
+
+msgid "TURN_KEY"
+msgstr "V / 右键拖动"
+
+msgid "TURN"
+msgstr "切换转头模式或按住转头"
+
+msgid "HOLD_COURSE_KEY"
+msgstr "Alt + 转头"
+
+msgid "HOLD_COURSE"
+msgstr "转头时保持原来的航向"
+
+msgid "STROKE_KEY"
+msgstr "鼠标 / 触控板"
+
+msgid "STROKE"
+msgstr "上下左右划动来吹风"
+
+msgid "SUSTAIN_KEY"
+msgstr "左键"
+
+msgid "SUSTAIN"
+msgstr "划动时按住，持续吹风"
+
+msgid "REPOSITION_KEY"
+msgstr "Alt / Option"
+
+msgid "REPOSITION"
+msgstr "移动指针时暂停划风"
+
+msgid "STRENGTH_KEY"
+msgstr "滚轮"
+
+msgid "STRENGTH"
+msgstr "调整风力"
+
+msgid "SPAN_KEY"
+msgstr "Shift + 滚轮"
+
+msgid "SPAN"
+msgstr "调整风的作用半径"
+
+msgid "GATHER_KEY"
+msgstr "Q"
+
+msgid "GATHER"
+msgstr "五米内收拢，携带时按住继续收集"
+
+msgid "PICK_KEY"
+msgstr "中键"
+
+msgid "PICK"
+msgstr "单取一件并选同类，或放下一件"
+
+msgid "CARRY_KEY"
+msgstr "E"
+
+msgid "CARRY"
+msgstr "携带旋涡，或托起一件物质"
+
+msgid "HEIGHT_KEY"
+msgstr "Alt + 滚轮"
+
+msgid "HEIGHT"
+msgstr "抬高或降低旋涡"
+
+msgid "TRACE_KEY"
+msgstr "T"
+
+msgid "TRACE"
+msgstr "按住绘形，松开保留"
+
+msgid "PARK_KEY"
+msgstr "F"
+
+msgid "PARK"
+msgstr "留驻或接回五米内的旋涡"
+
+msgid "LET_GO_KEY"
+msgstr "R"
+
+msgid "LET_GO"
+msgstr "缓缓松开"
+
+msgid "DROP_KEY"
+msgstr "Shift + R"
+
+msgid "DROP"
+msgstr "立即放下"
+
+msgid "MUTE_KEY"
+msgstr "M"
+
+msgid "MUTE"
+msgstr "静音或恢复声音"
+
+msgid "RESET_KEY"
+msgstr "退格键 / Mac 删除键"
+
+msgid "RESET"
+msgstr "重置河岸，清除本次变化"
+
+msgid "GUIDE_KEY"
+msgstr "H"
+
+msgid "GUIDE"
+msgstr "打开或合上手册"
+
+msgid "NEARER"
+msgstr "靠近一点，对准五米内的花朵或落叶。"
+
+msgid "LEFT_KITE"
+msgstr "向左转，寻找草坡上方的红风筝。"
+
+msgid "RIGHT_KITE"
+msgstr "向右转，寻找草坡上方的红风筝。"
+
+msgid "SPRAY"
+msgstr "R   把水洒在幼苗或花朵上，让花丛继续生长。"
+
+msgid "WINDOW"
+msgstr "对准敞开的窗户，从正中飞出去。按住 X 可以减速。"

@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- Learn to fly with contextual hints, a wind and look mode indicator and a field guide that pauses the valley. Press H for the guide and J to toggle hints. English and Simplified Chinese follow the system locale.
+- Enter the cottage through its open windows, lift the drawings from the desk and bring them to a tethered kite on the hill. Each different drawing adds bows to the tail.
+- Explore the leaf litter and rabbit beside the fallen log, fly beneath the downstream bridge and blow against its waterwheel. Evening light brings out fireflies across the valley.
+- Water a patch with spray to speed germination or help a mature flower spread.
+
+### Changed
+
+- Drawn currents disturb grass and water along their path. Butterflies can follow their curves.
+- The hillside has denser grass, wildflowers and a trail of red pennants. Cloth, leaves and running water have local sound sources at the new sites.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

@@ -19,13 +19,12 @@ func _ready() -> void:
 	for side: int in [-1, 1]:
 		var x := 1.85 * side
 		house.box(Vector3(2.97 * side, 1.68, 2.04), Vector3(0.16, 3.45, 0.19), OAK)
-		house.box(Vector3(x, 1.8, 2.07), Vector3(1, 1.13, 0.04), Color("efbb76"))
-		for j in range(-1, 2):
-			house.box(Vector3(x + j * 0.53, 1.8, 2.12), Vector3(0.065, 1.3, 0.1), CREAM)
-			house.box(Vector3(x, 1.8 + j * 0.6, 2.12), Vector3(1.1, 0.064, 0.1), CREAM)
+		for j: int in [-1, 1]:
+			house.box(Vector3(x + j * 0.7, 1.91, 2.12), Vector3(0.065, 1.64, 0.1), CREAM)
+			house.box(Vector3(x, 1.91 + j * 0.8, 2.12), Vector3(1.45, 0.064, 0.1), CREAM)
 		for k: int in [-1, 1]:
 			for j in 8:
-				house.box(Vector3(x + k * 0.82, 1.28 + j * 0.15, 2.1), Vector3(0.4, 0.14, 0.08), TEAL.lightened(j * 0.018))
+				house.box(Vector3(x + k * 0.91, 1.28 + j * 0.15, 2.1), Vector3(0.4, 0.14, 0.08), TEAL.lightened(j * 0.018))
 		house.box(Vector3(x, 1.08, 2.23), Vector3(1.3, 0.23, 0.35), CLAY)
 		for j in 14:
 			var point := Vector3(x - 0.58 + j * 0.09, 1.23, 2.24)

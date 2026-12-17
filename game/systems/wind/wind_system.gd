@@ -90,17 +90,18 @@ func _physics_process(delta: float) -> void:
 		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius * (1.0 + 0.46 * rush), 0.55 + 0.23 * rush)
 
 	# Persistent currents take the first slots so a gust cannot evict them.
-	swirl_count = currents.size()
-	count = swirl_count
-	for i in swirl_count:
-		var current := currents[i]
-		var center := current.center
-		var radius := current.radius * 3.0
-		regions[i] = Vector4(center.x, center.y, center.z, radius)
-		previous_regions[i] = Vector4(center.x, center.y, center.z, 0.0)
-		flows[i] = Vector4(0.0, 0.0, 0.0, current.support * current.SPIN)
-		_centers[i] = center
-		_radii_squared[i] = radius * radius
+	count = 0
+	for current in currents:
+		_swirl(current.center, current.radius * 3.0, current.support * current.SPIN)
+	# Let a drawn curve brush grass and water while keeping room for live strokes.
+	for current in currents:
+		if count >= CAPACITY - 8:
+			break
+		var steps := mini(current.trail_samples(), CAPACITY - 8 - count)
+		for i in steps:
+			var point := current.spine(TAU * i / steps)
+			_swirl(point, current.radius * 3.65, current.support * current.SPIN * 0.82)
+	swirl_count = count
 	for i in range(_sources.size() - 1, -1, -1):
 		var source := _sources[i]
 		source.age += delta
@@ -122,6 +123,15 @@ func _physics_process(delta: float) -> void:
 		_velocities[count] = source.wind * flows[count].w
 		_radii_squared[count] = source.radius * source.radius
 		count += 1
+
+
+func _swirl(center: Vector3, radius: float, speed: float) -> void:
+	regions[count] = Vector4(center.x, center.y, center.z, radius)
+	previous_regions[count] = Vector4(center.x, center.y, center.z, 0.0)
+	flows[count] = Vector4(0.0, 0.0, 0.0, speed)
+	_centers[count] = center
+	_radii_squared[count] = radius * radius
+	count += 1
 
 
 func sample_at(point: Vector3, include_breeze := true) -> Vector3:

@@ -19,6 +19,8 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export_range(0.1, 1.0) var pickup_seconds := 0.55
 @export_range(0.2, 3.0) var release_seconds := 1.1
 
+signal nothing_in_reach
+
 var active: Current
 var carrying := false
 var _origin: Vector3
@@ -127,14 +129,20 @@ func _let_go() -> void:
 
 
 func _reclaim() -> void:
+	active = nearby_current()
+	if active != null:
+		_begin_carry()
+
+
+func nearby_current() -> Current:
+	var nearest: Current
 	var best := reach
 	for current: Current in _groups:
 		var distance := camera.global_position.distance_to(current.center)
 		if not current.releasing and distance <= best and _visible(current.center):
-			active = current
+			nearest = current
 			best = distance
-	if active != null:
-		_begin_carry()
+	return nearest
 
 
 func _visible(point: Vector3) -> bool:
@@ -142,11 +150,20 @@ func _visible(point: Vector3) -> bool:
 	return camera.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
-func _select(screen: Vector2, single: bool) -> void:
+func held_count() -> int:
+	return _groups[active].size() if active else 0
+
+
+func can_gather() -> bool:
+	if active or field.currents.size() >= WindSystem.CAPACITY - 1:
+		return false
+	return _target(camera.get_viewport().get_visible_rect().size * 0.5, false) != null
+
+
+func _target(screen: Vector2, single: bool) -> Parts.Part:
 	var direction := camera.project_ray_normal(screen)
 	var best := 0.998 if single else 0.85
 	var selected: Parts.Part
-	var material: Parts
 	for batch in plants.get_children():
 		if not batch is Parts:
 			continue
@@ -160,9 +177,14 @@ func _select(screen: Vector2, single: bool) -> void:
 			if score > best and _visible(part.pose.origin):
 				best = score
 				selected = part
-				if single and active == null:
-					material = batch
+	return selected
+
+
+func _select(screen: Vector2, single: bool) -> void:
+	var selected := _target(screen, single)
 	if selected == null:
+		if not single:
+			nothing_in_reach.emit()
 		return
 	if active != null:
 		selected.current = null
@@ -171,7 +193,11 @@ func _select(screen: Vector2, single: bool) -> void:
 	if field.currents.size() < WindSystem.CAPACITY - 1:
 		_origin = selected.pose.origin + Vector3.UP * 0.48
 		active = Current.new(_origin, orbit_radius)
-		active.material = material
+		if single:
+			for batch in plants.get_children():
+				if batch is Parts and batch.parts.has(selected):
+					active.material = batch
+					break
 		field.currents.append(active)
 		_groups[active] = []
 		_lift(selected)

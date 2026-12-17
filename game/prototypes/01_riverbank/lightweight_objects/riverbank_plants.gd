@@ -20,12 +20,14 @@ class Bloom:
 	var stem: Stem
 	var first: int
 	var age := 0.0
+	var watered := false
 
 @export var valley: Valley
 var nectar: Array[Node3D] = []
 var sprouts: Array[Bloom] = []
 var _reserve: Array[Bloom] = []
 var _planted_heads := 0
+var _wet_soil: Dictionary[Vector2i, float] = {}
 
 @export var field: WindSystem
 @export var sampling_seed: int = 103
@@ -45,6 +47,7 @@ func reset_simulation() -> void:
 		for bloom in sprouts:
 			_hide_bloom(bloom)
 		sprouts.clear()
+		_wet_soil.clear()
 	for stem in _stems:
 		stem.bend = Vector3.ZERO
 		stem.rate = Vector3.ZERO
@@ -60,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	for bloom in sprouts:
 		if bloom.age >= 3.2:
 			continue
-		bloom.age += delta
+		bloom.age += delta * (2.6 if bloom.watered else 1.0)
 		var growth := smoothstep(0.0, 3.2, bloom.age)
 		bloom.stem.growth = maxf(0.01, growth)
 		if bloom.age >= 3.2:
@@ -116,7 +119,7 @@ func _plant() -> void:
 
 
 func _ground(x: float, z: float) -> Vector3:
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(x, 12, z), Vector3(x, -1, z))
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(x, 80, z), Vector3(x, -1, z))
 	ray.exclude = [field.player.get_rid(), near_tree.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	return to_local(hit.position)
@@ -203,6 +206,12 @@ func _wildflowers() -> void:
 				_dandelion(root, height)
 			else:
 				_flower(root, height, WILD[(shade + i % 2) % 4])
+	for i in 12:
+		var root := _ground(Valley.KITE_HILL.x + 4.0 - 0.86 * i, Valley.KITE_HILL.y - 2.0 + 3.0 * sin(i * 1.7))
+		if i % 3 == 0:
+			_dandelion(root, 0.91)
+		else:
+			_flower(root, _rng.randf_range(0.76, 1.23), WILD[i % 4])
 	for tree: Node3D in valley.get_node("Vegetation").get_children():
 		if tree.position.length_squared() > 850.0:
 			continue
@@ -235,11 +244,53 @@ func _sow(seed_part: Parts.Part, support: CollisionObject3D) -> void:
 	for bloom in sprouts:
 		if bloom.stem.pivot.position.distance_squared_to(root) < 0.085:
 			return
+	_germinate(root, _wet_soil.get(_cell(root), -1.0) >= field.elapsed)
+	seed_part.regrow()
+
+
+func _cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x), floori(point.z))
+
+
+func water_soil(point: Vector3) -> void:
+	# Wet patches last long enough to bring seeds back on a second trip.
+	var cell := _cell(point)
+	if _wet_soil.size() >= 128 and not _wet_soil.has(cell):
+		_wet_soil.erase(_wet_soil.keys()[0])
+	_wet_soil[cell] = field.elapsed + 45.0
+	for bloom in sprouts:
+		if bloom.watered or bloom.stem.pivot.position.distance_squared_to(point) > 1.44:
+			continue
+		bloom.watered = true
+		if bloom.age >= 3.2 and sprouts.size() < _reserve.size():
+			_spread(bloom.stem.pivot.position)
+		break
+
+
+func _spread(root: Vector3) -> void:
+	var space := get_world_3d().direct_space_state
+	for i in 5:
+		var candidate := root + Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * 0.55
+		var ray := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP, candidate - Vector3.UP, 1)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or hit.collider != valley.get_node("Terrain"):
+			continue
+		var clear := true
+		for bloom in sprouts:
+			if bloom.stem.pivot.position.distance_squared_to(hit.position) < 0.09:
+				clear = false
+				break
+		if clear:
+			_germinate(hit.position, true)
+			break
+
+
+func _germinate(root: Vector3, wet: bool) -> void:
 	var sprout := _reserve[sprouts.size()]
+	sprout.watered = wet
 	sprouts.append(sprout)
 	sprout.age = 0.0
 	sprout.stem.pivot.position = root
 	sprout.stem.growth = 0.01
 	sprout.stem.pivot.scale = Vector3.ONE * 0.01
 	sprout.stem.pivot.show()
-	seed_part.regrow()

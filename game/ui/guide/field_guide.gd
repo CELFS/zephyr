@@ -1,0 +1,276 @@
+extends Control
+
+const Encounters := preload("res://prototypes/01_riverbank/integrated/encounters.gd")
+const WindInput := preload("res://player/wind_input.gd")
+const Interaction := preload("res://systems/interaction/interaction_system.gd")
+const Visit := preload("res://prototypes/01_riverbank/integrated/boat_visit.gd")
+const Plants := preload("res://prototypes/01_riverbank/lightweight_objects/riverbank_plants.gd")
+const Paper := Color("fff7e1")
+const Ink := Color("173c39")
+const Moss := Color("437766")
+const Gold := Color("ffda88")
+const Dark := Color("102f31df")
+const LEFT := ["MOVE", "VERTICAL", "SPEED", "STOP", "TURN", "HOLD_COURSE", "STROKE", "SUSTAIN", "REPOSITION", "STRENGTH", "SPAN"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
+
+@onready var encounters: Encounters = $"../../World/Encounters"
+@onready var player: FlightPlayer = $"../../Player"
+@onready var wind: WindInput = $"../../Player/WindInput"
+@onready var control: Interaction = $"../../World/InteractionSystem"
+@onready var visit: Visit = $"../../World/BoatVisit"
+@onready var plants: Plants = $"../../World/Plants"
+@onready var boat: RigidBody3D = $"../../World/PaperBoat"
+
+var _font := SystemFont.new()
+var _open := false
+var _enabled := true
+var _stroke := false
+var _moved := false
+var _looked := false
+var _hint := ""
+var _age := 0.0
+var _tick := 0.0
+var _opacity := 0.0
+var _origin: Vector3
+var _last_count := 0
+var _last_blooms := 0
+var _notice := ""
+var _until := 0.0
+var _wind_values := Vector2.ZERO
+var _guide_button := Rect2()
+var _resume_button := Rect2()
+var _hint_button := Rect2()
+var _drawing := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font.font_names = PackedStringArray(["Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", "sans-serif"])
+	wind.wind_sent.connect(_on_stroke)
+	control.nothing_in_reach.connect(_missed)
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+	reset_simulation()
+
+
+func _resize() -> void:
+	var window := get_viewport_rect().size
+	var factor := minf(window.x / 1100.0, window.y / 645.0)
+	scale = Vector2.ONE * factor
+	size = window / factor
+	_guide_button = Rect2(size.x - 158, 22, 136, 38)
+	_resume_button = Rect2(size * 0.5 + Vector2(260, 226), Vector2(185, 42))
+	_hint_button = Rect2(size * 0.5 + Vector2(-445, 226), Vector2(285, 42))
+	queue_redraw()
+
+
+func reset_simulation() -> void:
+	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
+	_stroke = false
+	_moved = false
+	_looked = false
+	_last_blooms = 0
+	_last_count = 0
+	_until = 0.0
+	_age = 0.0
+	_tick = 0.0
+	_hint = ""
+	_wind_values = Vector2(wind.strength, wind.radius)
+	queue_redraw()
+
+
+func _missed() -> void:
+	_notify(tr("NEARER"), 3.5)
+
+
+func _on_stroke() -> void:
+	_stroke = true
+
+
+func _set_open(value: bool) -> void:
+	_open = value
+	wind.suspend_stroke()
+	if value:
+		player.guide_opened()
+	else:
+		player.guide_closed()
+	get_tree().paused = value
+	queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"field_guide") or (_open and event.is_action_pressed(&"ui_cancel")):
+		_set_open(not _open)
+	elif event.is_action_pressed(&"toggle_hints"):
+		_toggle()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var point := get_local_mouse_position()
+		if _open and _hint_button.has_point(point):
+			_toggle()
+		elif _open and _resume_button.has_point(point):
+			_set_open(false)
+		elif not _open and not player.looking and _guide_button.has_point(point):
+			_set_open(true)
+		else:
+			return
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _toggle() -> void:
+	_enabled = not _enabled
+	_age = 0.0
+	queue_redraw()
+
+
+func _physics_process(delta: float) -> void:
+	if _open:
+		return
+	_tick -= delta
+	if _tick > 0.0:
+		return
+	_tick = 0.18
+	_moved = _moved or player.global_position.distance_to(_origin) > 1.2
+	_looked = _looked or player.looking
+	var values := Vector2(wind.strength, wind.radius)
+	if values != _wind_values:
+		_wind_values = values
+		_notify(tr("POWER") % [wind.strength, wind.radius], 2.4)
+	if plants.sprouts.size() > _last_blooms:
+		_last_blooms = plants.sprouts.size()
+		_notify(tr("NEW_ROOTS"), 5.0)
+	var count := control.held_count()
+	if count != _last_count or _drawing != Input.is_action_pressed(&"trace_current"):
+		_last_count = count
+		_drawing = Input.is_action_pressed(&"trace_current")
+		queue_redraw()
+	var next := _context() if _enabled else ""
+	if next != _hint:
+		_hint = next
+		_age = 0.0
+		_opacity = 0.0
+	queue_redraw()
+
+
+func _notify(message: String, seconds: float) -> void:
+	_notice = message
+	_until = wind.field.elapsed + seconds
+
+
+func _context() -> String:
+	var eye := player.global_position
+	if _until > wind.field.elapsed and not control.active:
+		return _notice
+	if encounters.kite.celebration > 0.0:
+		return tr("GIFT")
+	if control.active:
+		if not control.carrying:
+			return tr("LIFT")
+		if _drawing:
+			return tr("INK")
+		if encounters.carrying_paper():
+			if encounters.nearby_hint(eye) == "ROOM":
+				return tr("WINDOW")
+			var toward := encounters.kite.sail.global_position - eye
+			var facing := -player.camera.global_basis.z
+			var angle := facing.slide(Vector3.UP).signed_angle_to(toward.slide(Vector3.UP), Vector3.UP)
+			if absf(angle) > 0.38:
+				return tr("LEFT_KITE" if angle > 0.0 else "RIGHT_KITE")
+			return tr("DRAWINGS")
+		if encounters.carrying_spray():
+			return tr("SPRAY")
+		return tr("TRAIL")
+	if control.nearby_current():
+		return tr("RETURN")
+	if visit.stage == Visit.Stage.WALK:
+		return tr("FOLLOW")
+	if player.looking and not _moved:
+		return tr("FLY")
+	if not _stroke and not player.looking and not _moved:
+		return tr("FIRST")
+	if not _moved:
+		return tr("FLY")
+	var nearby := encounters.nearby_hint(eye)
+	if not _looked and nearby.is_empty():
+		return tr("LOOK")
+	if nearby.is_empty() and control.can_gather():
+		return tr("COLLECT")
+	if not nearby.is_empty():
+		return tr(nearby)
+	if eye.distance_to(boat.global_position) < 6.5:
+		return tr("BOAT_LOOK" if player.looking else "BOAT")
+	if eye.distance_to(visit.yard.rotor.global_position) < 5.0:
+		return tr("YARD")
+	if eye.y > 12.0:
+		return tr("DIVE")
+	return tr("SWITCH") if player.looking else tr("FIND")
+
+
+func _process(delta: float) -> void:
+	if _open or not _enabled:
+		return
+	_age += delta
+	var target := 1.0 if _age < 8.0 or _hint == tr("FIRST") else 0.0
+	var next := move_toward(_opacity, target, delta * 3.0)
+	if next != _opacity:
+		_opacity = next
+		queue_redraw()
+
+
+func _pill(rect: Rect2, color: Color, radius := 19) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(radius)
+	draw_style_box(style, rect)
+
+
+func _line(value: String, at: Vector2, px: int, tint: Color, width := -1.0) -> void:
+	var align := HORIZONTAL_ALIGNMENT_CENTER if width > 0.0 else HORIZONTAL_ALIGNMENT_LEFT
+	draw_string(_font, at, value, align, width, px, tint)
+
+
+func _draw() -> void:
+	if _open:
+		_book()
+		return
+	var mode := tr("LOOKING" if player.looking else "BLOWING")
+	var span := _font.get_string_size(mode, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 73
+	_pill(Rect2(22, 22, span, 38), Dark)
+	for i in 3:
+		var start := Vector2(39, 36 + i * 5)
+		draw_line(start, start + Vector2(17 - i * 3, 0), Gold, 1.6, true)
+	_line(mode, Vector2(68, 47), 16, Paper)
+	_pill(_guide_button, Dark)
+	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
+	if _last_count > 0:
+		var held := tr("HELD") % _last_count
+		_pill(Rect2(22, 68, 168, 34), Dark)
+		_line(held, Vector2(22, 91), 15, Gold, 168)
+	if _enabled and not _hint.is_empty() and _opacity > 0.0:
+		var width := _font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 56
+		var corner := Vector2((size.x - width) * 0.5, size.y - 96)
+		_pill(Rect2(corner, Vector2(width, 51)), Color(Dark, Dark.a * _opacity), 25)
+		_line(_hint, corner + Vector2(0, 33), 19, Color(Paper, _opacity), width)
+
+
+func _book() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("09282792"))
+	var origin := size * 0.5 - Vector2(482, 295)
+	_pill(Rect2(origin, Vector2(964, 590)), Paper, 20)
+	_line(tr("TITLE"), origin + Vector2(38, 51), 29, Ink)
+	_line(tr("PAUSE"), origin + Vector2(690, 47), 15, Moss, 240)
+	for column in 2:
+		var offset := origin + Vector2(38 + column * 458, 0)
+		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)
+		var rows: Array = LEFT if column == 0 else RIGHT
+		for i in rows.size():
+			var pos := offset + Vector2(0, 133 + i * 34)
+			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
+			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
+			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)
+	_pill(_hint_button, Color("dce7ce"))
+	_line(tr("HINT_ON" if _enabled else "HINT_OFF"), _hint_button.position + Vector2(0, 27), 16, Ink, 285)
+	_pill(_resume_button, Ink)
+	_line(tr("RESUME"), _resume_button.position + Vector2(0, 27), 16, Paper, 185)

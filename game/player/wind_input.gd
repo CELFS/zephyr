@@ -2,6 +2,8 @@ extends Node
 
 const Flight := preload("res://player/flight_player.gd")
 const WindSystem := preload("res://systems/wind/wind_system.gd")
+signal wind_sent
+
 const STROKE_INTERVAL := 0.1
 const STROKE_IDLE := 0.04
 const TURN_COSINE := cos(PI / 4.0)
@@ -122,6 +124,12 @@ func _finish_stroke() -> void:
 
 func _send(direction: Vector3) -> void:
 	_last_gust = field.emit_gust(camera.global_position, direction, _force * strength, radius)
+	if _force >= 0.85:
+		wind_sent.emit()
+
+
+func suspend_stroke() -> void:
+	_cancel_input()
 
 
 func _clear_stroke() -> void:

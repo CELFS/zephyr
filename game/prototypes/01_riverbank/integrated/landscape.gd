@@ -1,5 +1,6 @@
 extends Node3D
 
+const Daylight := preload("daylight.gd")
 const Shapes := preload("shapes.gd")
 const FOLIAGE := preload("foliage.gdshader")
 const Valley := preload("../flight/valley.gd")
@@ -10,6 +11,11 @@ const Wind := preload("res://systems/wind/wind_system.gd")
 var hills := ShaderMaterial.new()
 var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
+var dusk := 0.0
+var _sky_level := -1
+var _cloud_bank: MeshInstance3D
+@onready var environment: Environment = (valley.get_node("WorldEnvironment") as WorldEnvironment).environment
+@onready var daylight: Daylight = $"../Daylight"
 var rng := RandomNumberGenerator.new()
 
 
@@ -27,6 +33,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	hills.set_shader_parameter("elapsed", field.elapsed)
+	dusk = daylight.dusk
+	_cloud_bank.position.x = 26.0 * sin(field.elapsed * 0.017)
+	_cloud_bank.position.z = 18.0 * sin(field.elapsed * 0.023)
+	var level := roundi(dusk * 64.0)
+	if level != _sky_level:
+		_sky_level = level
+		var sky := environment.sky.sky_material as ProceduralSkyMaterial
+		sky.sky_top_color = Color("438dd1").lerp(Color("273568"), dusk)
+		sky.sky_horizon_color = Color("fff5dd").lerp(Color("ffa678"), dusk)
+		sky.ground_horizon_color = sky.sky_horizon_color
+		environment.fog_light_color = Color("d6e7f1").lerp(Color("e39385"), dusk)
+		environment.ambient_light_color = Color("d2e5ff").lerp(Color("9caae4"), dusk)
+		environment.ambient_light_energy = lerpf(0.52, 0.39, dusk)
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", field.breeze)
@@ -68,8 +87,8 @@ func _clouds() -> void:
 			var radius := rng.randf_range(16, 42)
 			var point := center + Vector3(rng.randf_range(-46, 46), 0, rng.randf_range(-35, 35))
 			clouds.clump(point, Vector3(radius, radius * rng.randf_range(0.3, 0.85), radius), Color("fff9ec"), j)
-	var sky := clouds.place(self)
-	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cloud_bank = clouds.place(self)
+	_cloud_bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _borders() -> void:
@@ -108,6 +127,8 @@ func _borders() -> void:
 			continue
 		var shore := absf(a.x - valley.stream_x(a.z)) < 5.6
 		var density := 3.5 if shore else 1.45
+		if Vector2(a.x, a.z).distance_to(Valley.KITE_HILL) < 19.0:
+			density = 5.2
 		for j in roundi(u.cross(v).length() * 0.5 * density):
 			var s := rng.randf()
 			var t := rng.randf()
@@ -115,6 +136,9 @@ func _borders() -> void:
 			var noise := sin(root.x * 0.72 + sin(root.z)) + cos(root.z * 0.49 - root.x * 0.35)
 			var kind := 4 if noise > 0.48 else 5
 			if not shore:
+				var hillside := Vector2(root.x, root.z).distance_to(Valley.KITE_HILL)
+				if hillside < 19.0:
+					noise += 1.28 * (1.0 - smoothstep(7.0, 19.0, hillside))
 				if noise < 0.77 or root.distance_squared_to(Vector3(13, 4, -13)) < 19:
 					continue
 				kind = posmod(floori(root.z * 0.21 + sin(root.x * 0.8) * 0.65 + rng.randf() * 0.6), 4)

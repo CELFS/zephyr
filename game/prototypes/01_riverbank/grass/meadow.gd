@@ -28,22 +28,28 @@ func _ready() -> void:
 		var b := faces[i + 1]
 		var c := faces[i + 2]
 		var center := (a + b + c) / 3.0
-		if absf(center.z) > patch_size.y / 2.0 or (not both_banks and center.x > valley.stream_x(center.z)):
+		var hill := both_banks and absf(center.x - Valley.KITE_HILL.x) < 18.0 and absf(center.z - Valley.KITE_HILL.y) < 17.0
+		if (not hill and absf(center.z) > patch_size.y / 2.0) or (not both_banks and center.x > valley.stream_x(center.z)):
 			continue
-		if maxf(a.x, maxf(b.x, c.x)) < -patch_size.x:
+		if not hill and maxf(a.x, maxf(b.x, c.x)) < -patch_size.x:
 			continue
 		if center.x > patch_size.x:
 			continue
 		var area := (b - a).cross(c - a).length() * 0.5
-		for j in roundi(area * tufts_per_meter * (0.52 if center.x > valley.stream_x(center.z) else 1.0)):
+		var density := 0.52 if center.x > valley.stream_x(center.z) else 1.0
+		if hill and center.x < -patch_size.x:
+			density = 0.53
+		for j in roundi(area * tufts_per_meter * density):
 			var uv := Vector2(rng.randf(), rng.randf())
 			if uv.x + uv.y > 1.0:
 				uv = Vector2.ONE - uv
 			var point := a + (b - a) * uv.x + (c - a) * uv.y
-			if point.y < 0.14 or point.x < -patch_size.x:
+			if point.y < 0.14 or (not hill and point.x < -patch_size.x):
 				continue
 			if both_banks:
 				var edge := maxf(absf(point.z) / (patch_size.y * 0.5), absf(point.x) / patch_size.x)
+				if hill:
+					edge = minf(edge, Vector2(point.x, point.z).distance_to(Valley.KITE_HILL) / 16.0)
 				if smoothstep(0.54, 1.0, edge) > rng.randf():
 					continue
 			var cell := Vector2i(floori(point.x / chunk_size), floori(point.z / chunk_size))
@@ -90,6 +96,9 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 			sample_roots.append(point)
 		var variation := sin(point.x * 1.3) * cos(point.z * 1.7)
 		var height := rng.randf_range(0.35, 0.72) + 0.12 * variation
+		if both_banks and point.x < -14.0:
+			var clearing := Vector2(point.x, point.z - 1.0).distance_to(Valley.WOODLAND)
+			height *= lerpf(0.23, 1.0, smoothstep(2.6, 4.3, clearing))
 		if both_banks and point.x > 0.0:
 			var xz := Vector2(point.x, point.z)
 			var distance := xz.distance_to(Geometry2D.get_closest_point_to_segment(xz, Vector2(porch.x, porch.z), end))

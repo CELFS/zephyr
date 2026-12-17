@@ -8,6 +8,12 @@
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/wildlife.gd" id="6_life"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/boat_visit.gd" id="7_visit"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/water/spray.gd" id="8_spray"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/studio.gd" id="9_demo"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/encounters.gd" id="10_demo"]
+[ext_resource type="Script" path="res://ui/guide/field_guide.gd" id="11_demo"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd" id="12_demo"]
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/leaf.tres" id="13_demo"]
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/petal.tres" id="14_demo"]
 
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
@@ -24,6 +30,16 @@ valley = NodePath("../Riverbank")
 [node name="Spray" type="MultiMeshInstance3D" parent="World/Plants" node_paths=PackedStringArray("river")]
 script = ExtResource("8_spray")
 river = NodePath("../../WaterSystem")
+
+[node name="Drawings" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("14_demo")
+rest_seconds = 45.0
+
+[node name="Litter" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+rest_seconds = 26.0
 
 [node name="InteractionSystem" parent="World" index="10"]
 capacity = 96
@@ -61,9 +77,23 @@ script = ExtResource("6_life")
 [node name="BoatVisit" type="Node3D" parent="World" index="17"]
 script = ExtResource("7_visit")
 
+[node name="Studio" type="Node3D" parent="World" index="18"]
+script = ExtResource("9_demo")
+
+[node name="Encounters" type="Node3D" parent="World" index="19"]
+script = ExtResource("10_demo")
+
+[node name="Guide" type="CanvasLayer" parent="." index="3"]
+
+[node name="FieldGuide" type="Control" parent="Guide"]
+script = ExtResource("11_demo")
+
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="Guide/FieldGuide" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Encounters" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Plants/Drawings" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Plants/Spray" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/BoatVisit" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Courtyard" method="reset_simulation"]

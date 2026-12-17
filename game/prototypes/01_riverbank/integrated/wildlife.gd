@@ -1,5 +1,6 @@
 extends Node3D
 
+const Valley := preload("../flight/valley.gd")
 const BoatVisit := preload("boat_visit.gd")
 const Shapes := preload("shapes.gd")
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
@@ -114,7 +115,8 @@ func _route(i: int, time: float) -> Vector3:
 	var phase := time * 0.235 - i * 0.044
 	var z := 30.0 * sin(phase) - 2.0
 	var x := land.valley.stream_x(z) + cos(phase) * 1.7 + sin(i * 4.1) * 0.81
-	return Vector3(x, 4.6 + 3.1 * sin(phase * 2 + i * 0.16) + 0.42 * i, z)
+	var bridge_lift := 2.75 * (1.0 - smoothstep(1.0, 7.0, absf(z - Valley.BRIDGE_Z)))
+	return Vector3(x, bridge_lift + 4.6 + 3.1 * sin(phase * 2 + i * 0.16) + 0.42 * i, z)
 
 
 func _visit(insect: Flier, i: int, time: float, delta: float) -> void:
@@ -135,8 +137,9 @@ func _visit(insect: Flier, i: int, time: float, delta: float) -> void:
 		insect.wait = _rng.randf_range(4.0, 8.0)
 	var goal := insect.destination.global_position + Vector3.UP * 0.082
 	for current in land.field.currents:
-		if current.center.distance_squared_to(point) < 9.0 and current.support > 0.6:
-			goal = current.center + Vector3(cos(time + i), 0.3, sin(time + i)) * 0.72
+		var spot := current.spine(PI * (1.0 + sin(time * 0.42 + i)))
+		if spot.distance_squared_to(point) < 9.0 and current.support > 0.6:
+			goal = spot + Vector3(cos(time + i), 0.3, sin(time + i)) * 0.72
 			break
 	var offset := goal - point
 	var moving := smoothstep(0.04, 0.86, offset.length())

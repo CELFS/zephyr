@@ -1,0 +1,256 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "OPEN"
+msgstr "H   Field guide"
+
+msgid "TITLE"
+msgstr "A little guide to the wind"
+
+msgid "PAUSE"
+msgstr "The valley is paused"
+
+msgid "FLIGHT"
+msgstr "Moving through the valley"
+
+msgid "MATERIAL"
+msgstr "Making things with wind"
+
+msgid "HINT_ON"
+msgstr "J    Hide gentle hints"
+
+msgid "HINT_OFF"
+msgstr "J    Show gentle hints"
+
+msgid "RESUME"
+msgstr "Esc    Return"
+
+msgid "BLOWING"
+msgstr "Blow   ·   V to look"
+
+msgid "LOOKING"
+msgstr "Look   ·   V to blow"
+
+msgid "HELD"
+msgstr "In the wind   ·   %d"
+
+msgid "POWER"
+msgstr "Strength  %.2f     ·     Radius  %.2f m"
+
+msgid "FIRST"
+msgstr "Sweep the mouse or trackpad upward to blow toward the boat."
+
+msgid "FLY"
+msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
+
+msgid "LOOK"
+msgstr "Press V and move the mouse to look around. Press V again to blow."
+
+msgid "SWITCH"
+msgstr "Press V to blow again. Hold Shift to fly faster or X to stop."
+
+msgid "FIND"
+msgstr "Try the white seed heads beside the stream. Hold X to hover."
+
+msgid "COLLECT"
+msgstr "Q   Gather what you see     ·     E   Carry it with you"
+
+msgid "LIFT"
+msgstr "E   Carry the swirl     ·     F   Leave it here     ·     R   Let go"
+
+msgid "TRAIL"
+msgstr "Hold T to draw as you fly     ·     F   Park     ·     R   Release over soil"
+
+msgid "INK"
+msgstr "Trace a curve in the air. Release T to keep its shape."
+
+msgid "RETURN"
+msgstr "F   Pick up the swirl you left here"
+
+msgid "NEW_ROOTS"
+msgstr "A seed has taken root. Stay a moment and watch it open."
+
+msgid "FOLLOW"
+msgstr "Look across the stream. Someone is coming down the path."
+
+msgid "BOAT"
+msgstr "Sweep toward the boat and hold the left button to keep blowing."
+
+msgid "BOAT_LOOK"
+msgstr "Face the boat, press V, then sweep upward to send it downstream."
+
+msgid "YARD"
+msgstr "Blow across the washing and the paper pinwheel. The open window leads inside."
+
+msgid "DIVE"
+msgstr "Aim down and hold Shift + W to dive. Hold X to brake."
+
+msgid "KITE"
+msgstr "Blow at the kite to lift it. Follow its tail up the hill."
+
+msgid "GROVE"
+msgstr "Stir the leaves under the trees. Watch the rabbit by the log."
+
+msgid "ROOM"
+msgstr "Try lifting the drawings with Q and carrying them outside with E."
+
+msgid "BEND"
+msgstr "Follow a petal through the arch. A swirl can stay here with F."
+
+msgid "MEADOW"
+msgstr "Bring seeds here with Q and E. Let go with R to plant a new patch."
+
+msgid "DRAWINGS"
+msgstr "A drawing on the breeze. Carry it to the kite on the hill."
+
+msgid "GIFT"
+msgstr "The picture found its way to the kite. Look at the tail."
+
+msgid "MOVE_KEY"
+msgstr "W A S D"
+
+msgid "MOVE"
+msgstr "Fly forward, left, back or right"
+
+msgid "VERTICAL_KEY"
+msgstr "Space / Ctrl"
+
+msgid "VERTICAL"
+msgstr "Rise or descend"
+
+msgid "SPEED_KEY"
+msgstr "Shift"
+
+msgid "SPEED"
+msgstr "Hold to fly faster"
+
+msgid "STOP_KEY"
+msgstr "X"
+
+msgid "STOP"
+msgstr "Brake to a hover"
+
+msgid "TURN_KEY"
+msgstr "V / Right drag"
+
+msgid "TURN"
+msgstr "Switch view mode or hold to turn"
+
+msgid "HOLD_COURSE_KEY"
+msgstr "Alt + turn"
+
+msgid "HOLD_COURSE"
+msgstr "Keep flying along your old course"
+
+msgid "STROKE_KEY"
+msgstr "Mouse / Trackpad"
+
+msgid "STROKE"
+msgstr "Sweep up, down or sideways to blow"
+
+msgid "SUSTAIN_KEY"
+msgstr "Left button"
+
+msgid "SUSTAIN"
+msgstr "Hold during a stroke to sustain it"
+
+msgid "REPOSITION_KEY"
+msgstr "Alt / Option"
+
+msgid "REPOSITION"
+msgstr "Move the pointer without blowing"
+
+msgid "STRENGTH_KEY"
+msgstr "Wheel"
+
+msgid "STRENGTH"
+msgstr "Change wind strength"
+
+msgid "SPAN_KEY"
+msgstr "Shift + wheel"
+
+msgid "SPAN"
+msgstr "Change the wind radius"
+
+msgid "GATHER_KEY"
+msgstr "Q"
+
+msgid "GATHER"
+msgstr "Gather within 5 m. Hold to add more"
+
+msgid "PICK_KEY"
+msgstr "Middle click"
+
+msgid "PICK"
+msgstr "Pick one kind or let one piece go"
+
+msgid "CARRY_KEY"
+msgstr "E"
+
+msgid "CARRY"
+msgstr "Carry a swirl or lift a single piece"
+
+msgid "HEIGHT_KEY"
+msgstr "Alt + wheel"
+
+msgid "HEIGHT"
+msgstr "Raise or lower a swirl"
+
+msgid "TRACE_KEY"
+msgstr "T"
+
+msgid "TRACE"
+msgstr "Hold to draw, release to keep"
+
+msgid "PARK_KEY"
+msgstr "F"
+
+msgid "PARK"
+msgstr "Leave or reclaim a swirl within 5 m"
+
+msgid "LET_GO_KEY"
+msgstr "R"
+
+msgid "LET_GO"
+msgstr "Release gently"
+
+msgid "DROP_KEY"
+msgstr "Shift + R"
+
+msgid "DROP"
+msgstr "Drop everything at once"
+
+msgid "MUTE_KEY"
+msgstr "M"
+
+msgid "MUTE"
+msgstr "Mute or restore sound"
+
+msgid "RESET_KEY"
+msgstr "Backspace / Mac ⌫"
+
+msgid "RESET"
+msgstr "Start again and clear your changes"
+
+msgid "GUIDE_KEY"
+msgstr "H"
+
+msgid "GUIDE"
+msgstr "Open or close this guide"
+
+msgid "NEARER"
+msgstr "Fly closer and face a flower or a loose leaf within five meters."
+
+msgid "LEFT_KITE"
+msgstr "Turn left toward the red kite above the meadow."
+
+msgid "RIGHT_KITE"
+msgstr "Turn right toward the red kite above the meadow."
+
+msgid "SPRAY"
+msgstr "R   Let spray fall over seedlings or flowers to help them spread."
+
+msgid "WINDOW"
+msgstr "Face an open window and fly through its center. Hold X to slow down."

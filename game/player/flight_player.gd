@@ -111,6 +111,16 @@ func _notification(what: int) -> void:
 		_update_look()
 
 
+func guide_opened() -> void:
+	_dragging = false
+	_update_look()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func guide_closed() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if looking else Input.MOUSE_MODE_VISIBLE
+
+
 func _update_look() -> void:
 	var enabled := _look_latched or _dragging
 	if looking == enabled:

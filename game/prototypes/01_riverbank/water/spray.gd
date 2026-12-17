@@ -1,6 +1,8 @@
 extends "../lightweight_objects/drifting_parts.gd"
 
 const River := preload("riverbank_water.gd")
+const Plants := preload("../lightweight_objects/riverbank_plants.gd")
+@onready var garden: Plants = get_parent() as Plants
 const POOL := 288
 
 @export var river: River
@@ -47,7 +49,9 @@ func reset_simulation() -> void:
 	_rng.seed = 207
 
 
-func _splash(part: Part, _support: CollisionObject3D) -> void:
+func _splash(part: Part, support: CollisionObject3D) -> void:
+	if support == river.valley.get_node("Terrain"):
+		garden.water_soil(part.pose.origin)
 	part.dormant = true
 	part.regrow()
 

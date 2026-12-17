@@ -4,6 +4,11 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Meadow := preload("res://prototypes/01_riverbank/grass/meadow.gd")
 const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const Encounters := preload("encounters.gd")
+@onready var places: Encounters = $"../Encounters"
+var _canopy: AudioStreamPlayer3D
+var _mill: AudioStreamPlayer3D
+var _silk: AudioStreamPlayer3D
 const WIND := preload("res://audio/riverbank/wind.wav")
 const STREAM := preload("res://audio/riverbank/stream.wav")
 const RUSTLE := preload("res://audio/riverbank/rustle.wav")
@@ -29,6 +34,9 @@ var _last_sample := -1.0
 
 
 func _ready() -> void:
+	_canopy = _voice(RUSTLE, &"Vegetation", 3.0, 16.0)
+	_mill = _voice(STREAM, &"Water", 2.4, 15.0)
+	_silk = _voice(RUSTLE, &"Vegetation", 2.0, 10.0)
 	_air = _voice(WIND, &"Wind", 1.65, 23.0)
 	_water = _voice(STREAM, &"Water", 4.5, 32.0)
 	_ripples = _voice(STREAM, &"Water", 3.6, 14.0)
@@ -93,6 +101,17 @@ func _physics_process(_delta: float) -> void:
 	_stream(ear, dt)
 	_wind(ear, dt)
 	_rustle(ear, dt)
+	if places.kite.sail:
+		_canopy.global_position = places.grove.position + Vector3.UP * 1.4
+		var shake := field.sample_at(_canopy.global_position).length()
+		_canopy.pitch_scale = 0.68 + 0.16 * minf(shake, 3.0)
+		_level(_canopy, 0.13 + 0.46 * shake / (1.3 + shake), dt)
+		_mill.global_position = places.bend + Vector3(3.36, 0.48, 1.98)
+		_mill.pitch_scale = 0.74 + 0.1 * sin(field.elapsed * 3.8)
+		_level(_mill, 0.29 + 0.045 * cos(field.elapsed * 5.6), dt)
+		_silk.global_position = places.kite.sail.global_position
+		_silk.pitch_scale = 1.62
+		_level(_silk, 0.12 + 0.13 * minf(field.sample_at(_silk.global_position).length(), 3.0), dt)
 	var tug := field.sample_at(_cloth.global_position).length()
 	_cloth.pitch_scale = 0.52 + 0.16 * minf(tug, 3.0)
 	_level(_cloth, 0.64 * tug / (1.8 + tug), dt)

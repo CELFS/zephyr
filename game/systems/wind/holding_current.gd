@@ -70,6 +70,10 @@ func spine(phase: float) -> Vector3:
 	return center + offset
 
 
+func trail_samples() -> int:
+	return mini(6, floori(_stroke.size() / 12.0))
+
+
 func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	# Each streamline has a slightly different radius and vertical phase.
 	var angle := phase + elapsed * SPIN

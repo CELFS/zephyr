@@ -8,6 +8,7 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 @export var crosswind := Vector3(-0.32, 0.0, 0.78)
 @export_range(5.0, 60.0) var interval := 19.0
 
+var dusk := 0.0
 var _breeze: Vector3
 var _sun_angle: Vector3
 var _crowns: Dictionary[Node3D, Vector3] = {}
@@ -28,6 +29,7 @@ func _ready() -> void:
 
 func reset_simulation() -> void:
 	field.breeze = _breeze
+	dusk = 0.0
 	rustle_speed = 0.0
 	rustle_position = Vector3.ZERO
 	for crown: Node3D in _crowns:
@@ -37,6 +39,7 @@ func reset_simulation() -> void:
 
 func _physics_process(delta: float) -> void:
 	var time := field.elapsed
+	dusk = smoothstep(0.21, 0.98, 0.5 - 0.5 * cos(time * TAU / 240.0))
 	var passing := smoothstep(0.45, 1.0, -cos(time * TAU / interval))
 	field.breeze = _breeze + crosswind * passing
 	_sway(delta)
@@ -68,7 +71,7 @@ func _sway(delta: float) -> void:
 func _process(delta: float) -> void:
 	var time := field.elapsed
 	var shade := smoothstep(-0.45, 0.9, sin(time * 0.29) * cos(time * 0.11))
-	sun.light_energy = 1.06 - shade * 0.27
+	sun.light_energy = (1.06 - shade * 0.27) * (1.0 - dusk * 0.56)
 	sun.shadow_opacity = lerpf(0.95, 0.53, shade)
-	sun.light_color = Color("fff0cd").lerp(Color("fff9ee"), shade)
-	sun.rotation = _sun_angle + Vector3(0.016 * sin(time * 0.12), 0.038 * sin(time * 0.09), 0.0)
+	sun.light_color = Color("fff0cd").lerp(Color("fff9ee"), shade).lerp(Color("ff9a62"), dusk)
+	sun.rotation = _sun_angle + Vector3(0.016 * sin(time * 0.12) + dusk * 0.34, 0.038 * sin(time * 0.09), 0.0)

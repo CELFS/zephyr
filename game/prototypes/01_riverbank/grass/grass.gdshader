@@ -5,6 +5,7 @@ uniform vec4 regions[24];
 uniform vec4 flows[24];
 uniform vec4 previous_regions[24];
 uniform int source_count;
+uniform int swirl_count;
 uniform vec3 breeze;
 uniform float elapsed;
 varying vec3 blade_color;
@@ -22,6 +23,10 @@ void vertex() {
 		vec2 push = flows[i].xz;
 		// Vertical movement spreads the grass around the point of contact.
 		push += offset.xz * abs(flows[i].y) / radius;
+		if (i < swirl_count) {
+			wind += vec2(-offset.z, offset.x) * flows[i].w * weight * weight;
+			continue;
+		}
 		vec3 prior = root - previous_regions[i].xyz;
 		float trailing = max(0.0, 1.0 - dot(prior, prior) / (radius * radius));
 		float pressure = weight * weight * flows[i].w;

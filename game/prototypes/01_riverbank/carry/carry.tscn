@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/water/water.tscn" id="1_water"]
+[ext_resource type="Script" path="res://systems/interaction/interaction_system.gd" id="2_interaction"]
+[ext_resource type="Script" path="res://player/carry_input.gd" id="3_input"]
+
+[node name="Carry" node_paths=PackedStringArray("player_start") instance=ExtResource("1_water")]
+player_start = NodePath("World/CarryStart")
+
+[node name="CarryStart" type="Marker3D" parent="World" index="9"]
+position = Vector3(-10, 2.45, 6)
+rotation_degrees = Vector3(-14, -33, 0)
+
+[node name="InteractionSystem" type="Node" parent="World" index="10" node_paths=PackedStringArray("plants", "camera", "field")]
+process_physics_priority = -1
+script = ExtResource("2_interaction")
+plants = NodePath("../Plants")
+camera = NodePath("../../Player/Camera3D")
+field = NodePath("../WindSystem")
+
+[node name="CarryInput" type="Node" parent="Player" index="3" node_paths=PackedStringArray("interaction")]
+script = ExtResource("3_input")
+interaction = NodePath("../../World/InteractionSystem")

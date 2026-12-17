@@ -7,6 +7,7 @@ uniform vec4 regions[24];
 uniform vec4 flows[24];
 uniform vec4 previous_regions[24];
 uniform int source_count;
+uniform int swirl_count;
 uniform vec4 trail[12];
 uniform vec2 hull;
 varying vec2 water_xz;
@@ -20,6 +21,10 @@ void vertex() {
 		vec3 offset = VERTEX - regions[i].xyz;
 		float r2 = regions[i].w * regions[i].w;
 		float weight = max(0.0, 1.0 - dot(offset, offset) / r2);
+		if (i < swirl_count) {
+			gust += vec2(-offset.z, offset.x) * flows[i].w * weight * weight;
+			continue;
+		}
 		vec3 prior = VERTEX - previous_regions[i].xyz;
 		float tail = max(0.0, 1.0 - dot(prior, prior) / r2);
 		gust += flows[i].xz * (weight * weight * flows[i].w + tail * tail * previous_regions[i].w * 0.32);

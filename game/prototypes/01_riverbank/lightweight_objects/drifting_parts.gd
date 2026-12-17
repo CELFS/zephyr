@@ -1,6 +1,7 @@
 extends MultiMeshInstance3D
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
+const Current := preload("res://systems/wind/holding_current.gd")
 const Response := preload("res://prototypes/01_riverbank/lightweight_objects/wind_response.gd")
 
 enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
@@ -8,6 +9,7 @@ enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
 signal settled(part: Part, support: CollisionObject3D)
 
 class Part:
+	var current: Current
 	var carrier: Node3D
 	var attachment: Transform3D
 	var pose: Transform3D
@@ -82,18 +84,23 @@ func advance(field: WindSystem, delta: float) -> void:
 						part.state = State.REGROWING
 						part.age = 0.0
 			State.AIRBORNE:
-				_drift(part, wind, phase, delta)
+				_drift(part, wind, phase, field.elapsed, delta)
 		var pose := part.pose
 		pose.basis = pose.basis.scaled(Vector3.ONE * maxf(scale_factor, 0.001))
 		multimesh.set_instance_transform(i, inverse * pose)
 
 
-func _drift(part: Part, wind: Vector3, phase: float, delta: float) -> void:
+func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: float) -> void:
 	var air := wind.limit_length(8.0)
 	var flutter := Vector3(sin(phase), 0.25 * cos(phase), cos(phase * 0.7)) * response.flutter
 	var target := air + flutter * (1.0 + air.length() * 0.22) - Vector3.UP * response.fall_speed * part.sensitivity
 	target.y += minf(air.length() * 0.23, 1.6)
-	part.velocity = part.velocity.lerp(target, 1.0 - exp(-response.drag * delta))
+	var drag := response.drag
+	if part.current != null:
+		var flow := part.current.sample(part.pose.origin, part.phase, elapsed)
+		target = target.lerp(flow + flutter * 0.45 + air * 0.14, part.current.support)
+		drag += 10.0 * part.current.support
+	part.velocity = part.velocity.lerp(target, 1.0 - exp(-drag * delta))
 	var spin := part.age * response.tumble * part.sensitivity
 	var attitude := Basis(Vector3.UP, part.phase + spin) * Basis(Vector3.RIGHT, sin(phase) * response.tumble * 0.36)
 	part.pose.basis = part.pose.basis.slerp(attitude, 1.0 - exp(-7.0 * delta))
@@ -108,6 +115,7 @@ func _drift(part: Part, wind: Vector3, phase: float, delta: float) -> void:
 	var normal: Vector3 = hit.normal
 	part.pose.origin = hit.position + normal * response.clearance
 	if normal.y > 0.5:
+		part.current = null
 		part.state = State.RESTING
 		part.age = 0.0
 		part.velocity = Vector3.ZERO

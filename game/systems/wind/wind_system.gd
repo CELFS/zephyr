@@ -1,6 +1,7 @@
 extends Node
 
 # Each world owns its clock and sources. The grass shader reads the same spheres.
+const Current := preload("res://systems/wind/holding_current.gd")
 const CAPACITY := 24
 const WAKE_INTERVAL := 0.08
 
@@ -15,6 +16,8 @@ var regions := PackedVector4Array()
 var flows := PackedVector4Array()
 var previous_regions := PackedVector4Array()
 var count: int = 0
+var currents: Array[Current] = []
+var swirl_count := 0
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
 var _centers := PackedVector3Array()
@@ -65,13 +68,26 @@ func _physics_process(delta: float) -> void:
 		_wake_time = 0.0
 		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius, 0.55)
 
-	count = 0
+	# Persistent currents take the first slots so a gust cannot evict them.
+	swirl_count = currents.size()
+	count = swirl_count
+	for i in swirl_count:
+		var current := currents[i]
+		var center := current.center
+		var radius := current.radius * 3.0
+		regions[i] = Vector4(center.x, center.y, center.z, radius)
+		previous_regions[i] = Vector4(center.x, center.y, center.z, 0.0)
+		flows[i] = Vector4(0.0, 0.0, 0.0, current.support * current.SPIN)
+		_centers[i] = center
+		_radii_squared[i] = radius * radius
 	for i in range(_sources.size() - 1, -1, -1):
 		var source := _sources[i]
 		source.age += delta
 		var previous_age := source.age - 0.22
 		if previous_age >= source.duration:
 			_sources.remove_at(i)
+			continue
+		if count == CAPACITY:
 			continue
 		var center := source.origin + source.velocity * source.age
 		var t := source.age / source.duration
@@ -94,5 +110,9 @@ func sample_at(point: Vector3) -> Vector3:
 		if distance_squared >= _radii_squared[i]:
 			continue
 		var weight := 1.0 - distance_squared / _radii_squared[i]
-		wind += _velocities[i] * weight * weight
+		if i < swirl_count:
+			var offset := point - _centers[i]
+			wind += Vector3(-offset.z, 0.0, offset.x) * flows[i].w * weight * weight
+		else:
+			wind += _velocities[i] * weight * weight
 	return wind

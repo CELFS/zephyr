@@ -90,6 +90,7 @@ func _process(_delta: float) -> void:
 	_material.set_shader_parameter("elapsed", field.elapsed)
 	_material.set_shader_parameter("breeze", field.breeze)
 	_material.set_shader_parameter("source_count", field.count)
+	_material.set_shader_parameter("swirl_count", field.swirl_count)
 	if field.count > 0:
 		_material.set_shader_parameter("regions", field.regions)
 		_material.set_shader_parameter("flows", field.flows)

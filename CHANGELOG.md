@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-17
+
+### Added
+
+- Gather seeds, petals and leaves into a circling current, or pick one piece and gather more of its kind.
+- Carry the current over the stream, adjust its height and leave it spinning in place. Fly back to take it with you again.
+- Release one piece, gently lower the group or let everything go at once. Nearby grass and water respond to the swirl.
+
+### Changed
+
+- The main scene starts by the flowers. The boat and earlier experiments remain available as separate scenes.
+
 ## [0.1.4] - 2026-12-17
 
 ### Added

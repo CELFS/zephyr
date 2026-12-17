@@ -121,7 +121,7 @@ func _sketches() -> void:
 func _physics_process(delta: float) -> void:
 	var field := yard.land.field
 	pages.advance(field, delta)
-	_light.light_energy = 1.15 + yard.land.dusk * 1.8
+	_light.light_energy = 0.82 + yard.land.dusk * 1.52
 	_phase -= delta
 	if _phase > 0.0 or field.player.position.distance_squared_to(position) > 100.0:
 		return

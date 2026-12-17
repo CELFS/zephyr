@@ -254,3 +254,141 @@ msgstr "R   Let spray fall over seedlings or flowers to help them spread."
 
 msgid "WINDOW"
 msgstr "Face an open window and fly through its center. Hold X to slow down."
+
+msgid "NIGHT"
+msgstr "Night"
+
+msgid "DAWN"
+msgstr "Dawn"
+
+msgid "MORNING"
+msgstr "Morning"
+
+msgid "AFTERNOON"
+msgstr "Afternoon"
+
+msgid "EVENING"
+msgstr "Evening"
+
+msgid "HOURS"
+msgstr "Hours on the river"
+
+msgid "DATE"
+msgstr "Day %d"
+
+msgid "LATER"
+msgstr "+ %d h"
+
+msgid "WAIT"
+msgstr "Wait until then"
+
+msgid "CLOSE"
+msgstr "Esc   Close"
+
+msgid "GO_BACK"
+msgstr "Back to the river"
+
+msgid "EARLIER"
+msgstr "Earlier"
+
+msgid "NEXT_NOTE"
+msgstr "Later"
+
+msgid "JOURNAL"
+msgstr "River journal"
+
+msgid "LOGGED"
+msgstr "%s   ·   C to read"
+
+msgid "CLOCK_HELP"
+msgstr "C    Clock and journal    ·    ← / →    Adjust time"
+
+msgid "BEACON_HINT"
+msgstr "Blow across the copper shutter to uncover the landing light."
+
+msgid "MAIL_HINT"
+msgstr "There is a letter on the parcel. Try lifting the flap with a breath."
+
+msgid "WAIT_HINT"
+msgstr "The mail boat runs after sunset. Press C to look at the clock."
+
+msgid "POST_HINT"
+msgstr "Look downstream, toward the bridge. A lamp is moving on the water."
+
+msgid "BOOK_HINT"
+msgstr "A corner of the ledger has come loose. Blow across the table."
+
+msgid "PRESS_HINT"
+msgstr "A flower left its outline here. Let petals fall on the open book."
+
+msgid "TITLE_ON_BANK"
+msgstr "The last crossing"
+
+msgid "TEXT_ON_BANK"
+msgstr "The bridge is younger than the cottage.\nA few steps upstream, the old landing\nstill has a light, even in daylight.\n\nOn the table inside the window,\na ledger lies open between two cups."
+
+msgid "TITLE_LEDGER"
+msgstr "The boatman's ledger"
+
+msgid "TEXT_LEDGER"
+msgstr "The last column lists no fares.\nOnly a line in the margin.\n\n“Leave the lamp uncovered after dark.\nI still bring the post.”\n\nA petal has worn a hollow in the paper."
+
+msgid "TITLE_TABBY"
+msgstr "On the quilt"
+
+msgid "TEXT_TABBY"
+msgstr "A gust turned the cat's ear.\nFor a moment she listened to the river.\n\nThe blue strip down the quilt\nis cut from the same cloth\nas the curtain on the landing side."
+
+msgid "TITLE_PRESS"
+msgstr "A pressed flower"
+
+msgid "TEXT_PRESS"
+msgstr "Beneath the fresh petals, a date.\nThe summer the bridge opened.\n\nTwo names, written in different hands,\nshare a single address.\nSomeone has kept the book all this time."
+
+msgid "TITLE_LANTERN"
+msgstr "The copper shutter"
+
+msgid "TEXT_LANTERN"
+msgstr "The shutter gave way at the hinge.\nThe wick was burning all along.\n\nFrom the bridge, the little light\nmust look like a star caught in the reeds.\nAfter dark, watch the water below it."
+
+msgid "TITLE_ARRIVAL"
+msgstr "Upstream"
+
+msgid "TEXT_ARRIVAL"
+msgstr "An oar dipped twice at the landing.\nThere was no one there to sign.\n\nThe boatman set the parcel down\nbeside the old mooring post.\nA sealed letter lay on top."
+
+msgid "TITLE_LETTER"
+msgstr "No need to answer"
+
+msgid "TEXT_LETTER"
+msgstr "“I saw the kite above the hill.\nThe red patch held, even in that wind.\n\nI have sent the rest of the blue cloth.\nThere should be enough for a second sail.\n\nLeave the lamp on if you need more.”"
+
+msgid "CLOTH_HINT"
+msgstr "Q then E   Lift the blue cloth. The kite is across the river, uphill."
+
+msgid "CLOTH_LEFT"
+msgstr "Turn left toward the hill. Bring the cloth to the red kite or its post."
+
+msgid "CLOTH_RIGHT"
+msgstr "Turn right toward the hill. Bring the cloth to the red kite or its post."
+
+msgid "CLOTH_FLY"
+msgstr "Bring the blue cloth close to the red kite or the post below it."
+
+msgid "TITLE_TWO"
+msgstr "A second sail"
+
+msgid "TEXT_TWO"
+msgstr "From the landing, the two kites\nsometimes pass for a single bird.\n\nA gust lifts the red one first.\nThe blue one takes a little longer.\n\nBy then the current has reached the bridge."
+
+msgid "TITLE_SKETCH"
+msgstr "On the back of a drawing"
+
+msgid "TEXT_SKETCH"
+msgstr "A pencil line runs from the little house\nto the post at the top of the hill.\n\nThe line continued on the other side.\nSomeone had drawn the shadow\nof another kite."
+
+msgid "TITLE_PAPER"
+msgstr "Two boats"
+
+msgid "TEXT_PAPER"
+msgstr "The smaller boat went in upstream.\nThe child stayed to watch it drift.\n\nA scrap of an old timetable\nwas folded into the bow.\nFriday was still legible."

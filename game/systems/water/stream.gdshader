@@ -3,6 +3,8 @@ render_mode world_vertex_coords, cull_disabled;
 
 uniform vec4 shoals[5];
 uniform int shoal_count;
+uniform vec3 mail_boat;
+uniform vec3 landing_light;
 uniform float elapsed;
 uniform float speed;
 uniform vec4 regions[24];
@@ -90,6 +92,12 @@ void fragment() {
 		float ring = abs(length(delta) - (1. - dart) * 1.14);
 		ALBEDO += vec3(0.48,0.68,0.72) * (1. - smoothstep(0., 0.048, ring)) * dart;
 	}
+	vec2 distorted = water_xz + slope * 1.4;
+	float bow = distance(distorted, mail_boat.xy);
+	float shore = distance(distorted, landing_light.xy);
+	float copper = mail_boat.z * exp(-bow * 1.7) + landing_light.z * exp(-shore * 1.35);
+	EMISSION = vec3(1.,0.42,0.09) * copper * (0.38 + 0.26 * crest);
+	ALBEDO += vec3(0.11,0.16,0.18) * mail_boat.z * (1. - smoothstep(0.02,0.16,abs(bow - 1.18))) * (0.6 + 0.4 * wave);
 	ROUGHNESS = 0.21 + pressure * 0.18;
 	SPECULAR = 0.65;
 }

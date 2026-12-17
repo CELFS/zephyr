@@ -1,0 +1,233 @@
+extends Control
+
+const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
+const NightPost := preload("res://prototypes/01_riverbank/integrated/night_post.gd")
+const House := preload("res://prototypes/01_riverbank/integrated/homestead.gd")
+const Ink := Color("122d37")
+const Milk := Color("fff4d8")
+const Brass := Color("efc980")
+const Silver := Color("a3c4c7")
+const Dark := Color("102830e8")
+const RADIUS := 167.0
+
+var sky: Daylight
+var post: NightPost
+var house: House
+var font: Font
+var dial := false
+var show_notices := true
+var offset := 0
+var page := 0
+var notes: Array[String] = []
+var times: Array[String] = []
+var _moon := false
+var _pointer := Vector2.ZERO
+var _toast := 0.0
+var _badge: Rect2
+var _center: Vector2
+var _return: Rect2
+var _apply: Rect2
+var _left: Rect2
+var _right: Rect2
+var _less: Rect2
+var _more: Rect2
+
+
+func setup(world: Node, face: Font) -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky = world.get_node("Daylight") as Daylight
+	post = world.get_node("NightPost") as NightPost
+	house = world.get_node("Homestead") as House
+	font = face
+	house.page_opened.connect(remember.bind("LEDGER"))
+	house.flower_pressed.connect(remember.bind("PRESS"))
+	house.cat_woke.connect(remember.bind("TABBY"))
+	post.signalled.connect(remember.bind("LANTERN"))
+	post.delivered.connect(remember.bind("ARRIVAL"))
+	post.letter_opened.connect(remember.bind("LETTER"))
+	post.sail_raised.connect(remember.bind("TWO"))
+	post.places.kite.drawing_received.connect(remember.bind("SKETCH"))
+	world.get_node("BoatVisit").connect("launched", remember.bind("PAPER"))
+	reset_book()
+
+
+func resize_book(bounds: Vector2) -> void:
+	size = bounds
+	_badge = Rect2(Vector2(size.x - 246, 22), Vector2(78, 38))
+	_center = size * 0.5 + Vector2(-222, -6)
+	_return = Rect2(size * 0.5 + Vector2(291, -252), Vector2(145, 38))
+	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
+	_less = Rect2(_center + Vector2(-160, 198), Vector2(48, 39))
+	_more = Rect2(_center + Vector2(112, 198), Vector2(48, 39))
+	_left = Rect2(size * 0.5 + Vector2(36, 192), Vector2(162, 39))
+	_right = Rect2(size * 0.5 + Vector2(254, 192), Vector2(162, 39))
+	queue_redraw()
+
+
+func remember(key: String) -> void:
+	if notes.has(key):
+		return
+	notes.append(key)
+	times.append(tr("DATE") % sky.day + "   /   " + Daylight.stamp(sky.hour))
+	page = notes.size() - 1
+	_toast = 5.0
+	queue_redraw()
+
+
+func reset_book() -> void:
+	notes.clear()
+	times.clear()
+	remember("ON_BANK")
+	_toast = 0.0
+	_moon = sky.night > 0.48
+	offset = 0
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	if dial:
+		if get_local_mouse_position() != _pointer:
+			_pointer = get_local_mouse_position()
+			queue_redraw()
+		return
+	var moon := sky.night > 0.48
+	if _toast > 0.0:
+		_toast -= delta
+		if _toast <= 0.0:
+			queue_redraw()
+	if _moon != moon:
+		_moon = moon
+		queue_redraw()
+
+
+func over_clock(point: Vector2) -> bool:
+	return _badge.has_point(point)
+
+
+func expand(value: bool) -> void:
+	dial = value
+	offset = 0
+	_toast = 0.0
+	queue_redraw()
+
+
+func handle(event: InputEvent) -> bool:
+	var confirm := event.is_action_pressed(&"ui_accept")
+	if event.is_action_pressed(&"ui_left", true):
+		offset = maxi(0, offset - 1)
+	elif event.is_action_pressed(&"ui_right", true):
+		offset = mini(23, offset + 1)
+	elif event.is_action_pressed(&"ui_up", true):
+		page = maxi(0, page - 1)
+	elif event.is_action_pressed(&"ui_down", true):
+		page = mini(notes.size() - 1, page + 1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var point := get_local_mouse_position()
+		if _return.has_point(point):
+			return true
+		if _apply.has_point(point):
+			confirm = true
+		elif _less.has_point(point):
+			offset = maxi(0, offset - 1)
+		elif _more.has_point(point):
+			offset = mini(23, offset + 1)
+		elif _left.has_point(point):
+			page = maxi(0, page - 1)
+		elif _right.has_point(point):
+			page = mini(notes.size() - 1, page + 1)
+		elif absf(point.distance_to(_center) - RADIUS) < 44.0:
+			var target := fposmod((point - _center).angle() / TAU * 24.0 + 6.0, 24.0)
+			offset = posmod(roundi(target - sky.hour), 24)
+	else:
+		if not confirm:
+			return false
+	queue_redraw()
+	if confirm:
+		sky.wait_hours(offset)
+	return confirm
+
+
+func _label(value: String, center: Vector2, px: int, color := Milk) -> void:
+	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string(font, center + Vector2(-0.5 * width, px * 0.34), value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+
+
+func _panel(rect: Rect2, color: Color, rounding := 16) -> void:
+	var shape := StyleBoxFlat.new()
+	shape.set_corner_radius_all(rounding)
+	shape.bg_color = color
+	draw_style_box(shape, rect)
+
+
+func _button(rect: Rect2, value: String, primary := false) -> void:
+	var hover := rect.has_point(get_local_mouse_position())
+	_panel(rect, Brass if primary else Color("385c62") if hover else Color("23444e"), 14)
+	_label(value, rect.get_center(), 16, Ink if primary else Milk)
+
+
+func _orbit(hour: float) -> Vector2:
+	return Vector2.UP.rotated(hour * TAU / 24.0)
+
+
+func _symbol(at: Vector2, dark: bool, radius: float) -> void:
+	if dark:
+		draw_circle(at, radius, Milk, true, -1.0, true)
+		draw_circle(at + Vector2(0.39, -0.28) * radius, radius * 0.84, Ink, true, -1.0, true)
+	else:
+		draw_circle(at, radius * 0.61, Brass, true, -1.0, true)
+		for i in 10:
+			var ray := Vector2.UP.rotated(i * TAU / 10.0)
+			draw_line(at + ray * radius * 0.87, at + ray * radius * 1.19, Brass, 1.5, true)
+
+
+func _draw() -> void:
+	if not sky:
+		return
+	if not dial:
+		_panel(_badge, Dark, 19)
+		_symbol(_badge.position + Vector2(23, 19), _moon, 10)
+		_label("C", _badge.position + Vector2(54, 19), 16, Milk)
+		if show_notices and _toast > 0.0:
+			var text := tr("LOGGED") % tr("TITLE_" + notes.back())
+			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 42
+			_panel(Rect2(size.x * 0.5 - width * 0.5, 79, width, 35), Dark)
+			_label(text, Vector2(size.x * 0.5, 96), 16, Brass)
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), Color("07182294"))
+	_panel(Rect2(size * 0.5 - Vector2(477, 279), Vector2(954, 558)), Color("102935f9"), 24)
+	var value := fposmod(sky.hour + offset, 24.0)
+	var days := sky.day + floori((sky.hour + offset) / 24.0)
+	_label(tr("HOURS"), _center + Vector2(0, -225), 22)
+	draw_circle(_center, RADIUS - 12.0, Ink, true, -1, true)
+	for i in 96:
+		var h := i * 0.25
+		var tint := Color("7396bb") if h < 6.0 or h >= 18.0 else Brass
+		draw_line(_center + _orbit(h) * (RADIUS - (12 if i % 4 == 0 else 6)), _center + _orbit(h) * RADIUS, tint, 1.8, true)
+		if i % 12 == 0:
+			_label("%02d" % int(h), _center + _orbit(h) * (RADIUS - 33), 14, tint)
+	draw_arc(_center, RADIUS + 5, 0, TAU, 128, Color("537584"), 1.4, true)
+	if offset > 0:
+		draw_arc(_center, RADIUS + 5, _orbit(sky.hour).angle(), _orbit(sky.hour).angle() + offset * TAU / 24.0, 128, Brass, 3.5, true)
+	draw_circle(_center + _orbit(sky.hour) * (RADIUS + 5), 4, Silver, true, -1, true)
+	draw_circle(_center + _orbit(value) * (RADIUS + 5), 7, Brass, true, -1, true)
+	_symbol(_center + Vector2(0, -65), value < 6.0 or value >= 18.0, 17)
+	_label(Daylight.stamp(value), _center - Vector2(0, 10), 43)
+	_label(tr("DATE") % days + "   ·   " + tr(Daylight.period(value)), _center + Vector2(0, 34), 16, Brass)
+	_label(tr("LATER") % offset, _center + Vector2(0, 72), 15, Silver)
+	_button(_less, "−")
+	_button(_more, "+")
+	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)
+	_button(_return, tr("CLOSE"))
+	var note := size * 0.5 + Vector2(226, 0)
+	draw_line(note + Vector2(-219, -210), note + Vector2(-219, 220), Color("365969"))
+	_label(tr("JOURNAL"), note + Vector2(-95, -230), 19, Brass)
+	_label(times[page], note + Vector2(0, -144), 15, Silver)
+	_label(tr("TITLE_" + notes[page]), note + Vector2(0, -93), 25)
+	draw_line(note + Vector2(-28, -60), note + Vector2(28, -60), Brass, 1.4)
+	var lines := tr("TEXT_" + notes[page]).split("\n")
+	for j in lines.size():
+		_label(lines[j], note + Vector2(0, -26 + j * 25), 17)
+	_label("%d   /   %d" % [page + 1, notes.size()], note + Vector2(0, 155), 15, Silver)
+	_button(_left, tr("EARLIER"))
+	_button(_right, tr("NEXT_NOTE"))

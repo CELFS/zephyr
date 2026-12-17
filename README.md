@@ -2,13 +2,15 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.3.0 · A kite above the river** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.4.0 · The night post** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
 Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
 
 **First flight?** Sweep upward to blow toward the boat. Use **W A S D** to fly and **X** to stop. Press **H** to pause and open the field guide. **J** switches contextual hints on or off. The current mode stays in the upper left. The guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Time and notes.** Click the sun or moon beside the field guide, or press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. The light and daily routines move ahead when you wait. Boats, plants and carried objects resume where you left them.
 
 **Using a trackpad?** Press **V** once and slide one finger to look around. Use WASD to fly while looking. Press **V** again to keep that view and use the same gesture to blow. With a mouse, you can also hold the right button and drag to look.
 
@@ -20,11 +22,15 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 ## Places to linger
 
+**The old landing.** Look upstream from the paper boat for a copper shutter. Blow across the lamp. Watch the bridge after sunset, or open the dial and wait until evening. Follow the light on the water back to the landing. If the boat has gone, the parcel stays. Try a gentle gust over the envelope.
+
+**Between two cups.** Fly through an open window and turn toward the quilt. A gust can wake the cat, bend the steam above the kettle and turn a page of the ledger. Drop petals onto the book. Press **C** to read what you found. Notes and changes to the valley last until you reset or leave.
+
 **Through the window.** Fly into the red-roofed cottage through either open window. At the desk, face the drawings, gather with **Q** and carry with **E**. Turn toward the middle of a window and fly out. Follow the red pennants uphill across the stream. Bring a drawing close to the kite or its tether post and watch the tail grow. A gust at the peg can lift the kite even while it is far overhead.
 
 **Under the trees.** Follow the stream upstream past the stones to the amber grove. Look around the fallen log for a rabbit. Compare a quiet approach with a gust through the leaf litter.
 
-**Around the bend.** Fly downstream beneath the flags on the timber bridge. Try blowing against the waterwheel. When the light turns amber, look for fireflies by the bridge, in the grove and above the meadow. One afternoon cycle lasts four minutes.
+**Around the bend.** Fly downstream beneath the flags on the timber bridge. Try blowing against the waterwheel. When the light turns amber, look for fireflies by the bridge, in the grove and above the meadow. A day lasts eight real minutes. The valley starts at 15:30.
 
 **A garden of your own.** Skim the water at speed or blow across it, then gather spray while it is airborne. Release it over soil before sowing, over seedlings to speed growth or over a mature flower you grew to encourage another nearby. A drawn swirl can brush the stream and grass along its length. Watch the butterflies follow it.
 
@@ -48,6 +54,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 
 | Input | Action |
 | --- | --- |
+| C | Open or close the clock and river journal. Select a later hour with the arrow keys or dial. |
 | H / Esc | Open the field guide with H. Return with H or Esc. |
 | J | Show or hide contextual hints. |
 | M | Toggle the integrated scene's sound. The setting survives a reset. |
@@ -61,7 +68,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 
 | Input | Action |
 | --- | --- |
-| Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves, drawings or airborne spray. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
+| Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves, drawings, cloth or airborne spray. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
@@ -71,7 +78,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 
 Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
 
-The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and up to 96 new flowers last within the scene and clear on restart. Seeds need space between roots and only sprout on terrain. The child launches one boat per visit to the scene.
+The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and up to 96 new flowers last within the scene and clear on restart. Seeds need space between roots and only sprout on terrain. The child launches one boat per visit to the scene, during daylight. The landing can signal the mail boat once per night.
 
 ### Beyond the valley
 

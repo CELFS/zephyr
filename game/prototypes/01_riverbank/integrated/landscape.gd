@@ -12,7 +12,7 @@ var hills := ShaderMaterial.new()
 var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
 var dusk := 0.0
-var _sky_level := -1
+var _sky := ShaderMaterial.new()
 var _cloud_bank: MeshInstance3D
 @onready var environment: Environment = (valley.get_node("WorldEnvironment") as WorldEnvironment).environment
 @onready var daylight: Daylight = $"../Daylight"
@@ -21,6 +21,11 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.seed = 403
+	_sky.shader = preload("valley_sky.gdshader")
+	environment.sky = Sky.new()
+	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	environment.sky.sky_material = _sky
 	hills.shader = preload("hills.gdshader")
 	valley.terrain.material_override = hills
 	foliage.shader = FOLIAGE
@@ -36,16 +41,14 @@ func _process(_delta: float) -> void:
 	dusk = daylight.dusk
 	_cloud_bank.position.x = 26.0 * sin(field.elapsed * 0.017)
 	_cloud_bank.position.z = 18.0 * sin(field.elapsed * 0.023)
-	var level := roundi(dusk * 64.0)
-	if level != _sky_level:
-		_sky_level = level
-		var sky := environment.sky.sky_material as ProceduralSkyMaterial
-		sky.sky_top_color = Color("438dd1").lerp(Color("273568"), dusk)
-		sky.sky_horizon_color = Color("fff5dd").lerp(Color("ffa678"), dusk)
-		sky.ground_horizon_color = sky.sky_horizon_color
-		environment.fog_light_color = Color("d6e7f1").lerp(Color("e39385"), dusk)
-		environment.ambient_light_color = Color("d2e5ff").lerp(Color("9caae4"), dusk)
-		environment.ambient_light_energy = lerpf(0.52, 0.39, dusk)
+	var night := daylight.night
+	var amber := daylight.twilight
+	_sky.set_shader_parameter("axis", daylight.solar_axis)
+	_sky.set_shader_parameter("night", night)
+	_sky.set_shader_parameter("amber", amber)
+	environment.fog_light_color = Color("d6e7f1").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
+	environment.ambient_light_color = Color("d2e5ff").lerp(Color("f7bac2"), amber).lerp(Color("839cd5"), night)
+	environment.ambient_light_energy = 0.52 - night * 0.2
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", field.breeze)
@@ -118,6 +121,7 @@ func _borders() -> void:
 	rock.clump(Vector3.ZERO, Vector3(0.39, 0.29, 0.31), Color("999580"), 2.8)
 	meshes.append(rock.finish())
 	var groups: Array = [[], [], [], [], [], []]
+	var cottage := valley.get_node("Cottage") as Node3D
 	var faces := valley.terrain.mesh.get_faces()
 	for i in range(0, faces.size(), 3):
 		var a := faces[i]
@@ -139,7 +143,7 @@ func _borders() -> void:
 				var hillside := Vector2(root.x, root.z).distance_to(Valley.KITE_HILL)
 				if hillside < 19.0:
 					noise += 1.28 * (1.0 - smoothstep(7.0, 19.0, hillside))
-				if noise < 0.77 or root.distance_squared_to(Vector3(13, 4, -13)) < 19:
+				if noise < 0.77 or root.distance_squared_to(cottage.position) < 19:
 					continue
 				kind = posmod(floori(root.z * 0.21 + sin(root.x * 0.8) * 0.65 + rng.randf() * 0.6), 4)
 			var size := rng.randf_range(0.42, 1.19)

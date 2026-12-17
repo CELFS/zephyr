@@ -104,7 +104,9 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 			var distance := xz.distance_to(Geometry2D.get_closest_point_to_segment(xz, Vector2(porch.x, porch.z), end))
 			height *= lerpf(0.08, 1.0, smoothstep(0.43, 0.97, distance))
 			var local := yard.to_local(point)
-			if absf(local.x) < 4.0 and local.z < 7.0 and local.z > -3.0:
+			if absf(local.x) < 3.08 and absf(local.z) < 2.05:
+				height = 0.012
+			elif absf(local.x) < 4.0 and local.z < 7.0 and local.z > -3.0:
 				height *= 0.25
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))
 		batch.set_instance_transform(i, Transform3D(basis, point))

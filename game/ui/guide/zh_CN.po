@@ -254,3 +254,141 @@ msgstr "R   把水洒在幼苗或花朵上，让花丛继续生长。"
 
 msgid "WINDOW"
 msgstr "对准敞开的窗户，从正中飞出去。按住 X 可以减速。"
+
+msgid "NIGHT"
+msgstr "夜里"
+
+msgid "DAWN"
+msgstr "晨曦"
+
+msgid "MORNING"
+msgstr "上午"
+
+msgid "AFTERNOON"
+msgstr "午后"
+
+msgid "EVENING"
+msgstr "傍晚"
+
+msgid "HOURS"
+msgstr "河上的时间"
+
+msgid "DATE"
+msgstr "第 %d 天"
+
+msgid "LATER"
+msgstr "往后 %d 小时"
+
+msgid "WAIT"
+msgstr "等到那时"
+
+msgid "CLOSE"
+msgstr "Esc   关闭"
+
+msgid "GO_BACK"
+msgstr "回到河边"
+
+msgid "EARLIER"
+msgstr "上一篇"
+
+msgid "NEXT_NOTE"
+msgstr "下一篇"
+
+msgid "JOURNAL"
+msgstr "河岸手记"
+
+msgid "LOGGED"
+msgstr "%s   ·   按 C 阅读"
+
+msgid "CLOCK_HELP"
+msgstr "C    时钟与手记    ·    ← / →    调整时间"
+
+msgid "BEACON_HINT"
+msgstr "朝铜灯罩吹一阵风，让渡口的灯露出来。"
+
+msgid "MAIL_HINT"
+msgstr "包裹上压着一封信。轻轻吹一下封口。"
+
+msgid "WAIT_HINT"
+msgstr "邮船入夜才来。按 C 看看时间。"
+
+msgid "POST_HINT"
+msgstr "望向下游那座桥。水上有一盏灯在动。"
+
+msgid "BOOK_HINT"
+msgstr "账本翘起了一角。轻轻吹过桌面。"
+
+msgid "PRESS_HINT"
+msgstr "这里留着一朵花的轮廓。让花瓣落在摊开的书上。"
+
+msgid "TITLE_ON_BANK"
+msgstr "最后一班渡船"
+
+msgid "TEXT_ON_BANK"
+msgstr "先有小屋，许多年后才有了桥。\n往上游几步，旧渡口还留着一盏灯。\n\n从窗户望进去，两只茶杯之间，\n摊着一本渡船账簿。"
+
+msgid "TITLE_LEDGER"
+msgstr "摆渡人的账簿"
+
+msgid "TEXT_LEDGER"
+msgstr "末页的船钱一栏空着。\n页边只剩一行小字。\n\n“天黑以后，记得把渡口的灯罩掀开。\n我还来送信。”\n\n纸上有一处压痕，像一片花瓣。"
+
+msgid "TITLE_TABBY"
+msgstr "旧被子"
+
+msgid "TEXT_TABBY"
+msgstr "风碰了碰猫的耳朵。\n它抬起头，听了一会儿水声。\n\n旧被子上的蓝布条，\n和朝着渡口的那幅窗帘，\n是从同一匹布上裁下来的。"
+
+msgid "TITLE_PRESS"
+msgstr "两页之间"
+
+msgid "TEXT_PRESS"
+msgstr "新落的花瓣下，有个日期。\n那年夏天，桥通了。\n\n两个人的名字，两种笔迹，\n下面却只写了一个地址。\n这本账簿一直有人收着。"
+
+msgid "TITLE_LANTERN"
+msgstr "铜灯罩"
+
+msgid "TEXT_LANTERN"
+msgstr "灯罩沿着铰链慢慢掀起。\n灯芯原来一直亮着。\n\n从桥上看过来，这盏小灯\n大概像落在芦苇里的一颗星。\n天黑后，留意桥下的水面。"
+
+msgid "TITLE_ARRIVAL"
+msgstr "逆水而来"
+
+msgid "TEXT_ARRIVAL"
+msgstr "桨在渡口点了两下。\n岸上没有人来签收。\n\n摆渡人把包裹搁在一块木板上。\n就在拴船的旧木桩旁。\n最上面压着一封没拆的信。"
+
+msgid "TITLE_LETTER"
+msgstr "不必回信"
+
+msgid "TEXT_LETTER"
+msgstr "“我看见山坡上的风筝了。\n那么大的风，那块红补丁也没掉。\n\n剩下的蓝布我都捎来了。\n应该还够再糊一只。\n\n不够的话，就把灯留着。”"
+
+msgid "CLOTH_HINT"
+msgstr "Q 收拢蓝布，E 带着它飞。风筝在河对面的山坡上。"
+
+msgid "CLOTH_LEFT"
+msgstr "向左转往山坡飞，把蓝布带到红风筝或线桩旁。"
+
+msgid "CLOTH_RIGHT"
+msgstr "向右转往山坡飞，把蓝布带到红风筝或线桩旁。"
+
+msgid "CLOTH_FLY"
+msgstr "把蓝布带到红风筝旁，或靠近下方的线桩。"
+
+msgid "TITLE_TWO"
+msgstr "另一只风筝"
+
+msgid "TEXT_TWO"
+msgstr "从渡口望去，两只风筝时而重叠，\n看起来像一只鸟。\n\n风过来，总是红的先升起。\n蓝的要再等一小会儿。\n\n这工夫，水已经流到了桥下。"
+
+msgid "TITLE_SKETCH"
+msgstr "画纸背面"
+
+msgid "TEXT_SKETCH"
+msgstr "铅笔线从红屋顶的小屋出发，\n一直画到山坡上拴风筝的线桩。\n\n线条绕到了纸背上。\n那里还画着另一只风筝的影子。"
+
+msgid "TITLE_PAPER"
+msgstr "两艘船"
+
+msgid "TEXT_PAPER"
+msgstr "小一点的船从上游下水。\n孩子在岸上看了好一会儿。\n\n船头露出一截旧时刻表。\n周五那一栏还依稀看得清。"

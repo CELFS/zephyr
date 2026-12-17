@@ -34,6 +34,11 @@ func _ready() -> void:
 			batch.settled.connect(_settled.bind(water))
 
 
+func set_post_lights(boat_point: Vector3, lamp: Vector3, afloat: bool, lit: bool) -> void:
+	_material.set_shader_parameter("mail_boat", Vector3(boat_point.x, boat_point.z, float(afloat)))
+	_material.set_shader_parameter("landing_light", Vector3(lamp.x, lamp.z, float(lit)))
+
+
 func set_shoals(points: PackedVector4Array) -> void:
 	_material.set_shader_parameter("shoals", points)
 	_material.set_shader_parameter("shoal_count", points.size())

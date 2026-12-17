@@ -142,11 +142,15 @@ func _visit(insect: Flier, i: int, time: float, delta: float) -> void:
 			goal = spot + Vector3(cos(time + i), 0.3, sin(time + i)) * 0.72
 			break
 	var offset := goal - point
+	if land.daylight.night > 0.65 and insect.alarm <= 0.0:
+		insect.wait = 1.0
+		offset = insect.destination.global_position + Vector3.UP * 0.065 - point
 	var moving := smoothstep(0.04, 0.86, offset.length())
 	var weave := Vector3(sin(time * 3.1 + i), 0.62 + sin(time * 4.9 + i), cos(time * 2.6 + i))
 	var velocity := offset.limit_length(1.0) * 2.2 + weave * moving + wind.limit_length(4.0) * 0.59
 	velocity.y += insect.alarm * 3.7
-	_fly(insect, velocity, delta, 0.73 + 0.66 * sin(time * (35 if moving > 0.1 else 8) + i))
+	var flap := 0.73 + 0.66 * sin(time * (35 if moving > 0.1 else 8) + i)
+	_fly(insect, velocity, delta, lerpf(flap, 1.46, land.daylight.night * (1.0 - moving)))
 
 
 func _fly(flier: Flier, target: Vector3, delta: float, flap: float) -> void:

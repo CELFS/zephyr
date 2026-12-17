@@ -1,5 +1,8 @@
 extends Control
 
+const RiverHours := preload("river_hours.gd")
+const NightPost := preload("res://prototypes/01_riverbank/integrated/night_post.gd")
+const House := preload("res://prototypes/01_riverbank/integrated/homestead.gd")
 const Encounters := preload("res://prototypes/01_riverbank/integrated/encounters.gd")
 const WindInput := preload("res://player/wind_input.gd")
 const Interaction := preload("res://systems/interaction/interaction_system.gd")
@@ -21,6 +24,7 @@ const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "PARK", "LET_GO", 
 @onready var plants: Plants = $"../../World/Plants"
 @onready var boat: RigidBody3D = $"../../World/PaperBoat"
 
+var hours := RiverHours.new()
 var _font := SystemFont.new()
 var _open := false
 var _enabled := true
@@ -47,6 +51,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font.font_names = PackedStringArray(["Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", "sans-serif"])
+	add_child(hours)
+	hours.setup($"../../World", _font)
 	wind.wind_sent.connect(_on_stroke)
 	control.nothing_in_reach.connect(_missed)
 	get_viewport().size_changed.connect(_resize)
@@ -59,6 +65,7 @@ func _resize() -> void:
 	var factor := minf(window.x / 1100.0, window.y / 645.0)
 	scale = Vector2.ONE * factor
 	size = window / factor
+	hours.resize_book(size)
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
 	_resume_button = Rect2(size * 0.5 + Vector2(260, 226), Vector2(185, 42))
 	_hint_button = Rect2(size * 0.5 + Vector2(-445, 226), Vector2(285, 42))
@@ -66,6 +73,8 @@ func _resize() -> void:
 
 
 func reset_simulation() -> void:
+	if hours.sky:
+		hours.reset_book()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
 	_moved = false
@@ -88,8 +97,10 @@ func _on_stroke() -> void:
 	_stroke = true
 
 
-func _set_open(value: bool) -> void:
+func _set_open(value: bool, clock := false) -> void:
 	_open = value
+	hours.visible = not value or clock
+	hours.expand(value and clock)
 	wind.suspend_stroke()
 	if value:
 		player.guide_opened()
@@ -100,13 +111,22 @@ func _set_open(value: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"field_guide") or (_open and event.is_action_pressed(&"ui_cancel")):
-		_set_open(not _open)
+	if event.is_action_pressed(&"river_hours"):
+		_set_open(not hours.dial, true)
+	elif event.is_action_pressed(&"field_guide"):
+		_set_open(not _open or hours.dial)
+	elif _open and event.is_action_pressed(&"ui_cancel"):
+		_set_open(false)
+	elif hours.dial:
+		if hours.handle(event):
+			_set_open(false)
 	elif event.is_action_pressed(&"toggle_hints"):
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
-		if _open and _hint_button.has_point(point):
+		if not _open and not player.looking and hours.over_clock(point):
+			_set_open(true, true)
+		elif _open and _hint_button.has_point(point):
 			_toggle()
 		elif _open and _resume_button.has_point(point):
 			_set_open(false)
@@ -121,6 +141,8 @@ func _input(event: InputEvent) -> void:
 
 func _toggle() -> void:
 	_enabled = not _enabled
+	hours.show_notices = _enabled
+	hours.queue_redraw()
 	_age = 0.0
 	queue_redraw()
 
@@ -161,7 +183,7 @@ func _notify(message: String, seconds: float) -> void:
 
 func _context() -> String:
 	var eye := player.global_position
-	if _until > wind.field.elapsed and not control.active:
+	if _until > wind.field.elapsed and not control.active and not hours.dial:
 		return _notice
 	if encounters.kite.celebration > 0.0:
 		return tr("GIFT")
@@ -170,18 +192,38 @@ func _context() -> String:
 			return tr("LIFT")
 		if _drawing:
 			return tr("INK")
-		if encounters.carrying_paper():
+		var has_cloth := hours.post.cloth.parts[0].current == control.active
+		if encounters.carrying_paper() or has_cloth:
 			if encounters.nearby_hint(eye) == "ROOM":
 				return tr("WINDOW")
 			var toward := encounters.kite.sail.global_position - eye
 			var facing := -player.camera.global_basis.z
 			var angle := facing.slide(Vector3.UP).signed_angle_to(toward.slide(Vector3.UP), Vector3.UP)
+			if has_cloth:
+				if absf(angle) < 0.38:
+					return tr("CLOTH_FLY")
+				return tr("CLOTH_LEFT" if angle > 0.0 else "CLOTH_RIGHT")
 			if absf(angle) > 0.38:
 				return tr("LEFT_KITE" if angle > 0.0 else "RIGHT_KITE")
 			return tr("DRAWINGS")
 		if encounters.carrying_spray():
 			return tr("SPRAY")
 		return tr("TRAIL")
+	var landing := hours.post
+	if eye.distance_to(landing.to_global(NightPost.SIGNAL)) < 4.2:
+		if landing.opened and not landing.paired:
+			return tr("CLOTH_HINT")
+		if landing.arrived and not landing.opened:
+			return tr("MAIL_HINT")
+		if landing.stage == NightPost.Stage.IDLE:
+			return tr("BEACON_HINT")
+		if landing.stage == NightPost.Stage.ARMED:
+			return tr("WAIT_HINT")
+		if landing.stage == NightPost.Stage.APPROACH:
+			return tr("POST_HINT")
+	var local := hours.house.to_local(eye)
+	if local.distance_to(House.BOOK) < 1.4 and local.z < 1.94 and not hours.house.pressed:
+		return tr("PRESS_HINT" if hours.house.turned else "BOOK_HINT")
 	if control.nearby_current():
 		return tr("RETURN")
 	if visit.stage == Visit.Stage.WALK:
@@ -233,7 +275,8 @@ func _line(value: String, at: Vector2, px: int, tint: Color, width := -1.0) -> v
 
 func _draw() -> void:
 	if _open:
-		_book()
+		if not hours.dial:
+			_book()
 		return
 	var mode := tr("LOOKING" if player.looking else "BLOWING")
 	var span := _font.get_string_size(mode, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 73
@@ -270,6 +313,7 @@ func _book() -> void:
 			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
 			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
 			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)
+	_line(tr("CLOCK_HELP"), origin + Vector2(327, 548), 15, Moss, 403)
 	_pill(_hint_button, Color("dce7ce"))
 	_line(tr("HINT_ON" if _enabled else "HINT_OFF"), _hint_button.position + Vector2(0, 27), 16, Ink, 285)
 	_pill(_resume_button, Ink)

@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+### Added
+
+- A sun or moon beside the field guide opens the clock and river journal. Press C to read discoveries, preview a later hour or wait for a change of light.
+- Uncover the landing lamp with wind to signal a night boat. Open the letter on the dock and carry the blue cloth uphill to raise a second kite.
+- The cottage now has a kettle, stove, bed, sleeping cat, wall clock and a ledger between two cups. Turn its pages with a gust or leave a flower between them.
+- The bridge, paper boats, pressed flowers and kite drawings share a story told through the journal.
+
+### Changed
+
+- The afternoon now runs through sunset, a starry night, dawn and daylight. Window and porch lights, the child's hours, butterflies and fireflies follow the same cycle.
+- The river reflects the landing light and the passing boat. Cloth, paper and the oar respond with nearby sounds.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

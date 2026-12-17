@@ -8,7 +8,16 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 @export var crosswind := Vector3(-0.32, 0.0, 0.78)
 @export_range(5.0, 60.0) var interval := 19.0
 
+@export_range(90.0, 1800.0) var day_seconds := 480.0
+@export_range(0.0, 24.0) var start_hour := 15.5
+
 var dusk := 0.0
+var night := 0.0
+var twilight := 0.0
+var hour := 0.0
+var day := 1
+var _skipped := 0.0
+var solar_axis := Vector3.UP
 var _breeze: Vector3
 var _sun_angle: Vector3
 var _crowns: Dictionary[Node3D, Vector3] = {}
@@ -21,6 +30,7 @@ var rustle_speed := 0.0
 func _ready() -> void:
 	_breeze = field.breeze
 	_sun_angle = sun.rotation
+	_update_time()
 	for crown: MeshInstance3D in [tree.get_node("LowerCrown"), tree.get_node("Crown"), tree.get_node("UpperCrown")]:
 		_crowns[crown] = crown.position
 		_rates[crown] = Vector3.ZERO
@@ -29,7 +39,8 @@ func _ready() -> void:
 
 func reset_simulation() -> void:
 	field.breeze = _breeze
-	dusk = 0.0
+	_skipped = 0.0
+	_update_time()
 	rustle_speed = 0.0
 	rustle_position = Vector3.ZERO
 	for crown: Node3D in _crowns:
@@ -39,10 +50,43 @@ func reset_simulation() -> void:
 
 func _physics_process(delta: float) -> void:
 	var time := field.elapsed
-	dusk = smoothstep(0.21, 0.98, 0.5 - 0.5 * cos(time * TAU / 240.0))
+	_update_time()
 	var passing := smoothstep(0.45, 1.0, -cos(time * TAU / interval))
 	field.breeze = _breeze + crosswind * passing
 	_sway(delta)
+
+
+func wait_hours(hours: int) -> void:
+	_skipped += clampi(hours, 0, 23)
+	_update_time()
+
+
+func _update_time() -> void:
+	var absolute := start_hour + field.elapsed * 24.0 / day_seconds + _skipped
+	day = 1 + floori(absolute / 24.0)
+	hour = fposmod(absolute, 24.0)
+	var angle := (hour - 6.0) * TAU / 24.0
+	solar_axis = Vector3(-cos(angle), sin(angle) * 0.84, -0.54 * sin(angle)).rotated(Vector3.UP, _sun_angle.y - PI * 0.5).normalized()
+	night = 1.0 - smoothstep(-0.33, 0.025, solar_axis.y)
+	twilight = 1.0 - smoothstep(0.0, 0.41, absf(solar_axis.y))
+	dusk = maxf(night, twilight)
+
+
+static func stamp(value: float) -> String:
+	var minutes := floori(value * 60.0) % 1440
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
+
+
+static func period(value: float) -> String:
+	if value < 5.0 or value >= 20.0:
+		return "NIGHT"
+	if value < 7.0:
+		return "DAWN"
+	if value < 12.0:
+		return "MORNING"
+	if value < 17.0:
+		return "AFTERNOON"
+	return "EVENING"
 
 
 func _sway(delta: float) -> void:
@@ -71,7 +115,9 @@ func _sway(delta: float) -> void:
 func _process(delta: float) -> void:
 	var time := field.elapsed
 	var shade := smoothstep(-0.45, 0.9, sin(time * 0.29) * cos(time * 0.11))
-	sun.light_energy = (1.06 - shade * 0.27) * (1.0 - dusk * 0.56)
-	sun.shadow_opacity = lerpf(0.95, 0.53, shade)
-	sun.light_color = Color("fff0cd").lerp(Color("fff9ee"), shade).lerp(Color("ff9a62"), dusk)
-	sun.rotation = _sun_angle + Vector3(0.016 * sin(time * 0.12) + dusk * 0.34, 0.038 * sin(time * 0.09), 0.0)
+	var above := smoothstep(0.0, 0.31, solar_axis.y)
+	var moon := smoothstep(0.0, 0.32, -solar_axis.y)
+	sun.light_energy = (1.12 - shade * 0.24) * above + moon * 0.34
+	sun.shadow_opacity = lerpf(0.9, 0.51, shade) * maxf(above, moon * 0.56)
+	sun.light_color = Color("fff2d6").lerp(Color("ff9b59"), twilight).lerp(Color("94bfff"), night)
+	sun.basis = Basis.looking_at(-solar_axis if solar_axis.y >= 0.0 else solar_axis, Vector3.UP)

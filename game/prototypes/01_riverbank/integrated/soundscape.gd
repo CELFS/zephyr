@@ -4,11 +4,16 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Meadow := preload("res://prototypes/01_riverbank/grass/meadow.gd")
 const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const NightPost := preload("night_post.gd")
 const Encounters := preload("encounters.gd")
 @onready var places: Encounters = $"../Encounters"
 var _canopy: AudioStreamPlayer3D
 var _mill: AudioStreamPlayer3D
 var _silk: AudioStreamPlayer3D
+var _scull: AudioStreamPlayer3D
+var _pages: AudioStreamPlayer3D
+@onready var post: NightPost = $"../NightPost"
+@onready var home: Node3D = $"../Homestead"
 const WIND := preload("res://audio/riverbank/wind.wav")
 const STREAM := preload("res://audio/riverbank/stream.wav")
 const RUSTLE := preload("res://audio/riverbank/rustle.wav")
@@ -34,6 +39,10 @@ var _last_sample := -1.0
 
 
 func _ready() -> void:
+	_scull = _voice(STREAM, &"Water", 2.7, 18.0)
+	_pages = _voice(PAPER, &"Contact", 1.5, 8.0)
+	home.connect("page_opened", _turn.bind(home))
+	post.connect("letter_opened", _turn.bind(post))
 	_canopy = _voice(RUSTLE, &"Vegetation", 3.0, 16.0)
 	_mill = _voice(STREAM, &"Water", 2.4, 15.0)
 	_silk = _voice(RUSTLE, &"Vegetation", 2.0, 10.0)
@@ -71,6 +80,7 @@ func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach:
 func reset_simulation() -> void:
 	# Keep the ambience loops and bus mute state. Drop any contact from the old run.
 	_paper.stop()
+	_pages.stop()
 	_last_contact = -1.0
 	_last_sample = -1.0
 	for voice: AudioStreamPlayer3D in get_children():
@@ -81,6 +91,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_sound"):
 		var bus := AudioServer.get_bus_index(&"Riverbank")
 		AudioServer.set_bus_mute(bus, not AudioServer.is_bus_mute(bus))
+
+
+func _turn(source: Node3D) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_pages.global_position = source.global_position + Vector3.UP
+	_pages.volume_db = -13.0
+	_pages.pitch_scale = 1.33
+	_pages.play()
 
 
 func _contact(_body: Node) -> void:
@@ -99,6 +118,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	_last_sample = field.elapsed
 	_stream(ear, dt)
+	var hull := post.skiff
+	if hull.visible:
+		_scull.global_position = hull.global_position
+		_scull.pitch_scale = 0.75 + 0.06 * sin(field.elapsed * 3.55)
+		_level(_scull, 0.48 * pow(maxf(0.0, sin(field.elapsed * 3.55)), 2.0), dt)
+	else:
+		_level(_scull, 0.0, dt)
 	_wind(ear, dt)
 	_rustle(ear, dt)
 	if places.kite.sail:

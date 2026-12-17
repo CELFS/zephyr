@@ -8,6 +8,8 @@ const GOLD := Color("ffc44c")
 const SILK := Color("ffefd4")
 const BLUE := Color("238590")
 
+signal drawing_received
+
 var sail: MeshInstance3D
 var _line := ImmediateMesh.new()
 var _tail: Array[MeshInstance3D] = []
@@ -74,6 +76,7 @@ func advance(delta: float) -> void:
 			continue
 		if minf(part.pose.origin.distance_to(sail.global_position), part.pose.origin.distance_to(global_position + Vector3.UP)) < 3.7:
 			_received.append(part)
+			drawing_received.emit()
 			celebration = 7.0
 			_lift = 1.0
 	_lift = clampf(_lift + delta * (maxf(0.0, air.length() - 0.88) * 1.45 - 0.064), 0.0, 1.0)

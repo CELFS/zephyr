@@ -13,6 +13,8 @@ enum Stage { WAIT, WALK, LOWER, WATCH, RETURN, HOME }
 
 @onready var yard: Yard = $"../Courtyard"
 @onready var river: River = $"../WaterSystem"
+signal launched
+
 var stage := Stage.WAIT
 var _clock := 0.0
 var _stride := 0.0
@@ -104,6 +106,9 @@ func reset_simulation() -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	if stage == Stage.WAIT or stage == Stage.HOME:
+		_child.visible = yard.land.daylight.night < 0.55
+		if not _child.visible:
+			return
 		var air := river.field.sample_at(_child.position + Vector3.UP * 1.3)
 		var brace := smoothstep(0.8, 3.2, air.length())
 		_coat.rotation.x = -0.09 + 0.045 * sin(_clock * 1.9) - 0.15 * brace
@@ -157,6 +162,7 @@ func _physics_process(delta: float) -> void:
 			_paper.freeze = false
 			_paper.linear_velocity = Vector3(-0.46, 0.0, 0.1)
 			_next(Stage.WATCH)
+			launched.emit()
 	elif stage == Stage.WATCH and _clock > 6.0:
 		_next(Stage.RETURN)
 

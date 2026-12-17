@@ -28,7 +28,8 @@ void vertex() {
 		}
 		vec3 prior = VERTEX - previous_regions[i].xyz;
 		float tail = max(0.0, 1.0 - dot(prior, prior) / r2);
-		gust += flows[i].xz * (weight * weight * flows[i].w + tail * tail * previous_regions[i].w * 0.32);
+		vec2 push = flows[i].xz + offset.xz * abs(flows[i].y) / regions[i].w;
+		gust += push * (weight * weight * flows[i].w + tail * tail * previous_regions[i].w * 0.32);
 	}
 	wake = 0.0;
 	if (distance(hull, water_xz) < 10.0) {
@@ -53,16 +54,21 @@ void fragment() {
 	wave += 0.33 * sin(downstream * 8.0 + across * 4.7 + sin(downstream * 14.0));
 	float strength = length(gust);
 	float pressure = strength / (1.0 + strength);
-	float ripple = sin(dot(water_xz, gust / max(strength, 0.01)) * 19.0 - elapsed * 13.0 + wave);
+	// Keep the wave phases fixed in world space as overlapping gusts change direction.
+	vec2 direction = gust / max(strength, 0.01);
+	vec2 phase = water_xz * 17.0 + vec2(wave, -wave) * 0.65;
+	vec2 ripples = sin(phase - sign(direction) * elapsed * 13.0);
+	float ripple = dot(ripples, direction * direction);
 	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
 	vec2 slope = vec2(sin(across + wave), wave) * 0.05;
 	slope *= 1.0 - 0.55 * shelter;
-	slope += vec2(ripple, crest) * pressure * 0.22 + wake * vec2(0.04, -0.06);
+	slope += direction * ripple * pressure * 0.34 + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y));
 	vec3 water = mix(vec3(0.014, 0.135, 0.165), vec3(0.09, 0.41, 0.35), smoothstep(0.42, 1.0, bank));
 	float glint = smoothstep(0.87, 1.0, crest) * smoothstep(0.28, 1.25, wave);
 	glint *= 1.0 - 0.72 * shelter;
-	float foam = smoothstep(0.82, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
+	float foam = smoothstep(0.62, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
+	water = mix(water, vec3(0.16, 0.46, 0.50), pressure * 0.56);
 	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.48 + foam * 0.42);
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
 	ROUGHNESS = 0.21 + pressure * 0.18;

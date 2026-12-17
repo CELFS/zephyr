@@ -2,6 +2,7 @@ extends Node3D
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Meadow := preload("res://prototypes/01_riverbank/grass/meadow.gd")
+const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
 const WIND := preload("res://audio/riverbank/wind.wav")
 const STREAM := preload("res://audio/riverbank/stream.wav")
@@ -11,12 +12,13 @@ const PAPER := preload("res://audio/riverbank/paper.wav")
 @export var field: WindSystem
 @export var valley: Valley
 @export var meadow: Meadow
-@export var tree: Node3D
+@export var daylight: Daylight
 @export var boat: RigidBody3D
 @export var camera: Camera3D
 
 var _air: AudioStreamPlayer3D
 var _water: AudioStreamPlayer3D
+var _ripples: AudioStreamPlayer3D
 var _grass: AudioStreamPlayer3D
 var _leaves: AudioStreamPlayer3D
 var _paper: AudioStreamPlayer3D
@@ -28,9 +30,10 @@ var _last_sample := -1.0
 func _ready() -> void:
 	_air = _voice(WIND, &"Wind", 1.65, 23.0)
 	_water = _voice(STREAM, &"Water", 4.5, 32.0)
+	_ripples = _voice(STREAM, &"Water", 3.6, 14.0)
+	_ripples.pitch_scale = 1.35
 	_grass = _voice(RUSTLE, &"Vegetation", 2.4, 13.0)
 	_leaves = _voice(RUSTLE, &"Vegetation", 3.0, 17.0)
-	_leaves.global_position = tree.to_global(Vector3.UP * 2.9)
 	_leaves.pitch_scale = 0.76
 	_paper = _voice(PAPER, &"Contact", 3.0, 14.0)
 	boat.max_contacts_reported = 4
@@ -94,8 +97,37 @@ func _stream(ear: Vector3, dt: float) -> void:
 		var step := ((ear.x - valley.stream_x(z)) * slope + ear.z - z) / (1.0 + slope * slope)
 		z = clampf(z + step, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
 	_water.global_position = Vector3(valley.stream_x(z), 0.05, z)
-	var chop := field.sample_at(_water.global_position).length()
-	_level(_water, 0.35 + minf(0.18, chop * 0.055), dt)
+	_level(_water, 0.32 + field.breeze.length() * 0.055, dt)
+	_surface_ripples(ear, z, dt)
+
+
+func _surface_ripples(ear: Vector3, nearest: float, dt: float) -> void:
+	# Sample across the bend so a stroke that only clips the bank is audible there.
+	var center := Vector3.ZERO
+	var total := 0.0
+	var peak := 0.0
+	if field.count > 0 and absf(ear.y) < _ripples.max_distance:
+		for row in range(-4, 5):
+			var z := nearest + row * 1.5
+			if absf(z) > Valley.HALF_LENGTH:
+				continue
+			var x := valley.stream_x(z)
+			for column in range(-3, 4):
+				var point := Vector3(x + column * Valley.STREAM_HALF_WIDTH * 0.3, 0.0, z)
+				var distance := ear.distance_squared_to(point)
+				if distance >= _ripples.max_distance * _ripples.max_distance:
+					continue
+				var speed := field.sample_at(point, false).length()
+				var weight := speed * speed / (1.0 + distance * 0.05)
+				center += point * weight
+				total += weight
+				peak = maxf(peak, speed)
+	if total > 0.0:
+		var blend := 1.0 - exp(-24.0 * dt) if _ripples.volume_db > -55.0 else 1.0
+		_ripples.global_position = _ripples.global_position.lerp(center / total, blend)
+	var pressure := peak / (1.0 + peak)
+	_ripples.pitch_scale = 1.35 + 0.34 * pressure
+	_level(_ripples, pressure * 0.52, dt)
 
 
 func _wind(ear: Vector3, dt: float) -> void:
@@ -113,7 +145,7 @@ func _wind(ear: Vector3, dt: float) -> void:
 		center = center.lerp(point, amount / weight)
 		peak = maxf(peak, amount)
 	_air.global_position = center
-	var intensity := minf(1.0, peak * 0.15 + drift.length() * 0.028)
+	var intensity := minf(1.0, peak / (3.5 + peak) + drift.length() * 0.028)
 	_air.pitch_scale = 0.87 + intensity * 0.32
 	_level(_air, 0.085 + field.breeze.length() * 0.10 + intensity * 0.47, dt)
 
@@ -133,9 +165,14 @@ func _rustle(ear: Vector3, dt: float) -> void:
 		peak = maxf(peak, speed)
 	if energy > 0.0:
 		_grass.global_position = origin / energy + Vector3.UP * 0.25
-	_level(_grass, minf(0.6, peak * 0.13) * smoothstep(0.0, 0.6, energy), dt)
-	var canopy := field.sample_at(_leaves.global_position)
-	_level(_leaves, minf(0.35, canopy.length() * 0.24), dt)
+	var pressure := peak / (3.0 + peak)
+	_grass.pitch_scale = 1.02 + 0.31 * pressure
+	_level(_grass, (0.39 + 0.40 * pressure) * pressure * smoothstep(0.0, 0.6, energy), dt)
+	var canopy := daylight.rustle_speed
+	var rustle := canopy / (1.8 + canopy)
+	_leaves.global_position = daylight.rustle_position
+	_leaves.pitch_scale = 0.71 + 0.19 * rustle
+	_level(_leaves, 0.49 * rustle, dt)
 
 
 func _exit_tree() -> void:

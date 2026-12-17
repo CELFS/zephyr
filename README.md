@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.11 · From a dive to a hover** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.12 · Following a gust across the riverbank** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -15,6 +15,10 @@ The boat starts in a slow eddy behind a stone. Watch it drift, then sweep upward
 To stir the flowers, turn toward them, fly closer and hold **X** to stop. Leave look mode and sweep upward. Wind starts beside you and weakens as it travels. A light stroke can bend a stem while a stronger one scatters petals. Clicking a flower alone creates no wind. Hold the left button during a stroke to keep blowing.
 
 Try a quick out-and-back stroke over the grass. Now hold **Alt / Option** on the way back and compare the two grass waves. For a listening pass, put on headphones and turn your head with the right mouse button. Press **M** to repeat the experiment in silence.
+
+From the starting view, sweep upward toward the boat. Follow the light along the bending grass tips, then watch for a patch of short ripples moving across the stream. A short stroke may reach only the near bank. Try a longer stroke and listen for the sound of disturbed water moving away from you over the steady stream.
+
+Fly up beside the low branches and blow across the tree. The lower foliage and upper crown sway and settle at different rates. Listen for the rustle shifting between them and watch the shadow move across the bank. The shade also softens as the sunlight fades.
 
 To carry a current, turn back toward the flowers or start at [the flower patch](game/prototypes/01_riverbank/carry/carry.tscn). Press **Q** to gather petals and seeds, then **E** to carry them. Fly toward the stream. If the grass hides the petals, raise the current with Alt / Option + wheel up.
 

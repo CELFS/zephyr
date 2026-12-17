@@ -4,6 +4,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-17
+
+### Changed
+
+- Grass tips flutter and catch the light as a gust passes. Stronger gusts bring out brighter ripples, and vertical flight near the water spreads them outward.
+- The riverside tree responds to wind at the centers and lower edges of its crowns. The foliage springs back at different rates and shadows lighten as the sun dims.
+- Wind, grass and foliage sounds respond more gradually to stronger gusts. Leaf rustle follows the moving canopy, and a separate layer of water sound follows disturbances across the stream while the underlying flow stays audible.
+
 ## [0.1.11] - 2026-12-17
 
 ### Changed

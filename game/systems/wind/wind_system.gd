@@ -113,8 +113,10 @@ func _physics_process(delta: float) -> void:
 		count += 1
 
 
-func sample_at(point: Vector3) -> Vector3:
-	var wind := breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
+func sample_at(point: Vector3, include_breeze := true) -> Vector3:
+	var wind := Vector3.ZERO
+	if include_breeze:
+		wind = breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
 	for i in count:
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:

@@ -15,6 +15,7 @@ void vertex() {
 	float height = UV.y;
 	float phase = elapsed * 1.7 + root.x * 0.42 + root.z * 0.31;
 	vec2 wind = breeze.xz * (0.75 + 0.25 * sin(phase));
+	vec2 ambient = wind;
 	float recovery = INSTANCE_CUSTOM.z;
 	for (int i = 0; i < source_count; i++) {
 		vec3 offset = root - regions[i].xyz;
@@ -35,14 +36,20 @@ void vertex() {
 	}
 	float length_scale = INSTANCE_CUSTOM.x;
 	float lean = height * height * length_scale;
+	float force = length(wind - ambient);
+	float response = force / (2.0 + force);
 	vec2 bend = wind / (1.1 + length(wind));
+	// The tips flutter in the passing front while the stems recover more slowly.
+	float tremor = sin(elapsed * 24.0 + INSTANCE_CUSTOM.y + phase);
 	vec2 flutter = vec2(sin(phase + INSTANCE_CUSTOM.y), cos(phase * 1.4)) * 0.035;
+	flutter += vec2(-bend.y, bend.x) * tremor * response * height * 0.15;
 	VERTEX.xz += (bend + flutter) * lean;
 	VERTEX.y -= dot(bend, bend) * lean * 0.6;
 	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
 	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
 	vec3 tip = mix(vec3(0.34, 0.57, 0.078), vec3(0.76, 0.75, 0.18), INSTANCE_CUSTOM.w);
-	blade_color = mix(base, tip, height * height) * (1.0 + 0.44 * length(bend));
+	float sheen = response * height * (0.58 + 0.14 * tremor);
+	blade_color = mix(base, tip, height * height) * (1.0 + 0.44 * length(bend) + sheen);
 }
 
 void fragment() {

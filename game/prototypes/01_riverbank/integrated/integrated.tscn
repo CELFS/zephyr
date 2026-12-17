@@ -21,12 +21,12 @@ field = NodePath("../WindSystem")
 sun = NodePath("../Riverbank/Sun")
 tree = NodePath("../Plants/NearTree")
 
-[node name="Soundscape" type="Node3D" parent="World" index="13" node_paths=PackedStringArray("field", "valley", "meadow", "tree", "boat", "camera")]
+[node name="Soundscape" type="Node3D" parent="World" index="13" node_paths=PackedStringArray("field", "valley", "meadow", "daylight", "boat", "camera")]
 script = ExtResource("3_sound")
 field = NodePath("../WindSystem")
 valley = NodePath("../Riverbank")
 meadow = NodePath("../Meadow")
-tree = NodePath("../Plants/NearTree")
+daylight = NodePath("../Daylight")
 boat = NodePath("../PaperBoat")
 camera = NodePath("../../Player/Camera3D")
 

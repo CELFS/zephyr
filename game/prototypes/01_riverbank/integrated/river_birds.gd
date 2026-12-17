@@ -186,9 +186,8 @@ func _physics_process(delta: float) -> void:
 
 func _fish(t: float, delta: float) -> void:
 	_wait += delta
-	var wind := river.field.sample_at(heron.position + Vector3.UP * 0.68, false)
-	var close := river.field.player.position.distance_squared_to(heron.position) < 3.1
-	if not _airborne and _wait > 1.4 and (wind.length() > 1.18 or close or _wait > (56.0 if _pool else 41.0)):
+	var wind := river.field.disturbance(heron.position + Vector3.UP * 0.68)
+	if not _airborne and _wait > 1.4 and (wind.length() > 2.15 or _wait > (56.0 if _pool else 41.0)):
 		_airborne = true
 		_flight = 0.0
 		if _pool == 0:
@@ -226,7 +225,7 @@ func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 	f.rest -= delta
 	if f.phase <= 0.0:
 		f.bird.position = habitat.perches[f.perch].global_position
-		var startled := river.field.sample_at(f.bird.position, false).length_squared() > 1.16 or f.bird.position.distance_to(river.field.player.position) < 1.7
+		var startled := river.field.disturbance(f.bird.position).length_squared() > 3.24
 		if startled or (f.rest <= 0.0 and habitat.land.dusk < 0.7):
 			f.beside = 0.
 			f.source = f.bird.position
@@ -270,7 +269,7 @@ func _swim_to(i: int, t: float) -> Vector3:
 func _swim(i: int, t: float, delta: float) -> void:
 	var duck := _ducks[i]
 	var point := duck.position
-	var push := river.field.sample_at(point, false)
+	var push := river.field.disturbance(point)
 	var offset := point - river.boat.position
 	if offset.length_squared() < 2.56:
 		push += offset.normalized() * (1.6 - offset.length())

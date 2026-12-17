@@ -19,6 +19,7 @@ var previous_regions := PackedVector4Array()
 var count: int = 0
 var currents: Array[Current] = []
 var swirl_count := 0
+var _flight_wake := PackedByteArray()
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
 var _centers := PackedVector3Array()
@@ -37,6 +38,7 @@ class Source:
 
 func _ready() -> void:
 	regions.resize(CAPACITY)
+	_flight_wake.resize(CAPACITY)
 	flows.resize(CAPACITY)
 	previous_regions.resize(CAPACITY)
 	_centers.resize(CAPACITY)
@@ -120,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		flows[count] = Vector4(source.wind.x, source.wind.y, source.wind.z, 1.0 - smoothstep(0.0, 1.0, t))
 		# Cache the CPU sample terms once per source for all moving objects.
 		_centers[count] = center
+		_flight_wake[count] = int(source.velocity.is_zero_approx())
 		_velocities[count] = source.wind * flows[count].w
 		_radii_squared[count] = source.radius * source.radius
 		count += 1
@@ -134,11 +137,18 @@ func _swirl(center: Vector3, radius: float, speed: float) -> void:
 	count += 1
 
 
-func sample_at(point: Vector3, include_breeze := true) -> Vector3:
+# Flight leaves a trail in grass and water. Only a directed gust should startle wildlife.
+func disturbance(point: Vector3) -> Vector3:
+	return sample_at(point,false,true)
+
+
+func sample_at(point: Vector3, include_breeze := true, directed_only := false) -> Vector3:
 	var wind := Vector3.ZERO
 	if include_breeze:
 		wind = breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
 	for i in count:
+		if directed_only and (i<swirl_count or _flight_wake[i]!=0):
+			continue
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:
 			continue

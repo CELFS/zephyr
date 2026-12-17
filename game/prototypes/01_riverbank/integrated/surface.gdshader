@@ -15,7 +15,9 @@ void fragment() {
 	if (finish_kind == 0) {
 		float warp = texture(grain,plane*.17).r;
 		float grain_line = texture(grain,plane*vec2(1.14,.097)+warp*.07).r;
-		tone = .62+.68*grain_line;
+		float fissure = texture(grain,plane*vec2(2.32,.42)+grain_line*.094).r;
+		tone = .43+.65*grain_line+.39*fissure;
+		tone *= .76+.24*smoothstep(.18,.39,fissure);
 		tint = mix(tint,vec3(.235,.244,.117),.63*smoothstep(.49,.79,warp)*smoothstep(.17,.54,grain_line));
 	} else if (finish_kind == 1) {
 		vec3 weights = pow(abs(normalize(direction)),vec3(3.));
@@ -32,12 +34,33 @@ void fragment() {
 		tone = .73+.24*nap+.31*hair;
 		tint += tint*.14*pow(1.-abs(dot(normalize(NORMAL),VIEW)),3.);
 	} else {
-		vec2 boards = abs(direction.y)>.67 ? local.xz : plane;
+		vec3 face = abs(cross(dFdx(local),dFdy(local)));
+		vec2 boards = face.y>max(face.x,face.z) ? local.xz : (face.x>face.z ? local.zy : local.xy);
+		if (finish_kind == 4) {
+			float plaster = texture(grain,boards*.23).r;
+			float lime = texture(grain,boards*1.21).r;
+			float foot = 1.-smoothstep(.07,.42+plaster*.52,local.y);
+			float rain = texture(grain,boards*vec2(.74,.062)).r;
+			tint = mix(tint,tint*vec3(.59,.64,.46),foot*smoothstep(.21,.67,rain));
+			tone = .72+.34*plaster+.17*lime+.058*smoothstep(.47,.52,lime);
+			tone *= 1.-.31*smoothstep(2.61+rain*.41,3.42,local.y);
+			ROUGHNESS = .96;
+		} else if (finish_kind == 5) {
+			vec2 pitch = vec2(local.x,local.z+sign(local.z)*.21*(5.-local.y));
+			float clay = texture(grain,pitch*.51).r;
+			float crust = texture(grain,pitch*1.64).r;
+			float moss = smoothstep(.52,.72,clay*.74+crust*.26);
+			tint = mix(tint,vec3(.125,.154,.046),moss*(local.z<0. ? .8 : .36));
+			tone = .64+.42*clay+.31*crust;
+			ROUGHNESS = .84;
+		} else {
 		float wash = texture(grain,boards*.18).r;
 		float fleck = texture(grain,boards*vec2(.16,1.72)+wash*.05).r;
-		tone = .71+.29*wash+.31*fleck;
+		float ring = texture(grain,boards*vec2(.32,3.61)+fleck*.077).r;
+		tone = .56+.27*wash+.49*fleck+.21*ring;
 		float eave = smoothstep(2.48,3.36,local.y)*(1.-smoothstep(3.36,3.65,local.y));
 		tone *= 1.-.28*eave-.22*(1.-smoothstep(.08,.57,local.y))*abs(direction.z);
+		}
 	}
 	ALBEDO = tint*tone;
 }

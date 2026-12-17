@@ -115,7 +115,7 @@ func _visit(insect: Flier, i: int, time: float, delta: float) -> void:
 	var wind := land.field.sample_at(point, false)
 	insect.wait -= delta
 	insect.alarm = maxf(0.0, insect.alarm - delta)
-	if wind.length_squared() > 2.25:
+	if land.field.disturbance(point).length_squared() > 2.25:
 		insect.alarm = 0.86
 	if insect.wait <= 0.0:
 		var nearest := INF

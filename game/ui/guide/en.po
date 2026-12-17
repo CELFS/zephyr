@@ -596,3 +596,93 @@ msgstr "Through the open sash"
 
 msgid "TEXT_SCENT"
 msgstr "The petals stayed on the bank.\nThe curtains lifted first.\n\nFor a moment the room smelled\nlike the other side of the water."
+
+msgid "WHALE_FORM"
+msgstr "Whale    ·    R   Let the tail go last"
+
+msgid "BLOOM_FORM"
+msgstr "Blossom    ·    F   Leave it in the air"
+
+msgid "SWALLOW_FORM"
+msgstr "Swallow    ·    Hold T to trace a flight path"
+
+msgid "CARD_SEED"
+msgstr "Drop seeds into the wooden planter at the right of the station with Shift + R."
+
+msgid "CARD_DESK"
+msgstr "Face the flower card. Press E to lift it from the counter."
+
+msgid "CARD_HOME"
+msgstr "Try the mailbox by the gate, or slip through a window and leave it on the table."
+
+msgid "TITLE_KEEPER"
+msgstr "An old habit"
+
+msgid "TEXT_KEEPER"
+msgstr "He picked a flower before the last\npetal had opened.\n\nThere was just room for it\nbetween the margin and the address."
+
+msgid "TITLE_CARD"
+msgstr "No stamp"
+
+msgid "TEXT_CARD"
+msgstr "“The seeds took. I kept one flower\nfor you, as promised.”\n\nHe put the card where the breeze\ncould reach it, on top of the mail."
+
+msgid "TITLE_TROUGH"
+msgstr "A patch of earth"
+
+msgid "TEXT_TROUGH"
+msgstr "A box on the landing, full of soil.\nI left a seed there.\n\nIn daylight the keeper comes out\nto see what has taken root."
+
+msgid "TITLE_FALL"
+msgstr "Where the whale came apart"
+
+msgid "TEXT_FALL"
+msgstr "The head was already gone.\nThe tail went on swimming.\n\nWhat if I made the next one\nout of seeds and water?"
+
+msgid "TITLE_PAIR"
+msgstr "Two flowers"
+
+msgid "TEXT_PAIR"
+msgstr "Two pockets of air, one on each side.\nThe stems bent towards each other.\n\nA fleck of gold crossed the gap."
+
+msgid "TITLE_SPROUT"
+msgstr "A third stem"
+
+msgid "TEXT_SPROUT"
+msgstr "I went back for the two currents.\nDown by the roots, a third stem\nwas uncurling."
+
+msgid "TITLE_MAILBOX"
+msgstr "A little red flag"
+
+msgid "TEXT_MAILBOX"
+msgstr "The slot was barely wider than the card.\nA little red flag went up.\n\nI could see it from the other bank."
+
+msgid "TITLE_PICKUP"
+msgstr "On the garden side"
+
+msgid "TEXT_PICKUP"
+msgstr "There was another door at the back.\nThe child opened it and read the card\nright there by the fence."
+
+msgid "TITLE_BY_HAND"
+msgstr "Into open hands"
+
+msgid "TEXT_BY_HAND"
+msgstr "Two hands came up to meet me.\nFor once the letter got there\nbefore the news."
+
+msgid "TITLE_ON_TABLE"
+msgstr "By the ledger"
+
+msgid "TEXT_ON_TABLE"
+msgstr "I left the flower with the open book.\nThe tea was still warm."
+
+msgid "TITLE_ON_SILL"
+msgstr "Between the curtains"
+
+msgid "TEXT_ON_SILL"
+msgstr "For a while the card lay inside\nwith the flowers just outside.\n\nOnly the glass was missing."
+
+msgid "TITLE_PORCH_NOTE"
+msgstr "Under the pinwheel"
+
+msgid "TEXT_PORCH_NOTE"
+msgstr "The first boat was folded here.\nThe card fits in the same crease\non the table."

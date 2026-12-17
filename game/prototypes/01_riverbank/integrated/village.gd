@@ -1,5 +1,7 @@
 extends Node3D
 
+const FlowerPost := preload("flower_post.gd")
+var correspondence := FlowerPost.new()
 const DyerRoute := preload("dyer_route.gd")
 var route := DyerRoute.new()
 const Spray := preload("../water/spray.gd")
@@ -71,6 +73,7 @@ func _ready() -> void:
 	shop.add_child(route)
 	route.setup(weaver,sky,child.yard)
 	sorter.dress(true)
+	correspondence.setup(sorter,$"../Plants/FlowerCard",sky,child)
 	_cloth.fill(THREAD)
 	_print = ImageTexture.create_from_image(_cloth)
 	_fabric.albedo_texture = _print
@@ -119,6 +122,7 @@ func _wash_line() -> void:
 
 func reset_simulation() -> void:
 	route.reset_simulation()
+	correspondence.reset()
 	_time = 0.
 	_wave = 0.
 	_hoist = 0.
@@ -133,6 +137,7 @@ func reset_simulation() -> void:
 	sorter.position = Vector3(-.54,.03,-.53)
 	for person: Resident in [weaver,sorter]:
 		person.stride = 0.
+		person.pace = 0.
 		person.rotation.y = PI
 	_clean()
 
@@ -242,9 +247,11 @@ func _routines(delta: float) -> void:
 	route.advance(_time,delta)
 	if not route.working():
 		weaver.work(Vector3(.4,.03,-.14) if late else work,Houses.PRESS if work==loom else Vector3(-1.,0,-1.),_time,delta,false,carrying and not late)
+	if correspondence.advance(_time,delta):
+		return
 	var mail := post.stage==Post.Stage.APPROACH or post.stage==Post.Stage.LEAVE
 	var watching := mail or _wave>0.
-	var bench := Vector3(1.12,.025,.11)
+	var bench := Vector3(.26,.025,.11)
 	var counter := Vector3(-.81,.025,1.61)
-	sorter.work(counter if watching or carrying else bench,Vector3(0,1,4) if watching else Vector3(1.,1,.88),_time,delta,watching,carrying and not mail)
+	sorter.work(counter if watching or (not late and fmod(_time+6.,27.)<10.) else bench,Vector3(0,1,4) if watching else Vector3(1.,1,.88),_time,delta,watching,not late and fmod(_time+6.,27.)<7. and not mail)
 

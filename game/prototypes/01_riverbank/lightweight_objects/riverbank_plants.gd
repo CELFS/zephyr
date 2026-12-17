@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("../integrated/surfaces.gd")
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd")
 const Shapes := preload("res://prototypes/01_riverbank/lightweight_objects/plant_meshes.gd")
@@ -40,12 +41,28 @@ var _wet_soil: Dictionary[Vector2i, float] = {}
 @onready var leaves: Parts = $Leaves
 @onready var near_tree: StaticBody3D = $NearTree
 
+signal paired
+signal descendant
+var _heads: Dictionary[Node3D,Stem] = {}
+var _couple: Array[Stem] = []
+var _pollinated: Dictionary[Node3D,bool] = {}
+var _links: Dictionary[Stem,Vector3] = {}
+var _scan := 0.
+var _touch := 0.
+var _dust: MultiMeshInstance3D
 var _stems: Array[Stem] = []
 var _rng := RandomNumberGenerator.new()
 var _planted := false
 
 
 func reset_simulation() -> void:
+	_couple.clear()
+	_links.clear()
+	_pollinated.clear()
+	_scan = 0.
+	_touch = 0.
+	if _dust:
+		_dust.hide()
 	if valley and _planted:
 		nectar.resize(_planted_heads)
 		for bloom in sprouts:
@@ -79,14 +96,18 @@ func _physics_process(delta: float) -> void:
 				petals.multimesh.set_instance_color(j, Color("b1faff") if bloom.luminous else petal.color)
 				petal.dormant = false
 				petal.regrow()
+	if valley:
+		_pair_flowers(delta)
 	for stem in _stems:
 		if not stem.pivot.visible:
 			continue
-		if stem.growth >= 1.0 and stem.pivot.position.distance_squared_to(field.player.position) > 625.0 and stem.bend.length_squared() < 0.0001:
+		if stem.growth >= 1.0 and stem.pivot.position.distance_squared_to(field.player.position) > 625.0 and stem.bend.length_squared() < 0.0001 and not _links.has(stem):
 			continue
 		var tip := stem.pivot.global_position + stem.pivot.global_basis.y * stem.length
 		var wind := field.sample_at(tip)
 		var target := stem.rest.y.cross(wind).limit_length(5.0) * 0.095
+		if _links.has(stem):
+			target = _links[stem]+target*.06
 		stem.rate += ((target - stem.bend) * 100.0 - stem.rate * 9.0) * delta
 		stem.bend += stem.rate * delta
 		stem.pivot.basis = (Basis.from_euler(stem.bend) * stem.rest).scaled(Vector3.ONE * stem.growth)
@@ -113,11 +134,12 @@ func _plant() -> void:
 
 	near_tree.position = _ground(-4.8, 5.55)
 	var fork := near_tree.position + Vector3.UP * 1.78
-	_branch(fork, Vector3(-2.64,.69,-1.83))
+	_branch(fork, Vector3(-2.19,1.68,-1.46))
 	_branch(fork+Vector3.UP*.64, Vector3(-1.23,1.19,.83))
 	if valley:
 		_wildflowers()
 		seeds.settled.connect(_sow)
+		_pollen_cloud()
 	seeds.prepare(Shapes.seed(), field.player)
 	petals.prepare(Shapes.petal(), field.player)
 	leaves.prepare(Shapes.leaf(), field.player)
@@ -184,6 +206,7 @@ func _dandelion(base: Vector3, height: float) -> void:
 func _flower(base: Vector3, height: float, color: Color) -> void:
 	var head := _head(base, height, 0.037, Color("e88b11"))
 	nectar.append(head)
+	_heads[head] = _stems.back()
 	head.rotation_degrees = Vector3(_rng.randf_range(18, 46), _rng.randf_range(-60, 15), 0.0)
 	for i in 9:
 		var basis := Basis(Vector3.UP, i * TAU / 9.0)
@@ -195,20 +218,24 @@ func _branch(base: Vector3, axis: Vector3) -> void:
 	var twigs := preload("../integrated/shapes.gd").new()
 	var length := axis.length()
 	var turn := sin(base.x+axis.z)
-	var bend := Vector3(.14*turn,length*.48,-.118)
-	var fork := Vector3(-.084,length*.73,.061)
-	var tip := Vector3(.093,length,.13*turn)
-	twigs.bough([Vector3.ZERO,bend,fork,tip],[.102,.066,.043,.012],Color("65402c"))
+	var up := twig.basis.inverse()*Vector3.UP
+	var side := Vector3.UP.cross(up).normalized()
+	var collar := Vector3.UP*length*.12+up*.28
+	var bend := Vector3.UP*length*.38+up*.32+side*.19*turn
+	var fork := Vector3.UP*length*.71+up*.11-side*.14
+	var tip := Vector3.UP*length+up*.31+side*.26*turn
+	twigs.bough([Vector3.ZERO,collar,bend,fork,tip],[.155,.111,.084,.052,.012],Color("65402c"))
 	for i in 4:
-		var start := bend.lerp(fork,.28) if i==0 else fork.lerp(tip,(i-1)*.43)
+		var start: Vector3 = [bend,fork,fork,tip][i]
 		var axis_local := Vector3(.36,.24,.08).rotated(Vector3.UP,i*2.37+turn)
-		var end := start+axis_local*(1.38-.21*i)
-		twigs.rod(start,end,.027,Color("70442a"),.24,5)
+		var end := start+axis_local*(1.38-.21*i)+up*(.52-.094*i)
+		var joint := start.lerp(end,.51)+side*.09*sin(i+turn)
+		twigs.bough([start,joint,end],[.043-.009*i,.021-.004*i,.004],Color("70442a"))
 		for j in 4:
-			var bud := end.lerp(start,j*.18)
+			var bud := end.lerp(joint,j*.26)
 			var basis := Basis(Vector3.UP,i*2.03+j*2.4)*Basis(Vector3.RIGHT,-.63+turn*.41)
 			leaves.attach(twig,Transform3D(basis,bud),LEAF_COLORS[(i+j)%4],_rng)
-	twigs.place(twig)
+	twigs.place(twig,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.BARK))
 
 
 func _wildflowers() -> void:
@@ -333,3 +360,103 @@ func _germinate(root: Vector3, wet: bool, luminous := false) -> void:
 	sprout.stem.growth = 0.01
 	sprout.stem.pivot.scale = Vector3.ONE * 0.01
 	sprout.stem.pivot.show()
+
+
+func _pollen_cloud() -> void:
+	var grain := SphereMesh.new()
+	grain.radius = .013
+	grain.height = .026
+	grain.radial_segments = 5
+	grain.rings = 2
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("ffce4f")
+	grain.material = paint
+	var dust := MultiMesh.new()
+	dust.transform_format = MultiMesh.TRANSFORM_3D
+	dust.mesh = grain
+	dust.instance_count = 28
+	_dust = MultiMeshInstance3D.new()
+	_dust.multimesh = dust
+	_dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dust.hide()
+	add_child(_dust)
+
+
+func _pair_flowers(delta: float) -> void:
+	_scan -= delta
+	if _scan<=0.:
+		_scan = .31
+		var anchors := PackedVector3Array()
+		for flow in field.currents:
+			if flow.anchored and not flow.releasing:
+				anchors.append(flow.center)
+		var next: Array[Stem] = []
+		if anchors.size()>=2:
+			next = _neighbours(anchors)
+		if next!=_couple:
+			_couple = next
+			_touch = 0.
+			_links.clear()
+			_dust.hide()
+			if not next.is_empty():
+				for j in 2:
+					var stem := next[j]
+					var gap := next[1-j].pivot.position-stem.pivot.position
+					var direction := gap.slide(Vector3.UP).normalized()
+					var angle := asin(clampf((gap.slide(Vector3.UP).length()-.18)*.5/stem.length,0.,.62))
+					_links[stem] = Vector3.UP.cross(direction)*angle
+	if _couple.is_empty():
+		return
+	var a := _couple[0]
+	var b := _couple[1]
+	var left := a.pivot.position+a.pivot.basis.y*a.length
+	var right := b.pivot.position+b.pivot.basis.y*b.length
+	if left.distance_to(right)>.26:
+		return
+	_touch += delta
+	if _touch>=.55 and not _pollinated.has(a.pivot):
+		_pollinated[a.pivot] = true
+		_pollinated[b.pivot] = true
+		paired.emit()
+		if sprouts.size()<GARDEN_SIZE:
+			var before := sprouts.size()
+			_spread(a.pivot.position)
+			if sprouts.size()>before:
+				descendant.emit()
+	_dust.visible = _touch<3.4
+	if _dust.visible:
+		for j in 28:
+			var u := fposmod(_touch*.44+j*.618,1.)
+			var air := Vector3.RIGHT.rotated(Vector3.UP,j*2.4+_touch)*.29*u
+			var motes := left.lerp(right,u)+air+Vector3.UP*(u*.51)
+			_dust.multimesh.set_instance_transform(j,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*sin(u*PI)),motes))
+
+
+func _neighbours(anchors: PackedVector3Array) -> Array[Stem]:
+	var best := INF
+	var result: Array[Stem] = []
+	var nearby: Array[Stem] = []
+	var reach: Array[int] = []
+	for head in nectar:
+		var mask := 0
+		for j in anchors.size():
+			if head.global_position.distance_squared_to(anchors[j])<4.:
+				mask |= 1<<j
+		if not mask:
+			continue
+		var stem := _heads[head]
+		for k in nearby.size():
+			var other := nearby[k]
+			if (reach[k]|mask)==mask and (mask & (mask-1))==0:
+				continue
+			var gap := stem.pivot.position-other.pivot.position
+			var width := gap.slide(Vector3.UP).length()
+			if width<.28 or width>.91 or absf(gap.y+stem.length-other.length)>.127:
+				continue
+			var score := width+stem.pivot.position.distance_squared_to(anchors[-1])
+			if score<best:
+				result = [stem,other]
+				best = score
+		nearby.append(stem)
+		reach.append(mask)
+	return result

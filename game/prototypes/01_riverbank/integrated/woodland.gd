@@ -101,12 +101,13 @@ func advance(delta: float) -> void:
 		rabbit.position = _from.lerp(_target, 1.0 - _hop) + Vector3.UP * sin(_hop * PI) * (0.48 if _flight else 0.25)
 		return
 	_rest -= delta
-	_flight = air.length() > 1.3
+	var gust := _field.disturbance(rabbit.global_position + Vector3.UP*.35)
+	_flight = gust.length() > 2.1
 	if _rest > 0.0 and not _flight:
 		return
 	var offset := Vector3.RIGHT.rotated(Vector3.UP, _rng.randf_range(-PI, PI))
 	if _flight:
-		offset = (rabbit.global_position - _field.player.global_position).slide(Vector3.UP).normalized() * 2.1
+		offset = gust.slide(Vector3.UP).normalized() * 2.1
 	var goal := rabbit.position + offset
 	goal.x = clampf(goal.x, -2.7, 2.7)
 	goal.z = clampf(goal.z, 0.0, 3.2)

@@ -10,6 +10,7 @@ const BED := Vector3(2.09,.51,2.39)
 const GOLD := Color("f0bc51")
 const IVORY := Color("fff2cf")
 
+signal sown
 signal boarded
 signal planted
 signal visited
@@ -17,6 +18,7 @@ signal visited
 @onready var village: Village = $"../Village"
 @onready var seeds: Parts = $"../Plants/Seeds"
 var _cargo: Dictionary[Parts.Part,Vector3] = {}
+var _box: StaticBody3D
 var _roots: Array[MeshInstance3D] = []
 var _ages := PackedFloat32Array()
 var _count := 0
@@ -38,7 +40,9 @@ func _ready() -> void:
 		planter.box(BED+Vector3(side*.254,-.35,0),Vector3(.061,.364,1.26),Color("533729"))
 		for j in 2:
 			planter.box(BED+Vector3(side*.297,-.058-j*.151,0),Vector3(.025,.035,1.446),Color("c28a52"))
-	planter.place(village.station).create_trimesh_collision()
+	var trough := planter.place(village.station)
+	trough.create_trimesh_collision()
+	_box = trough.get_child(0) as StaticBody3D
 	for j in COUNT:
 		var plant := Shapes.new()
 		var head := Vector3(.074*sin(j*4.7),.36+.14*cos(j*3.91),.044*cos(j))
@@ -103,6 +107,14 @@ func reset_simulation() -> void:
 
 
 func _catch(part: Parts.Part,support: CollisionObject3D) -> void:
+	if support==_box and _count<COUNT and _flight<0.:
+		_start = part.pose.origin
+		_target = _roots[_count].global_position
+		_flight = 0.
+		_moving.position = _start
+		_moving.show()
+		part.regrow()
+		return
 	if support!=village.post.river.boat:
 		return
 	_cargo[part] = part.pose.origin
@@ -142,12 +154,21 @@ func _physics_process(delta: float) -> void:
 			_roots[_count].show()
 			_count += 1
 			if _count==1:
-				planted.emit()
+				if _passenger:
+					planted.emit()
+				else:
+					sown.emit()
 	var t := village.sky.field.elapsed
 	for j in _count:
 		_ages[j] += delta
 		_roots[j].scale = Vector3.ONE*(.003+smoothstep(0.,4.,_ages[j]))
 		_roots[j].rotation.z = .086*sin(j+t*1.6)
+	if _count>0 and _ages[0]>4.:
+		village.correspondence.offer(_roots[0])
+		if village.correspondence.picked and not _roots[0].visible:
+			_ages[0] = 0.
+			_roots[0].scale = Vector3.ONE*.003
+			_roots[0].show()
 	_foraging(t,delta)
 
 

@@ -1,5 +1,12 @@
 extends Node3D
 
+const Gait := preload("gait.gd")
+const Mailbox := preload("letter_box.gd")
+var mailbox := Mailbox.new()
+const MAIL_ROUTE := [Vector3(2.06,.05,5.29),Vector3(.36,.05,5.27),Vector3(.34,.19,3.29),Vector3(1.85,.19,2.78)]
+var _mail_leg := -1
+var _pause := 0.
+var _return_mail := false
 const Chime := preload("chime.gd")
 var chime := Chime.new()
 var _window_step := -1
@@ -37,6 +44,8 @@ var _ray := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
 	yard.add_child(chime)
+	yard.add_child(mailbox)
+	yard.add_child(mailbox.card)
 	_start = yard.land.valley.porch()
 	_shore = yard.land.valley.landing()
 	yard.land.hills.set_shader_parameter("porch", Vector2(_start.x, _start.z))
@@ -84,10 +93,7 @@ func _model() -> void:
 		coat.oval(Vector3(side*.066,.587,-.193),Vector3.ONE*.004,Color.WHITE,0,5)
 		coat.rod(Vector3(0,.503,-.188),Vector3(.032*side,.508,-.18),.004,Color("a05943"),.36,4)
 		coat.oval(Vector3(side*.163,.554,.0),Vector3(.024,.041,.027),SKIN)
-		var leg := Shapes.new()
-		leg.rod(Vector3.ZERO, Vector3.DOWN * 0.45, 0.093, INDIGO, 0.66, 8)
-		leg.clump(Vector3(0, -0.45, -0.046), Vector3(0.092, 0.078, 0.15), Color("8c3c2c"), 1.1)
-		_legs.append(leg.place(_child, Vector3(side * 0.104, 0.51, 0)))
+		_legs.append(Gait.make(_child,side,.51,.104,INDIGO,Color("8c3c2c")))
 	_coat = coat.place(_child, Vector3.UP * 0.51)
 	for side: int in [-1, 1]:
 		var arm := Shapes.new()
@@ -103,6 +109,10 @@ func paper_position() -> Vector3:
 
 func reset_simulation() -> void:
 	chime.reset_simulation()
+	mailbox.reset()
+	_mail_leg = -1
+	_pause = 0.
+	_return_mail = false
 	_window_step = -1
 	_reach = 0.
 	greeting = 0.
@@ -112,7 +122,7 @@ func reset_simulation() -> void:
 	_coat.position.y = 0.51
 	_coat.rotation = Vector3.ZERO
 	for leg in _legs:
-		leg.rotation.x = 0.0
+		Gait.pose(leg,0.,0.,.51,.79,0.)
 	_child.position = _start
 	_child.rotation.y = yard.rotation.y
 	_child.show()
@@ -130,6 +140,12 @@ func reset_simulation() -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	chime.advance(river.field.sample_at(chime.global_position-Vector3.UP*.61,false),delta)
+	mailbox.advance(delta)
+	if _mail_leg<0 and mailbox.waiting() and _available():
+		_mail_leg = 0
+	if _mail_leg>=0:
+		_fetch_mail(delta)
+		return
 	if _window_step<0 and chime.waiting and stage in [Stage.WAIT,Stage.HOME] and yard.land.daylight.night<.55:
 		_window_step = 0
 	if _window_step>=0:
@@ -164,9 +180,10 @@ func _physics_process(delta: float) -> void:
 		var goal := _shore if stage == Stage.WALK else _start
 		goal.y = _child.position.y
 		if _child.position.distance_to(goal) > 0.04:
-			_child.look_at(goal)
+			var gap := goal-_child.position
+			_child.rotation.y = lerp_angle(_child.rotation.y,atan2(-gap.x,-gap.z),minf(1.,delta*12.))
 			_child.position = _child.position.move_toward(goal, delta * 1.46)
-			_stride += delta * 10.2
+			_stride += delta*1.46*TAU/.79
 		elif stage == Stage.WALK:
 			_next(Stage.LOWER)
 		else:
@@ -181,10 +198,10 @@ func _physics_process(delta: float) -> void:
 	if stage == Stage.WATCH:
 		bend = 1.0 - smoothstep(0.0, 1.4, _clock)
 	var gait := sin(_stride) if moving and stage != Stage.HOME else 0.0
-	_coat.position.y = 0.51 + absf(gait) * 0.036 - bend * 0.23
+	_coat.position.y = 0.51 - gait*gait*.023 - bend * 0.23
 	_coat.rotation.x = -bend * 1.14
 	for i in 2:
-		_legs[i].rotation.x = gait * (0.52 if i else -0.52) - bend * 0.8
+		Gait.pose(_legs[i],_stride+i*PI,float(moving),.51,.79,.023*gait*gait+.23*bend)
 		_arms[i].rotation.x = 1.46 if stage <= Stage.LOWER else gait * (-0.45 if i else 0.45)
 	if stage <= Stage.LOWER:
 		var hold := _coat.to_global(Vector3(0, 0.34, -0.39))
@@ -217,13 +234,13 @@ func _answer_chime(delta: float) -> void:
 	var direction := chime.global_position-_child.position if reaching else gap
 	_child.rotation.y = lerp_angle(_child.rotation.y,atan2(-direction.x,-direction.z),minf(1.,delta*9.))
 	_child.position = _child.position.move_toward(point,delta*1.81)
-	_stride += delta*10.
+	_stride += delta*1.81*TAU/.79
 	_coat.rotation.x = -.065
 	_coat.rotation.y = 0.
-	_coat.position.y = .51+(.028*absf(sin(_stride)) if not reaching else .031)
+	_coat.position.y = .51+(-.023*pow(sin(_stride),2.) if not reaching else 0.)
 	for j in 2:
 		var swing := .42*sin(_stride)*(1 if j else -1)
-		_legs[j].rotation.x = .0 if reaching else swing
+		Gait.pose(_legs[j],_stride+j*PI,float(not reaching),.51,.79,.51-_coat.position.y)
 		_arms[j].rotation.x = (2.46 if j==1 else .4) if reaching else -swing
 	if gap.length()>.038:
 		return
@@ -240,4 +257,62 @@ func _answer_chime(delta: float) -> void:
 		_child.rotation.y = yard.rotation.y
 		_coat.position.y = .51
 		for leg in _legs:
-			leg.rotation.x = 0.
+			Gait.pose(leg,0.,0.,.51,.79,0.)
+
+
+
+func _available() -> bool:
+	return stage in [Stage.WAIT,Stage.HOME] and _window_step<0 and _mail_leg<0 and yard.land.daylight.night<.55
+
+
+func accept_card(point: Vector3) -> bool:
+	if not _available() or point.distance_to(_child.to_global(Vector3(0,.86,-.24)))>.56:
+		return false
+	mailbox.hand_over(yard.to_local(point))
+	_mail_leg = 0
+	_pause = 1.39
+	return true
+
+
+func _fetch_mail(delta: float) -> void:
+	_child.show()
+	var at_start := _mail_leg==0 and (_return_mail or mailbox.by_hand)
+	var target := _start if at_start else yard.to_global(MAIL_ROUTE[_mail_leg])
+	var gap := target-_child.position
+	var walking := gap.length()>.035
+	var box := _mail_leg==0 and not _return_mail
+	var sill := _mail_leg==MAIL_ROUTE.size()-1
+	var facing := gap if walking else yard.global_basis.z*(1. if box else -1.)
+	_child.rotation.y = lerp_angle(_child.rotation.y,atan2(-facing.x,-facing.z),1.-exp(-10.*delta))
+	var move := minf(delta*1.46,gap.length())
+	_child.position = _child.position.move_toward(target,move)
+	_stride += move*TAU/.79
+	var step := sin(_stride) if walking else 0.
+	_coat.position.y = .51-.023*step*step
+	_coat.rotation = Vector3(-.22 if box and not walking else -.06,0,0)
+	for j in 2:
+		Gait.pose(_legs[j],_stride+j*PI,float(walking),.51,.79,.51-_coat.position.y)
+		_arms[j].rotation.x = (1.87 if sill else 1.45) if not _return_mail else step*(.38 if j==0 else -.38)
+	if not walking:
+		_pause += delta
+		if box and mailbox.state==Mailbox.State.FULL:
+			mailbox.collect(_pause)
+		elif box and not mailbox.by_hand and mailbox.state==Mailbox.State.READ and _pause<1.48:
+			mailbox.collect(_pause)
+	if mailbox.state==Mailbox.State.READ:
+		var hands := yard.to_local(_child.to_global(Vector3(0,.88,-.346)))
+		if sill and not walking:
+			mailbox.shelve(_pause,hands)
+		else:
+			mailbox.card.position = mailbox.card.position.lerp(hands,1.-exp(-delta*19.))
+			mailbox.card.rotation = Vector3(-.53,_child.rotation.y-yard.rotation.y,0.)
+	if walking or (box and _pause<3.78) or (sill and _pause<1.31):
+		return
+	if _return_mail or sill:
+		_mail_leg -= 1
+		_return_mail = _mail_leg>=0
+		if not _return_mail:
+			_child.rotation.y = yard.rotation.y
+	else:
+		_mail_leg += 1
+	_pause = 0.

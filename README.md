@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.8.0 · The third tap** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.9.0 · A flower by post** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -28,7 +28,13 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 **A passenger in the fold.** Drop dandelion seeds onto the first boat from low down. Give the paper a push without blowing the seeds away. When it reaches the station, look for a tuft crossing the rail into the planter. Come back after dark for the moths.
 
-**Shapes in flight.** Gather loose material with **Q** and carry it with **E**. Tap **T** to cycle through a wreath, a fish, a spiral and a loose swirl. Hold **T** and move to trace a shape of your own. Park it with **F** or carry it along the river.
+**A flower by post.** Follow a seed downriver on a paper boat, or drop one directly into the wooden planter on the right of the mail station with **Shift + R**. Between 06:00 and 19:00 the keeper picks a flower and writes a card at the counter. Face the card and press **E**. Slip it into the green mailbox at the cottage gate, or offer it to the child at home. Watch where the child takes it. You can also fly through a window and use **Shift + R** to leave the card on either table or an inner sill. Pick it up again with **E**.
+
+**Two flowers.** Park two separate currents with **F** around a close pair of wildflowers. Leave the heads clear of the spinning material. Watch for pollen between the petals. A new flower can grow if the ground nearby is clear. Reclaim either current to let the stems spring back.
+
+**Where the whale came apart.** Gather seeds, carry them over the meadow and tap **T** four times from a loose swirl. Press **R** to let the nose dissolve before the tail. Follow the seeds to the ground and bring spray from the river to water the patch.
+
+**Shapes in flight.** Gather loose material with **Q** and carry it with **E**. Tap **T** to cycle through a wreath, a fish, a spiral, a whale, a blossom, a swallow and a loose swirl. Hold **T** and move to trace a shape of your own. Park it with **F** or carry it along the river.
 
 **Small encounters.** Fly beside a finch for the last stretch to its perch. Blow from a flower through an open sash to lift the curtains. Use **C** to wait until early morning and skim the grass while the tips still catch the light.
 
@@ -48,7 +54,7 @@ The child folded both boats from the last ferry timetable. One is already caught
 
 **A crossing made of leaves.** Carry fallen leaves, petals or seeds just above the water. Fly a curve and hold **B** to leave floating pads or flowering lilies. Start beside a frog and give it room to jump. The river keeps the latest 64 pads until you restart. Use **R** to let loose pieces drift instead.
 
-**The heron and the island.** Look beyond the paper boat. A heron fishes where the path meets the shallows. Approach slowly or blow across the water. When it takes off, gather a white feather with **Q**, then carry it with **E**. Follow the river past the timber bridge to the island between the two channels. Bring the feather close to the brass rings.
+**The heron and the island.** Look beyond the paper boat. A heron fishes where the path meets the shallows. Glide close to watch it hunt. Wait for it to move pools or send a strong gust across the water. When it takes off, gather a white feather with **Q**, then carry it with **E**. Follow the river past the timber bridge to the island between the two channels. Bring the feather close to the brass rings.
 
 **A sea above the valley.** Look for a band of stars after dark. The clock lets you wait until night. Once the feather sets the rings turning, leaves gather into the shape of a whale above the island at night. Stay near the instrument to see a faint echo of its rings in the sky. Fly alongside it, or gather the points of light around the rings and carry them back to the meadow. Hold **B** low over open ground to plant a line of luminous flowers. Rise above the grass to see the shape you made.
 
@@ -104,7 +110,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Hold B while carrying | Scatter one piece at a time along your path. Hover to stop scattering. |
-| Tap T while carrying | Cycle through wreath, fish, spiral and free swirl. |
+| Tap T while carrying | Cycle through wreath, fish, spiral, whale, blossom, swallow and free swirl. |
 | Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |

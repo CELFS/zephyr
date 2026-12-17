@@ -1,5 +1,7 @@
 extends Control
 
+const VillagePost := preload("res://prototypes/01_riverbank/integrated/flower_post.gd")
+
 const RiverHours := preload("river_hours.gd")
 const NightPost := preload("res://prototypes/01_riverbank/integrated/night_post.gd")
 const House := preload("res://prototypes/01_riverbank/integrated/homestead.gd")
@@ -94,7 +96,7 @@ var _figure_label := ""
 
 
 func _changed_shape(index: int) -> void:
-	_figure_label = tr(["FREE_FORM","WREATH","FISH_FORM","SPIRAL"][index])
+	_figure_label = tr(["FREE_FORM","WREATH","FISH_FORM","SPIRAL","WHALE_FORM","BLOOM_FORM","SWALLOW_FORM"][index])
 	_figure_until = wind.field.elapsed+2.6
 
 
@@ -198,6 +200,14 @@ func _context() -> String:
 	var chime := visit.chime
 	if control.active and _figure_until>wind.field.elapsed:
 		return _figure_label
+	if village.correspondence.carrying():
+		return tr("CARD_HOME")
+	if not control.active and not village.correspondence.set_down and village.correspondence.stage==VillagePost.Stage.READY and eye.distance_to(plants.get_node("FlowerCard").parts[0].pose.origin)<4.6:
+		return tr("CARD_DESK")
+	if control.carrying and eye.distance_to(village.station.to_global(Vector3(2.09,.51,2.39)))<4.6 and village.correspondence.stage==VillagePost.Stage.EMPTY:
+		for seed in plants.seeds.parts:
+			if seed.current==control.active:
+				return tr("CARD_SEED")
 	if not control.active and eye.distance_to(chime.global_position)<3.6 and not chime.replied and hours.sky.night<.5:
 		return tr("HEARD" if chime.waiting else "CHIME")
 	if not control.active and village.route.working() and eye.distance_to(village.weaver.global_position)<4.5:

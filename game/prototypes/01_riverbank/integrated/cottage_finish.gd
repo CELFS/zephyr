@@ -11,10 +11,11 @@ const MORTAR := Color("827366")
 
 static func build(parent: Node3D) -> void:
 	var house := Shapes.new()
+	var tiles := Shapes.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 601
 	for side: int in [-1,1]:
-		_tiles(house,side,rng)
+		_tiles(tiles,side,rng)
 		_gable(house,side,rng)
 		_vine(house,side,rng)
 		for k in 11:
@@ -43,6 +44,7 @@ static func build(parent: Node3D) -> void:
 				var brick := Color("944e36").lightened(rng.randf_range(.0,.16))
 				house.box(base+Vector3(side*.342,0,(j-.5)*.38),Vector3(.101,.154,.37),brick)
 				house.box(base+Vector3((j-.5)*.358,0,side*.345),Vector3(.35,.154,.1),brick)
+	tiles.place(parent,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
 	house.place(parent,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 
 

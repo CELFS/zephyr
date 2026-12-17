@@ -131,6 +131,15 @@ func flight_feathers(root: Vector3, length: float, side: int, primary: Color, ed
 
 # Sweep one connected cross-section through each bend so forks have no exposed caps.
 func bough(path: Array[Vector3], widths: Array[float], tint: Color) -> void:
+	var knots := path
+	var sizes := widths
+	path = [knots[0]]
+	widths = [sizes[0]]
+	for i in range(1,knots.size()):
+		for j in range(1,4):
+			var t := j/3.
+			path.append(knots[i-1].cubic_interpolate(knots[i],knots[maxi(i-2,0)],knots[mini(i+1,knots.size()-1)],t))
+			widths.append(lerpf(sizes[i-1],sizes[i],t))
 	var axis := path[0].direction_to(path[1])
 	var edge := axis.cross(Vector3.FORWARD if absf(axis.z)<.85 else Vector3.RIGHT).normalized()
 	var ring := PackedVector3Array()

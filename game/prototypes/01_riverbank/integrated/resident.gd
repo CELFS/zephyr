@@ -1,5 +1,6 @@
 extends Node3D
 
+const Gait := preload("gait.gd")
 const Tailoring := preload("tailoring.gd")
 const Shapes := preload("shapes.gd")
 const BOOT := Color("362923")
@@ -12,6 +13,7 @@ var parcel: MeshInstance3D
 var forearms: Array[MeshInstance3D] = []
 var head: MeshInstance3D
 var stride := 0.
+var pace := 0.
 
 
 func dress(keeper: bool) -> void:
@@ -51,10 +53,7 @@ func dress(keeper: bool) -> void:
 		sleeve.oval(Vector3(-side*.042,-.256,-.028),Vector3(.021,.044,.025),SKIN,.39)
 		forearms.append(sleeve.place(shoulder,Vector3.DOWN*.288))
 		arms.append(shoulder)
-		var leg := Shapes.new()
-		leg.rod(Vector3.ZERO,Vector3.DOWN*.718,.113,Color("454044"),.62,9)
-		leg.oval(Vector3(0,-.707,-.034),Vector3(.084,.072,.152),BOOT)
-		legs.append(leg.place(self,Vector3(side*.108,.79,0)))
+		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
 	chest = vest.place(self,Vector3.UP*.83)
 	head = portrait.place(chest)
 	var bundle := Shapes.new()
@@ -68,19 +67,25 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	var direction := (point if walking else aim)-position
 	if direction.length_squared()>.001:
 		rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.z),minf(1.,delta*6.))
-	position = position.move_toward(point,delta*1.12)
-	if walking:
-		stride += delta*6.9
-	var step := sin(stride) if walking else 0.
-	chest.position.y = .83+.026*absf(step)+.006*sin(t*2.)
+	var distance := point.distance_to(position)
+	var speed := .93 if loaded else 1.13
+	pace = move_toward(pace,smoothstep(.012,.34,distance),delta*4.8)
+	var travel := minf(distance,delta*speed*maxf(.21,pace))
+	position = position.move_toward(point,travel)
+	stride += travel*TAU/1.06
+	var step := sin(stride)*pace
+	chest.rotation.z = .038*cos(stride)*pace
+	chest.rotation.y = -.094*step
+	chest.position.x = .022*cos(stride)*pace
+	chest.position.y = .83-.028*step*step+.006*sin(t*2.)
 	chest.rotation.x = -.08 if walking else -.123-.073*sin(t*2.4)
 	head.rotation.y = sin(t*.86)*(.053 if walking else .143)
 	head.rotation.x = .12 if waving else -.087-.047*cos(t*1.43)
 	for i in 2:
 		var gait := step*(1. if i else -1.)
-		legs[i].rotation.x = gait*.36
-		var lift := .035*maxf(0.,sin(stride-PI*.5+i*PI)) if walking else 0.
-		legs[i].position.y = .79+lift
+		Gait.pose(legs[i],stride+PI*i,pace,.79,1.06,.028*step*step)
+		arms[i].position.y = chest.position.y+.36
+		arms[i].position.x = chest.position.x+(.205 if i else -.205)
 		var shoulder := -.31*gait if walking else .25+.15*sin(t*2.7+i)
 		var elbow := .19 if walking else .94+.22*cos(t*2.7+i)
 		if loaded:
@@ -91,5 +96,5 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 			elbow = .75+.31*sin(t*6.)
 		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,shoulder,minf(1.,delta*10.))
 		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,elbow,minf(1.,delta*10.))
-	parcel.position.y = 1.01+.021*absf(step)
+	parcel.position.y = chest.position.y+.18
 	parcel.visible = loaded and not waving

@@ -12,6 +12,7 @@ const HONEY := Color("ffbe45")
 
 @onready var yard: Yard = $"../Courtyard"
 @onready var pages: Parts = $"../Plants/Drawings"
+var _sills := Shapes.new()
 var _wall := Shapes.new()
 var _shelves := Shapes.new()
 var _dust := MultiMeshInstance3D.new()
@@ -38,7 +39,7 @@ func _ready() -> void:
 	for side: int in [-1, 1]:
 		_wall.box(Vector3(side * 2.94, 1.7, 0), Vector3(0.12, 3.4, 4), PLASTER)
 		_wall.box(Vector3(side * 2.775, 1.91, 1.94), Vector3(0.45, 1.58, 0.12), PLASTER)
-		_shelves.box(Vector3(side * 1.85, 1.12, 1.83), Vector3(1.52, 0.065, 0.32), WOOD)
+		_sills.box(Vector3(side * 1.85, 1.12, 1.83), Vector3(1.52, 0.065, 0.32), WOOD)
 		_shelves.box(Vector3(side * 1.85, 2.79, 1.7), Vector3(1.96, 0.055, 0.055), WOOD)
 		for k: int in [-1, 1]:
 			var drape := Shapes.new()
@@ -49,7 +50,8 @@ func _ready() -> void:
 		_shelves.box(Vector3(side * 1.54, 3.26, 0), Vector3(0.15, 0.23, 4), WOOD)
 	_wall.box(Vector3(0, 3.37, 0), Vector3(6, 0.06, 4), PLASTER)
 	_furnish()
-	_wall.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
+	_wall.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.LIME)).create_trimesh_collision()
+	_sills.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
 	_shelves.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 	_sketches()
 	var light := _light

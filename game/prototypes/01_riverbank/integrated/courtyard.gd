@@ -29,8 +29,17 @@ func _ready() -> void:
 		house.box(Vector3(x, 1.08, 2.23), Vector3(1.3, 0.23, 0.35), CLAY)
 		for j in 14:
 			var point := Vector3(x - 0.58 + j * 0.09, 1.23, 2.24)
-			house.clump(point, Vector3(0.13, 0.16, 0.13), Color("477e39"), j)
-			house.clump(point + Vector3(0, 0.16 + sin(j) * 0.06, 0.04), Vector3.ONE * 0.085, CREAM if j % 3 else Color("fc6653"), j)
+			_geranium(house,point,j+side)
+		for k: int in [-1,1]:
+			for row in 2:
+				var hinge := Vector3(x+k*.909,1.36+row*.94,2.157)
+				house.box(hinge,Vector3(.377,.044,.021),Color("413831"))
+				for end: int in [-1,1]:
+					house.rod(hinge+Vector3.RIGHT*.126*end,hinge+Vector3.RIGHT*.126*end+Vector3.BACK*.023,.012,Color("a89767"))
+		for j in 6:
+			var block := Vector3(x+(j-2.5)*.34,.24,2.049)
+			house.box(block,Vector3(.333,.257,.157),Color("85735b").lightened(.12*cos(j*4.)))
+			house.box(block+Vector3(.073,.237,0),Vector3(.329,.201,.14),Color("a59477").darkened(.18*sin(j*2.)))
 	preload("cottage_finish.gd").build(self)
 	house.box(Vector3(0, 3.31, 2.38), Vector3(7.15, 0.19, 0.21), OAK)
 	house.box(Vector3(1.9, 6.17, -0.5), Vector3(0.9, 0.16, 0.9), OAK)
@@ -100,3 +109,26 @@ func _physics_process(delta: float) -> void:
 	var air := land.field.sample_at(rotor.global_position)
 	spin = lerpf(spin, clampf(-air.dot(global_basis.z) * 5.0, -21.0, 21.0), 1.0 - exp(-2.8 * delta))
 	rotor.rotation.z += spin * delta
+
+
+
+func _geranium(house: Shapes,point: Vector3,index: int) -> void:
+	var tip := point+Vector3(.043*sin(index),.19+.089*cos(index*2.36),.065)
+	house.rod(point,tip,.009,Color("566222"),.62,4)
+	for k in 5:
+		var base := point.lerp(tip,k*.116)
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,index+k*2.41)
+		var mid := base+axis*.097+Vector3.UP*.052
+		var wing := axis.cross(Vector3.UP)*.066
+		var leaf := Color("346639").lerp(Color("8baa42"),.12*k)
+		var end := base+axis*.176-Vector3.UP*.018
+		house.triangle(base,mid+wing,end,leaf)
+		house.triangle(base,end,mid-wing,leaf.darkened(.24))
+	var color := Color("de4c44") if index%4 else Color("ffddd6")
+	for j in 8:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,j*2.4)
+		var heart := tip+axis*.026*sqrt(j)+Vector3.UP*(.051-.009*j)
+		for k in 5:
+			var dir := axis.rotated(Vector3.UP,k*TAU/5.)*.033+Vector3.UP*.014
+			var edge := dir.cross(Vector3.UP)*.49
+			house.quad(heart,heart+dir*.79+edge,heart+dir,heart+dir*.79-edge,color.lightened(.03*(j+k)))

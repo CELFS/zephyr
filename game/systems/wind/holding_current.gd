@@ -7,6 +7,7 @@ var velocity := Vector3.ZERO
 var radius: float
 var support := 1.0
 var releasing := false
+var anchored := false
 
 
 func _init(origin: Vector3, orbit_radius: float) -> void:
@@ -26,7 +27,7 @@ func advance(position: Vector3, delta: float) -> void:
 
 # Store the stroke relative to its leading end so it can be carried or parked.
 const MAX_SAMPLES := 80
-enum Form { FREE, WREATH, FISH, SPIRAL }
+enum Form { FREE, WREATH, FISH, SPIRAL, WHALE, BLOSSOM, SWALLOW }
 var form := Form.FREE
 var drawing := false
 var _orientation := Basis.IDENTITY
@@ -39,7 +40,7 @@ var _blend := 1.0
 
 func change_form(view: Basis) -> void:
 	_snapshot()
-	form = ((form+1)%4) as Form
+	form = ((form+1)%Form.size()) as Form
 	_orientation = view.orthonormalized()
 	_pulse = 0.
 	_stroke.clear()
@@ -65,10 +66,33 @@ func _figure(phase: float) -> Vector3:
 			var tail := smoothstep(.48,1.,u)
 			var breadth := .49*(1.-smoothstep(.03,.57,u))+.066+tail*.69
 			return Vector3(u*1.16,breadth*sin(phase),.36*tail*sin(_pulse*4.3)+.063*sin(phase*5.))
+		Form.WHALE:
+			var u := cos(phase)
+			var tail := smoothstep(.24,.92,u)
+			var fin := smoothstep(.68,.95,u)
+			var back := sin(phase)*(.57-.46*tail)
+			var lobes := sin(phase)*fin*1.74
+			return Vector3(1.63*u,back+.16*tail+.27*tail*sin(_pulse*2.7)+.047*sin(_pulse),lobes+.15*tail*cos(_pulse*2.7))
+		Form.BLOSSOM:
+			var radius_at := .72+.32*cos(phase*5.)
+			var angle := phase+_pulse*.16
+			return Vector3(radius_at*cos(angle),radius_at*sin(angle),.29*cos(phase*5.)+.11*sin(_pulse*2.))
+		Form.SWALLOW:
+			var wing := sin(phase)
+			var span := absf(wing)
+			var fork := smoothstep(.89,.98,cos(phase))*.74
+			return Vector3(wing*1.43,span*span*.68*sin(_pulse*4.-span)+.14*span,cos(phase)*(.32+.15*span)+span*span*.6+fork*(.6+span*3.))
 		Form.SPIRAL:
 			var r := .18+.84*phase/TAU
 			return Vector3(r*cos(phase*2.64+_pulse),r*sin(phase*2.64+_pulse),.54-phase/TAU)
 	return Vector3.ZERO
+
+
+func grip(phase: float) -> float:
+	if releasing and form==Form.WHALE:
+		# The nose gives way first. A hard drop still lets everything go at once.
+		return smoothstep(.0,.29,support-.35*(1.-cos(phase)))
+	return support
 
 
 func trace() -> void:

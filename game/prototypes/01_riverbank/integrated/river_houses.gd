@@ -15,6 +15,8 @@ const BELL := Vector3(-1.68,2.09,2.01)
 
 static func build(site: Node3D, quay: bool) -> void:
 	var shell := Shapes.new()
+	var render := Shapes.new()
+	var tiles := Shapes.new()
 	var pieces := Shapes.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 72 if quay else 77
@@ -29,16 +31,16 @@ static func build(site: Node3D, quay: bool) -> void:
 	for k in 26:
 		var x := (k-12.5)*w/13.
 		pieces.box(Vector3(x,.004,(front-eave)*.5),Vector3(w/13.-.009,.017,front+eave),TEAK.darkened(rng.randf_range(.0,.22)))
-	shell.box(Vector3(0,h*.5,-eave),Vector3(w*2,h,.14),wall)
+	render.box(Vector3(0,h*.5,-eave),Vector3(w*2,h,.14),wall)
 	for side: int in [-1,1]:
 		for k in 4:
 			var z := lerpf(-eave,front-.16,k/3.)
 			shell.rod(Vector3(side*(w-.1),-1.46,z),Vector3(side*(w-.1),.07,z),.126,BEAM,1.,8)
-		shell.box(Vector3(side*w,h*.5,0),Vector3(.15,h,2*eave),wall)
+		render.box(Vector3(side*w,h*.5,0),Vector3(.15,h,2*eave),wall)
 		for z: float in [-eave,eave]:
-			shell.box(Vector3(side*w,h*.5,z),Vector3(.18,h+.05,.18),BEAM)
+			render.box(Vector3(side*w,h*.5,z),Vector3(.18,h+.05,.18),BEAM)
 			pieces.rod(Vector3(side*w,h-.73,z),Vector3(side*(w-.76),h,z),.079,BEAM,1.,4)
-		shell.triangle(Vector3(side*w,h,-eave),Vector3(side*w,h,eave),Vector3(side*w,h+ridge,0),wall)
+		render.triangle(Vector3(side*w,h,-eave),Vector3(side*w,h,eave),Vector3(side*w,h+ridge,0),wall)
 		for j in 12:
 			var u := (j+.5)/12.
 			var tile := Vector3(0,h+ridge-u*(ridge+.23),side*u*(eave+.47))
@@ -46,7 +48,10 @@ static func build(site: Node3D, quay: bool) -> void:
 			for k in 15:
 				var width := (2*w+.84)/15.
 				var tone := Color("48535a") if quay else Color("ac5131")
-				pieces.box(tile+Vector3.RIGHT*(k-7)*width,Vector3(width-.004,.071,.37),tone.lightened(rng.randf_range(.0,.11)),tilt)
+				var cap := tile+Vector3.RIGHT*(k-7)*width+Vector3.UP*.008*sin(k*7.+j*11.)
+				tiles.box(cap,Vector3(width-.004,.071,.37),tone.lightened(rng.randf_range(.0,.11)),tilt)
+				var roll := cap+tilt.x*width*.48+tilt.y*.036
+				tiles.rod(roll-tilt.z*.18,roll+tilt.z*.18,.036,tone.lightened(.09),1.,6)
 		var along := Vector3(0,h,side*(eave+.09))
 		shell.box(along,Vector3(2.*w+.76,.19,.19),BEAM)
 		shell.quad(Vector3(-w,h,side*eave),Vector3(w,h,side*eave),Vector3(w,h+ridge,0),Vector3(-w,h+ridge,0),TEAK)
@@ -65,6 +70,8 @@ static func build(site: Node3D, quay: bool) -> void:
 		_station(shell,pieces)
 	else:
 		_dye_house(shell,pieces)
+	tiles.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
+	render.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER if quay else Surfaces.Kind.LIME)).create_trimesh_collision()
 	shell.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
 	pieces.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 

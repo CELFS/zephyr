@@ -101,8 +101,9 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 	var drag := response.drag
 	if part.current != null:
 		var flow := part.current.sample(part.pose.origin, part.phase, elapsed)
-		target = target.lerp(flow + flutter * 0.45 + air * 0.14, part.current.support)
-		drag += 10.0 * part.current.support
+		var grip := part.current.grip(part.phase)
+		target = target.lerp(flow + flutter * 0.45 + air * 0.14, grip)
+		drag += 10.0 * grip
 	part.velocity = part.velocity.lerp(target, 1.0 - exp(-drag * delta))
 	var spin := part.age * response.tumble * part.sensitivity
 	var attitude := Basis(Vector3.UP, part.phase + spin) * Basis(Vector3.RIGHT, sin(phase) * response.tumble * 0.36)

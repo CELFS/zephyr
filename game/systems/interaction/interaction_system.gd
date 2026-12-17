@@ -19,6 +19,7 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export_range(0.1, 1.0) var pickup_seconds := 0.55
 @export_range(0.2, 3.0) var release_seconds := 1.1
 
+signal whale_fell
 signal form_changed(index: int)
 signal nothing_in_reach
 signal scattered(part: Parts.Part)
@@ -74,12 +75,15 @@ func _physics_process(delta: float) -> void:
 					_begin_carry()
 			&"anchor":
 				if active != null:
+					active.anchored = true
 					_let_go()
 				else:
 					_reclaim()
 			&"release_parts", &"drop":
 				if active != null:
 					active.releasing = true
+					if action==&"release_parts" and active.form==Current.Form.WHALE:
+						whale_fell.emit()
 					if action == &"drop":
 						active.support = 0.0
 					_let_go()
@@ -166,6 +170,7 @@ func _let_go() -> void:
 func _reclaim() -> void:
 	active = nearby_current()
 	if active != null:
+		active.anchored = false
 		_begin_carry()
 
 

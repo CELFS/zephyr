@@ -14,6 +14,7 @@ class Deer:
 	var neck: Node3D
 	var legs: Array[MeshInstance3D] = []
 	var panic := 0.0
+	var escape := Vector3.ZERO
 	var stride := 0.0
 	var ears: Array[MeshInstance3D] = []
 	var base := Vector3.ZERO
@@ -193,14 +194,15 @@ func _graze(deer: Deer,i: int,t: float,delta: float) -> void:
 	var point := deer.body.position
 	if point.distance_squared_to(eye)>8100.0:
 		return
-	var away := (point-eye).slide(Vector3.UP)
-	if point.distance_to(eye)<3.1 or field.sample_at(point+Vector3.UP,false).length()>1.2:
-		deer.panic = 3.4
+	var gust := field.disturbance(point+Vector3.UP)
+	if gust.length()>2.55:
+		deer.escape = gust.slide(Vector3.UP).normalized()
+		deer.panic = 2.7
 	deer.panic = maxf(0.0,deer.panic-delta)
 	var alert := smoothstep(.0,1.6,deer.panic)
 	var aim := deer.base + Vector3(3*cos(t*.097+i),0,2.6*sin(t*.132+i))
 	if alert>0:
-		aim = deer.base + away.normalized()*7.5
+		aim = deer.base + deer.escape*5.6
 	var direction := (aim-point).slide(Vector3.UP)
 	var pace := maxf(alert*3.8, .57*smoothstep(.02,.47,sin(t*.48+i))) * smoothstep(.08,.74,direction.length())
 	point += direction.normalized()*pace*delta
@@ -215,7 +217,7 @@ func _graze(deer: Deer,i: int,t: float,delta: float) -> void:
 	deer.neck.rotation.x = lerpf(deer.neck.rotation.x, -1.65 * (1.-smoothstep(.02,.46,pace)) + .05*sin(t*2.0+i),delta*2.7)
 	for k in 2:
 		var twitch := pow(maxf(0.,sin(t*2.3+i*2.71+k)),16.)
-		deer.ears[k].rotation.x = .25*twitch-.34*alert
+		deer.ears[k].rotation.x = .25*twitch-.34*alert-.19*smoothstep(.32,1.8,gust.length())
 	deer.body.scale.y = (.67 if i%3==1 else 1.)*(1.+.009*sin(t*2.7+i))
 	deer.stride += minf(12.,pace*5.)*delta
 	for j in 4:

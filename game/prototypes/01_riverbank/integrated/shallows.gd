@@ -219,7 +219,7 @@ func _swim(i: int,t: float,delta: float) -> void:
 	var paper := p-visit.paper_position()
 	if paper.length_squared()<boat.length_squared():
 		boat = paper
-	var wind := river.field.sample_at(p,false)
+	var wind := river.field.disturbance(p)
 	school.wait -= delta
 	school.panic = maxf(0.,school.panic-delta)
 	if school.wait<=0. and (wind.length_squared()>1. or boat.length_squared()<1.18):
@@ -292,7 +292,7 @@ func _jump(frog: Frog,t: float,delta: float) -> void:
 		return
 	var origin := frog.body.position
 	var aim := frog.home
-	if origin.y>=valley.waterline(origin.z) and river.field.sample_at(origin,false).length_squared()>1.:
+	if origin.y>=valley.waterline(origin.z) and river.field.disturbance(origin).length_squared()>1.:
 		aim = origin-river.current_at(origin).normalized()*.67
 		aim.y = valley.waterline(aim.z)-.15
 		frog.rest = 2.7

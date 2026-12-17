@@ -596,3 +596,93 @@ msgstr "花香到了窗边"
 
 msgid "TEXT_SCENT"
 msgstr "花瓣都留在了岸上。\n窗帘先动了一下。\n\n有那么一会儿，屋子里\n闻起来像河的另一边。"
+
+msgid "WHALE_FORM"
+msgstr "鲸鱼    ·    R 让尾巴最后散开"
+
+msgid "BLOOM_FORM"
+msgstr "花冠    ·    F 留一朵花在空中"
+
+msgid "SWALLOW_FORM"
+msgstr "飞燕    ·    按住 T 画出飞过的轨迹"
+
+msgid "CARD_SEED"
+msgstr "对准渡站右侧的木花箱，按 Shift + R 放下种子。"
+
+msgid "CARD_DESK"
+msgstr "对准柜台上的花笺，按 E 托起它。"
+
+msgid "CARD_HOME"
+msgstr "试试院门边的信箱，或穿过窗户，放到桌上。"
+
+msgid "TITLE_KEEPER"
+msgstr "老习惯"
+
+msgid "TEXT_KEEPER"
+msgstr "最里面的花瓣还没展开，\n他就摘下了那朵花。\n\n落款和纸边之间，\n恰好留了这么大一块空白。"
+
+msgid "TITLE_CARD"
+msgstr "没贴邮票"
+
+msgid "TEXT_CARD"
+msgstr "“种子发芽了。说好了的，\n留一朵给你。”\n\n他把花笺搁在整摞信上面。\n柜台的这一角，风够得着。"
+
+msgid "TITLE_TROUGH"
+msgstr "一小块土"
+
+msgid "TEXT_TROUGH"
+msgstr "渡站的木箱装满了泥土。\n我把一颗种子留在里面。\n\n白天，售票人会过来看看，\n有什么在这里扎了根。"
+
+msgid "TITLE_FALL"
+msgstr "鲸鱼落下的地方"
+
+msgid "TEXT_FALL"
+msgstr "头已经散开了，\n尾巴还在游。\n\n下次，试试用种子和水滴\n做一条鲸鱼吧。"
+
+msgid "TITLE_PAIR"
+msgstr "两朵花"
+
+msgid "TEXT_PAIR"
+msgstr "左边一阵风，右边一阵风。\n两朵花慢慢靠近。\n\n一粒金色的粉末，\n走完了最后一点距离。"
+
+msgid "TITLE_SPROUT"
+msgstr "第三根花茎"
+
+msgid "TEXT_SPROUT"
+msgstr "我想把两阵风接回来。\n低头一看，贴着泥土的地方，\n第三根花茎正慢慢舒展开来。"
+
+msgid "TITLE_MAILBOX"
+msgstr "小红旗"
+
+msgid "TEXT_MAILBOX"
+msgstr "信口只比花笺宽一点。\n一面小红旗竖了起来。\n\n飞回对岸，依然看得见。"
+
+msgid "TITLE_PICKUP"
+msgstr "院子这一面"
+
+msgid "TEXT_PICKUP"
+msgstr "信箱朝院子这一面，\n还有一扇小门。\n\n孩子打开它，\n就站在篱笆旁读了起来。"
+
+msgid "TITLE_BY_HAND"
+msgstr "掌心"
+
+msgid "TEXT_BY_HAND"
+msgstr "两只手伸了过来。\n这一次，信比消息先到了。"
+
+msgid "TITLE_ON_TABLE"
+msgstr "账本旁"
+
+msgid "TEXT_ON_TABLE"
+msgstr "我把花留在摊开的账本旁。\n两杯茶都还冒着热气。"
+
+msgid "TITLE_ON_SILL"
+msgstr "两片窗帘之间"
+
+msgid "TEXT_ON_SILL"
+msgstr "花笺停在窗里，\n真花开在窗外。\n\n它们之间少了一片玻璃。"
+
+msgid "TITLE_PORCH_NOTE"
+msgstr "纸风车下"
+
+msgid "TEXT_PORCH_NOTE"
+msgstr "第一只船就是在这里折的。\n花笺的一条边，刚好压住了\n桌上那道折痕。"

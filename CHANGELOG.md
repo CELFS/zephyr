@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+### Added
+
+- A flower by post. The station keeper picks a bloom, writes a card and leaves it for the wind to carry home. The child checks the mailbox and can also take the letter directly. Both tables and the inner windowsills hold loose cards. Seeds can reach the planter by boat or directly from a current.
+- Two parked currents can bring neighbouring flowers together, release pollen and start a new plant. Twelve new journal entries follow the garden, the letter and the wind sculptures.
+- Whale, blossom and swallow forms. A gentle release lets the whale break up from nose to tail.
+
+### Changed
+
+- Varied woodland silhouettes and planting along hillsides. Curved, tapered branches now share the bark finish of the trunk.
+- Gave the residents articulated knees and ankles, distance-based strides and different walking speeds for deliveries.
+- Separated limewash, timber and tile finishes. Added roof rolls, shutter hardware and geraniums at the cottage.
+
+### Fixed
+
+- Approaching quietly or flying past no longer triggers escape by proximity or by the wake of the camera. Directed gusts and the animals’ own routines still move them.
+
 ## [0.8.0] - 2026-12-18
 
 ### Added

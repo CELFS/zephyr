@@ -4,6 +4,8 @@ const Shapes := preload("shapes.gd")
 const Valley := preload("../flight/valley.gd")
 const Landscape := preload("landscape.gd")
 const Surfaces := preload("surfaces.gd")
+const GROVE := 10
+const GROVE_END := GROVE+4
 const BERRY := Color("c74732")
 const IVORY := Color("fff2c9")
 const BRANCH := Color("70442a")
@@ -28,6 +30,8 @@ func _ready() -> void:
 	_register(_outcrop())
 	_register(_lily())
 	_register(_dry_grass())
+	for color: Color in [Color("416449"),Color("759344"),Color("53805b"),Color("a99d47")]:
+		_register(_broadleaf(color,false,_meshes.size()-GROVE+1))
 	_scatter()
 	_ponds()
 	_hazels()
@@ -63,7 +67,7 @@ func _register(mesh: Mesh) -> void:
 func _put(kind: int, point: Vector3, radius: float, stretch := 1.0) -> void:
 	var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(radius, radius * stretch, radius))
 	_placements[kind].append(Transform3D(basis, point))
-	if kind < 8 and absf(point.x)<128. and absf(point.z)<128.:
+	if (kind < 8 or kind>=GROVE and kind<GROVE_END) and absf(point.x)<128. and absf(point.z)<128.:
 		_shade(point, radius * (2.92 if kind >= 5 else 1.38))
 
 
@@ -101,33 +105,46 @@ func _fern() -> Mesh:
 	return shape.finish(land.foliage)
 
 
-func _broadleaf(tint: Color,tall: bool) -> Mesh:
+func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 	var shape := Shapes.new()
 	var lace := SurfaceTool.new()
 	lace.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lace.set_material(land.leaf_paint)
 	shape.rod(Vector3.DOWN*.55,Vector3.UP*4.21,.242,BRANCH,.33)
 	var form := Vector3(1.81,2.31,1.72) if tall else Vector3(2.26,1.81,2.09)
-	for k in 4:
-		var axis := Vector3.RIGHT.rotated(Vector3.UP,2.41*k)
+	var clusters := [4,5,3,5,4][habit] as int
+	var spread := [1.,1.29,.68,.91,1.14][habit] as float
+	var height := [1.,.81,1.41,1.17,.91][habit] as float
+	form *= Vector3(spread,height,1.)
+	for k in clusters:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,2.41*k+.47*habit)
 		var center := axis*(1.04 if tall else 1.37)+Vector3.UP*(3.71+.36*k)
-		if k==3:
-			center = Vector3.UP*(5.37 if tall else 4.96)
-		if k<3:
-			shape.triangle(Vector3(.14,1.92,0),center,Vector3(-.14,2.58,.1),BRANCH)
-		var size := form*_rng.randf_range(.84,1.13)
-		var shade := tint.darkened(.071*(4-k))
+		center *= Vector3(spread,height,spread)
+		if k==clusters-1:
+			center = Vector3.UP*(5.37 if tall else 4.96)*height+axis*.29*habit
+		var fork := Vector3.UP*(1.75+.26*k)
+		shape.rod(fork,center,.143,BRANCH,.25,4)
+		var size := form*_rng.randf_range(.87,1.16)
+		size.y *= .81
+		var shade := tint.darkened(.061*(clusters-k))
 		for j in 8:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+k)
 			var next := dir.rotated(Vector3.UP,TAU/8.)
 			var a := dir*size*(.84+.11*cos(j*PI*.75))
 			var b := next*size*(.84+.11*cos((j+1)*PI*.75))
-			var high := center+Vector3.UP*size.y*.84
-			var low := center-Vector3.UP*size.y*.73
-			var mid := center+Vector3.UP*size.y*.51
-			shape.triangle(low,center+a,center+b,shade.darkened(.19))
-			shape.quad(center+a,mid+a*.82,mid+b*.82,center+b,shade)
-			shape.triangle(high,mid+b*.82,mid+a*.82,shade.lightened(.048))
+			var high := center+Vector3.UP*size.y*.78+axis*.16
+			var low := center-Vector3.UP*size.y*.63
+			var mid := center+Vector3.UP*size.y*.53+axis*.12
+			var crest := mid+a*.71+Vector3.UP*.17*sin(j*PI*.75+k)
+			var ridge := mid+b*.71+Vector3.UP*.17*sin((j+1)*PI*.75+k)
+			var skirt := low.lerp(center+a,.58)
+			var edge := low.lerp(center+b,.58)
+			shape.triangle(low,skirt,edge,shade.darkened(.29))
+			shape.quad(skirt,center+a,center+b,edge,shade.darkened(.16))
+			shape.quad(center+a,crest,ridge,center+b,shade)
+			shape.triangle(high,ridge,crest,shade.lightened(.048))
+			if (k+j)%3==0:
+				shape.clump(crest,Vector3(.69,.51,.72)*(.87+.19*sin(k+j)),shade.lerp(Color("99ab4d"),.17),j+k)
 			var tuft := center+a+Vector3.UP*(.39*cos(k+j*3.1))
 			var wide := dir.cross(Vector3.UP)*.34
 			var tip := tuft+dir*.42-Vector3.UP*.19
@@ -204,7 +221,7 @@ func _scatter() -> void:
 		var normal := u.cross(v)
 		var area := absf(normal.y)*.5
 		var up := absf(normal.normalized().y)
-		if up<.83:
+		if up<.787:
 			continue
 		var far := absf(a.z) > 115.0 or absf(a.x) > 92.0
 		var density := .049 if far else .097
@@ -221,15 +238,21 @@ func _scatter() -> void:
 			var belt := sin(point.x * 0.175 + sin(point.z * 0.31)) + cos(point.z * 0.136 - point.x * 0.078)
 			var wood := Valley.Country.woodland(xz)
 			if far or (coast>25. and wood>.14):
-				if up<.903 or coast<4.4 or point.y>72. or valley.stone_at(point,1.8):
+				if up<.79 or coast<4.4 or point.y>72. or valley.stone_at(point,1.8):
 					continue
-				var density_limit := wood*smoothstep(.901,.961,up)*(1.-smoothstep(55.,72.,point.y))
-				if _rng.randf()>density_limit*(.72+.22*belt):
+				var density_limit := wood*smoothstep(.79,.936,up)*(1.-smoothstep(55.,72.,point.y))
+				# Woodland follows folds of the hill, thinning out into sunny clearings.
+				var fold := sin(point.y*.48+point.z*.066)+.64*cos(point.x*.138+point.z*.081)
+				if _rng.randf()>density_limit*(.76+.18*belt+.28*fold):
 					continue
 				var cell := Vector2i(floori(point.x/3.8),floori(point.z/3.8))
 				if not occupied.has(cell):
 					occupied[cell] = true
-					_put(5 if belt<.34 else 6,point,_rng.randf_range(.69,1.28),_rng.randf_range(.84,1.18))
+					var patch := sin(point.x*.069+point.y*.12)+cos(point.z*.095-point.x*.03)
+					var family := clampi(floori((patch+2.)*1.46+_rng.randf_range(-.63,.63)),0,5)
+					var species: int = [5,GROVE,GROVE+2,6,GROVE+1,GROVE+3][family]
+					var fringe := smoothstep(.14,.72,wood)*smoothstep(-1.45,.38,fold)
+					_put(species,point,_rng.randf_range(.61,1.12)*(.83+.42*fringe),_rng.randf_range(.84,1.18))
 				continue
 			var local := house.to_local(point)
 			if point.length() < 7 or (absf(local.x) < 3.0 and local.z > 0.0 and local.z < 18.0):
@@ -259,20 +282,21 @@ func _hazels() -> void:
 	for i in sites.size():
 		var tree := sites[i]
 		var branch := Shapes.new()
-		var frame := Basis(Vector3.UP,angles[i])
+		var frame := Basis(Vector3.UP,angles[i]).scaled(Vector3(1.+.14*sin(i*3.7),1.+.18*cos(i*2.4),1.))
+		var foliage := Shapes.new()
 		var root := Vector3.UP*(1.78+.18*sin(i*4.))
-		var elbow := root+frame*Vector3(.76,.67,-.26)
-		var fork := elbow+frame*Vector3(.55,.24,.19)
-		var crook := fork+frame*Vector3(.49,.08,.37)
+		var elbow := root+frame*Vector3(.58,.82,-.26)
+		var fork := elbow+frame*Vector3(.55,.35,.19)
+		var crook := fork+frame*Vector3(.49,.21,.37)
 		var perch := crook+frame*Vector3(.73,.37,.09)
 		var spur := fork+frame*Vector3(.21,.29,-.58)
 		var tip := spur+frame*Vector3(.26,.56,-.63)
 		branch.bough([root,elbow,fork,crook,perch],[.194,.152,.119,.079,.024],BRANCH)
 		branch.bough([fork,spur,tip],[.103,.064,.017],BRANCH)
-		branch.rod(crook,crook+frame*Vector3(.23,.48,.55),.058,BRANCH,.18)
+		branch.bough([crook,crook+frame*Vector3(.22,.19,.23),crook+frame*Vector3(.31,.62,.48)],[.055,.031,.009],BRANCH)
 		var basket := fork+Vector3.UP*.076
 		if i in [0,2]:
-			nests.weave(branch,basket,_rng)
+			nests.weave(foliage,basket,_rng)
 		for bud: Vector3 in [tip,perch]:
 			for k in 4:
 				var axis := Vector3.RIGHT.rotated(Vector3.UP,k*2.42+i)*.25
@@ -282,8 +306,9 @@ func _hazels() -> void:
 					var edge := axis.rotated(Vector3.UP,j*2.3)*.84
 					var spread := edge.cross(Vector3.UP)*.36
 					var leaf := end.lerp(bud,j*.108)
-					branch.quad(leaf,leaf+edge*.5+spread,leaf+edge+Vector3.DOWN*.06,leaf+edge*.5-spread,Color("669341").darkened(.07*j))
-		branch.place(tree)
+					foliage.quad(leaf,leaf+edge*.5+spread,leaf+edge+Vector3.DOWN*.06,leaf+edge*.5-spread,Color("669341").darkened(.07*j))
+		branch.place(tree,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.BARK))
+		foliage.place(tree)
 		for point: Vector3 in [basket+Vector3.UP*(.172 if i in [0,2] else .045),spur+Vector3.UP*.069,crook.lerp(perch,.62)+Vector3.UP*.063]:
 			var marker := Marker3D.new()
 			tree.add_child(marker)
@@ -295,7 +320,7 @@ func _batch() -> void:
 	for i in _meshes.size():
 		var cells: Dictionary[Vector2i, Array] = {}
 		for pose: Transform3D in _placements[i]:
-			var width := 79.0 if i in [5, 6, 7] else 39.0
+			var width := 79.0 if i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
 			var cell := Vector2i(floori(pose.origin.x / width), floori(pose.origin.z / width))
 			if not cells.has(cell):
 				cells[cell] = []
@@ -309,7 +334,7 @@ func _batch() -> void:
 				batch.set_instance_transform(j, cells[cell][j])
 			var group := MultiMeshInstance3D.new()
 			group.multimesh = batch
-			if i not in [5, 6, 7]:
+			if i not in [5, 6, 7] and (i<GROVE or i>=GROVE_END):
 				group.visibility_range_end = 65
 				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:

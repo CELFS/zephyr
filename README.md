@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.8 · A quiet bend in the stream** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.9 · Carrying a current over the bank** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -18,7 +18,7 @@ Try a quick out-and-back stroke over the grass. Now hold **Alt / Option** on the
 
 To carry a current, turn back toward the flowers or start at [the flower patch](game/prototypes/01_riverbank/carry/carry.tscn). Press **Q** to gather petals and seeds, then **E** to carry them. Fly toward the stream. If the grass hides the petals, raise the current with Alt / Option + wheel up.
 
-Brake with **X** above the water and press **F**. Fly away and look back. The petals keep circling where you left them. Come back within five meters, press **F** again and ease them down over the stream with **R**.
+Brake with **X** above the water and press **F**. Fly away and look back. The petals keep circling where you left them. Come back within five meters, turn sideways and press **F** again. Watch the current move from its resting place into view. Skim the slope, then let the petals settle on the water with **R**.
 
 ## Controls
 
@@ -39,10 +39,12 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
-| F | Anchor the current in the world. With your hands free, take back the nearest unobstructed current within five meters. |
+| F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |
 | R / Shift + R | Gradually ease off the lift or let go immediately. |
 
-Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers. Pieces can slip out against obstacles. Anchored currents last within the scene and clear on restart.
+Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
+
+The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents last within the scene and clear on restart.
 
 ### Wind
 

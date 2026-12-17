@@ -14,11 +14,14 @@ func _init(origin: Vector3, orbit_radius: float) -> void:
 	radius = orbit_radius
 
 
-func advance(destination: Vector3, delta: float) -> void:
-	var previous := center
+func next_center(destination: Vector3, delta: float) -> Vector3:
 	var step := (destination - center) * (1.0 - exp(-10.0 * delta))
-	center += step.limit_length(30.0 * delta)
-	velocity = (center - previous) / delta
+	return center + step.limit_length(30.0 * delta)
+
+
+func advance(position: Vector3, delta: float) -> void:
+	velocity = (position - center) / delta
+	center = position
 
 
 func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:

@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-17
+
+### Changed
+
+- Gathered and anchored currents ease into view from their existing positions. A current behind you rises as it comes forward.
+- Carried currents follow the slope of the bank, stay above the water and slide along obstacles as you move around them.
+- Each anchored current remembers its lift setting and material selection when you reclaim it.
+
+### Fixed
+
+- Reclaiming a current from the side or behind on a slope could drive the entire group into the ground.
+
 ## [0.1.8] - 2026-12-17
 
 ### Added

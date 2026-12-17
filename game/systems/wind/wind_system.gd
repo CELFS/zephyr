@@ -44,15 +44,15 @@ func _ready() -> void:
 	_radii_squared.resize(CAPACITY)
 
 
-func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> void:
+func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> Source:
 	var travel := direction.normalized()
 	var lifetime := gust_duration
 	if full_reach_strength > 0.0:
 		lifetime *= lerpf(0.16, 1.0, smoothstep(0.0, full_reach_strength, strength))
-	_add_source(origin, travel * propagation_speed, travel * strength, radius, lifetime)
+	return _add_source(origin, travel * propagation_speed, travel * strength, radius, lifetime)
 
 
-func _add_source(origin: Vector3, velocity: Vector3, wind: Vector3, radius: float, duration: float) -> void:
+func _add_source(origin: Vector3, velocity: Vector3, wind: Vector3, radius: float, duration: float) -> Source:
 	var source := Source.new()
 	source.origin = origin
 	source.velocity = velocity
@@ -62,6 +62,12 @@ func _add_source(origin: Vector3, velocity: Vector3, wind: Vector3, radius: floa
 	if _sources.size() == CAPACITY:
 		_sources.pop_front()
 	_sources.append(source)
+	return source
+
+
+func is_active(source: Source) -> bool:
+	# The grass can still be recovering after the actual wind has passed.
+	return source != null and source.age < source.duration and _sources.has(source)
 
 
 func _physics_process(delta: float) -> void:

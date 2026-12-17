@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.6 · The riverbank in motion** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.7 · Shaping a gust** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -10,7 +10,9 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 Start with the mouse still. Listen for the stream and watch the boat drift past the grass. A crosswind will pass through the trees even if you stay where you are.
 
-Try a tiny upward flick. Press **Backspace** to return to the same view, then sweep farther and faster. Follow the rustle toward the bank and watch for the bow to turn. Press **M** to mute the riverbank and repeat the strokes. Press **M** again, put on headphones and turn your head with the right mouse button. Which side is the stream on now?
+Try to bend the grass without turning the boat. Press **Backspace** to start again, then sweep upward a little farther and faster until the bow turns. Hold the left mouse button during the sweep and stop moving the mouse. Let go halfway through the turn. How far does the boat coast?
+
+Try a quick out-and-back stroke over the grass. Now hold **Alt / Option** on the way back and compare the two grass waves. For a listening pass, put on headphones and turn your head with the right mouse button. Press **M** to repeat the experiment in silence.
 
 To carry a current, turn back toward the flowers or start at [the flower patch](game/prototypes/01_riverbank/carry/carry.tscn). Press **Q** to gather petals and seeds, then **E** to carry them. Fly toward the stream. If the grass hides the petals, raise the current with Alt / Option + wheel up.
 
@@ -25,7 +27,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 | M | Toggle the integrated scene's sound. The setting survives a scene restart. |
 | Backspace / Mac Delete | Reset the starting view, boat, plants, light and wind together. |
 
-The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Earlier scenes keep their original wind response and run without the soundscape.
+The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Earlier wind scenes share the stroke controls and run without the soundscape.
 
 ### Carrying and anchoring
 
@@ -44,9 +46,9 @@ Hold Alt / Option while aiming the pointer to avoid scattering the flowers. Piec
 
 | Input | Action |
 | --- | --- |
-| Move the mouse | Send a gust from your position. Move up to blow forward, down to blow backward, or sideways to blow left or right. |
-| Hold the left mouse button | Sustain the current gust. Release to let it fade. |
-| Hold Alt / Option | Move the pointer without starting a new gust. |
+| Move the mouse | Sweep up to blow forward, down to blow backward or sideways to blow left or right. Turns and reversals send wind in successive directions. |
+| Hold the left mouse button | Sustain a live stroke. Release to stop feeding it. Wind already in motion keeps traveling and fades. A click alone cannot restart a released or expired gust. |
+| Hold Alt / Option | Stop feeding the gust and move the pointer freely. Release and start a fresh stroke. |
 | Mouse wheel | Adjust wind strength. |
 | Shift + mouse wheel | Adjust the radius independently of strength. |
 

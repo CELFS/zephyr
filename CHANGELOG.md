@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-17
+
+### Changed
+
+- Wind follows turns and quick reversals within a stroke. A sweep out and back can send two gusts in opposite directions.
+- Releasing the left mouse button, repositioning with Alt / Option or looking around stops feeding the current while existing gusts travel on.
+
+### Fixed
+
+- Identical strokes could push the boat very differently depending on when the first movement landed between input samples.
+- Holding the left mouse button could revive an old gust after it had faded. Leaving the window or switching focus now clears the active stroke.
+
 ## [0.1.6] - 2026-12-17
 
 ### Added

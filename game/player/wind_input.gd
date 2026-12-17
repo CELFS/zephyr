@@ -2,6 +2,8 @@ extends Node
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 const STROKE_INTERVAL := 0.1
+const STROKE_IDLE := 0.04
+const TURN_COSINE := cos(PI / 4.0)
 
 @export var field: WindSystem
 @export var camera: Camera3D
@@ -9,21 +11,34 @@ const STROKE_INTERVAL := 0.1
 @export_range(1.5, 6.0) var radius: float = 2.8
 
 var _stroke := Vector2.ZERO
-var _direction := Vector3.ZERO
-var _force: float = 0.0
-var _interval: float = 0.0
+var _length := 0.0
+var _age := 0.0
+var _idle := 0.0
 var _last_position := Vector2.ZERO
-var _tracking: bool = false
-var _holding: bool = false
+var _tracking := false
+var _holding := false
+var _last_gust: WindSystem.Source
+var _force := 0.0
+var _previous_accumulation: bool
+
+
+func _enter_tree() -> void:
+	# Keep turns that happen between rendered frames.
+	_previous_accumulation = Input.use_accumulated_input
+	Input.use_accumulated_input = false
+
+
+func _exit_tree() -> void:
+	Input.use_accumulated_input = _previous_accumulation
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action(&"look") or event.is_action(&"wind_release"):
-		if not _stroke.is_zero_approx():
-			_emit_stroke()
-		_reset_pointer()
+	if event.is_action(&"look") or event.is_action_pressed(&"wind_release"):
+		_finish_stroke()
+		_cancel_input()
 	elif event.is_action_released(&"wind_hold"):
-		_holding = false
+		_finish_stroke()
+		_release_hold()
 	elif event.is_action_pressed(&"wind_hold"):
 		_holding = not _suspended()
 	elif event.is_action_pressed(&"wind_increase") or event.is_action_pressed(&"wind_decrease"):
@@ -33,12 +48,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			strength = clampf(strength + step * 0.15, 0.25, 3.0)
 	elif event is InputEventMouseMotion:
-		if _suspended():
-			_reset_pointer()
+		if Input.is_action_pressed(&"look"):
+			_tracking = false
 			return
+		# Alt repositions the starting point without tracing the return path.
 		var motion := event as InputEventMouseMotion
-		if _tracking:
-			_stroke += (motion.position - _last_position) / get_viewport().get_visible_rect().size.y
+		if _tracking and not Input.is_action_pressed(&"wind_release"):
+			_trace((motion.position - _last_position) / get_viewport().get_visible_rect().size.y)
 		_last_position = motion.position
 		_tracking = true
 
@@ -47,35 +63,73 @@ func _suspended() -> bool:
 	return Input.is_action_pressed(&"look") or Input.is_action_pressed(&"wind_release")
 
 
+func _trace(step: Vector2) -> void:
+	if step.is_zero_approx():
+		return
+	# Finish the outgoing leg before a corner or reversal can cancel it.
+	if _length > 0.0 and _stroke.normalized().dot(step.normalized()) < TURN_COSINE:
+		_finish_stroke()
+	_stroke += step
+	_length += step.length()
+	_idle = 0.0
+
+
 func _physics_process(delta: float) -> void:
-	_interval += delta
-	if _interval < STROKE_INTERVAL:
+	if _length > 0.0:
+		# Count from the first movement, independently of the world's clock.
+		_age += delta
+		_idle += delta
+		if _interval_elapsed(_age) or _idle >= STROKE_IDLE:
+			_finish_stroke()
+	elif _last_gust != null:
+		if not field.is_active(_last_gust):
+			_release_hold()
+		elif _holding and not _suspended() and _interval_elapsed(_last_gust.age):
+			_send(_last_gust.wind.normalized())
+
+
+func _interval_elapsed(seconds: float) -> bool:
+	return seconds >= STROKE_INTERVAL or is_equal_approx(seconds, STROKE_INTERVAL)
+
+
+func _finish_stroke() -> void:
+	if _length == 0.0:
 		return
-	_interval -= STROKE_INTERVAL
-	_emit_stroke()
+	# Project screen up onto the horizontal heading, even when looking down.
+	var right := camera.global_basis.x
+	var direction := right * _stroke.x + right.cross(Vector3.UP) * _stroke.y
+	_force = minf(_length * 45.0, 6.0)
+	_send(direction.normalized())
+	_clear_stroke()
 
 
-func _emit_stroke() -> void:
-	if not _stroke.is_zero_approx():
-		# Project screen up onto the horizontal heading, even when looking down.
-		var right := camera.global_basis.x
-		_direction = (right * _stroke.x + right.cross(Vector3.UP) * _stroke.y).normalized()
-		_force = clampf(_stroke.length() * 45.0, 0.0, 6.0)
-		_stroke = Vector2.ZERO
-	elif not _holding:
-		return
-	if _force > 0.0:
-		field.emit_gust(camera.global_position, _direction, _force * strength, radius)
+func _send(direction: Vector3) -> void:
+	_last_gust = field.emit_gust(camera.global_position, direction, _force * strength, radius)
 
 
-func _reset_pointer() -> void:
-	_tracking = false
+func _clear_stroke() -> void:
 	_stroke = Vector2.ZERO
+	_length = 0.0
+	_age = 0.0
+	_idle = 0.0
+
+
+func _release_hold() -> void:
+	_holding = false
+	_last_gust = null
+	_force = 0.0
+
+
+func _cancel_input() -> void:
+	_tracking = false
+	_clear_stroke()
+	_release_hold()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_holding = false
-		_reset_pointer()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_MOUSE_EXIT:
-		_reset_pointer()
+	match what:
+		NOTIFICATION_WM_MOUSE_EXIT:
+			_finish_stroke()
+			_cancel_input()
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_cancel_input()

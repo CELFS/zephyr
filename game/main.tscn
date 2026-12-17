@@ -1,5 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/lightweight_objects/lightweight_objects.tscn" id="1_plants"]
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/water/water.tscn" id="1_water"]
 
-[node name="Main" instance=ExtResource("1_plants")]
+[node name="Main" instance=ExtResource("1_water")]

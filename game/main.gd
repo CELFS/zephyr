@@ -7,3 +7,8 @@ extends Node3D
 
 func _ready() -> void:
 	player.start_at(player_start)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"restart_scene"):
+		get_tree().reload_current_scene.call_deferred()

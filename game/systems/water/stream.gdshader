@@ -1,0 +1,60 @@
+shader_type spatial;
+render_mode world_vertex_coords, cull_disabled;
+
+uniform float elapsed;
+uniform float speed;
+uniform vec4 regions[24];
+uniform vec4 flows[24];
+uniform vec4 previous_regions[24];
+uniform int source_count;
+uniform vec4 trail[12];
+uniform vec2 hull;
+varying vec2 water_xz;
+varying vec2 gust;
+varying float wake;
+
+void vertex() {
+	water_xz = VERTEX.xz;
+	gust = vec2(0.0);
+	for (int i = 0; i < source_count; i++) {
+		vec3 offset = VERTEX - regions[i].xyz;
+		float r2 = regions[i].w * regions[i].w;
+		float weight = max(0.0, 1.0 - dot(offset, offset) / r2);
+		vec3 prior = VERTEX - previous_regions[i].xyz;
+		float tail = max(0.0, 1.0 - dot(prior, prior) / r2);
+		gust += flows[i].xz * (weight * weight * flows[i].w + tail * tail * previous_regions[i].w * 0.32);
+	}
+	wake = 0.0;
+	if (distance(hull, water_xz) < 10.0) {
+		for (int i = 0; i < 12; i++) {
+			float age = elapsed - trail[i].z;
+			float ring = distance(water_xz, trail[i].xy) - 0.18 - age * 0.74;
+			wake += trail[i].w * max(0.0, 1.0 - age / 2.4) * exp(-ring * ring * 32.0);
+		}
+	}
+	float phase = (UV.y - speed * elapsed) * 4.0 + UV.x * 1.7;
+	float wave = 0.012 * sin(phase) + 0.006 * sin(UV.x * 5.0 + elapsed * 2.1);
+	VERTEX.y += (wave + 0.006 * wake) * (1.0 - smoothstep(0.8, 1.0, abs(UV.x)));
+}
+
+void fragment() {
+	float bank = abs(UV.x);
+	float downstream = UV.y - elapsed * speed;
+	float across = UV.x * 12.0;
+	float wave = sin(downstream * 5.0 + sin(across)) + 0.42 * sin(downstream * 11.0 - across * 2.0);
+	wave += 0.33 * sin(downstream * 8.0 + across * 4.7 + sin(downstream * 14.0));
+	float strength = length(gust);
+	float pressure = strength / (1.0 + strength);
+	float ripple = sin(dot(water_xz, gust / max(strength, 0.01)) * 19.0 - elapsed * 13.0 + wave);
+	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
+	vec2 slope = vec2(sin(across + wave), wave) * 0.05;
+	slope += vec2(ripple, crest) * pressure * 0.22 + wake * vec2(0.04, -0.06);
+	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y));
+	vec3 water = mix(vec3(0.014, 0.135, 0.165), vec3(0.09, 0.41, 0.35), smoothstep(0.42, 1.0, bank));
+	float glint = smoothstep(0.87, 1.0, crest) * smoothstep(0.28, 1.25, wave);
+	float foam = smoothstep(0.82, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
+	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.48 + foam * 0.42);
+	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
+	ROUGHNESS = 0.21 + pressure * 0.18;
+	SPECULAR = 0.65;
+}

@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-17
+
+### Added
+
+- A flowing stream with ripples that follow gusts across the water and a wake behind the boat.
+- A floating paper boat that drifts with the current, turns under uneven wind pressure and bumps against rocks and banks.
+- Leaves and petals can drift on the surface or travel with the boat when they land on it.
+- A Backspace shortcut to restart the scene and compare different strokes from the same starting point.
+
+### Changed
+
+- The main scene now starts at the water's edge facing the boat. The earlier riverbank scenes remain available separately.
+
 ## [0.1.3] - 2026-12-17
 
 ### Added

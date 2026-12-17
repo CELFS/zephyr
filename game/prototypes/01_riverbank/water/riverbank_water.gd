@@ -1,0 +1,60 @@
+extends "res://systems/water/water_system.gd"
+
+const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd")
+
+@export var valley: Valley
+@export var plants: Node3D
+
+var _floating: Array[Parts.Part] = []
+var _on_board: Dictionary[Parts.Part, Transform3D] = {}
+var _obstacle := PhysicsRayQueryParameters3D.new()
+
+
+func _ready() -> void:
+	var water := valley.get_node("Water") as StaticBody3D
+	# Keep the flight floor and ray queries separate from hull contacts.
+	water.collision_layer = 4
+	water.collision_mask = 0
+	field.player.collision_layer = 8
+	field.player.set_collision_mask_value(3, true)
+	var surface := water.get_node("Surface") as MeshInstance3D
+	surface.layers = 2
+	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
+	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
+		stone.create_convex_collision()
+	_obstacle.collision_mask = 1
+	_obstacle.exclude = [field.player.get_rid()]
+	for batch in plants.get_children():
+		if batch is Parts:
+			batch.settled.connect(_settled.bind(water))
+
+
+func _settled(part: Parts.Part, support: CollisionObject3D, water: StaticBody3D) -> void:
+	if support == water:
+		_floating.append(part)
+	elif support == boat:
+		_on_board[part] = boat.global_transform.affine_inverse() * part.pose
+
+
+func _physics_process(delta: float) -> void:
+	for part: Parts.Part in _on_board.keys():
+		if part.state == Parts.State.RESTING:
+			part.pose = boat.global_transform * _on_board[part]
+		else:
+			_on_board.erase(part)
+
+	for i in range(_floating.size() - 1, -1, -1):
+		var part := _floating[i]
+		if part.state != Parts.State.RESTING:
+			_floating.remove_at(i)
+			continue
+		var point := part.pose.origin
+		var target := point + current_at(point) * delta
+		target.y = height_at(target) + 0.018
+		_obstacle.from = point
+		_obstacle.to = target
+		if absf(across_at(target)) >= 1.0 or not get_world_3d().direct_space_state.intersect_ray(_obstacle).is_empty():
+			_floating.remove_at(i)
+		else:
+			part.pose.origin = target

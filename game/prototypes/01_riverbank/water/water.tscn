@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/lightweight_objects/lightweight_objects.tscn" id="1_plants"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/water/riverbank_water.gd" id="2_water"]
+[ext_resource type="PackedScene" path="res://entities/paper_boat/paper_boat.tscn" id="3_boat"]
+
+[node name="Water" node_paths=PackedStringArray("player_start") instance=ExtResource("1_plants")]
+player_start = NodePath("World/WaterStart")
+
+[node name="WaterStart" type="Marker3D" parent="World" index="5"]
+position = Vector3(-4.45, 1.68, 1.7)
+rotation_degrees = Vector3(-11, -24, 0)
+
+[node name="WaterSystem" type="Node3D" parent="World" index="6" node_paths=PackedStringArray("valley", "field", "boat", "plants")]
+script = ExtResource("2_water")
+valley = NodePath("../Riverbank")
+field = NodePath("../WindSystem")
+boat = NodePath("../PaperBoat")
+plants = NodePath("../Plants")
+
+[node name="PaperBoat" parent="World" index="7" node_paths=PackedStringArray("water") instance=ExtResource("3_boat")]
+position = Vector3(-2.38, 0.01, -0.9)
+rotation_degrees = Vector3(0, 40, 0)
+water = NodePath("../WaterSystem")
+
+[node name="RiverReflection" type="ReflectionProbe" parent="World" index="8"]
+position = Vector3(0, 0.6, 0)
+size = Vector3(40, 20, 50)
+cull_mask = 1
+intensity = 0.68

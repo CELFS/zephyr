@@ -5,6 +5,8 @@ const Response := preload("res://prototypes/01_riverbank/lightweight_objects/win
 
 enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
 
+signal settled(part: Part, support: CollisionObject3D)
+
 class Part:
 	var carrier: Node3D
 	var attachment: Transform3D
@@ -96,7 +98,7 @@ func _drift(part: Part, wind: Vector3, phase: float, delta: float) -> void:
 	var attitude := Basis(Vector3.UP, part.phase + spin) * Basis(Vector3.RIGHT, sin(phase) * response.tumble * 0.36)
 	part.pose.basis = part.pose.basis.slerp(attitude, 1.0 - exp(-7.0 * delta))
 
-	# Sweep only moving pieces against the existing static world.
+	# Sweep only moving pieces against the world and passing bodies.
 	_ray.from = part.pose.origin
 	_ray.to = _ray.from + part.velocity * delta
 	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
@@ -110,5 +112,6 @@ func _drift(part: Part, wind: Vector3, phase: float, delta: float) -> void:
 		part.age = 0.0
 		part.velocity = Vector3.ZERO
 		part.pose.basis = Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, part.phase)
+		settled.emit(part, hit.collider)
 	else:
 		part.velocity = part.velocity.slide(normal)

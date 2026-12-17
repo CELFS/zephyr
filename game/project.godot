@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Zephyr"
-config/version="0.1.0"
+config/version="0.1.1"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
@@ -24,6 +24,46 @@ window/size/window_height_override=720
 
 [input]
 
+fly_forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+fly_back={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+fly_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+fly_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+fly_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":32)]
+}
+fly_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194326)]
+}
+fly_fast={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
+}
+brake={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":88)]
+}
+free_look={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194328)]
+}
+look={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"button_index":2)]
+}
 switch_camera={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":67,"unicode":99)]

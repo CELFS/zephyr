@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/flight_player.gd" id="1_player"]
+
+[sub_resource type="SphereShape3D" id="Body"]
+radius = 0.16
+
+[node name="Player" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Body")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+fov = 65.0
+near = 0.04
+far = 1600.0

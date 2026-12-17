@@ -1,0 +1,82 @@
+class_name FlightPlayer
+extends CharacterBody3D
+
+@export_group("Flight")
+@export_range(0.1, 20.0) var cruise_speed: float = 6.0
+@export_range(1.0, 60.0) var fast_speed: float = 24.0
+@export_range(1.0, 80.0) var acceleration: float = 18.0
+@export_range(0.0, 3.0) var glide_seconds: float = 1.25
+@export_range(1.0, 150.0) var brake_deceleration: float = 60.0
+@export_group("Look")
+@export_range(0.01, 0.5) var degrees_per_pixel: float = 0.14
+
+@onready var camera: Camera3D = $Camera3D
+
+var heading: Basis
+var heading_locked: bool = false
+var looking: bool = false
+var glide_rate: float = 0.0
+
+
+func start_at(marker: Marker3D) -> void:
+	global_position = marker.global_position
+	camera.global_basis = marker.global_basis
+	heading = camera.global_basis
+	camera.make_current()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"look"):
+		looking = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_released(&"look"):
+		_release_mouse()
+	elif looking and event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		var change := motion.screen_relative * deg_to_rad(degrees_per_pixel)
+		camera.rotation.y -= change.x
+		camera.rotation.x = clampf(camera.rotation.x - change.y, deg_to_rad(-89), deg_to_rad(89))
+
+
+func _physics_process(delta: float) -> void:
+	var planar := Input.get_vector(&"fly_left", &"fly_right", &"fly_forward", &"fly_back")
+	var vertical := Input.get_axis(&"fly_down", &"fly_up")
+	var moving := not planar.is_zero_approx() or not is_zero_approx(vertical)
+
+	# Keep the original travel axes until all movement keys are released.
+	if not moving:
+		heading_locked = false
+	elif Input.is_action_pressed(&"free_look"):
+		heading_locked = true
+	if not heading_locked:
+		heading = camera.global_basis
+
+	if Input.is_action_pressed(&"brake"):
+		velocity = velocity.move_toward(Vector3.ZERO, brake_deceleration * delta)
+	elif moving:
+		var direction := heading.x * planar.x + heading.z * planar.y + Vector3.UP * vertical
+		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed
+		velocity = velocity.move_toward(direction.normalized() * speed, acceleration * delta)
+		glide_rate = velocity.length() / glide_seconds if glide_seconds > 0.0 else 0.0
+	elif glide_seconds > 0.0 and glide_rate > 0.0:
+		velocity = velocity.move_toward(Vector3.ZERO, glide_rate * delta)
+	else:
+		velocity = Vector3.ZERO
+
+	move_and_slide()
+	# A blocked input must not leave momentum pointing into the surface.
+	for index in get_slide_collision_count():
+		var normal := get_slide_collision(index).get_normal()
+		if velocity.dot(normal) < 0.0:
+			velocity = velocity.slide(normal)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
+		_release_mouse()
+
+
+func _release_mouse() -> void:
+	if looking:
+		looking = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

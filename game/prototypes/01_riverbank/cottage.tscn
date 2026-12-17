@@ -21,7 +21,27 @@ size = Vector3(4.9, 2.2, 7)
 material = SubResource("Timber")
 size = Vector3(1.05, 1.2, 0.12)
 
-[node name="Cottage" type="Node3D"]
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(6, 3.4, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="RoofShape"]
+points = PackedVector3Array(-3.5, 3.4, -2.45, -3.5, 3.4, 2.45, -3.5, 5.6, 0, 3.5, 3.4, -2.45, 3.5, 3.4, 2.45, 3.5, 5.6, 0)
+
+[sub_resource type="BoxShape3D" id="ChimneyShape"]
+size = Vector3(0.72, 2.38, 0.72)
+
+[node name="Cottage" type="StaticBody3D"]
+
+[node name="WallsCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.7, 0)
+shape = SubResource("WallShape")
+
+[node name="RoofCollision" type="CollisionShape3D" parent="."]
+shape = SubResource("RoofShape")
+
+[node name="ChimneyCollision" type="CollisionShape3D" parent="."]
+position = Vector3(1.9, 5, -0.5)
+shape = SubResource("ChimneyShape")
 
 [node name="Walls" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.7, 0)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://main.tscn" id="1_main"]
+
+[node name="Flight" node_paths=PackedStringArray("player_start") instance=ExtResource("1_main")]
+player_start = NodePath("World/Riverbank/RidgeStart")

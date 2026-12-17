@@ -8,6 +8,8 @@ var radius: float
 var support := 1.0
 var releasing := false
 var anchored := false
+var seasons := 0
+var family := 0
 
 
 func _init(origin: Vector3, orbit_radius: float) -> void:

@@ -106,6 +106,14 @@ func reset_simulation() -> void:
 		moth.hide()
 
 
+func root_drift() -> void:
+	if _count>=COUNT or _flight>=0.:
+		return
+	_roots[_count].show()
+	_ages[_count] = 4.
+	_count += 1
+
+
 func _catch(part: Parts.Part,support: CollisionObject3D) -> void:
 	if support==_box and _count<COUNT and _flight<0.:
 		_start = part.pose.origin

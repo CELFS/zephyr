@@ -92,6 +92,7 @@ func _resize() -> void:
 func reset_simulation() -> void:
 	if hours.sky:
 		hours.reset_book()
+		memory.life.reset_simulation()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
 	_moved = false

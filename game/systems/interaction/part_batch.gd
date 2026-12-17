@@ -12,6 +12,8 @@ class Part:
 	var current: Current
 	var dormant := false
 	var placed := false
+	var draft := Vector3.ZERO
+	var travelled := false
 	var carrier: Node3D
 	var attachment: Transform3D
 	var pose: Transform3D
@@ -25,6 +27,8 @@ class Part:
 
 	func lift(flow: Current) -> void:
 		placed = false
+		draft = Vector3.ZERO
+		travelled = false
 		current = flow
 		state = State.AIRBORNE
 		age = 0.0
@@ -32,6 +36,8 @@ class Part:
 
 	func regrow() -> void:
 		placed = false
+		draft = Vector3.ZERO
+		travelled = false
 		current = null
 		state = State.REGROWING
 		age = 0.0

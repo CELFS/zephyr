@@ -78,6 +78,7 @@ func advance(field: WindSystem, delta: float) -> void:
 					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)
 				if wind.length() > threshold:
 					part.placed = false
+					part.travelled = false
 					part.state = State.AIRBORNE
 					part.age = 0.0
 					part.velocity = wind.limit_length(7.0) * 0.46 + Vector3.UP * response.lift_speed / part.sensitivity
@@ -100,6 +101,9 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 	var target := air + flutter * (1.0 + air.length() * 0.22) - Vector3.UP * response.fall_speed * part.sensitivity
 	target.y += minf(air.length() * 0.23, 1.6)
 	var drag := response.drag
+	if not part.draft.is_zero_approx() and part.current==null:
+		target = part.draft+air*.16
+		drag += 9.
 	if part.current != null:
 		var flow := part.current.sample(part.pose.origin, part.phase, elapsed)
 		var grip := part.current.grip(part.phase)

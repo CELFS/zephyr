@@ -43,6 +43,8 @@ var _at_loom := false
 var _at_quay := false
 var _fold := false
 var reply_raised := false
+var market := false
+var tea := false
 var _watched: WeakRef
 var _reply: WeakRef
 signal imprinted
@@ -254,15 +256,22 @@ func _routines(delta: float) -> void:
 	var dye := Vector3(-1.21,.025,.13)
 	var loom := Vector3(1.12,.025,1.42)
 	var work := loom if carrying or ink>0 else dye
+	if tea:
+		work = Vector3(-.28,.025,2.01)
+		carrying = false
 	route.advance(_time,delta)
 	if not route.working():
-		weaver.work(Vector3(.4,.03,-.14) if late else work,Houses.PRESS if work==loom else Vector3(-1.,0,-1.),_time,delta,false,carrying and not late)
+		weaver.work(Vector3(.4,.03,-.14) if late else work,Vector3(-1.,1.,4.) if tea else (Houses.PRESS if work==loom else Vector3(-1.,0,-1.)),_time,delta,false,carrying and not late)
 	if correspondence.advance(_time,delta):
 		return
 	var mail := post.stage==Post.Stage.APPROACH or post.stage==Post.Stage.LEAVE
 	var watching := mail or _wave>0.
 	var bench := Vector3(.26,.025,.11)
 	var counter := Vector3(-.81,.025,1.61)
+	if market and not watching and fmod(_time,30.)<11.:
+		var rack := Vector3(-.41,.025,-.79)
+		sorter.work(rack,Vector3(0,1.7,-1.62),_time,delta,sorter.position.distance_to(rack)<.1,false)
+		return
 	sorter.work(counter if watching or (not late and fmod(_time+6.,27.)<10.) else bench,Vector3(0,1,4) if watching else Vector3(1.,1,.88),_time,delta,watching,not late and fmod(_time+6.,27.)<7. and not mail)
 
 

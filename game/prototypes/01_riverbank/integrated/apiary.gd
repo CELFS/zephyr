@@ -22,6 +22,7 @@ class Bee:
 var _bees: Array[Bee] = []
 var _rng := RandomNumberGenerator.new()
 var _flowers: Array[Node3D] = []
+var visit: Array[Marker3D] = []
 var _seen := 0
 @onready var plants: Plants = $"../Plants"
 @onready var sky: Daylight = $"../Daylight"
@@ -84,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		var p := blossom.global_position
 		if p.distance_to(HIVE)<19. and p.x>7. and p.z> -11.:
 			_flowers.append(blossom)
-	if _flowers.is_empty():
+	if _flowers.is_empty() and visit.is_empty():
 		return
 	for i in COUNT:
 		var bee := _bees[i]
@@ -98,7 +99,10 @@ func _physics_process(delta: float) -> void:
 			bee.returning = not bee.returning
 			bee.fraction = 0.
 			bee.source = bee.body.position
-			bee.flower = _flowers[_rng.randi_range(0,_flowers.size()-1)]
+			if not visit.is_empty() and (i%2==0 or _flowers.is_empty()):
+				bee.flower = visit[_rng.randi_range(0,visit.size()-1)]
+			else:
+				bee.flower = _flowers[_rng.randi_range(0,_flowers.size()-1)]
 			bee.goal = _door(i) if bee.returning else bee.flower.global_position+Vector3.UP*.045
 			bee.body.show()
 		bee.fraction = minf(1.,bee.fraction+delta*2.1/maxf(.6,bee.source.distance_to(bee.goal)))

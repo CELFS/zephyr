@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.10.0 · The wind wheel** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.11.0 · What the river kept** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -10,13 +10,25 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. The guide follows the system language, with English as the default and Simplified Chinese available.
 
-**Time and notes.** Press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. The light and daily routines move ahead when you wait. Boats, plants and carried objects resume where you left them.
+**Time and notes.** Press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. Light, garden growth and the cloth-sailed boat advance when you wait. Free objects and the original paper boats resume where you left them.
 
 **Using a trackpad?** Hold **V** and sweep up, down or sideways to send a gust without moving the view. Release **V** to steer again. Tap **Tab** to open the wheel, slide to an icon and click. You can also hold Tab, slide and release. The valley pauses while you choose. Use arrows and Enter or the number keys 1–8 clockwise from the top. Esc cancels.
 
 **Create with the wheel.** Aim at seeds and choose Gather. Open Shape to preview a figure, scroll to resize it or choose Spin. Choose Draw, fly and choose Finish. Repeat for up to four overlapping strokes, each keeping eight metres of travel. Take at least three pieces to the dye table and choose Print in the Carry slot. The cloth takes the outline from your viewpoint. Leave the original turning above the garden or try a different print.
 
-**Save the valley.** Open the field guide with H and click Save valley or press S. The next launch loads this local snapshot. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, boat positions and ongoing animal and resident movements are transient. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+**Save the valley.** Open the field guide with H and click Save valley or press S. The next launch loads this local snapshot. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. The new gardens, water lilies, sail patterns and the cloth boat’s crossing are saved. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+
+## Returning to the river
+
+A saved wind has a history. A day away advances the river by a day, up to seven days per load. Growth runs in three-hour steps of valley time, including hours passed on the clock. The valley reads the last manual save on each launch. Save again to keep what changed. A 0.10.0 save opens at its original time and begins tracking elapsed time on the next save.
+
+On a bank, a loose curve of petals can leave its outline in the grass. Leaf litter shelters mushrooms, spray wets the soil and a low swirl over the stream sends a trail of pads and reeds downstream. Some young trees become perches and bear winged seeds. A seed carried to new soil can take root even after the parent wind has gone.
+
+A thread of pale flecks can join an older parked wind to a newer one within 2.1–17 metres. Release seeds, petals, leaves, spray or winged seeds near the first. Follow them to the other end or gather them again in flight. The path can catch on solid objects. Reclaim a wind to interrupt the crossing. Existing plants stay behind.
+
+In daylight the dyer can take a motif from a wind that has stayed near the village for two growth steps. Look behind the dye vats, on the little sail near the shallows and among the last three sails at the station. A crosswind can spill a seed cargo into the stream before it reaches the station planter. The cloth boat follows the main channel. The original paper boats remain free to drift.
+
+## A first crossing
 
 The boat starts in a slow eddy behind a stone. Watch it drift, then give the bow a few short clicks. Can you turn the bow twice without sending the boat out of the sheltered water? Sustain a stronger gust to push it into the faster current. Press **Backspace** (Delete on a Mac) to try again.
 

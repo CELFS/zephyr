@@ -899,3 +899,66 @@ msgstr "线里的一道弯"
 
 msgid "TEXT_WIND_PRINT"
 msgstr "在布上，我认出了\n飞过河面时拐的那道弯。\n\n染布人没有把它拉直。"
+
+msgid "MAT_Samaras"
+msgstr "翅果"
+
+msgid "TITLE_SAMARA"
+msgstr "低矮的树杈"
+
+msgid "TEXT_SAMARA"
+msgstr "先认出的是那道弯。\n叶子倒是第一次见。\n\n树杈下面，一对一对的小翅膀\n正等着起风。"
+
+msgid "TITLE_FUNGI"
+msgstr "在落叶下面"
+
+msgid "TEXT_FUNGI"
+msgstr "掀开落叶，露出几把茶色的小伞。\n\n有一把歪着，\n伞柄还沾着泥。"
+
+msgid "TITLE_DRIFT_BANK"
+msgstr "河湾以下"
+
+msgid "TEXT_DRIFT_BANK"
+msgstr "漂来的叶子到了这里就散了。\n几根茎留在泥里。\n\n芦苇丛里一闪，\n有什么钻到了睡莲下面。"
+
+msgid "TITLE_SEAM"
+msgstr "半路上"
+
+msgid "TEXT_SEAM"
+msgstr "本来想去接回一阵风。\n走到半路，看不见它了。\n\n还好，花一路开了过去。"
+
+msgid "TITLE_HONEY"
+msgstr "第二把匙"
+
+msgid "TEXT_HONEY"
+msgstr "蜂箱门前新开了一片花。\n窗边的小桌上，两杯茶中间\n多了一罐蜜。\n\n盖子上有股青草味。"
+
+msgid "TITLE_OFFCUT"
+msgstr "布边"
+
+msgid "TEXT_OFFCUT"
+msgstr "染布人留了一条布边。\n\n同一道弯，墙上有一次，\n剩下那一小块上还有一次。\n刚够做一面帆。"
+
+msgid "TITLE_SAIL"
+msgstr "河流的新衣"
+
+msgid "TEXT_SAIL"
+msgstr "昨天晾过的布，折痕还在。\n一根细木条把它撑开了。\n\n顺着水走了一段才看清，\n那是一只船。"
+
+msgid "TITLE_GALLERY"
+msgstr "帆去了哪里"
+
+msgid "TEXT_GALLERY"
+msgstr "邮袋后面有三只木夹。\n下午的光照进来，才看清\n夹子上晾的是小船的帆。\n\n最早的那一面，布边已经泛白。"
+
+msgid "TITLE_LEE"
+msgstr "船轻了一点"
+
+msgid "TEXT_LEE"
+msgstr "横风吹过，种子翻出了船舷。\n\n帆到了渡站。\n船上的东西倒在上游扎了根。"
+
+msgid "TITLE_COURIER"
+msgstr "风接住了风"
+
+msgid "TEXT_COURIER"
+msgstr "第一阵风松开了一粒种子。\n它还没来得及落下，\n另一阵风就接住了它。\n\n这一路，我只管跟着。"

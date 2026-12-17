@@ -35,6 +35,9 @@ var _legs: MeshInstance3D
 var _wings: Array[MeshInstance3D] = []
 var _ducks: Array[Node3D] = []
 var _finches: Array[Finch] = []
+var saplings: Array[Marker3D] = []
+var _calls := 0
+var feeding := PackedVector3Array()
 var _pool := 0
 var _airborne := false
 var _flight := 0.0
@@ -153,6 +156,7 @@ func _spot(index: int) -> Vector3:
 
 
 func reset_simulation() -> void:
+	_calls = 0
 	_pool = 0
 	_accompanied = false
 	_airborne = false
@@ -221,16 +225,28 @@ func _fish(t: float, delta: float) -> void:
 		_wings[i].rotation.z = (1 if i else -1) * (0.17 + 0.82 * sin(t * 6.8) * smoothstep(-0.8,0.25,cos(t * 1.72)))
 
 
+func _branch(index: int) -> Vector3:
+	if index>=habitat.perches.size():
+		return saplings[index-habitat.perches.size()].global_position
+	return habitat.perches[index].global_position
+
+
 func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 	f.rest -= delta
 	if f.phase <= 0.0:
-		f.bird.position = habitat.perches[f.perch].global_position
+		f.bird.position = _branch(f.perch)
 		var startled := river.field.disturbance(f.bird.position).length_squared() > 3.24
 		if startled or (f.rest <= 0.0 and habitat.land.dusk < 0.7):
 			f.beside = 0.
 			f.source = f.bird.position
 			f.perch = (f.perch + 5) % habitat.perches.size()
-			f.dest = habitat.perches[f.perch].global_position
+			if not startled and not saplings.is_empty():
+				var target := _calls%saplings.size()
+				_calls += 1
+				var gap := saplings[target].global_position.distance_to(f.source)
+				if gap>1. and gap<37. and (i%2==0 or _calls%3==0):
+					f.perch = habitat.perches.size()+target
+			f.dest = _branch(f.perch)
 			f.phase = 1.0
 		else:
 			f.bird.rotation.x = 0.21 * sin(i + 4.8 * t)
@@ -259,6 +275,13 @@ func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 
 func _swim_to(i: int, t: float) -> Vector3:
 	var home: float = [1.35, 14.0, -59.0][floori(i / 3.0)]
+	if i<6 and not feeding.is_empty():
+		var closest := 14.
+		for bed in feeding:
+			var gap := absf(bed.z-home)
+			if gap<closest and absf(valley.stream_x(bed.z)-bed.x)<Valley.STREAM_HALF_WIDTH:
+				closest = gap
+				home = bed.z
 	var z := home + 3.9 * sin(t * 0.157 + floori(i / 3.0)) + i % 3 * 0.91
 	var x := valley.stream_x(z)
 	if i >= 6:

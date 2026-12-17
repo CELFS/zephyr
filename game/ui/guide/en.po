@@ -899,3 +899,66 @@ msgstr "A bend in the thread"
 
 msgid "TEXT_WIND_PRINT"
 msgstr "On the cloth I recognised a bend\nI had taken above the river.\n\nThe dyer left it crooked."
+
+msgid "MAT_Samaras"
+msgstr "Winged seeds"
+
+msgid "TITLE_SAMARA"
+msgstr "The low fork"
+
+msgid "TEXT_SAMARA"
+msgstr "I recognised the curve first.\nThe leaves were new.\n\nUnder the fork, pairs of wings\nwere waiting for a gust."
+
+msgid "TITLE_FUNGI"
+msgstr "Under the leaves"
+
+msgid "TEXT_FUNGI"
+msgstr "The caps were the colour of tea.\nI lifted the litter to look.\n\nA little soil clung to the stems."
+
+msgid "TITLE_DRIFT_BANK"
+msgstr "Below the bend"
+
+msgid "TEXT_DRIFT_BANK"
+msgstr "A raft of leaves broke up here.\nThe stems caught in the mud.\n\nSomething darted from the reeds\nto the underside of a lily pad."
+
+msgid "TITLE_SEAM"
+msgstr "Halfway"
+
+msgid "TEXT_SEAM"
+msgstr "I went back for one of the winds.\nHalfway there I lost sight of it.\n\nI followed the flowers instead."
+
+msgid "TITLE_HONEY"
+msgstr "The second spoon"
+
+msgid "TEXT_HONEY"
+msgstr "The bees have a shorter road now.\nOn the windowside table a jar of\nhoney stands between the cups.\n\nThe lid still smells of clover."
+
+msgid "TITLE_OFFCUT"
+msgstr "The dyer kept the edge"
+
+msgid "TEXT_OFFCUT"
+msgstr "The dyer kept a strip of cloth.\nThe same bend appeared twice,\nonce on the wall and once\non a scrap small enough for a sail."
+
+msgid "TITLE_SAIL"
+msgstr "A shirt for the river"
+
+msgid "TEXT_SAIL"
+msgstr "The folds were still there.\nA sliver of wood held them open.\n\nSomeone had turned a piece of\nyesterday’s washing into a sail."
+
+msgid "TITLE_GALLERY"
+msgstr "Where the sails go"
+
+msgid "TEXT_GALLERY"
+msgstr "Behind the mail bags, three pegs.\nThe keeper hangs the little sails\nwhere the afternoon light gets in.\n\nThe oldest has a salt-white hem."
+
+msgid "TITLE_LEE"
+msgstr "A lighter boat"
+
+msgid "TEXT_LEE"
+msgstr "A crosswind took the seeds\nover the gunwale.\n\nThe sail made it to the landing.\nThe cargo took root upstream."
+
+msgid "TITLE_COURIER"
+msgstr "From one wind to another"
+
+msgid "TEXT_COURIER"
+msgstr "The first breeze gave up a seed.\nBefore it could fall, the second\ncarried it over the water.\n\nI was free to follow."

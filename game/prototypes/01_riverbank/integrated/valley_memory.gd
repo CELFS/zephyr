@@ -8,6 +8,7 @@ const Post := preload("flower_post.gd")
 const Box := preload("letter_box.gd")
 const Village := preload("village.gd")
 const FORMAT := 1
+var life := preload("succession.gd").new()
 var path := "user://riverbank-v1.save"
 var book: Hours
 var control: Interaction
@@ -18,6 +19,8 @@ func setup(hours: Hours, system: Interaction) -> void:
 	book = hours
 	control = system
 	garden = control.get_node("../FerryGarden") as Garden
+	control.get_parent().add_child(life)
+	life.setup(book.remember)
 
 
 func _picture(image: Image) -> PackedByteArray:
@@ -52,7 +55,7 @@ func _snapshot() -> Dictionary:
 	for flow: Interaction.Current in control._groups:
 		if flow.anchored:
 			slots[flow] = currents.size()
-			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &""])
+			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &"",flow.seasons,flow.family])
 	for batch in plants.get_children():
 		if not batch is Parts:
 			continue
@@ -76,7 +79,9 @@ func _snapshot() -> Dictionary:
 func save() -> bool:
 	if not book.village.plants._planted:
 		return false
-	var data := var_to_bytes(_snapshot())
+	var snapshot := _snapshot()
+	snapshot["life"] = life.snapshot()
+	var data := var_to_bytes(snapshot)
 	var temp := path+".new"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
@@ -164,6 +169,7 @@ func restore() -> bool:
 		post.stage = Post.Stage.READY
 		post._card.show()
 		post._card.parts[0].dormant = false
+	life.restore(data.get("life",{}))
 	_restore_objects(data)
 	return true
 
@@ -173,6 +179,9 @@ func _restore_objects(data: Dictionary) -> void:
 	for item: Array in data.currents:
 		var flow := Interaction.Current.new(item[0],item[1])
 		flow.anchored = true
+		if item.size()>=14:
+			flow.seasons = item[12]
+			flow.family = item[13]
 		flow.form = item[2]
 		flow._orientation = item[3]
 		flow._stroke = item[4]

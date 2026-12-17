@@ -30,6 +30,8 @@
 
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/ferry_garden.gd" id="25_garden"]
 
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/seed.tres" id="4_seed"]
+
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
 
@@ -52,6 +54,12 @@ valley = NodePath("../Riverbank")
 [node name="Spray" type="MultiMeshInstance3D" parent="World/Plants" node_paths=PackedStringArray("river")]
 script = ExtResource("8_spray")
 river = NodePath("../../WaterSystem")
+
+[node name="Samaras" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("4_seed")
+rest_seconds = 33.0
+gather_separately = true
 
 [node name="FlowerCard" type="MultiMeshInstance3D" parent="World/Plants"]
 script = ExtResource("12_demo")

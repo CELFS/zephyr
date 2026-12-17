@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
+### Added
+
+- Parked winds leave patches of flowers, fungi and saplings on suitable ground. Young trees attract finches and grow winged seeds that can travel to another patch. River currents leave new reeds and water lilies downstream.
+- Nearby winds relay loose material in the order they were left. Their paths can leave a line of flowers across the bank.
+- New forage for bees and ducks, honey at the cottage, afternoon work at the station and a cloth boat with sails drawn from local wind sculptures or printed linen. Its seed cargo can reach the station or spill into the stream.
+- Ten journal entries tied to places, objects and encounters.
+
+### Changed
+
+- The clock, natural time and saved time away advance the same three-hour growing cycle. Manual saves now include water gardens, new growth, the cloth boat and recent patterns. Offline growth is capped at seven days. Older saves begin tracking time away after the next save.
+
 ## [0.10.0] - 2026-12-18
 
 ### Added

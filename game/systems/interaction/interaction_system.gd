@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 					_begin_carry()
 			&"anchor":
 				if active != null:
+					active.seasons = 0
 					active.anchored = true
 					_let_go()
 				else:

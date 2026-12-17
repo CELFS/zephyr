@@ -142,7 +142,13 @@ func set_post_lights(boat_point: Vector3, lamp: Vector3, afloat: bool, lit: bool
 	_material.set_shader_parameter("landing_light", Vector3(lamp.x, lamp.z, float(lit)))
 
 
+var sail_wake := Vector4.ZERO
+
+
 func set_waterfowl(points: PackedVector4Array) -> void:
+	if sail_wake.w>0.:
+		points = points.duplicate()
+		points.append(sail_wake)
 	_material.set_shader_parameter("fowl", points)
 	_material.set_shader_parameter("bird_count", points.size())
 

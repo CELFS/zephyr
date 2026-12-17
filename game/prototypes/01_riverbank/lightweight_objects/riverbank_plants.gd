@@ -94,8 +94,9 @@ func _physics_process(delta: float) -> void:
 			for j in range(bloom.first, bloom.first + 9):
 				var petal := petals.parts[j]
 				petals.multimesh.set_instance_color(j, Color("b1faff") if bloom.luminous else petal.color)
-				petal.dormant = false
-				petal.regrow()
+				if not petal.current and not petal.placed:
+					petal.dormant = false
+					petal.regrow()
 	if valley:
 		_pair_flowers(delta)
 	for stem in _stems:

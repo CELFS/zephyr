@@ -145,6 +145,12 @@ func _settle(part: Parts.Part, support: CollisionObject3D, batch: Parts) -> void
 	_ring(point,.54)
 	if not painted:
 		return
+	root_pad(point,batch==plants.petals or batch==plants.seeds,part.phase,true)
+
+
+func root_pad(point: Vector3, bloom: bool, angle: float, brushed := false) -> void:
+	if not brushed and _garden.size()>=GARDEN:
+		return
 	for pad in _garden:
 		if pad.position.distance_squared_to(point)<.116:
 			return
@@ -156,13 +162,13 @@ func _settle(part: Parts.Part, support: CollisionObject3D, batch: Parts) -> void
 		_ages.append(0.)
 	else:
 		lily = _garden[_next]
-	lily.mesh = _flowers if batch == plants.petals or batch == plants.seeds else _pads
+	lily.mesh = _flowers if bloom else _pads
 	lily.position = Vector3(point.x,valley.waterline(point.z)+.035,point.z)
-	lily.rotation.y = part.phase
+	lily.rotation.y = angle
 	lily.scale = Vector3.ONE*.01
 	_ages[_next] = 0.
 	_next = (_next+1)%GARDEN
-	if _garden.size() == 3:
+	if brushed and _garden.size() == 3:
 		water_garden.emit()
 
 

@@ -51,6 +51,9 @@ void vertex() {
 	}
 	float phase = (UV.y - speed * elapsed) * 4.0 + UV.x * 1.7;
 	float wave = 0.012 * sin(phase) + 0.006 * sin(UV.x * 5.0 + elapsed * 2.1);
+	float sea = clear_stream ? smoothstep(173.,245.,VERTEX.z) : 0.;
+	float swell = sin(VERTEX.z*.42+VERTEX.x*.16+elapsed*1.32)+.56*cos(VERTEX.x*.33-VERTEX.z*.21+elapsed*1.13);
+	VERTEX.y += sea*swell*.081;
 	VERTEX.y += (wave + 0.006 * wake) * (1.0 - smoothstep(0.8, 1.0, clear_stream ? UV2.x : abs(UV.x)));
 }
 
@@ -127,8 +130,17 @@ void fragment() {
 	ALBEDO = mix(ALBEDO,ALBEDO*vec3(.47,.68,.87)+vec3(.008,.031,.051),night);
 	ROUGHNESS = .33 + pressure*.07 + night*.18;
 	SPECULAR = (.19-.12*night)*(1.-branches*.82);
+	if (clear_stream && water_xz.y>164.) {
+		float tide = smoothstep(164.,237.,water_xz.y);
+		float roll = sin(water_xz.y*.42+water_xz.x*.16+elapsed*1.32)+.56*cos(water_xz.x*.33-water_xz.y*.21+elapsed*1.13);
+		float shallow = smoothstep(.09,.99,bank);
+		vec3 bay = mix(vec3(.014,.175,.199),vec3(.032,.102,.188),smoothstep(211.,410.,water_xz.y));
+		bay = mix(bay,vec3(.089,.413,.352),shallow);
+		float white = smoothstep(.79,1.,shallow)*smoothstep(-.47,.71,roll+.37*wave);
+		ALBEDO = mix(ALBEDO,bay*(.91+.14*roll)+light*(.53*white+.39*glint+.26*foam),tide);
+	}
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
-	ALPHA = clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;
+	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;
 }

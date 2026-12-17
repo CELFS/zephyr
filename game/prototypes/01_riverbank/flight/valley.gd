@@ -43,7 +43,7 @@ func _ready() -> void:
 
 
 static func outside(point: Vector3) -> bool:
-	return absf(point.x) > HALF_WIDTH or absf(point.z) > HALF_LENGTH or point.y < RECOVERY_FLOOR
+	return point.x*point.x+point.z*point.z>1400.*1400. or point.y < RECOVERY_FLOOR
 
 
 func stream_x(z: float) -> float:
@@ -51,7 +51,7 @@ func stream_x(z: float) -> float:
 
 
 func porch() -> Vector3:
-	return $Cottage.to_global(Vector3(1.35, 0.05, 5.25))
+	return $Cottage.to_global(Vector3(1.35, 0.05, 5.1))
 
 
 func landing() -> Vector3:
@@ -89,8 +89,20 @@ func channel(z: float, fork: Vector4) -> Vector2:
 	return Vector2(stream_x(z) + fork.z * (STREAM_HALF_WIDTH + distance), width)
 
 
+func width_at(z: float) -> float:
+	if not braided:
+		return STREAM_HALF_WIDTH
+	if z>143.:
+		return Country.inlet(z)
+	return STREAM_HALF_WIDTH+31.*exp(-pow((z+256.)/36.,2.))*(.94+.09*sin(z*.24))
+
+
 func water_distance(point: Vector3) -> float:
-	var distance := absf(point.x - stream_x(point.z)) - STREAM_HALF_WIDTH
+	if braided and point.z>157.:
+		var p := Vector2(point.x,point.z)
+		var d := minf(Country.shore(point.x)-point.z,absf(point.x-stream_x(point.z))-width_at(point.z))
+		return maxf(d,Country.island(p)*24.)
+	var distance := absf(point.x - stream_x(point.z)) - width_at(point.z)
 	var fork := fork_at(point.z)
 	if fork != Vector4.ZERO:
 		var arm := channel(point.z, fork)
@@ -141,7 +153,20 @@ func _height(offset: float, z: float, side: int) -> float:
 		if edge < 0.0:
 			return waterline(z)+maxf(-.64,edge*.46)
 		level = lerpf(bank, level, smoothstep(2.0, 11.0, edge))
-	return level+waterline(z)*(1.-smoothstep(36.,80.,offset))
+	level += waterline(z)*(1.-smoothstep(36.,80.,offset))
+	if z>133. or z< -142.:
+		var p := Vector2(x,z)
+		var edge := offset+STREAM_HALF_WIDTH-width_at(z)
+		if z<243.:
+			var bed := waterline(z)+clampf(edge*.21,-2.,4.)
+			level = lerpf(bed,level,smoothstep(1.,22.,edge))
+		if z>133.:
+			level = Country.coast(p,level)
+			if z<257.:
+				var mouth := absf(x-stream_x(z))-minf(width_at(z),30.)
+				level = minf(level,waterline(z)+maxf(-2.,.26*mouth)+.05*pow(maxf(0.,mouth),2.))
+	var mill := Vector2(x-Country.RIDGE.x,z-Country.RIDGE.z).length()
+	return lerpf(Country.RIDGE.y,level,smoothstep(10.,36.,mill))
 
 
 func _original_height(offset: float, z: float, side: int) -> float:
@@ -225,6 +250,8 @@ func quay() -> Vector3:
 func cultivated(point: Vector3, margin := .0) -> bool:
 	if not braided:
 		return false
+	if point.distance_to(Country.PORT)<13. or point.distance_to(Country.LIGHT)<6. or Vector2(point.x-Country.RIDGE.x,point.z-Country.RIDGE.z).length()<19.:
+		return true
 	if absf(point.x-13.)<10. and absf(point.z+13.)<10.:
 		var local := ($Cottage as Node3D).to_local(point)
 		if absf(local.x)<3.71+margin and local.z> -2.6-margin and local.z<3.92+margin:

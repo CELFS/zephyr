@@ -26,6 +26,7 @@ func _ready() -> void:
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
 	if valley.braided:
 		_flight_floor(water)
+		_horizon(water)
 		_material.set_shader_parameter("clear_stream", true)
 		var gravel := MeshInstance3D.new()
 		gravel.mesh = surface.mesh
@@ -50,12 +51,12 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 	# A single cross-section spans the two channels. Dry islands occlude the middle.
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const CUTS := 64
+	const CUTS := 112
 	var row := 0
 	var z := -half_length
-	while z<=half_length:
+	while z<=2600.:
 		var mid := valley.stream_x(z)
-		var half := Valley.STREAM_HALF_WIDTH
+		var half := valley.width_at(z)
 		var left := mid-half-.24
 		var right := mid+half+.24
 		var fork := valley.fork_at(z)
@@ -63,10 +64,19 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 		left = minf(left,arm.x-arm.y-.87)
 		right = maxf(right,arm.x+arm.y+.87)
 		var base := valley.waterline(z)
+		if z>=176.:
+			left = -288.
+			right = 288.
 		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
 		for col in CUTS+1:
 			var x := lerpf(left,right,float(col)/CUTS)
+			if z>=176.:
+				x = lerpf(left,right,float(col-1)/(CUTS-2))
+				if col==0 or col==CUTS:
+					x = -3200. if col==0 else 3200.
 			var distance := valley.shore_distance(x,absf(x-mid)-half,arm)
+			if z>=176.:
+				distance = valley.water_distance(Vector3(x,base,z))
 			mesh.set_uv(Vector2((x-mid)/half,z))
 			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
 			mesh.set_normal(Vector3(0,1,grade).normalized())
@@ -77,7 +87,7 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 				for vertex: int in [a,a+1,idx,a,idx,idx-1]:
 					mesh.add_index(vertex)
 		row += 1
-		z += .25 if absf(z)<112. else spacing
+		z += 88. if z>=420. else (.25 if absf(z)<112. else spacing)
 	return mesh.commit()
 
 
@@ -95,6 +105,11 @@ func _flight_floor(water: StaticBody3D) -> void:
 				plane.add_index(2*row-2+j)
 	floor_shape.position = Vector3.ZERO
 	floor_shape.shape = plane.commit().create_trimesh_shape()
+	var sea_floor := CollisionShape3D.new()
+	var boundary := WorldBoundaryShape3D.new()
+	boundary.plane = Plane(Vector3.UP,Valley.Country.SEA)
+	sea_floor.shape = boundary
+	water.add_child(sea_floor)
 
 
 func height_at(point: Vector3) -> float:
@@ -111,7 +126,7 @@ func set_night(value: float) -> void:
 
 
 func nearest_channel(point: Vector3) -> Vector2:
-	var main := Vector2(valley.stream_x(point.z), Valley.STREAM_HALF_WIDTH)
+	var main := Vector2(valley.stream_x(point.z), valley.width_at(point.z))
 	var fork := valley.fork_at(point.z)
 	if fork != Vector4.ZERO:
 		var arm := valley.channel(point.z, fork)
@@ -126,6 +141,9 @@ func across_at(point: Vector3) -> float:
 
 
 func current_at(point: Vector3) -> Vector3:
+	if valley.braided and point.z>181.:
+		var sea := Vector3(-.32+.17*cos(point.z*.06),0,.25+.13*sin(point.x*.1))
+		return Vector3.BACK.lerp(sea,smoothstep(181.,244.,point.z))
 	var fork := valley.fork_at(point.z)
 	if fork != Vector4.ZERO:
 		var arm := valley.channel(point.z, fork)
@@ -225,3 +243,23 @@ func _return_boat() -> void:
 	boat.reset_physics_interpolation()
 	clear_wake()
 	_outside_seconds = 0.0
+
+
+
+func _horizon(water: Node3D) -> void:
+	# Continue the sea behind the headlands without drawing a second surface in the river.
+	var sea := SurfaceTool.new()
+	sea.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bounds: Rect2 in [Rect2(-3200,-3200,6400,2800),Rect2(-3200,-400,2950,576),Rect2(250,-400,2950,576)]:
+		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			var p := bounds.position+bounds.size*uv
+			sea.set_normal(Vector3.UP)
+			sea.set_uv(Vector2(0,p.y))
+			sea.set_uv2(Vector2.ZERO)
+			sea.add_vertex(Vector3(p.x,Valley.Country.SEA,p.y))
+	var waterline := MeshInstance3D.new()
+	waterline.mesh = sea.commit()
+	waterline.material_override = _material
+	waterline.layers = 2
+	waterline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.add_child(waterline)

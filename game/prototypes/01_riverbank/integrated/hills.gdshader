@@ -67,5 +67,7 @@ void fragment() {
 	float depth = max(0.,level-terrain.y);
 	vec3 wet = mix(vec3(.036,.098,.079),vec3(.013,.063,.065),smoothstep(.0,.3,depth));
 	turf = mix(turf,wet,1.-smoothstep(-.055,.061,terrain.y-level));
+	float beach = smoothstep(156.,206.,terrain.z)*(1.-smoothstep(.47,4.3,terrain.y+patch*.69));
+	turf = mix(turf,vec3(.63,.475,.265)*(.72+flecks*.46),beach);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

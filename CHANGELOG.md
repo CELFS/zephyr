@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-18
+
+### Added
+
+- Follow a child's sketch to the dye table, downriver and out to a lighthouse. Wind can change the ink, drying time and sailing speed.
+- Explore an upstream lake, a hillside mill, the harbour and an island in one continuous landscape. Carry a tide report, overhear residents and keep new journal entries.
+- Save the coastal crossing and delivery. A sketch in progress becomes a sail on reload.
+
+### Changed
+
+- Hold V to draw gusts at the moving brush tip across the viewport. Release to steer again.
+
 ## [0.11.0] - 2026-12-18
 
 ### Added

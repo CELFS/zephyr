@@ -285,6 +285,22 @@ func _draw() -> void:
 				draw_line(base-Vector2.RIGHT*(span*.5+14.),base+Vector2.RIGHT*(span*.5+14.),INK,35.)
 				_text(base,line,17,FOAM)
 		return
+	if wind.brush:
+		var zoom := get_global_transform().get_scale()
+		var nib := wind.nib/zoom
+		var points := wind.ribbon
+		for k in range(1,points.size()):
+			var u := float(k)/points.size()
+			draw_line(points[k-1]/zoom,points[k]/zoom,Color(INK,u*.73),6.*u+.8,true)
+			draw_line(points[k-1]/zoom,points[k]/zoom,Color(FOAM,u),3.*u+.62,true)
+		draw_circle(nib,7.,INK)
+		draw_circle(nib,4.,AMBER)
+		draw_arc(nib,13.+wind.radius*3.,0.,TAU,44,FOAM,1.5,true)
+		if points.size()>2:
+			var along := (nib-points[maxi(0,points.size()-6)]/zoom).normalized()
+			for side: int in [-1,1]:
+				draw_line(nib+along*21.,nib+along.rotated(.43*side)*12.,AMBER,2.6,true)
+		return
 	var camera := control.camera
 	var tone := AMBER if _flash>0. else FOAM
 	draw_circle(center,3.,Color("102e337e"))

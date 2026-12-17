@@ -145,7 +145,7 @@ msgid "STROKE_KEY"
 msgstr "Hold V + glide"
 
 msgid "STROKE"
-msgstr "Sweep to blow · release to look"
+msgstr "Draw a gust · release to look"
 
 msgid "SUSTAIN_KEY"
 msgstr "Left click"
@@ -962,3 +962,90 @@ msgstr "From one wind to another"
 
 msgid "TEXT_COURIER"
 msgstr "The first breeze gave up a seed.\nBefore it could fall, the second\ncarried it over the water.\n\nI was free to follow."
+
+msgid "MAT_Chart"
+msgstr "Tide report"
+
+msgid "SAY_CHILD_SEES"
+msgstr "Child   ·   Wait. Stay there. I need my pencil."
+
+msgid "SAY_CHILD_BLOT"
+msgstr "Child   ·   Oh! The red ran. Leave it like that."
+
+msgid "SAY_CHILD_SKETCH"
+msgstr "Child   ·   Will it still look like this when the cloth bends?"
+
+msgid "SAY_DYER_HEM"
+msgstr "Dyer   ·   Hold that end for me. Mind the wet edge."
+
+msgid "SAY_CHILD_ISLAND"
+msgstr "Child   ·   Can she see us from the island?"
+
+msgid "SAY_DYER_BEACON"
+msgstr "Dyer   ·   Just the sails. That’s why we make them bright."
+
+msgid "SAY_CHILD_PUSH"
+msgstr "Child   ·   Tell her the pear tree flowered again."
+
+msgid "SAY_KEEPER_BACK"
+msgstr "Keeper   ·   The tide marks… and a pear blossom in the fold."
+
+msgid "SAY_MILL_SPIN"
+msgstr "Miller   ·   Listen. The stones are turning again."
+
+msgid "SAY_MILL_IDLE"
+msgstr "Miller   ·   The breeze usually comes up here from the lake."
+
+msgid "SAY_PORT_SAILED"
+msgstr "Pilot   ·   Look beyond the gulls. You’ll see the new sail."
+
+msgid "SAY_PORT_DESK"
+msgstr "Pilot   ·   I left the tides on the table. She needs them on the island."
+
+msgid "SAY_KEEPER_WAIT"
+msgstr "Keeper   ·   The channel shifted again. I wish I knew by how much."
+
+msgid "SAY_SORTER"
+msgstr "Post keeper   ·   We send the little sails down to the harbour."
+
+msgid "TITLE_PATTERN"
+msgstr "A pattern in passing"
+
+msgid "TEXT_PATTERN"
+msgstr "A child drew the space between\nthe leaves. The dyer left it bare.\n\nThere is a patch of sky now\nin the middle of a sail."
+
+msgid "TITLE_PORT"
+msgstr "The tide table"
+
+msgid "TEXT_PORT"
+msgstr "Two columns of numbers,\na red tower, a pressed flower.\n\nThe boat lies at the end of the pier."
+
+msgid "TITLE_BEACON"
+msgstr "A light in reply"
+
+msgid "TEXT_BEACON"
+msgstr "The keeper read both sides.\nThen she turned the lamp\ntoward the mouth of the river."
+
+msgid "TITLE_RIDGE"
+msgstr "Flour on the sill"
+
+msgid "TEXT_RIDGE"
+msgstr "In the lee of the sails\nthe flour lies still.\nOne turn and it is snow."
+
+msgid "TITLE_ISLAND"
+msgstr "The watch"
+
+msgid "TEXT_ISLAND"
+msgstr "From here the village is lost\nin the folds of the hills.\nOnly the cloth catches the sun."
+
+msgid "TITLE_CROSSING"
+msgstr "A larger piece of sky"
+
+msgid "TEXT_CROSSING"
+msgstr "The same mark, on a bigger sail.\nThe boat leans when I push.\nThe island draws nearer."
+
+msgid "TITLE_LAKE"
+msgstr "Still water"
+
+msgid "TEXT_LAKE"
+msgstr "The river begins so quietly.\nA small wooden landing,\nthen nothing but sky in the water."

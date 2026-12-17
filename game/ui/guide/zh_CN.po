@@ -145,7 +145,7 @@ msgid "STROKE_KEY"
 msgstr "按住 V 滑动"
 
 msgid "STROKE"
-msgstr "按滑动方向吹风，松开转向"
+msgstr "沿笔迹吹风，松开转向"
 
 msgid "SUSTAIN_KEY"
 msgstr "左键"
@@ -962,3 +962,90 @@ msgstr "风接住了风"
 
 msgid "TEXT_COURIER"
 msgstr "第一阵风松开了一粒种子。\n它还没来得及落下，\n另一阵风就接住了它。\n\n这一路，我只管跟着。"
+
+msgid "MAT_Chart"
+msgstr "潮汐信"
+
+msgid "SAY_CHILD_SEES"
+msgstr "孩子　等等，先别散。我去拿铅笔。"
+
+msgid "SAY_CHILD_BLOT"
+msgstr "孩子　呀，红墨洇开了。就留着吧。"
+
+msgid "SAY_CHILD_SKETCH"
+msgstr "孩子　布鼓起来的时候，还会是这个样子吗？"
+
+msgid "SAY_DYER_HEM"
+msgstr "染布人　替我压住那头。当心，边上还没干。"
+
+msgid "SAY_CHILD_ISLAND"
+msgstr "孩子　她在岛上看得见我们吗？"
+
+msgid "SAY_DYER_BEACON"
+msgstr "染布人　只能看见帆。所以我们把帆染得很亮。"
+
+msgid "SAY_CHILD_PUSH"
+msgstr "孩子　替我告诉她，梨树今年又开花了。"
+
+msgid "SAY_KEEPER_BACK"
+msgstr "守塔人　潮痕记得真仔细……折缝里还夹了朵梨花。"
+
+msgid "SAY_MILL_SPIN"
+msgstr "磨坊主　听，磨盘又转起来了。"
+
+msgid "SAY_MILL_IDLE"
+msgstr "磨坊主　平常这个时候，风都从湖上过来。"
+
+msgid "SAY_PORT_SAILED"
+msgstr "领航员　瞧，海鸥那边，那面新帆。"
+
+msgid "SAY_PORT_DESK"
+msgstr "领航员　潮汐信落在桌上了。岛上还等着用呢。"
+
+msgid "SAY_KEEPER_WAIT"
+msgstr "守塔人　水道又挪了。要是知道挪了多少就好了。"
+
+msgid "SAY_SORTER"
+msgstr "驿站人　这些小帆，我们都顺水送到港口去。"
+
+msgid "TITLE_PATTERN"
+msgstr "风的底稿"
+
+msgid "TEXT_PATTERN"
+msgstr "孩子画下了叶片之间的空隙。\n染布人没往那里落颜色。\n\n一面帆的正中，\n从此留着一小块天空。"
+
+msgid "TITLE_PORT"
+msgstr "潮汐桌"
+
+msgid "TEXT_PORT"
+msgstr "两列数字，一座红塔，\n一朵压平的花。\n\n船泊在长堤尽头。"
+
+msgid "TITLE_BEACON"
+msgstr "回灯"
+
+msgid "TEXT_BEACON"
+msgstr "守塔人把信翻过来，\n又读了一遍。\n她把灯转向了河口。"
+
+msgid "TITLE_RIDGE"
+msgstr "窗台的面粉"
+
+msgid "TEXT_RIDGE"
+msgstr "背风的窗台上，面粉积得很薄。\n风翼一转，便下了一场雪。"
+
+msgid "TITLE_ISLAND"
+msgstr "守望"
+
+msgid "TEXT_ISLAND"
+msgstr "从塔下望去，村子藏进了山褶里。\n只有帆布还接得住阳光。"
+
+msgid "TITLE_CROSSING"
+msgstr "宽阔的天空"
+
+msgid "TEXT_CROSSING"
+msgstr "同一道笔迹，换了一张大帆。\n风一推，船就侧过身。\n岛近了。"
+
+msgid "TITLE_LAKE"
+msgstr "上游"
+
+msgid "TEXT_LAKE"
+msgstr "河流的起点这样安静。\n一小截木栈桥伸出去，\n余下的都是水里的天。"

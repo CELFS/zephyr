@@ -51,6 +51,7 @@ var _guide_button := Rect2()
 var _resume_button := Rect2()
 var _hint_button := Rect2()
 var _drawing := false
+var _caption := ""
 
 
 func _ready() -> void:
@@ -208,6 +209,13 @@ func _physics_process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.18
+	var story := memory.life.passage
+	var line := ""
+	if story.caption_time>0. and story.speaker.global_position.distance_to(player.global_position)<18.:
+		line = tr("SAY_"+story.speech)
+	if line!=_caption:
+		_caption = line
+		queue_redraw()
 	_moved = _moved or player.global_position.distance_to(_origin) > 1.2
 	_looked = _looked or player.looking
 	var values := Vector2(wind.strength, wind.radius)
@@ -367,6 +375,11 @@ func _draw() -> void:
 		return
 	if rose.opened:
 		return
+	if not _caption.is_empty():
+		var span := _font.get_string_size(_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+48.
+		var at := Vector2((size.x-span)*.5,size.y-153.)
+		_pill(Rect2(at,Vector2(span,42)),Dark)
+		_line(_caption,at+Vector2(0,28),18,Paper,span)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
 	if _enabled and not _hint.is_empty() and _opacity > 0.0:

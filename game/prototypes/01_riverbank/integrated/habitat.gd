@@ -36,6 +36,7 @@ func _ready() -> void:
 	_ponds()
 	_hazels()
 	_irises()
+	_highlands()
 	_batch()
 	for node: Node3D in valley.get_node("Vegetation").get_children():
 		_shade(node.position, 4.3 * node.scale.x)
@@ -320,7 +321,7 @@ func _batch() -> void:
 	for i in _meshes.size():
 		var cells: Dictionary[Vector2i, Array] = {}
 		for pose: Transform3D in _placements[i]:
-			var width := 79.0 if i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
+			var width := 79.0 if i>=GROVE_END+1 or i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
 			var cell := Vector2i(floori(pose.origin.x / width), floori(pose.origin.z / width))
 			if not cells.has(cell):
 				cells[cell] = []
@@ -334,11 +335,11 @@ func _batch() -> void:
 				batch.set_instance_transform(j, cells[cell][j])
 			var group := MultiMeshInstance3D.new()
 			group.multimesh = batch
-			if i not in [5, 6, 7] and (i<GROVE or i>=GROVE_END):
+			if i not in [5, 6, 7] and (i<GROVE or i==GROVE_END):
 				group.visibility_range_end = 65
 				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				group.visibility_range_end = 345
+				group.visibility_range_end = 560 if i>GROVE_END else 345
 				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(group)
 	_placements.clear()
@@ -372,3 +373,56 @@ func _irises() -> void:
 			continue
 		if _rng.randf() < (.28 if absf(root.z)>16. else .56):
 			_put(kind,root,_rng.randf_range(.66,1.24))
+
+
+
+func _highlands() -> void:
+	var base := _meshes.size()
+	for j in 3:
+		var pine := Shapes.new()
+		var h := 6.7+1.3*j
+		pine.rod(Vector3.DOWN*.49,Vector3.UP*h,.24,BRANCH,.14,5)
+		for k in 6:
+			var origin := Vector3.UP*(1.42+k*h*.139)
+			var size := (1.-k*.121)*(1.91-.19*j)
+			var tint := Color("204644").lerp(Color("68935a"),.1*j+.064*k)
+			for l in 9:
+				var axis := Vector3.RIGHT.rotated(Vector3.UP,l*TAU/9.+k*1.32)
+				var next := axis.rotated(Vector3.UP,TAU/9.)
+				var tip := origin+axis*size*(1.+.19*cos(l*2.6+k))
+				var edge := origin+next*size*(1.+.19*cos(((l+1)%9)*2.6+k))
+				var peak := origin+Vector3.UP*h*.29
+				pine.triangle(tip,edge,peak,tint.lightened(.024*(l%4)))
+				pine.triangle(tip,origin-Vector3.UP*.26,edge,tint.darkened(.31))
+		_register(pine.finish())
+	var outer := land.get_node("OuterHills") as MeshInstance3D
+	var used: Dictionary[Vector2i,bool] = {}
+	for mesh: Mesh in [outer.mesh,valley.terrain.mesh]:
+		var faces := mesh.get_faces()
+		for j in range(0,faces.size(),21 if mesh==outer.mesh else 9):
+			var a := faces[j]
+			if a.y<1.2 or (mesh!=outer.mesh and absf(a.x)<109. and absf(a.z)<141.):
+				continue
+			var u := faces[j+1]-a
+			var v := faces[j+2]-a
+			var n := u.cross(v)
+			if absf(n.normalized().y)<.77:
+				continue
+			for k in mini(5,floori(absf(n.y)*.19+_rng.randf())):
+				var s := _rng.randf()
+				var t := _rng.randf()
+				var p := a+u*s+v*t if s+t<1. else a+u*(1.-s)+v*(1.-t)
+				var ridge := sin(.041*p.x+.063*p.z)+.7*cos(.105*p.x-.023*p.z)+sin(p.y*.29)
+				if p.y<.94 or valley.cultivated(p,1.) or valley.stone_at(p,1.8) or p.y>113. or p.z>305.:
+					continue
+				var cell := Vector2i(floori(p.x/5.),floori(p.z/5.))
+				if used.has(cell):
+					continue
+				if ridge>.42 and p.y>5. and p.y<86. and n.normalized().abs().y>.83:
+					used[cell] = true
+					_put(base+_rng.randi_range(0,2),p,_rng.randf_range(.57,1.22),_rng.randf_range(.82,1.17))
+				elif ridge< -1.13 and p.y>14.:
+					used[cell] = true
+					_put(7,p-Vector3.UP*.4,_rng.randf_range(.78,2.13))
+				elif ridge>-.34 and p.y<44.:
+					_put(9,p,_rng.randf_range(.79,1.48))

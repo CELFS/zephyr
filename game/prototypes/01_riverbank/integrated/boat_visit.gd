@@ -28,6 +28,7 @@ enum Stage { WAIT, WALK, LOWER, WATCH, RETURN, HOME }
 @onready var river: River = $"../WaterSystem"
 signal launched
 
+var errand := false
 var greeting := 0.
 var stage := Stage.WAIT
 var _clock := 0.0
@@ -115,6 +116,7 @@ func reset_simulation() -> void:
 	_return_mail = false
 	_window_step = -1
 	_reach = 0.
+	errand = false
 	greeting = 0.
 	stage = Stage.WAIT
 	_clock = 0.0
@@ -133,7 +135,7 @@ func reset_simulation() -> void:
 	_paper.collision_layer = 0
 	_paper.collision_mask = 0
 	_paper.show()
-	_paper.transform = yard.transform * Transform3D(Basis(Vector3.UP, 1.29), Vector3(1.35, 1.024, 4.4))
+	_paper.transform = yard.transform * Transform3D(Basis(Vector3.UP, 1.29), Vector3(1.35, Yard.DESK_TOP+.0415, 4.58))
 	_paper.reset_physics_interpolation()
 
 
@@ -141,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	chime.advance(river.field.sample_at(chime.global_position-Vector3.UP*.61,false),delta)
 	mailbox.advance(delta)
+	if errand:
+		return
 	if _mail_leg<0 and mailbox.waiting() and _available():
 		_mail_leg = 0
 	if _mail_leg>=0:
@@ -157,10 +161,11 @@ func _physics_process(delta: float) -> void:
 			return
 		var air := river.field.sample_at(_child.position + Vector3.UP * 1.3)
 		var brace := smoothstep(0.8, 3.2, air.length())
-		_coat.rotation.x = -0.09 + 0.045 * sin(_clock * 1.9) - 0.15 * brace
-		_coat.rotation.y = sin(_clock * 0.73) * 0.24
-		_arms[0].rotation.x = 0.7 + brace * 1.96
-		_arms[1].rotation.x = 0.72 + sin(_clock * 2.2) * 0.18
+		var fold := smoothstep(-.4,.5,sin(_clock*1.04)) if stage==Stage.WAIT else 0.
+		_coat.rotation.x = -.13-.17*fold-.09*brace
+		_coat.rotation.y = sin(_clock*.73)*.12
+		_arms[0].rotation.x = 1.58+.24*fold+brace*.93
+		_arms[1].rotation.x = 1.59+.21*fold+.065*sin(_clock*4.1)
 		if greeting>0.:
 			greeting = maxf(0.,greeting-delta)
 			for arm in _arms:
@@ -262,7 +267,7 @@ func _answer_chime(delta: float) -> void:
 
 
 func _available() -> bool:
-	return stage in [Stage.WAIT,Stage.HOME] and _window_step<0 and _mail_leg<0 and yard.land.daylight.night<.55
+	return not errand and stage in [Stage.WAIT,Stage.HOME] and _window_step<0 and _mail_leg<0 and yard.land.daylight.night<.55
 
 
 func accept_card(point: Vector3) -> bool:
@@ -316,3 +321,23 @@ func _fetch_mail(delta: float) -> void:
 	else:
 		_mail_leg += 1
 	_pause = 0.
+
+
+
+func step_to(point: Vector3,focus: Vector3,delta: float,holding: bool) -> bool:
+	_child.show()
+	var gap := point-_child.position
+	var move := minf(delta*1.63,gap.length())
+	var walking := gap.length()>.042
+	var facing := gap if walking else focus-_child.position
+	if facing.slide(Vector3.UP).length_squared()>.001:
+		_child.rotation.y = lerp_angle(_child.rotation.y,atan2(-facing.x,-facing.z),1.-exp(-delta*10.))
+	_child.position = _child.position.move_toward(point,move)
+	_stride += move*TAU/.79
+	var step := sin(_stride) if walking else 0.
+	_coat.position.y = .51-.023*step*step
+	_coat.rotation = Vector3(-.066,0,.026*step)
+	for j in 2:
+		Gait.pose(_legs[j],_stride+j*PI,float(walking),.51,.79,.51-_coat.position.y)
+		_arms[j].rotation.x = 1.57 if holding else .12+step*(.36 if j else -.36)
+	return not walking

@@ -3,6 +3,7 @@ extends Node3D
 const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Landscape := preload("landscape.gd")
+const DESK_TOP := .755
 const OAK := Color("975832")
 const CREAM := Color("fff2ce")
 const TEAL := Color("347a77")
@@ -81,11 +82,11 @@ func _table() -> void:
 	var table := Shapes.new()
 	for x: float in [0.96, 2.44]:
 		for z: float in [4.04, 4.76]:
-			table.box(Vector3(x, 0.36, z), Vector3(0.085, 1.15, 0.085), OAK)
-	table.box(Vector3(1.7, 0.94, 4.4), Vector3(1.8, 0.085, 0.92), OAK)
-	table.box(Vector3(2.1, 1.0, 4.4), Vector3(0.58, 0.032, 0.52), CREAM, Basis(Vector3.UP, 0.17))
-	table.rod(Vector3(1.91, 1.04, 4.57), Vector3(2.24, 1.04, 4.38), 0.019, CLAY)
-	table.rod(Vector3(2.47, 0.96, 4.16), Vector3(2.47, 1.89, 4.16), 0.021, TEAL)
+			table.box(Vector3(x, DESK_TOP*.5-.12, z), Vector3(0.085, DESK_TOP+.14, 0.085), OAK)
+	table.box(Vector3(1.7, DESK_TOP-.0425, 4.4), Vector3(1.8, 0.085, 0.92), OAK)
+	table.box(Vector3(2.08, DESK_TOP+.016, 4.54), Vector3(0.58, 0.032, 0.52), CREAM, Basis(Vector3.UP, 0.17))
+	table.rod(Vector3(1.89, DESK_TOP+.02, 4.19), Vector3(2.24, DESK_TOP+.02, 4.1), 0.019, CLAY)
+	table.rod(Vector3(2.47, DESK_TOP-.03, 4.16), Vector3(2.47, 1.89, 4.16), 0.021, TEAL)
 	table.support(self,Surfaces.paint(Surfaces.Kind.TIMBER))
 	var wheel := Shapes.new()
 	for i in 5:

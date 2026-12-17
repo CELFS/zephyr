@@ -3,6 +3,38 @@ extends RefCounted
 
 # Each ridge has a centre, two half spans, a bearing and a rise in metres.
 # The low gap between the two western spurs frames the kite hill.
+const SEA := -1.12
+const PORT := Vector3(51.,1.24,233.)
+const LIGHT := Vector3(-73.,9.5,353.)
+const RIDGE := Vector3(-192.,48.,-74.)
+const LAKE := Vector2(0.,-256.)
+
+
+static func shore(x: float) -> float:
+	return 237.+.17*absf(x)+24.*sin(x*.026)+9.*sin(x*.074)-27.*exp(-x*x*.002)
+
+
+static func inlet(z: float) -> float:
+	return 4.+smoothstep(144.,227.,z)*(.33*(z-139.)+3.*sin(z*.16))+smoothstep(218.,304.,z)*200.
+
+
+static func island(p: Vector2) -> float:
+	var q := (p-Vector2(LIGHT.x,LIGHT.z)).rotated(.42)
+	return 1.-Vector2(q.x/36.,q.y/25.).length()+.067*sin(q.x*.36)*cos(q.y*.31)
+
+
+static func coast(p: Vector2,h: float) -> float:
+	var d := shore(p.x)-p.y
+	var beach := SEA+clampf(d*.14,-5.,3.2)
+	var level := lerpf(beach,h,smoothstep(4.,65.,d))
+	var head := island(p)
+	if head>-.23:
+		level = maxf(level,SEA+clampf(14.*head,-4.,10.62))
+	var quay := (p-Vector2(PORT.x,PORT.z)).length()
+	level = lerpf(level,PORT.y,1.-smoothstep(13.,20.,quay))
+	return level
+
+
 const WEST := [
 	[Vector2(-164,-274),Vector2(85,169),.31,39.],
 	[Vector2(-95,-108),Vector2(53,89),-.61,16.],
@@ -72,6 +104,13 @@ static func horizon(parent: Node3D, rim: PackedVector3Array, material: Material)
 			var rise := 35.+roll*exp(-pow((distance-187.)/104.,2.))
 			rise += smoothstep(231.,440.,distance)*(84.+31.*sin(v.x*.016+v.y*.011))
 			var y := lerpf(point.y,rise,smoothstep(0.,105.,distance))
+			var edge := 525.+46.*sin(dir.angle()*7.)+33.*cos(dir.angle()*11.)
+			y = lerpf(y,SEA-9.,smoothstep(edge,edge+93.,v.length()))
+			if v.y>126.:
+				y = lerpf(y,coast(v,y),smoothstep(0.,16.,distance))
+			if point.z>390.:
+				y = minf(y,SEA-3.)
+			surface.set_uv2(Vector2(SEA,0.))
 			surface.add_vertex(Vector3(v.x,y,v.y))
 			if row:
 				var a := (row-1)*count+j
@@ -85,3 +124,4 @@ static func horizon(parent: Node3D, rim: PackedVector3Array, material: Material)
 	hills.material_override = material
 	hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(hills)
+	hills.create_trimesh_collision()

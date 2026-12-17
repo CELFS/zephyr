@@ -100,7 +100,7 @@ func advance(t: float, delta: float) -> bool:
 		if card.state==Parts.State.RESTING:
 			var table := absf(local.x+1.07)<.69 and absf(local.z-1.05)<.45 and absf(local.y-.99)<.19
 			var sill := absf(absf(local.x)-1.85)<.78 and absf(local.z-1.83)<.22 and absf(local.y-1.16)<.093
-			var porch := absf(local.x-1.7)<.92 and absf(local.z-4.4)<.47 and absf(local.y-1.)<.14
+			var porch := absf(local.x-1.7)<.92 and absf(local.z-4.4)<.47 and absf(local.y-_visit.Yard.DESK_TOP)<.14
 			if card.placed and (table or sill or porch):
 				card.age = 0.
 				if not set_down:

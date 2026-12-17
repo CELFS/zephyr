@@ -17,6 +17,11 @@ const TURN_COSINE := cos(PI / 4.0)
 @onready var _initial_strength := strength
 @onready var _initial_radius := radius
 
+var brush := false
+var nib := Vector2.ZERO
+var ribbon := PackedVector2Array()
+var _segments: Array[Vector4] = []
+var _ink := 0.
 var _pulse := 0.
 var _stroke := Vector2.ZERO
 var _length := 0.0
@@ -30,7 +35,18 @@ var _force := 0.0
 var _previous_accumulation: bool
 
 
+func end_brush() -> void:
+	if brush:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	brush = false
+	ribbon.clear()
+	_segments.clear()
+	_clear_stroke()
+
+
 func reset_simulation() -> void:
+	end_brush()
+	nib = Vector2.ZERO
 	_cancel_input()
 	strength = _initial_strength
 	radius = _initial_radius
@@ -50,17 +66,29 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _player.free_flight:
+		if event.is_action_pressed(&"toggle_look"):
+			_cancel_input()
+			brush = true
+			var area := get_viewport().get_visible_rect().size
+			if nib==Vector2.ZERO or not Rect2(Vector2.ZERO,area).has_point(nib):
+				nib = area*.5
+			Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN
+			get_viewport().warp_mouse(nib)
+			return
+		if event.is_action_released(&"toggle_look"):
+			if brush:
+				_flush_brush()
+				brush = false
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
 		if event is InputEventPanGesture:
 			if event.shift_pressed:
 				radius = clampf(radius-event.delta.y*.085,1.5,6.)
 			else:
 				strength = clampf(strength-event.delta.y*.042,.25,3.)
 			return
-		if event.is_action_pressed(&"toggle_look") or event.is_action_pressed(&"wind_release"):
-			_cancel_input()
-			return
-		if event.is_action_released(&"toggle_look"):
-			_finish_stroke()
+		if event.is_action_pressed(&"wind_release"):
+			ribbon.clear()
 			_cancel_input()
 			return
 		if event.is_action(&"look"):
@@ -74,8 +102,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_release_hold()
 			return
 		if event is InputEventMouseMotion:
-			if Input.is_action_pressed(&"toggle_look") and not Input.is_action_pressed(&"wind_release"):
-				_trace(event.screen_relative/get_viewport().get_visible_rect().size.y)
+			if brush:
+				_drag_brush(event.position)
 			return
 	if event.is_action(&"look") or event.is_action_pressed(&"toggle_look") or event.is_action_pressed(&"wind_release"):
 		_finish_stroke()
@@ -129,6 +157,20 @@ func blow() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _player.free_flight:
+		_ink -= delta
+		if _ink<=0.:
+			ribbon.clear()
+		if brush and _length>0.:
+			_age += delta
+			_idle += delta
+			if _age>.058 or _idle>=STROKE_IDLE:
+				_flush_brush()
+		for segment in _segments:
+			_paint(segment)
+		_segments.clear()
+		if brush:
+			return
 	if _player.free_flight and _holding:
 		_pulse -= delta
 		if _pulse<=0.:
@@ -169,6 +211,7 @@ func _send(direction: Vector3) -> void:
 
 
 func suspend_stroke() -> void:
+	end_brush()
 	_cancel_input()
 
 
@@ -198,3 +241,61 @@ func _notification(what: int) -> void:
 			_cancel_input()
 		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_IN:
 			_cancel_input()
+
+
+
+func _drag_brush(point: Vector2) -> void:
+	var size := get_viewport().get_visible_rect().size
+	var next := point.clamp(Vector2.ZERO,size)
+	var step := next-nib
+	if Input.is_action_pressed(&"wind_release"):
+		nib = next
+		return
+	if step.length_squared()<1.:
+		return
+	if ribbon.is_empty():
+		ribbon.append(nib)
+	if _length>0. and _stroke.normalized().dot(step.normalized())<TURN_COSINE:
+		_flush_brush()
+	_stroke += step
+	_length += step.length()
+	_idle = 0.
+	_ink = .34
+	nib = next
+	if ribbon[-1].distance_squared_to(nib)>6.:
+		ribbon.append(nib)
+		if ribbon.size()>56:
+			ribbon.remove_at(0)
+	if _length>size.y*.07:
+		_flush_brush()
+
+
+func _flush_brush() -> void:
+	if _length>=2. and _stroke.length()>1.:
+		if _segments.size()>=16:
+			_segments.pop_front()
+		_segments.append(Vector4(nib.x,nib.y,_stroke.x,_stroke.y))
+	_clear_stroke()
+
+
+# Resolve a sweep on the first visible surface during a physics tick.
+func _paint(mark: Vector4) -> void:
+	var stroke := Vector2(mark.z,mark.w)
+	var tip := Vector2(mark.x,mark.y)
+	var aim := tip-stroke*.5
+	var origin := camera.global_position
+	var ray := camera.project_ray_normal(aim)
+	var probe := PhysicsRayQueryParameters3D.create(origin,origin+ray*18.,7)
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(probe)
+	var center: Vector3 = hit.position if not hit.is_empty() else origin+ray*4.2
+	var right := camera.global_basis.x
+	var direction := (right*stroke.x+right.cross(Vector3.UP)*stroke.y).normalized()
+	if not hit.is_empty():
+		var normal: Vector3 = hit.normal
+		if absf(normal.y)<.54:
+			direction = (right*stroke.x-camera.global_basis.y*stroke.y).normalized()
+		center += normal*.22
+	var force := clampf(stroke.length()*68./get_viewport().get_visible_rect().size.y,.32,6.)
+	field.emit_gust(center-direction*.26,direction,force*strength,radius)
+	if force>=.85:
+		wind_sent.emit()

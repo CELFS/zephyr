@@ -43,6 +43,7 @@ var _at_loom := false
 var _at_quay := false
 var _fold := false
 var reply_raised := false
+var sewing := false
 var market := false
 var tea := false
 var _watched: WeakRef
@@ -259,8 +260,9 @@ func _routines(delta: float) -> void:
 	if tea:
 		work = Vector3(-.28,.025,2.01)
 		carrying = false
-	route.advance(_time,delta)
-	if not route.working():
+	if not sewing:
+		route.advance(_time,delta)
+	if not route.working() and not sewing:
 		weaver.work(Vector3(.4,.03,-.14) if late else work,Vector3(-1.,1.,4.) if tea else (Houses.PRESS if work==loom else Vector3(-1.,0,-1.)),_time,delta,false,carrying and not late)
 	if correspondence.advance(_time,delta):
 		return

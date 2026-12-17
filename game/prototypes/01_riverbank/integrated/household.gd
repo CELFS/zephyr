@@ -15,6 +15,7 @@ const START := -4.6
 const END := Valley.Country.QUAY_Z
 var village: Village
 var system: Interaction
+var in_hand := false
 var launch := -1.
 var distance := 0.
 var side := 0.
@@ -159,6 +160,7 @@ func _show(sheet: MeshInstance3D,data: PackedByteArray) -> void:
 
 
 func reset() -> void:
+	in_hand = false
 	launch = -1.
 	_previous = 0.
 	_docked_at = 0.
@@ -244,6 +246,15 @@ func _pattern(flow: Flow, tint: Color) -> PackedByteArray:
 	return canvas.get_data()
 
 
+func _pattern_from_print(pattern: PackedByteArray) -> PackedByteArray:
+	var canvas := Image.create_from_data(160,96,false,Image.FORMAT_RGB8,pattern)
+	for j in 64:
+		var y := 14+roundi(5.*sin(j*.18))
+		canvas.fill_rect(Rect2i(18+j*2,y,2,3),RED)
+		canvas.fill_rect(Rect2i(18+j*2,94-y,2,3),RED)
+	return canvas.get_data()
+
+
 func pass_time(hour: float,anchors: Array[Flow],flowers: PackedVector3Array,banks: PackedVector3Array) -> void:
 	var day := floori(hour/24.)
 	var sun := fposmod(hour,24.)
@@ -256,7 +267,7 @@ func pass_time(hour: float,anchors: Array[Flow],flowers: PackedVector3Array,bank
 			honey = true
 			jar.show()
 	_finish_if_due(hour)
-	if day!=_last_day and sun>=6. and sun<18.:
+	if not in_hand and day!=_last_day and sun>=6. and sun<18.:
 		var visitors: Array[Flow] = []
 		for flow in anchors:
 			if flow.seasons>=2 and flow.center.distance_to(village.child.yard.global_position)<47.:
@@ -267,18 +278,23 @@ func pass_time(hour: float,anchors: Array[Flow],flowers: PackedVector3Array,bank
 		elif village.ink>0:
 			_next = village._cloth.get_data()
 		if not _next.is_empty():
-			_show(_scrap,_next)
-			_last_day = day
-			_design = _next
-			_show(sail,_design)
-			launch = hour
-			_previous = hour
-			distance = 0.
-			side = 0.
-			delivered = false
-			_snag = false
-			seed = not flowers.is_empty() or not banks.is_empty()
-			_result = -1
+			launch_sail(hour,_next,not flowers.is_empty() or not banks.is_empty())
+
+
+func launch_sail(hour: float,pattern: PackedByteArray,loaded: bool) -> void:
+	_next = pattern
+	_show(_scrap,_next)
+	_last_day = floori(hour/24.)
+	_design = _next
+	_show(sail,_design)
+	launch = hour
+	_previous = hour
+	distance = 0.
+	side = 0.
+	delivered = false
+	_snag = false
+	seed = loaded
+	_result = -1
 
 
 func catch_up(now: float) -> void:

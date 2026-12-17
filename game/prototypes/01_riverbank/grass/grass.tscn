@@ -25,3 +25,6 @@ valley = NodePath("../Riverbank")
 script = ExtResource("4_input")
 field = NodePath("../../World/WindSystem")
 camera = NodePath("../Camera3D")
+
+[connection signal="simulation_reset" from="." to="World/WindSystem" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="Player/WindInput" method="reset_simulation"]

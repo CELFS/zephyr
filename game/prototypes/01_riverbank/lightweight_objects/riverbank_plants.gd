@@ -25,6 +25,15 @@ var _rng := RandomNumberGenerator.new()
 var _planted := false
 
 
+func reset_simulation() -> void:
+	for stem in _stems:
+		stem.bend = Vector3.ZERO
+		stem.rate = Vector3.ZERO
+		stem.pivot.basis = stem.rest
+	for batch: Parts in [seeds, petals, leaves]:
+		batch.reset_simulation()
+
+
 func _physics_process(delta: float) -> void:
 	if not _planted:
 		_plant()

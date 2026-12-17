@@ -29,3 +29,5 @@ response = ExtResource("6_leaf")
 [node name="NearTree" parent="World/Plants" instance=ExtResource("7_tree")]
 position = Vector3(-4.8, 0.7, 5.55)
 rotation_degrees = Vector3(0, 145, 0)
+
+[connection signal="simulation_reset" from="." to="World/Plants" method="reset_simulation"]

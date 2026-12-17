@@ -4,6 +4,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-17
+
+### Changed
+
+- Backspace now resets the simulation in place. The terrain, collisions, grass, water mesh and ambient audio players stay loaded between attempts.
+- Each scene restores its own starting view and simulation state. Wind controls, carried pieces, anchored currents, floating objects and the boat wake reset together while the mute setting persists.
+- The interaction and water systems share a common representation of loose pieces. Water now uploads wake history only when it changes.
+
 ## [0.1.12] - 2026-12-17
 
 ### Changed

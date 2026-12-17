@@ -12,6 +12,8 @@ const TURN_COSINE := cos(PI / 4.0)
 @export_range(1.5, 6.0) var radius: float = 2.8
 
 @onready var _player := field.player as Flight
+@onready var _initial_strength := strength
+@onready var _initial_radius := radius
 
 var _stroke := Vector2.ZERO
 var _length := 0.0
@@ -23,6 +25,14 @@ var _holding := false
 var _last_gust: WindSystem.Source
 var _force := 0.0
 var _previous_accumulation: bool
+
+
+func reset_simulation() -> void:
+	_cancel_input()
+	strength = _initial_strength
+	radius = _initial_radius
+	_last_position = Vector2.ZERO
+	_force = 0.0
 
 
 func _enter_tree() -> void:

@@ -44,6 +44,16 @@ func _ready() -> void:
 	_radii_squared.resize(CAPACITY)
 
 
+func reset_simulation() -> void:
+	elapsed = 0.0
+	_wake_time = 0.0
+	_sources.clear()
+	currents.clear()
+	# The CPU and both shaders use the counts to delimit the reusable buffers.
+	count = 0
+	swirl_count = 0
+
+
 func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> Source:
 	var travel := direction.normalized()
 	var lifetime := gust_duration

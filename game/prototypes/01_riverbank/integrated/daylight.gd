@@ -26,6 +26,15 @@ func _ready() -> void:
 		_lower_edges[crown] = crown.basis * Vector3.UP * crown.get_aabb().position.y
 
 
+func reset_simulation() -> void:
+	field.breeze = _breeze
+	rustle_speed = 0.0
+	rustle_position = Vector3.ZERO
+	for crown: Node3D in _crowns:
+		crown.position = _crowns[crown]
+		_rates[crown] = Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	var time := field.elapsed
 	var passing := smoothstep(0.45, 1.0, -cos(time * TAU / interval))

@@ -1,7 +1,7 @@
 extends Node
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
-const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd")
+const Parts := preload("res://systems/interaction/part_batch.gd")
 const CarryPath := preload("res://systems/interaction/carry_path.gd")
 
 class Current extends "res://systems/wind/holding_current.gd":
@@ -26,6 +26,15 @@ var _path := CarryPath.new()
 var _groups: Dictionary[Current, Array] = {}
 var _actions: Array[StringName] = []
 var cursor: Vector2
+
+
+func reset_simulation() -> void:
+	if active != null:
+		_let_go()
+	_actions.clear()
+	_groups.clear()
+	cursor = Vector2.ZERO
+	_origin = Vector3.ZERO
 
 
 func adjust_height(step: int) -> void:
@@ -66,6 +75,8 @@ func _physics_process(delta: float) -> void:
 					_let_go()
 	_actions.clear()
 
+	if _groups.is_empty():
+		return
 	for current: Current in _groups.keys():
 		if current.releasing:
 			current.support = maxf(0.0, current.support - delta / release_seconds)
@@ -176,7 +187,5 @@ func _nearer(a: Parts.Part, b: Parts.Part) -> bool:
 
 
 func _lift(part: Parts.Part) -> void:
-	part.current = active
-	part.state = Parts.State.AIRBORNE
-	part.age = 0.0
+	part.lift(active)
 	_groups[active].append(part)

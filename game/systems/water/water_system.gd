@@ -83,6 +83,12 @@ func height_at(point: Vector3) -> float:
 	return wave * (1.0 - smoothstep(0.8, 1.0, absf(across)))
 
 
+func clear_wake() -> void:
+	_trail.fill(Vector4.ZERO)
+	_next_mark = 0.0
+	_index = 0
+
+
 func _process(_delta: float) -> void:
 	var point := boat.global_position
 	if field.elapsed >= _next_mark:
@@ -90,8 +96,8 @@ func _process(_delta: float) -> void:
 		var amplitude := clampf(boat.linear_velocity.length(), 0.0, 1.0)
 		_trail[_index] = Vector4(point.x, point.z, field.elapsed, amplitude)
 		_index = (_index + 1) % _trail.size()
+		_material.set_shader_parameter("trail", _trail)
 	_material.set_shader_parameter("hull", Vector2(point.x, point.z))
-	_material.set_shader_parameter("trail", _trail)
 	_material.set_shader_parameter("speed", current_speed)
 	_material.set_shader_parameter("elapsed", field.elapsed)
 	_material.set_shader_parameter("source_count", field.count)

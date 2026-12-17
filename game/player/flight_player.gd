@@ -24,10 +24,17 @@ var glide_rate: float = 0.0
 
 
 func start_at(marker: Marker3D) -> void:
+	_look_latched = false
+	_dragging = false
+	_update_look()
+	heading_locked = false
+	velocity = Vector3.ZERO
+	glide_rate = 0.0
 	global_position = marker.global_position
 	camera.global_basis = marker.global_basis
 	heading = camera.global_basis
 	camera.make_current()
+	reset_physics_interpolation()
 
 
 func _unhandled_input(event: InputEvent) -> void:

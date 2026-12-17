@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.12 · Following a gust across the riverbank** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.13 · Back to the starting point** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -30,8 +30,10 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 
 | Input | Action |
 | --- | --- |
-| M | Toggle the integrated scene's sound. The setting survives a scene restart. |
-| Backspace / Mac Delete | Reset the starting view, boat, plants, light and wind together. |
+| M | Toggle the integrated scene's sound. The setting survives a reset. |
+| Backspace / Mac Delete | Return to the starting view and restore the boat, plants, light and wind without reloading the valley. |
+
+To compare two strokes, try the first one, reset, then vary its direction or length. Each reset clears carried and anchored currents, restores the initial wind strength and radius, and returns the pointer to wind control. The ambient sounds keep playing unless muted.
 
 The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Earlier wind scenes share the stroke controls and run without the soundscape.
 

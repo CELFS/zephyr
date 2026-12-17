@@ -57,6 +57,15 @@ func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach:
 	return voice
 
 
+func reset_simulation() -> void:
+	# Keep the ambience loops and bus mute state. Drop any contact from the old run.
+	_paper.stop()
+	_last_contact = -1.0
+	_last_sample = -1.0
+	for voice: AudioStreamPlayer3D in get_children():
+		voice.volume_db = -80.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_sound"):
 		var bus := AudioServer.get_bus_index(&"Riverbank")

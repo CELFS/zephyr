@@ -49,3 +49,5 @@ position = Vector3(0, 0.6, 0)
 size = Vector3(40, 20, 50)
 cull_mask = 1
 intensity = 0.68
+
+[connection signal="simulation_reset" from="." to="World/WaterSystem" method="reset_simulation"]

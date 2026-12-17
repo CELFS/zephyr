@@ -1,7 +1,7 @@
 extends "res://systems/water/water_system.gd"
 
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
-const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd")
+const Parts := preload("res://systems/interaction/part_batch.gd")
 
 @export var valley: Valley
 @export var plants: Node3D
@@ -34,6 +34,12 @@ func _ready() -> void:
 			batch.settled.connect(_settled.bind(water))
 
 
+func reset_simulation() -> void:
+	_floating.clear()
+	_on_board.clear()
+	_return_boat()
+
+
 func _settled(part: Parts.Part, support: CollisionObject3D, water: StaticBody3D) -> void:
 	if support == water:
 		_floating.append(part)
@@ -46,12 +52,21 @@ func _physics_process(delta: float) -> void:
 	if _outside_seconds >= Valley.RECOVERY_DELAY:
 		_return_boat()
 
+	if not _on_board.is_empty():
+		_move_cargo()
+	if not _floating.is_empty():
+		_drift(delta)
+
+
+func _move_cargo() -> void:
 	for part: Parts.Part in _on_board.keys():
 		if part.state == Parts.State.RESTING:
 			part.pose = boat.global_transform * _on_board[part]
 		else:
 			_on_board.erase(part)
 
+
+func _drift(delta: float) -> void:
 	for i in range(_floating.size() - 1, -1, -1):
 		var part := _floating[i]
 		if part.state != Parts.State.RESTING:
@@ -78,5 +93,5 @@ func _return_boat() -> void:
 	boat.linear_velocity = Vector3.ZERO
 	boat.angular_velocity = Vector3.ZERO
 	boat.reset_physics_interpolation()
-	_trail.fill(Vector4.ZERO)
+	clear_wake()
 	_outside_seconds = 0.0

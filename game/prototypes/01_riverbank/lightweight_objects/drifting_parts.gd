@@ -1,38 +1,12 @@
-extends MultiMeshInstance3D
+extends "res://systems/interaction/part_batch.gd"
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
-const Current := preload("res://systems/wind/holding_current.gd")
 const Response := preload("res://prototypes/01_riverbank/lightweight_objects/wind_response.gd")
-
-enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
-
-signal settled(part: Part, support: CollisionObject3D)
-
-class Part:
-	var current: Current
-	var carrier: Node3D
-	var attachment: Transform3D
-	var pose: Transform3D
-	var color: Color
-	var phase: float
-	var sensitivity: float
-	var velocity := Vector3.ZERO
-	var state := State.ATTACHED
-	var age: float = 0.0
-	var outside_seconds := 0.0
-
-	func regrow() -> void:
-		state = State.REGROWING
-		age = 0.0
-		outside_seconds = 0.0
-		velocity = Vector3.ZERO
-		pose = carrier.global_transform * attachment
 
 @export var response: Response
 @export_range(1.0, 60.0) var rest_seconds: float = 9.0
 
-var parts: Array[Part] = []
 var _ray := PhysicsRayQueryParameters3D.new()
 
 

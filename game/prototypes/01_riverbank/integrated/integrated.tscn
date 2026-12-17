@@ -32,3 +32,6 @@ camera = NodePath("../../Player/Camera3D")
 
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
+
+[connection signal="simulation_reset" from="." to="World/Daylight" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Soundscape" method="reset_simulation"]

@@ -21,3 +21,5 @@ field = NodePath("../WindSystem")
 [node name="CarryInput" type="Node" parent="Player" index="3" node_paths=PackedStringArray("interaction")]
 script = ExtResource("3_input")
 interaction = NodePath("../../World/InteractionSystem")
+
+[connection signal="simulation_reset" from="." to="World/InteractionSystem" method="reset_simulation"]

@@ -4,6 +4,15 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-18
+
+### Added
+
+- Open on a line from the game's creative philosophy as a paper boat drifts into a sunset at the estuary.
+- Start, continue or load a journey from three local slots. The first retains the original riverbank save.
+- Adjust language, volume, look sensitivity and window mode from the title or the paused field guide.
+- Return to the title with or without saving. Starting over in an occupied slot asks for confirmation before play.
+
 ## [0.12.0] - 2026-12-18
 
 ### Added

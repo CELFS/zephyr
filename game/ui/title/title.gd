@@ -1,0 +1,340 @@
+extends Control
+
+const Guide := preload("../guide/field_guide.gd")
+const Memory := preload("../../prototypes/01_riverbank/integrated/valley_memory.gd")
+const Art := preload("estuary.gd")
+const GAME := "res://main.tscn"
+const PREFS := "user://zephyr.cfg"
+const LANG := ["","en","zh_CN"]
+const TYPE := ["Baskerville","Georgia","Songti SC","SimSun","serif"]
+const FACE := ["Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","sans-serif"]
+enum Page { INTRO, HOME, LOAD, NEW, REPLACE, OPTIONS, RETURN, LOADING }
+var _page := Page.INTRO
+var _art := Art.new()
+var _face := SystemFont.new()
+var _type := SystemFont.new()
+var _clock := 0.
+var _slot := 0
+var _paths: Array[String] = ["user://riverbank-v1.save","user://riverbank-2.save","user://riverbank-3.save"]
+var _latest := -1
+var _labels: Array[String] = []
+var _valid: Array[bool] = []
+var _items: Array[String] = []
+var _cursor := 0
+var _error := ""
+var _scene: Node
+var _guide: Guide
+var _config := ConfigFile.new()
+var _language := 0
+var _volume := 100
+var _speed := 100
+var _base_speed := 0.
+var _full := false
+var _selected := StyleBoxFlat.new()
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	_selected.bg_color = Color("102e3a99")
+	_selected.set_corner_radius_all(7)
+	_face.font_names = PackedStringArray(FACE)
+	_type.font_names = PackedStringArray(TYPE)
+	_config.load(PREFS)
+	_language = clampi(int(_config.get_value("play","language",0)),0,2)
+	_volume = clampi(int(_config.get_value("play","volume",100)),0,100)
+	_speed = clampi(int(_config.get_value("play","look",100)),30,250)
+	_full = bool(_config.get_value("play","fullscreen",false))
+	_apply()
+	_scan()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _apply() -> void:
+	var locale := OS.get_locale() if _language==0 else String(LANG[_language])
+	TranslationServer.set_locale("zh_CN" if locale.begins_with("zh") else "en")
+	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.0001,_volume*.01)))
+	AudioServer.set_bus_mute(0,_volume==0)
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if _full else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.get_name()!="headless" and _full!=(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN):
+		DisplayServer.window_set_mode(mode)
+	if _guide:
+		_guide.player.degrees_per_pixel = _base_speed*_speed*.01
+
+
+func _scan() -> void:
+	_latest = -1
+	_labels.clear()
+	_valid.clear()
+	var newest := -1
+	for i in _paths.size():
+		var path: String = _paths[i]
+		var exists := FileAccess.file_exists(path)
+		var data := Memory.read_slot(path) if exists else {}
+		_valid.append(not data.is_empty())
+		if data.is_empty():
+			_labels.append(tr("LOAD_FAILED" if exists else "FRONT_EMPTY"))
+			continue
+		var stamp := FileAccess.get_modified_time(path)
+		if stamp>newest:
+			newest = stamp
+			_latest = i
+		var local := stamp+int(Time.get_time_zone_from_system()["bias"])*60
+		var date := Time.get_datetime_string_from_unix_time(local,true).left(16)
+		_labels.append((tr("FRONT_DAY")%data.day)+"    ·    "+date)
+
+
+func _show(next: Page) -> void:
+	_page = next
+	_cursor = 0
+	_error = ""
+	match next:
+		Page.HOME:
+			_scan()
+			_items.assign(["NEW","LOAD","PREFS","QUIT"])
+			if _latest>=0:
+				_items.push_front("CONTINUE")
+		Page.NEW,Page.LOAD:
+			_scan()
+			_items.assign(["0","1","2","BACK"])
+			for i in _paths.size():
+				if (_valid[i] if next==Page.LOAD else not FileAccess.file_exists(_paths[i])):
+					_cursor = i
+					break
+			if next==Page.LOAD and _latest<0:
+				_cursor = 3
+		Page.OPTIONS:
+			_items.assign(["LANGUAGE","VOLUME","LOOK","DISPLAY","BACK"])
+		Page.REPLACE:
+			_items.assign(["BACK","START"])
+		Page.RETURN:
+			_items.assign(["KEEP","RESUME","PREFS","LEAVE"])
+		_:
+			_items.clear()
+	queue_redraw()
+
+
+func _change(key: String,step: int) -> void:
+	match key:
+		"LANGUAGE": _language = posmod(_language+step,LANG.size())
+		"VOLUME": _volume = clampi(_volume+step*5,0,100)
+		"LOOK": _speed = clampi(_speed+step*10,30,250)
+		"DISPLAY": _full = not _full
+		_: return
+	_apply()
+	_config.set_value("play","language",_language)
+	_config.set_value("play","volume",_volume)
+	_config.set_value("play","look",_speed)
+	_config.set_value("play","fullscreen",_full)
+	_error = "" if _config.save(PREFS)==OK else tr("FRONT_WRITE")
+
+
+func _back() -> void:
+	match _page:
+		Page.RETURN: _resume()
+		Page.REPLACE: _show(Page.NEW)
+		Page.OPTIONS: _show(Page.RETURN if _scene else Page.HOME)
+		Page.LOAD,Page.NEW: _show(Page.HOME)
+
+
+func _choose(step := 1) -> void:
+	var key := _items[_cursor]
+	match key:
+		"0","1","2":
+			_slot = _cursor
+			if _page==Page.NEW and FileAccess.file_exists(_paths[_slot]):
+				_show(Page.REPLACE)
+			elif _page==Page.NEW or _valid[_slot]:
+				_enter(_page==Page.NEW)
+		"START": _enter(true)
+		"CONTINUE":
+			_slot = _latest
+			_enter(false)
+		"LOAD": _show(Page.LOAD)
+		"NEW": _show(Page.NEW)
+		"PREFS": _show(Page.OPTIONS)
+		"BACK": _back()
+		"QUIT": get_tree().quit()
+		"RESUME": _resume()
+		"KEEP":
+			if _guide.memory.save():
+				_leave()
+			else:
+				_error = tr("SAVE_FAILED")
+		"LEAVE": _leave()
+		_: _change(key,step)
+
+
+func _enter(fresh: bool) -> void:
+	_show(Page.LOADING)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var world := load(GAME) as PackedScene
+	if not world:
+		_failed()
+		return
+	_scene = world.instantiate()
+	_guide = _scene.get_node("Guide/FieldGuide") as Guide
+	_guide.memory.path = _paths[_slot]
+	_guide.entering = true
+	_guide._loaded = fresh
+	_guide.title_requested.connect(_pause)
+	_guide.load_failed.connect(_failed,CONNECT_DEFERRED)
+	get_tree().current_scene.add_child(_scene)
+	_base_speed = _guide.player.degrees_per_pixel
+	_guide.player.degrees_per_pixel *= _speed*.01
+	while _guide and (not _guide.plants._planted or not _guide.hours.watch._ready_sites or not _guide._loaded):
+		await get_tree().process_frame
+	if not _guide:
+		return
+	_guide.entering = false
+	hide()
+	if not get_window().has_focus():
+		_guide._set_open(true)
+
+
+func _pause() -> void:
+	_guide.set_process_input(false)
+	show()
+	_show(Page.RETURN)
+
+
+func _resume() -> void:
+	hide()
+	_guide.set_process_input(true)
+	_guide._set_open(false)
+
+
+func _failed() -> void:
+	if _scene:
+		_leave()
+	else:
+		_show(Page.HOME)
+	_error = tr("LOAD_FAILED")
+
+
+func _leave() -> void:
+	get_tree().paused = false
+	_scene.get_parent().remove_child(_scene)
+	_scene.queue_free()
+	_scene = null
+	_guide = null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	show()
+	_show(Page.HOME)
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_clock += delta
+	if _page==Page.INTRO and _clock>=6.3:
+		_show(Page.HOME)
+	queue_redraw()
+
+
+func _row(i: int) -> Rect2:
+	var height := 67. if _page in [Page.LOAD,Page.NEW] else 54.
+	return Rect2(113.,273.+i*height,417.,height-3.)
+
+
+func _zoom() -> float:
+	return minf(size.x/1120.,size.y/720.)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	get_viewport().set_input_as_handled()
+	var key := event as InputEventKey
+	var click := event as InputEventMouseButton
+	var pressed := click and click.pressed and click.button_index==MOUSE_BUTTON_LEFT
+	if _page==Page.INTRO:
+		if pressed or (key and key.pressed and not key.echo and key.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]):
+			_clock = 6.3
+			_show(Page.HOME)
+		return
+	if _page==Page.LOADING:
+		return
+	if key and key.pressed:
+		match key.keycode:
+			KEY_UP,KEY_DOWN,KEY_TAB:
+				_cursor = posmod(_cursor+(-1 if key.keycode==KEY_UP or key.shift_pressed else 1),_items.size())
+			KEY_LEFT,KEY_RIGHT:
+				if _page==Page.OPTIONS:
+					_change(_items[_cursor],1 if key.keycode==KEY_RIGHT else -1)
+			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
+				if not key.echo:
+					_choose()
+			KEY_ESCAPE: _back()
+	elif event is InputEventMouseMotion or pressed:
+		var point := get_local_mouse_position()/_zoom()-Vector2(0.,(size.y/_zoom()-720.)*.5)
+		for i in _items.size():
+			if _row(i).has_point(point):
+				_cursor = i
+				if pressed:
+					_choose(-1 if point.x<396. else 1)
+				return
+
+
+func _text(value: String,p: Vector2,px: int,color: Color,font: Font,width := -1.) -> void:
+	draw_string(font,p,value,HORIZONTAL_ALIGNMENT_CENTER if width>0. else HORIZONTAL_ALIGNMENT_LEFT,width,px,color)
+
+
+func _option(key: String) -> String:
+	match key:
+		"LANGUAGE": return [tr("FRONT_SYSTEM"),"English","简体中文"][_language]
+		"VOLUME": return str(_volume)+"%"
+		"LOOK": return str(_speed)+"%"
+		"DISPLAY": return tr("FRONT_FULL" if _full else "FRONT_WINDOW")
+	return ""
+
+
+func _draw() -> void:
+	var fade := smoothstep(3.9,6.25,_clock)
+	_art.paint(self,_clock,fade)
+	var z := _zoom()
+	draw_set_transform(Vector2(0,(size.y-z*720.)*.5),0.,Vector2.ONE*z)
+	var width := size.x/z
+	if _page==Page.INTRO:
+		draw_rect(Rect2(-size/z,size*3./z),Color("081e29",1.-fade))
+		var alpha := smoothstep(.25,1.65,_clock)*(1.-smoothstep(3.85,5.25,_clock))
+		_text(tr("FRONT_QUOTE"),Vector2(0,363.+7.*(1.-alpha)),25,Color(Art.PAPER,alpha),_type,width)
+		_text(tr("FRONT_SKIP"),Vector2(width-116.,673.),15,Color(Art.PAPER,.61),_face)
+		return
+	if _page==Page.LOADING:
+		draw_rect(Rect2(-size/z,size*3./z),Color(Art.DEEP,.77))
+		_text(tr("FRONT_ENTER"),Vector2(0,364),28,Art.PAPER,_type,width)
+		return
+	var title := "NAME"
+	match _page:
+		Page.NEW: title = "NEW"
+		Page.LOAD: title = "LOAD"
+		Page.OPTIONS: title = "PREFS"
+		Page.REPLACE: title = "REPLACE"
+		Page.RETURN: title = "RETURN"
+	var small := _page in [Page.REPLACE,Page.RETURN]
+	_text(tr("FRONT_"+title),Vector2(127,219),27 if small else (87 if _page==Page.HOME else 48),Art.PAPER,_type)
+	draw_line(Vector2(130,246),Vector2(330,246),Color(Art.LIGHT,.63),1.5,true)
+	draw_circle(Vector2(338,246),2.6,Art.LIGHT)
+	for i in _items.size():
+		var key := _items[i]
+		var rect := _row(i)
+		var selected := _cursor==i
+		var slot := key.is_valid_int()
+		var color := Art.LIGHT if selected else Art.PAPER
+		if slot and _page==Page.LOAD and not _valid[i]:
+			color.a = .49
+		if selected:
+			draw_style_box(_selected,rect)
+			var p := rect.get_center()-Vector2(218.+sin(_clock*2.)*3.,0)
+			draw_polyline([p+Vector2(-9,-5),p,p+Vector2(-9,5)],Art.LIGHT,2.,true)
+		if slot:
+			_text(tr("FRONT_SLOT")%(i+1),rect.position+Vector2(19,25),20,color,_face)
+			_text(_labels[i],rect.position+Vector2(19,49),16,color,_face)
+		else:
+			_text(tr("FRONT_"+key),rect.position+Vector2(19,33),21,color,_face)
+			if _page==Page.OPTIONS and key!="BACK":
+				_text("‹   "+_option(key)+"   ›",rect.position+Vector2(221,32),18,color,_face,190)
+	if not _error.is_empty():
+		_text(_error,Vector2(131,586),18,Art.LIGHT,_face)
+	_text(tr("FRONT_HINT"),Vector2(131,654),15,Color(Art.PAPER,.79),_face)

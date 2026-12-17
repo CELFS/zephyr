@@ -2,13 +2,15 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.12.0 · Beyond the bend** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.13.0 · A wind at dusk** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
-Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
+Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). Click or press Space, Enter or Esc to skip the opening. Choose **New journey** and a slot to start above the grass on the near bank. **Continue** opens the most recent save. **Load journey** shows all three slots by day and save date. The first slot uses your existing riverbank save.
 
-**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. The guide follows the system language, with English as the default and Simplified Chinese available.
+**Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
+
+**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **Time and notes.** Press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. Light, garden growth and the cloth-sailed boat advance when you wait. Free objects and the original paper boats resume where you left them.
 
@@ -18,11 +20,11 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Follow a sail.** Leave a shape near the cottage in daylight and linger. A child may sketch it. Try moving the wet ink or drying the cloth. Follow the little boat past the station to the sea. At the harbour, carry the tide report from the table to the ship or straight to the island. Fly upstream to the lake and west to the mill. Nearby voices appear as text.
 
-**Save the valley.** Open the field guide with H and click Save valley or press S. The next launch loads this local snapshot. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. The new gardens, water lilies, sail patterns and the cloth boat’s crossing are saved. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+**Save the valley.** Open the field guide with H and click Save valley or press S. This writes to the selected slot. Starting a new journey in an occupied slot leaves the old save intact until you save. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. The new gardens, water lilies, sail patterns and the cloth boat’s crossing are saved. Backspace starts a fresh visit. Save again to replace the previous snapshot.
 
 ## Returning to the river
 
-A saved wind has a history. A day away advances the river by a day, up to seven days per load. Growth runs in three-hour steps of valley time, including hours passed on the clock. The valley reads the last manual save on each launch. Save again to keep what changed. A 0.10.0 save opens at its original time and begins tracking elapsed time on the next save.
+A saved wind has a history. A day away advances the river by a day, up to seven days per load. Growth runs in three-hour steps of valley time, including hours passed on the clock. Elapsed time is applied when you load a journey. Save again to keep what changed. A 0.10.0 save opens at its original time and begins tracking elapsed time on the next save.
 
 On a bank, a loose curve of petals can leave its outline in the grass. Leaf litter shelters mushrooms, spray wets the soil and a low swirl over the stream sends a trail of pads and reeds downstream. Some young trees become perches and bear winged seeds. A seed carried to new soil can take root even after the parent wind has gone.
 

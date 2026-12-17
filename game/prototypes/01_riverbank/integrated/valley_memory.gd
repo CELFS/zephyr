@@ -94,16 +94,21 @@ func save() -> bool:
 	return ok and DirAccess.rename_absolute(temp,path)==OK
 
 
-func restore() -> bool:
-	var file := FileAccess.open(path,FileAccess.READ)
+static func read_slot(file_path: String) -> Dictionary:
+	var file := FileAccess.open(file_path,FileAccess.READ)
 	if not file or file.get_length()<5 or file.get_length()>8388608:
-		return false
+		return {}
 	var length := file.get_32()
 	if length!=file.get_length()-4:
-		return false
+		return {}
 	var data: Variant = bytes_to_var(file.get_buffer(length))
-	if not data is Dictionary or data.get("format")!=FORMAT:
-		return false
+	if not data is Dictionary or data.get("format")!=FORMAT or not data.get("day") is int:
+		return {}
+	return data
+
+
+func restore() -> bool:
+	var data := read_slot(path)
 	for key: String in _snapshot():
 		if not data.has(key):
 			return false

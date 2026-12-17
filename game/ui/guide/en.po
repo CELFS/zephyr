@@ -1049,3 +1049,90 @@ msgstr "Still water"
 
 msgid "TEXT_LAKE"
 msgstr "The river begins so quietly.\nA small wooden landing,\nthen nothing but sky in the water."
+
+msgid "FRONT_QUOTE"
+msgstr "I don't know. I just suddenly wanted to be the wind and get to know life all over again."
+
+msgid "FRONT_NAME"
+msgstr "Zephyr"
+
+msgid "FRONT_CONTINUE"
+msgstr "Continue"
+
+msgid "FRONT_NEW"
+msgstr "New journey"
+
+msgid "FRONT_LOAD"
+msgstr "Load journey"
+
+msgid "FRONT_PREFS"
+msgstr "Settings"
+
+msgid "FRONT_QUIT"
+msgstr "Quit"
+
+msgid "FRONT_BACK"
+msgstr "Back"
+
+msgid "FRONT_HOME"
+msgstr "Title screen"
+
+msgid "FRONT_EMPTY"
+msgstr "Empty"
+
+msgid "FRONT_DAY"
+msgstr "Day %d"
+
+msgid "FRONT_LANGUAGE"
+msgstr "Language"
+
+msgid "FRONT_SYSTEM"
+msgstr "System"
+
+msgid "FRONT_VOLUME"
+msgstr "Volume"
+
+msgid "FRONT_LOOK"
+msgstr "Look sensitivity"
+
+msgid "FRONT_DISPLAY"
+msgstr "Display"
+
+msgid "FRONT_FULL"
+msgstr "Full screen"
+
+msgid "FRONT_WINDOW"
+msgstr "Windowed"
+
+msgid "FRONT_ENTER"
+msgstr "The river stirs…"
+
+msgid "FRONT_REPLACE"
+msgstr "Saving here will replace this journey."
+
+msgid "FRONT_START"
+msgstr "Start here"
+
+msgid "FRONT_RETURN"
+msgstr "Return to the title screen?"
+
+msgid "FRONT_KEEP"
+msgstr "Save and return"
+
+msgid "FRONT_LEAVE"
+msgstr "Leave without saving"
+
+msgid "FRONT_RESUME"
+msgstr "Resume"
+
+msgid "FRONT_WRITE"
+msgstr "Could not save settings"
+
+msgid "FRONT_HINT"
+msgstr "Enter  ·  Select         Esc  ·  Back"
+
+msgid "FRONT_SKIP"
+msgstr "Skip"
+
+msgid "FRONT_SLOT"
+msgstr "Journey %d"

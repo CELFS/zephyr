@@ -1,5 +1,8 @@
 extends Control
 
+signal title_requested
+signal load_failed
+
 const VillagePost := preload("res://prototypes/01_riverbank/integrated/flower_post.gd")
 
 const RiverHours := preload("river_hours.gd")
@@ -28,9 +31,11 @@ const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "
 
 var rose := preload("wind_rose.gd").new()
 var _save := Rect2()
+var _title := Rect2()
 var _saved := ""
 var memory := preload("res://prototypes/01_riverbank/integrated/valley_memory.gd").new()
 var _loaded := false
+var entering := false
 var hours := RiverHours.new()
 var _font := SystemFont.new()
 var _open := false
@@ -83,6 +88,7 @@ func _resize() -> void:
 	size = window / factor
 	hours.resize_book(size)
 	rose.size = size
+	_title = Rect2(size*.5+Vector2(305,-278),Vector2(165,45))
 	_save = Rect2(size*.5+Vector2(58,-278),Vector2(235,45))
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
 	_resume_button = Rect2(size * 0.5 + Vector2(260, 226), Vector2(185, 42))
@@ -126,7 +132,7 @@ func _on_stroke() -> void:
 
 
 func _notification(what: int) -> void:
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not _open:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not entering and not _open:
 		if rose.opened:
 			rose.close()
 		_set_open(true)
@@ -148,6 +154,8 @@ func _set_open(value: bool, clock := false) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if entering:
+		return
 	if not _open and rose.handle(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -170,6 +178,8 @@ func _input(event: InputEvent) -> void:
 		var point := get_local_mouse_position()
 		if not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
+		elif _open and _title.has_point(point) and title_requested.has_connections():
+			title_requested.emit()
 		elif _open and _save.has_point(point):
 			_save_valley()
 		elif _open and _hint_button.has_point(point):
@@ -204,7 +214,11 @@ func _physics_process(delta: float) -> void:
 	if not _loaded and plants._planted and hours.watch._ready_sites:
 		_loaded = true
 		if FileAccess.file_exists(memory.path):
-			rose.notice("RESTORED_WORLD" if memory.restore() else "LOAD_FAILED")
+			if memory.restore():
+				rose.notice("RESTORED_WORLD")
+			else:
+				rose.notice("LOAD_FAILED")
+				load_failed.emit()
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -396,7 +410,11 @@ func _book() -> void:
 	_line(tr("TITLE"), origin + Vector2(38, 51), 29, Ink)
 	_pill(_save,Color("dce7ce"))
 	_line(tr("SAVE_WORLD" if _saved.is_empty() else _saved),_save.position+Vector2(0,28),16,Ink,_save.size.x)
-	_line(tr("PAUSE"), origin + Vector2(787, 47), 14, Moss, 165)
+	if title_requested.has_connections():
+		_pill(_title,Ink)
+		_line(tr("FRONT_HOME"),_title.position+Vector2(0,28),16,Paper,_title.size.x)
+	else:
+		_line(tr("PAUSE"), origin + Vector2(787, 47), 14, Moss, 165)
 	for column in 2:
 		var offset := origin + Vector2(38 + column * 458, 0)
 		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)

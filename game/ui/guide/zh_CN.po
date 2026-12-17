@@ -1049,3 +1049,90 @@ msgstr "上游"
 
 msgid "TEXT_LAKE"
 msgstr "河流的起点这样安静。\n一小截木栈桥伸出去，\n余下的都是水里的天。"
+
+msgid "FRONT_QUOTE"
+msgstr "我不知道，我只是突然想化作一阵风，去重新认识生活。"
+
+msgid "FRONT_NAME"
+msgstr "和风"
+
+msgid "FRONT_CONTINUE"
+msgstr "继续旅程"
+
+msgid "FRONT_NEW"
+msgstr "新的旅程"
+
+msgid "FRONT_LOAD"
+msgstr "读取存档"
+
+msgid "FRONT_PREFS"
+msgstr "设置"
+
+msgid "FRONT_QUIT"
+msgstr "退出游戏"
+
+msgid "FRONT_BACK"
+msgstr "返回"
+
+msgid "FRONT_HOME"
+msgstr "返回标题"
+
+msgid "FRONT_EMPTY"
+msgstr "空白存档"
+
+msgid "FRONT_DAY"
+msgstr "第 %d 天"
+
+msgid "FRONT_LANGUAGE"
+msgstr "语言"
+
+msgid "FRONT_SYSTEM"
+msgstr "跟随系统"
+
+msgid "FRONT_VOLUME"
+msgstr "音量"
+
+msgid "FRONT_LOOK"
+msgstr "转向灵敏度"
+
+msgid "FRONT_DISPLAY"
+msgstr "显示模式"
+
+msgid "FRONT_FULL"
+msgstr "全屏"
+
+msgid "FRONT_WINDOW"
+msgstr "窗口"
+
+msgid "FRONT_ENTER"
+msgstr "河面起风了……"
+
+msgid "FRONT_REPLACE"
+msgstr "之后保存将覆盖这段旅程。"
+
+msgid "FRONT_START"
+msgstr "在此开始"
+
+msgid "FRONT_RETURN"
+msgstr "要返回标题界面吗？"
+
+msgid "FRONT_KEEP"
+msgstr "保存并返回"
+
+msgid "FRONT_LEAVE"
+msgstr "不保存离开"
+
+msgid "FRONT_RESUME"
+msgstr "继续游玩"
+
+msgid "FRONT_WRITE"
+msgstr "设置保存失败"
+
+msgid "FRONT_HINT"
+msgstr "回车　选择　　　 Esc　返回"
+
+msgid "FRONT_SKIP"
+msgstr "跳过"
+
+msgid "FRONT_SLOT"
+msgstr "旅程 %d"

@@ -15,6 +15,8 @@ extends CharacterBody3D
 var heading: Basis
 var heading_locked: bool = false
 var looking: bool = false
+var _look_latched := false
+var _dragging := false
 var glide_rate: float = 0.0
 
 
@@ -26,11 +28,15 @@ func start_at(marker: Marker3D) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"look"):
-		looking = true
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event.is_action_pressed(&"toggle_look"):
+		_look_latched = not _look_latched
+		_update_look()
+	elif event.is_action_pressed(&"look"):
+		_dragging = true
+		_update_look()
 	elif event.is_action_released(&"look"):
-		_release_mouse()
+		_dragging = false
+		_update_look()
 	elif looking and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		var change := motion.screen_relative * deg_to_rad(degrees_per_pixel)
@@ -73,10 +79,14 @@ func _physics_process(delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
-		_release_mouse()
+		_look_latched = false
+		_dragging = false
+		_update_look()
 
 
-func _release_mouse() -> void:
-	if looking:
-		looking = false
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+func _update_look() -> void:
+	var enabled := _look_latched or _dragging
+	if looking == enabled:
+		return
+	looking = enabled
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if looking else Input.MOUSE_MODE_VISIBLE

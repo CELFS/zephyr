@@ -23,6 +23,7 @@ func _ready() -> void:
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
 	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
 		stone.create_convex_collision()
+	$Backwater/ShelterStone.create_convex_collision()
 	_obstacle.collision_mask = 1
 	_obstacle.exclude = [field.player.get_rid()]
 	for batch in plants.get_children():

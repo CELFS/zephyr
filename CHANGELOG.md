@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-17
+
+### Added
+
+- A slow eddy behind a stone on the near bank. The boat and floating leaves follow the same sheltered current.
+- Press V to look around with one finger on a trackpad or move the mouse freely to steer. Press V again to blow. Right-drag still works.
+
+### Changed
+
+- The paper boat starts in sheltered water, giving you time to try several strokes before pushing it into the main current.
+- Softer reflections on the ripples help distinguish the sheltered area from the faster stream.
+
 ## [0.1.7] - 2026-12-17
 
 ### Changed

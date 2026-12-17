@@ -9,6 +9,11 @@ const TRAIL_INTERVAL := 0.2
 @export var boat: RigidBody3D
 @export_range(0.0, 2.0) var current_speed: float = 0.28
 
+@export_group("Backwater")
+@export var backwater: Marker3D
+@export_range(0.1, 10.0) var backwater_radius := 1.5
+@export_range(-0.5, 0.5) var circulation := 0.0
+
 var _material := ShaderMaterial.new()
 var _trail := PackedVector4Array()
 var _next_mark: float = 0.0
@@ -21,6 +26,9 @@ func configure(surface: MeshInstance3D, centerline: Callable, half_width: float,
 	_centerline = centerline
 	_half_width = half_width
 	_material.shader = STREAM_SHADER
+	if backwater:
+		var center := backwater.global_position
+		_material.set_shader_parameter("backwater", Vector3(center.x, center.z, backwater_radius))
 	surface.mesh = _stream_mesh(half_length, spacing)
 	surface.material_override = _material
 	_trail.resize(12)
@@ -56,7 +64,15 @@ func current_at(point: Vector3) -> Vector3:
 	var lateral := across_at(point)
 	var slope: float = _centerline.call(point.z + 0.5) - _centerline.call(point.z - 0.5)
 	var speed := current_speed * (1.0 - 0.38 * minf(lateral * lateral, 1.0))
-	return Vector3(slope, 0.0, 1.0) * speed
+	var downstream := Vector3(slope, 0.0, 1.0) * speed
+	if not backwater:
+		return downstream
+	# In the lee of the stone the current turns slowly, with no pull toward the center.
+	var offset := point - backwater.global_position
+	offset.y = 0.0
+	var eddy := Vector3(-offset.z, 0.0, offset.x) * circulation
+	var distance := offset.length() / backwater_radius
+	return eddy.lerp(downstream, smoothstep(0.68, 1.0, distance))
 
 
 func height_at(point: Vector3) -> float:

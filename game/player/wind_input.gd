@@ -1,5 +1,6 @@
 extends Node
 
+const Flight := preload("res://player/flight_player.gd")
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 const STROKE_INTERVAL := 0.1
 const STROKE_IDLE := 0.04
@@ -9,6 +10,8 @@ const TURN_COSINE := cos(PI / 4.0)
 @export var camera: Camera3D
 @export_range(0.25, 3.0) var strength: float = 1.0
 @export_range(1.5, 6.0) var radius: float = 2.8
+
+@onready var _player := field.player as Flight
 
 var _stroke := Vector2.ZERO
 var _length := 0.0
@@ -33,7 +36,7 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action(&"look") or event.is_action_pressed(&"wind_release"):
+	if event.is_action(&"look") or event.is_action_pressed(&"toggle_look") or event.is_action_pressed(&"wind_release"):
 		_finish_stroke()
 		_cancel_input()
 	elif event.is_action_released(&"wind_hold"):
@@ -48,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			strength = clampf(strength + step * 0.15, 0.25, 3.0)
 	elif event is InputEventMouseMotion:
-		if Input.is_action_pressed(&"look"):
+		if _looking():
 			_tracking = false
 			return
 		# Alt repositions the starting point without tracing the return path.
@@ -59,8 +62,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tracking = true
 
 
+func _looking() -> bool:
+	return _player.looking or Input.is_action_pressed(&"look")
+
+
 func _suspended() -> bool:
-	return Input.is_action_pressed(&"look") or Input.is_action_pressed(&"wind_release")
+	return _looking() or Input.is_action_pressed(&"wind_release")
 
 
 func _trace(step: Vector2) -> void:

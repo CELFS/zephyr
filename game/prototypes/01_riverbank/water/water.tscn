@@ -4,6 +4,15 @@
 [ext_resource type="Script" path="res://prototypes/01_riverbank/water/riverbank_water.gd" id="2_water"]
 [ext_resource type="PackedScene" path="res://entities/paper_boat/paper_boat.tscn" id="3_boat"]
 
+[sub_resource type="StandardMaterial3D" id="WetStone"]
+albedo_color = Color(0.38, 0.41, 0.37, 1)
+roughness = 0.56
+
+[sub_resource type="SphereMesh" id="Shelter"]
+material = SubResource("WetStone")
+radial_segments = 9
+rings = 5
+
 [node name="Water" node_paths=PackedStringArray("player_start") instance=ExtResource("1_plants")]
 player_start = NodePath("World/WaterStart")
 
@@ -11,15 +20,27 @@ player_start = NodePath("World/WaterStart")
 position = Vector3(-4.45, 1.68, 1.7)
 rotation_degrees = Vector3(-11, -24, 0)
 
-[node name="WaterSystem" type="Node3D" parent="World" index="6" node_paths=PackedStringArray("valley", "field", "boat", "plants")]
+[node name="WaterSystem" type="Node3D" parent="World" index="6" node_paths=PackedStringArray("valley", "field", "boat", "plants", "backwater")]
 script = ExtResource("2_water")
 valley = NodePath("../Riverbank")
 field = NodePath("../WindSystem")
 boat = NodePath("../PaperBoat")
 plants = NodePath("../Plants")
+backwater = NodePath("Backwater")
+backwater_radius = 1.7
+circulation = 0.034
+
+[node name="Backwater" type="Marker3D" parent="World/WaterSystem"]
+position = Vector3(-2.68, 0, -1.02)
+
+[node name="ShelterStone" type="MeshInstance3D" parent="World/WaterSystem/Backwater"]
+position = Vector3(-1.32, -0.05, -1.32)
+rotation_degrees = Vector3(0, 34, 0)
+scale = Vector3(1.55, 0.78, 1.05)
+mesh = SubResource("Shelter")
 
 [node name="PaperBoat" parent="World" index="7" node_paths=PackedStringArray("water") instance=ExtResource("3_boat")]
-position = Vector3(-2.38, 0.01, -0.9)
+position = Vector3(-2.81, 0.01, -1.21)
 rotation_degrees = Vector3(0, 40, 0)
 water = NodePath("../WaterSystem")
 

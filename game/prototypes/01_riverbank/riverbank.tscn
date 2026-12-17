@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_day"]
+sky_top_color = Color(0.29, 0.61, 0.85, 1)
+sky_horizon_color = Color(0.92, 0.96, 0.96, 1)
+ground_horizon_color = Color(0.92, 0.96, 0.96, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("SkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+
+[sub_resource type="StandardMaterial3D" id="Material_grass"]
+albedo_color = Color(0.64, 0.78, 0.37, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_water"]
+albedo_color = Color(0.15, 0.51, 0.57, 1)
+
+[sub_resource type="PlaneMesh" id="Plane_stream"]
+material = SubResource("Material_water")
+size = Vector2(40, 120)
+
+[node name="Riverbank" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -35, 0)
+light_color = Color(1, 0.94, 0.81, 1)
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="NearBank" type="CSGPolygon3D" parent="Terrain"]
+position = Vector3(0, 0.45, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+polygon = PackedVector2Array(-70, -60, -10, -60, -8, -24, -5, -14, -3, -8, -3, 0, -4, 6, -7, 12, -11, 18, -12, 24, -10, 31, -4, 40, -2, 60, -70, 60)
+material = SubResource("Material_grass")
+
+[node name="FarBank" type="CSGPolygon3D" parent="Terrain"]
+position = Vector3(0, 0.75, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+polygon = PackedVector2Array(-3, -60, 70, -60, 70, 60, 4, 60, 2, 40, -4, 31, -6, 24, -5, 18, -1, 12, 3, 6, 4, 0, 3, -8, 1, -14, -2, -24)
+material = SubResource("Material_grass")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+mesh = SubResource("Plane_stream")
+
+[node name="PlayerStart" type="Marker3D" parent="."]
+position = Vector3(-5, 2.2, 6)
+rotation_degrees = Vector3(-13, -26, 0)
+
+[node name="Overview" type="Camera3D" parent="."]
+position = Vector3(-10, 16, 6)
+rotation_degrees = Vector3(-59, -40, 0)

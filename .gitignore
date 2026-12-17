@@ -1,0 +1,10 @@
+/game/.godot/
+/game/**/*.translation
+/game/export_credentials.cfg
+/builds/
+.DS_Store
+.idea/
+.vscode/
+*.code-workspace
+.env
+.env.local

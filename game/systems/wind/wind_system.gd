@@ -17,6 +17,9 @@ var previous_regions := PackedVector4Array()
 var count: int = 0
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
+var _centers := PackedVector3Array()
+var _velocities := PackedVector3Array()
+var _radii_squared := PackedFloat32Array()
 
 
 class Source:
@@ -32,6 +35,9 @@ func _ready() -> void:
 	regions.resize(CAPACITY)
 	flows.resize(CAPACITY)
 	previous_regions.resize(CAPACITY)
+	_centers.resize(CAPACITY)
+	_velocities.resize(CAPACITY)
+	_radii_squared.resize(CAPACITY)
 
 
 func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> void:
@@ -74,15 +80,19 @@ func _physics_process(delta: float) -> void:
 		previous_regions[count] = Vector4(previous.x, previous.y, previous.z, residual)
 		regions[count] = Vector4(center.x, center.y, center.z, source.radius)
 		flows[count] = Vector4(source.wind.x, source.wind.y, source.wind.z, 1.0 - smoothstep(0.0, 1.0, t))
+		# Cache the CPU sample terms once per source for all moving objects.
+		_centers[count] = center
+		_velocities[count] = source.wind * flows[count].w
+		_radii_squared[count] = source.radius * source.radius
 		count += 1
 
 
 func sample_at(point: Vector3) -> Vector3:
 	var wind := breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
 	for i in count:
-		var region := regions[i]
-		var flow := flows[i]
-		var offset := point - Vector3(region.x, region.y, region.z)
-		var weight := maxf(0.0, 1.0 - offset.length_squared() / (region.w * region.w))
-		wind += Vector3(flow.x, flow.y, flow.z) * flow.w * weight * weight
+		var distance_squared := point.distance_squared_to(_centers[i])
+		if distance_squared >= _radii_squared[i]:
+			continue
+		var weight := 1.0 - distance_squared / _radii_squared[i]
+		wind += _velocities[i] * weight * weight
 	return wind

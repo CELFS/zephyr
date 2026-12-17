@@ -1,0 +1,114 @@
+extends MultiMeshInstance3D
+
+const WindSystem := preload("res://systems/wind/wind_system.gd")
+const Response := preload("res://prototypes/01_riverbank/lightweight_objects/wind_response.gd")
+
+enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
+
+class Part:
+	var carrier: Node3D
+	var attachment: Transform3D
+	var pose: Transform3D
+	var color: Color
+	var phase: float
+	var sensitivity: float
+	var velocity := Vector3.ZERO
+	var state := State.ATTACHED
+	var age: float = 0.0
+
+@export var response: Response
+@export_range(1.0, 60.0) var rest_seconds: float = 9.0
+
+var parts: Array[Part] = []
+var _ray := PhysicsRayQueryParameters3D.new()
+
+
+func attach(carrier: Node3D, local_pose: Transform3D, color: Color, rng: RandomNumberGenerator) -> void:
+	var part := Part.new()
+	part.carrier = carrier
+	part.attachment = local_pose
+	part.pose = carrier.global_transform * local_pose
+	part.color = color
+	part.phase = rng.randf() * TAU
+	part.sensitivity = rng.randf_range(0.65, 1.48)
+	parts.append(part)
+
+
+func prepare(mesh: Mesh, player: CollisionObject3D) -> void:
+	_ray.exclude = [player.get_rid()]
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = mesh
+	batch.instance_count = parts.size()
+	var inverse := global_transform.affine_inverse()
+	for i in parts.size():
+		batch.set_instance_color(i, parts[i].color)
+		batch.set_instance_transform(i, inverse * parts[i].pose)
+	multimesh = batch
+
+
+func advance(field: WindSystem, delta: float) -> void:
+	var inverse := global_transform.affine_inverse()
+	for i in parts.size():
+		var part := parts[i]
+		part.age += delta
+		var scale_factor := 1.0
+		if part.state == State.ATTACHED or part.state == State.REGROWING:
+			part.pose = part.carrier.global_transform * part.attachment
+			if part.state == State.REGROWING:
+				scale_factor = smoothstep(0.0, 1.4, part.age)
+				if part.age >= 1.4:
+					part.state = State.ATTACHED
+		var wind := field.sample_at(part.pose.origin)
+		var phase := field.elapsed * 5.0 + part.phase
+		match part.state:
+			State.ATTACHED, State.RESTING:
+				var threshold := response.release_speed * part.sensitivity
+				if part.state == State.ATTACHED:
+					var tremor := minf(wind.length() / threshold, 1.0)
+					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)
+				if wind.length() > threshold:
+					part.state = State.AIRBORNE
+					part.age = 0.0
+					part.velocity = wind.limit_length(7.0) * 0.46 + Vector3.UP * response.lift_speed / part.sensitivity
+					part.velocity += Vector3(cos(part.phase), 0.0, sin(part.phase)) * response.scatter_speed
+				elif part.state == State.RESTING:
+					var delay := rest_seconds + part.phase
+					scale_factor = 1.0 - smoothstep(delay, delay + 1.0, part.age)
+					if part.age >= delay + 1.0:
+						part.state = State.REGROWING
+						part.age = 0.0
+			State.AIRBORNE:
+				_drift(part, wind, phase, delta)
+		var pose := part.pose
+		pose.basis = pose.basis.scaled(Vector3.ONE * maxf(scale_factor, 0.001))
+		multimesh.set_instance_transform(i, inverse * pose)
+
+
+func _drift(part: Part, wind: Vector3, phase: float, delta: float) -> void:
+	var air := wind.limit_length(8.0)
+	var flutter := Vector3(sin(phase), 0.25 * cos(phase), cos(phase * 0.7)) * response.flutter
+	var target := air + flutter * (1.0 + air.length() * 0.22) - Vector3.UP * response.fall_speed * part.sensitivity
+	target.y += minf(air.length() * 0.23, 1.6)
+	part.velocity = part.velocity.lerp(target, 1.0 - exp(-response.drag * delta))
+	var spin := part.age * response.tumble * part.sensitivity
+	var attitude := Basis(Vector3.UP, part.phase + spin) * Basis(Vector3.RIGHT, sin(phase) * response.tumble * 0.36)
+	part.pose.basis = part.pose.basis.slerp(attitude, 1.0 - exp(-7.0 * delta))
+
+	# Sweep only moving pieces against the existing static world.
+	_ray.from = part.pose.origin
+	_ray.to = _ray.from + part.velocity * delta
+	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+	if hit.is_empty():
+		part.pose.origin = _ray.to
+		return
+	var normal: Vector3 = hit.normal
+	part.pose.origin = hit.position + normal * response.clearance
+	if normal.y > 0.5:
+		part.state = State.RESTING
+		part.age = 0.0
+		part.velocity = Vector3.ZERO
+		part.pose.basis = Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, part.phase)
+	else:
+		part.velocity = part.velocity.slide(normal)

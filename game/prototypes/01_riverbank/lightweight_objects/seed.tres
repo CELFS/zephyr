@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://prototypes/01_riverbank/lightweight_objects/wind_response.gd" id="1_response"]
+
+[resource]
+script = ExtResource("1_response")
+release_speed = 1.6
+lift_speed = 1.35
+scatter_speed = 1.95
+fall_speed = 0.32
+drag = 4.2
+flutter = 0.19
+tumble = 0.32
+clearance = 0.012

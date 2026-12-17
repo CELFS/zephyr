@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/grass/grass.tscn" id="1_grass"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/lightweight_objects/riverbank_plants.gd" id="2_plants"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd" id="3_parts"]
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/seed.tres" id="4_seed"]
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/petal.tres" id="5_petal"]
+[ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/leaf.tres" id="6_leaf"]
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/tree.tscn" id="7_tree"]
+
+[node name="LightweightObjects" instance=ExtResource("1_grass")]
+
+[node name="Plants" type="Node3D" parent="World" index="4" node_paths=PackedStringArray("field")]
+script = ExtResource("2_plants")
+field = NodePath("../WindSystem")
+
+[node name="Seeds" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("3_parts")
+response = ExtResource("4_seed")
+
+[node name="Petals" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("3_parts")
+response = ExtResource("5_petal")
+
+[node name="Leaves" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("3_parts")
+response = ExtResource("6_leaf")
+
+[node name="NearTree" parent="World/Plants" instance=ExtResource("7_tree")]
+position = Vector3(-4.8, 0.7, 5.55)
+rotation_degrees = Vector3(0, 145, 0)

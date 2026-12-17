@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-17
+
+### Added
+
+- Dandelion heads, wildflowers and low branches that sway in a breeze and shed individual seeds, petals and leaves in stronger gusts.
+- Distinct responses to the same wind. Seeds drift slowly, petals flutter and leaves tumble toward the ground.
+- Fallen pieces can lift off again. Plants gradually replenish once their seeds, petals or leaves settle.
+
+### Changed
+
+- The main scene now opens beside the dandelions. The grass-only scene remains available separately.
+
 ## [0.1.2] - 2026-12-17
 
 ### Added

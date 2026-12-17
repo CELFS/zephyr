@@ -1,14 +1,16 @@
 # Zephyr · 和风
 
-Zephyr is a 3D game about being the wind. Dive from a ridge, skim the grass beside a stream, then hover and watch a gust travel farther than you did.
+Zephyr is a 3D game about being the wind. Skim the grass beside a stream, shake a few seeds loose from a dandelion, then hover and watch where they land.
 
-**Current prototype · 0.1.2 · Wind and grass** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.3 · Dandelion seeds, petals and leaves** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
 Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
 
-Sweep the mouse upward without clicking. Watch where the grass stops bending. Hold Alt (Option on Mac) as you move the mouse back, then try a faster stroke along the same path. Fly low over the same patch to see how your wake differs from a gust.
+Look for the white dandelion heads on the left, wildflowers ahead and a low branch on the right. Move the mouse slowly upward without clicking. Can you bend a stem without losing a seed?
+
+Hold Alt (Option on Mac) as you move the pointer back, then sweep upward faster. Follow a seed, a petal and a leaf through the same gust. Fly down beside a fallen leaf and try to lift it again. The plants gradually replenish after the pieces settle.
 
 ## Controls
 
@@ -39,7 +41,8 @@ Open a scene in Godot and choose **Run Current Scene** (F6). The valley has open
 
 | Scene | What to try |
 | --- | --- |
-| [Riverbank grass](game/prototypes/01_riverbank/grass/grass.tscn) | Start in the same patch of grass as the main project. |
+| [Seeds, petals and leaves](game/prototypes/01_riverbank/lightweight_objects/lightweight_objects.tscn) | Run the current riverbank prototype directly. |
+| [Riverbank grass](game/prototypes/01_riverbank/grass/grass.tscn) | Compare a mouse stroke with the wake of low flight in the grass alone. |
 | [Ridge flight](game/prototypes/01_riverbank/flight/flight.tscn) | Dive toward the stream and brake beside the tree with wind controls and grass disabled. |
 | [Fixed cameras](game/prototypes/01_riverbank/riverbank.tscn) | Press C to switch views as the ball rolls down the slope. |
 

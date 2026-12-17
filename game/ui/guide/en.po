@@ -436,10 +436,43 @@ msgid "TITLE_WHALE"
 msgstr "A sea above the valley"
 
 msgid "TEXT_WHALE"
-msgstr "The stars went out one by one.\nA fin crossed the mouth of the river.\n\nOn the hillside, the two arms of water\nlooked like the lines of a tide chart.\nFor once, the old chart made sense."
+msgstr "The feather turned the brass rings.\nLeaves rose out of the valley.\nOne still had a hole in it.\n\nFor a few breaths they held together\nin the shape scratched into the brass.\nThen the tail began to shed."
 
 msgid "TITLE_CONSTELLATION"
 msgstr "An atlas in the grass"
 
 msgid "TEXT_CONSTELLATION"
 msgstr "From the ground, they were flowers.\nFrom the air, a constellation.\n\nNo two charts of this valley\nwill ever quite agree."
+
+msgid "TRAY"
+msgstr "Paper fish on the pier   ·   Q   Gather    E   Carry"
+
+msgid "CARP_BRUSH"
+msgstr "Skim the water and hold B to set the paper fish afloat."
+
+msgid "POOL_BRUSH"
+msgstr "Hold B over water to grow a trail of pads and lilies."
+
+msgid "TITLE_CARP"
+msgstr "The underside of the paper"
+
+msgid "TEXT_CARP"
+msgstr "One rolled over in the eddy.\nOn its belly, in faded ink,\na date and the depth of the river.\n\nSomeone had cut the old flood records\ninto strips and folded them into fish."
+
+msgid "TITLE_SCALES"
+msgstr "Against the current"
+
+msgid "TEXT_SCALES"
+msgstr "The little ones came up first.\nEach time a shadow passed, they split\nand closed again behind it.\n\nThe paper ones go where the river goes.\nThese turn back."
+
+msgid "TITLE_PADS"
+msgstr "A crossing"
+
+msgid "TEXT_PADS"
+msgstr "A pencilled line on the old chart\nruns straight across the water.\nI had taken it for a footbridge.\n\nTonight I drew one of my own,\nwith leaves for stepping stones."
+
+msgid "TITLE_RETURN"
+msgstr "A very short journey"
+
+msgid "TEXT_RETURN"
+msgstr "The first traveller fit in my palm.\nA quick crouch, a small splash,\nand the new leaf tipped underfoot.\n\nFor a moment two rings touched,\nthen both banks were still."

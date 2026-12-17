@@ -103,6 +103,10 @@ func _height(offset: float, z: float, side: int) -> float:
 	level += inland * (rough * 8.8 + folds * 2.9 + sin(z * 0.037 + x * 0.07) * 5.6)
 	level += smoothstep(2.0, 14.0, offset) * wild * (1.45 + 1.4 * rough + 0.5 * folds)
 	level += smoothstep(65.0, 185.0, offset) * (12.0 + 18.0 * absf(sin(z * 0.056 + x * 0.029)) + 9.0 * folds)
+	var shoulder := smoothstep(36.,83.,offset)
+	var saddle := exp(-pow((z+34.)/46.,2.))
+	var escarpment := smoothstep(-.32,.23,rough+.28*folds)
+	level += shoulder*(escarpment*10.-saddle*16.+6.*cos(x*.049+z*.021))
 	if offset > 1.5:
 		level = maxf(0.42, level)
 	var fork := fork_at(z)

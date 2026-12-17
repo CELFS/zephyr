@@ -1,9 +1,10 @@
 shader_type spatial;
-render_mode world_vertex_coords, cull_disabled;
+render_mode world_vertex_coords, depth_draw_always, cull_disabled;
 
 uniform vec4 fowl[9];
 uniform int bird_count;
-uniform vec4 shoals[5];
+uniform vec4 shoals[12];
+uniform bool clear_stream = false;
 uniform int shoal_count;
 uniform vec3 mail_boat;
 uniform vec3 landing_light;
@@ -71,32 +72,24 @@ void fragment() {
 	slope += direction * ripple * pressure * 0.34 + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
-	vec3 water = mix(vec3(.008,.088,.119), vec3(.036,.28,.27),pools);
-	water = mix(water,vec3(.19,.48,.36), smoothstep(.49,1.,bank));
+	vec3 water = mix(vec3(.007,.063,.089), vec3(.025,.182,.186),pools);
+	water = mix(water,vec3(.165,.33,.241), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
 	water += lace_edge * vec3(.32,.39,.29) * (.54 + .34 * sin(wave));
-	float glint = smoothstep(0.87, 1.0, crest) * smoothstep(0.28, 1.25, wave);
+	float glint = smoothstep(.916,1.,crest)*smoothstep(.45,1.31,wave);
+	glint *= smoothstep(-.5,.94,sin(across*1.52+downstream+wave));
 	glint *= 1.0 - 0.72 * shelter;
 	float foam = smoothstep(0.62, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
 	water = mix(water, vec3(0.16, 0.46, 0.50), pressure * 0.56);
-	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.48 + foam * 0.42);
+	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.32 + foam * 0.42);
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
 	// Shallow gravel and the moving silhouettes below the reflected light.
 	float lace = sin(across * 4.2 + wave) * sin(downstream * 9.0 + wave);
 	ALBEDO += vec3(0.21, 0.16, 0.07) * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
 	for (int i = 0; i < shoal_count; i++) {
-		vec2 delta = (UV - shoals[i].xy) * vec2(4., 1.);
-		if (dot(delta,delta) > 1.6) continue;
-		float dart = shoals[i].z;
-		for (int j = 0; j < 4; j++) {
-			vec2 p = delta + vec2(sin(float(j) * 4.1) * 0.29, float(j) * 0.23);
-			p.x += 0.035 * sin(elapsed * 8. + p.y * 13. + float(j)) + wave * 0.012;
-			float body = length(p * vec2(19., 6.5));
-			float fin = length((p - vec2(0., 0.17)) * vec2(16., 19.));
-			ALBEDO *= 0.44 + 0.56 * smoothstep(0.62, 1.12, min(body,fin));
-		}
-		float ring = abs(length(delta) - (1. - dart) * 1.14);
-		ALBEDO += vec3(0.48,0.68,0.72) * (1. - smoothstep(0., 0.048, ring)) * dart;
+		vec2 delta = water_xz - shoals[i].xy;
+		float ring = abs(length(delta) - (1. - shoals[i].z) * shoals[i].w);
+		ALBEDO += vec3(.56,.75,.73) * (1.-smoothstep(.0,.043,ring)) * shoals[i].z;
 	}
 	vec2 distorted = water_xz + slope * 1.4;
 	float bow = distance(distorted, mail_boat.xy);
@@ -117,5 +110,9 @@ void fragment() {
 		ALBEDO += vec3(.48,.66,.63) * (line*fowl[i].w+.25*smoothstep(.78,1.,sin(24.*radius-4.*elapsed))*(1.-smoothstep(.26,.79,radius)));
 	}
 	ROUGHNESS = 0.32 + pressure * 0.16;
-	SPECULAR = 0.28;
+	SPECULAR = 0.21;
+	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
+	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
+	float sheen = .72 - .19*clear_bank + .22*pow(grazing,2.) + .19*glint + .23*foam + .14*pressure;
+	ALPHA = clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;
 }

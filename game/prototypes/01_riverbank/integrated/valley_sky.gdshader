@@ -2,6 +2,7 @@ shader_type sky;
 
 uniform vec3 axis = vec3(0.0, 1.0, 0.0);
 uniform float night;
+uniform float echo;
 uniform float amber;
 uniform float drift;
 
@@ -41,9 +42,9 @@ float stars(vec2 uv, float cells, float chance) {
 
 vec3 companion(vec3 sky, vec3 ray) {
 	vec3 place = normalize(vec3(.58,.68,-.66));
-	if (dot(ray,place) < .94) return sky;
+	if (echo < .001 || dot(ray,place) < .94) return sky;
 	vec3 right = normalize(cross(place, vec3(.0,1.,.0)));
-	vec2 p = vec2(dot(ray,right), dot(ray,cross(right,place))) / .112;
+	vec2 p = vec2(dot(ray,right), dot(ray,cross(right,place))) / .044;
 	p = mat2(vec2(.93,-.368),vec2(.368,.93)) * p;
 	float r = length(p);
 	float ellipse = length(p * vec2(1.,3.65));
@@ -59,7 +60,7 @@ vec3 companion(vec3 sky, vec3 ray) {
 		planet = mix(sky, stone, 1.-smoothstep(.985,1.,r));
 	}
 	if (p.y < 0. || r > 1.) planet = mix(planet,vec3(.94,.68,.41),rings*.78);
-	return mix(sky,planet,.12+.88*night);
+	return mix(sky,planet,.58*night*echo);
 }
 
 void sky() {

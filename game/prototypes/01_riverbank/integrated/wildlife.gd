@@ -1,10 +1,8 @@
 extends Node3D
 
 const Valley := preload("../flight/valley.gd")
-const BoatVisit := preload("boat_visit.gd")
 const Shapes := preload("shapes.gd")
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
-const Water := preload("../water/riverbank_water.gd")
 const Landscape := preload("landscape.gd")
 
 class Flier:
@@ -17,13 +15,10 @@ class Flier:
 
 @onready var land: Landscape = $"../Landscape"
 @onready var plants: Plants = $"../Plants"
-@onready var river: Water = $"../WaterSystem"
 var butterflies: Array[Flier] = []
 var swallows: Array[Flier] = []
-@onready var visit: BoatVisit = $"../BoatVisit"
 var _seen := 0
 var _rng := RandomNumberGenerator.new()
-var _shoals := PackedVector4Array()
 
 
 func _ready() -> void:
@@ -62,9 +57,6 @@ func _flier(bird: bool, index: int) -> Flier:
 func reset_simulation() -> void:
 	_rng.seed = 218
 	_seen = 0
-	_shoals.clear()
-	for i in 5:
-		_shoals.append(Vector4(0.7 * sin(i * 2.1), -14.0 + i * 6.5, 0, 0))
 	for flier in butterflies + swallows:
 		flier.destination = null
 		flier.wait = 0.0
@@ -108,7 +100,6 @@ func _physics_process(delta: float) -> void:
 		var wind := land.field.sample_at(bird.body.position, false)
 		var target := offset * 3.6 + wind * 0.64 + Vector3.UP * wind.length()
 		_fly(bird, target, delta, sin(time * 17 + i) * smoothstep(-0.6, 0.55, cos(time * 2.1 + i)))
-	_fish(delta, time)
 
 
 func _route(i: int, time: float) -> Vector3:
@@ -160,23 +151,3 @@ func _fly(flier: Flier, target: Vector3, delta: float, flap: float) -> void:
 		flier.body.rotation.y = atan2(-flier.velocity.x, -flier.velocity.z)
 	flier.wings[0].rotation.z = -flap
 	flier.wings[1].rotation.z = flap
-
-
-func _fish(delta: float, time: float) -> void:
-	for i in _shoals.size():
-		var fish := _shoals[i]
-		var point := Vector3(land.valley.stream_x(fish.y) + fish.x * 4, 0, fish.y)
-		var wind := land.field.sample_at(point, false)
-		var boat := point - river.boat.global_position
-		var other := point - visit.paper_position()
-		if other.length_squared() < boat.length_squared():
-			boat = other
-		var escape := wind + boat.normalized() * maxf(0.0, 2.5 - boat.length())
-		fish.z = move_toward(fish.z, 0.0, delta * 1.4)
-		if escape.length_squared() > 0.65:
-			fish.z = 1.0
-			fish.w = signf(escape.x)
-		fish.x = clampf(fish.x + delta * (0.15 * sin(time * 0.78 + i) + fish.w * fish.z), -0.82, 0.82)
-		fish.y += delta * (0.52 * cos(time * 0.51 + i) - fish.z * 2.4 + (i * 6.5 - 14 - fish.y) * 0.18)
-		_shoals[i] = fish
-	river.set_shoals(_shoals)

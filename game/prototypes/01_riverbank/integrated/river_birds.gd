@@ -49,10 +49,11 @@ func _ready() -> void:
 func _egret() -> void:
 	add_child(heron)
 	var body := Shapes.new()
-	body.oval(Vector3(0, 0.64, 0), Vector3(0.165, 0.189, 0.395), Ivory, -0.16)
+	body.mantle([Vector4(-.391,.693,.016,.023),Vector4(-.29,.671,.134,.178),Vector4(-.147,.651,.175,.208),Vector4(.072,.651,.166,.177),Vector4(.269,.674,.119,.102),Vector4(.49,.693,.012,.02)],Silver,Ivory)
 	body.rod(Vector3(0, 0.72, 0.18), Vector3(0, 0.63, 0.57), 0.129, Silver, 0.08)
 	for side: int in [-1, 1]:
 		body.oval(Vector3(side * 0.109, 0.703, 0.092), Vector3(0.087, 0.135, 0.341), Color("cedce0"), 0.16)
+		body.flight_feathers(Vector3(side*.181,.626,-.067),.593,side,Color("6c7f99"),Ivory)
 		var wing := Shapes.new()
 		wing.quad(Vector3(0,0,-0.15), Vector3(side * 0.67,0.12,-0.26), Vector3(side * 0.81,0.09,0.073), Vector3(0,0,0.26), Ivory)
 		for i in 13:
@@ -72,6 +73,7 @@ func _egret() -> void:
 	neck.rod(Vector3(0,0.591,-0.249), Vector3(0,0.562,-0.56), 0.043, Gold, 0.028)
 	neck.rod(Vector3(0,0.657,-0.15), Vector3(0,0.622,0.132), 0.046, Indigo, 0.02)
 	for side: int in [-1, 1]:
+		neck.oval(Vector3(side*.074,.615,-.199),Vector3.ONE*.026,Gold)
 		neck.oval(Vector3(side*0.075,0.615,-0.199), Vector3.ONE * 0.018, Indigo, 0.0, 6)
 	_neck = neck.place(heron, Vector3(0,0.703,-0.231))
 	var legs := Shapes.new()
@@ -92,7 +94,15 @@ func _flock() -> void:
 		body.rod(Vector3(0,0.158,-0.126), Vector3(0,0.139,-0.221), 0.026, Gold, 0.05)
 		body.rod(Vector3(0,0.088,0.05), Vector3(0,0.147,0.262), 0.049, Indigo, 0.19)
 		for side: int in [-1,1]:
-			body.oval(Vector3(0.058 * side,0.174,-0.113),Vector3.ONE * 0.011,Ivory,0,6)
+			var eye := Vector3(.061*side,.174,-.113)
+			body.oval(eye,Vector3.ONE*.015,Color("c9a85e"),0,7)
+			body.oval(eye+Vector3(side*.005,.001,-.003),Vector3.ONE*.012,Color("161621"),0,7)
+			body.oval(eye+Vector3(side*.013,.007,-.008),Vector3.ONE*.004,Ivory,0,5)
+			body.oval(Vector3(.051*side,.143,-.106),Vector3(.017,.023,.029),Color("f6db9b"),0,7)
+			body.flight_feathers(Vector3(side*.061,.066,-.022),.192,side,Indigo,Color("446584"))
+			var foot := Vector3(.031*side,.009,-.036)
+			body.rod(foot,foot+Vector3.UP*.048,.007,Gold)
+			body.rod(foot,foot+Vector3.FORWARD*.033,.006,Gold,.42)
 			var wing := Shapes.new()
 			wing.quad(Vector3(0,0,-0.053),Vector3(side*0.18,0.055,-0.036),Vector3(side*0.319,0,0.073),Vector3(0,0,0.125), Indigo)
 			wing.triangle(Vector3(0,0.012,0),Vector3(side*0.175,0.064,0),Vector3(0,0.012,0.043), Ivory)
@@ -108,13 +118,15 @@ func _waterfowl() -> void:
 		var plumage := Shapes.new()
 		var drake := i % 3 == 0
 		var tint := Color("2d725e") if drake else Color("935636")
-		plumage.oval(Vector3(0,0.079,0), Vector3(0.173,0.144,0.34), Color("d5c4a0") if drake else Color("b88452"))
+		plumage.mantle([Vector4(-.305,.11,.036,.042),Vector4(-.204,.09,.13,.139),Vector4(-.037,.081,.181,.148),Vector4(.143,.086,.156,.107),Vector4(.268,.12,.103,.064),Vector4(.399,.207,.029,.009)],Color("d5c4a0") if drake else Color("b88452"),Ivory)
 		plumage.oval(Vector3(0,0.177,-0.149), Vector3(0.137,0.163,0.135), Color("88482e"))
 		plumage.rod(Vector3(0,0.257,-0.178),Vector3(0,0.305,-0.182),0.09,Ivory)
 		plumage.oval(Vector3(0,0.342,-0.202), Vector3(0.113,0.116,0.132), tint)
 		plumage.oval(Vector3(0,0.321,-0.35), Vector3(0.069,0.028,0.106), Gold)
 		for side: int in [-1,1]:
 			plumage.oval(Vector3(side*0.107,0.132,0.046), Vector3(0.079,0.083,0.263), Color("524546"))
+			plumage.flight_feathers(Vector3(side*.174,.068,-.064),.387,side,Color("35466b"),Color("97806e"))
+			plumage.rod(Vector3(side*.084,.389,-.23),Vector3(side*.068,.369,-.097),.014,Color("358670") if drake else Color("d9b17e"),.42)
 			plumage.oval(Vector3(side*0.099,0.363,-0.243), Vector3.ONE * 0.015, Indigo, 0.0, 6)
 		plumage.place(duck)
 		duck.scale *= 1.0 if drake else 0.77
@@ -142,7 +154,7 @@ func reset_simulation() -> void:
 		f.phase = 0.0
 		f.rest = 1.4 + i * 0.81
 		f.perch = i
-		f.bird.position = habitat.perches[i]
+		f.bird.position = habitat.perches[i].global_position
 		f.bird.rotation.y = i * 2.4
 	_alarm.fill(0.0)
 	for i in _ducks.size():
@@ -201,11 +213,12 @@ func _fish(t: float, delta: float) -> void:
 func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 	f.rest -= delta
 	if f.phase <= 0.0:
+		f.bird.position = habitat.perches[f.perch].global_position
 		var startled := river.field.sample_at(f.bird.position, false).length_squared() > 1.16 or f.bird.position.distance_to(river.field.player.position) < 1.7
 		if startled or (f.rest <= 0.0 and habitat.land.dusk < 0.7):
 			f.source = f.bird.position
 			f.perch = (f.perch + 5) % habitat.perches.size()
-			f.dest = habitat.perches[f.perch]
+			f.dest = habitat.perches[f.perch].global_position
 			f.phase = 1.0
 		else:
 			f.bird.rotation.x = 0.21 * sin(i + 4.8 * t)

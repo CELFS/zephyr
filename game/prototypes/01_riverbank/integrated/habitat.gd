@@ -11,7 +11,7 @@ const BRANCH := Color("70442a")
 @onready var valley: Valley = land.valley
 const COVER_SPAN := 256.0
 var _cover := Image.create(512,512,false,Image.FORMAT_R8)
-var perches := PackedVector3Array()
+var perches: Array[Marker3D] = []
 var _rng := RandomNumberGenerator.new()
 var _meshes: Array[Mesh] = []
 var _placements: Array = []
@@ -124,11 +124,26 @@ func _fir(tint: Color) -> Mesh:
 
 func _outcrop() -> Mesh:
 	var shape := Shapes.new()
-	for j in 6:
-		var base := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4) * j * 0.34
-		var span := Vector3(1.6, 1.47, 1.31) * (1.0 - j * 0.135)
-		shape.clump(base, span, Color("777464").lightened(0.025 * j), j)
-		shape.clump(base + Vector3.UP * span.y * 0.78, span * Vector3(0.72, 0.25, 0.83), Color("707c46"), j)
+	for j in 4:
+		var base := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4) * j * 0.48
+		var span := Vector3(1.48,1.54,1.21)*(1.-j*.176)
+		var ridge := base+Vector3(.17,span.y,-.21)
+		for k in 9:
+			var axis := Vector3.RIGHT.rotated(Vector3.UP,j+k*TAU/9.)
+			var next := axis.rotated(Vector3.UP,TAU/9.)
+			var a := axis*span*(.93+.14*sin(k*TAU/3.))
+			var b := next*span*(.93+.14*sin((k+1)*TAU/3.))
+			var upper := ridge+a*.64+Vector3.UP*(a.x*.19-.17)
+			var end := ridge+b*.64+Vector3.UP*(b.x*.19-.17)
+			var tone := Color("646362").lightened(.049*(k%4))
+			var moss := Color("6e813d").lightened(.034*(k%3))
+			shape.triangle(upper,end,ridge,moss if k<6 else tone.lightened(.16))
+			var p := base+a-Vector3.UP*.63
+			var q := base+b-Vector3.UP*.63
+			var seam := upper.lerp(p,.21+.13*cos(k*TAU/3.))
+			var cut := end.lerp(q,.21+.13*cos((k+1)*TAU/3.))
+			shape.quad(p,q,cut,seam,tone)
+			shape.quad(seam,cut,end,upper,moss.darkened(.21) if k<5 else tone.lightened(.048))
 	return shape.finish()
 
 
@@ -213,26 +228,42 @@ func _ponds() -> void:
 
 
 func _hazels() -> void:
-	var tree := Shapes.new()
-	for anchor: Vector3 in [Vector3(-4.8, 0.65, 5.55), Vector3(6, 0.5, 0), Vector3(-16, 0.35, -14)]:
-		var axis := Vector3.LEFT if anchor.x > 0 else Vector3.RIGHT
-		for i in 4:
-			var root := anchor + Vector3.UP * (1.41 + i * 0.58)
-			var elbow := root + axis * 1.27 + Vector3.UP * 0.59
-			var tip := elbow + axis * (1.23 + 0.5 * sin(i)) + Vector3.BACK * (i - 1.8) * 1.32
-			tree.rod(root, elbow, 0.13, BRANCH, 0.74)
-			tree.rod(elbow, tip, 0.095, BRANCH, 0.29)
-			perches.append(tip + Vector3.UP * 0.059)
-			for j in 13:
-				var stem := tip + Vector3.RIGHT.rotated(Vector3.UP, j * 2.4) * 0.38
-				var end := stem + Vector3(0.15, -0.42 - _rng.randf() * 0.89, 0.12)
-				tree.rod(tip, stem, 0.016, BRANCH, 0.5, 3)
-				tree.rod(stem, end, 0.009, BRANCH, 0.26, 3)
-				for k in 6:
-					var bud := stem.lerp(end, k / 6.0)
-					var d := Vector3.RIGHT.rotated(Vector3.UP, k * 2.4) * 0.114
-					tree.triangle(bud, bud + d + Vector3.DOWN * 0.068, bud + d * 1.2 + Vector3.DOWN * 0.25, Color("84ac45").darkened(k * 0.043))
-	tree.place(self)
+	var sites: Array[Node3D] = [land.daylight.tree,valley.get_node("Vegetation/Oak"),valley.get_node("Vegetation/Willow"),valley.get_node("Vegetation/GardenTree")]
+	var angles := [0.18,2.82,-1.23,-.86]
+	var nests := preload("nest.gd")
+	for i in sites.size():
+		var tree := sites[i]
+		var branch := Shapes.new()
+		var frame := Basis(Vector3.UP,angles[i])
+		var root := Vector3.UP*(1.78+.18*sin(i*4.))
+		var elbow := root+frame*Vector3(.76,.67,-.26)
+		var fork := elbow+frame*Vector3(.55,.24,.19)
+		var crook := fork+frame*Vector3(.49,.08,.37)
+		var perch := crook+frame*Vector3(.73,.37,.09)
+		var spur := fork+frame*Vector3(.21,.29,-.58)
+		var tip := spur+frame*Vector3(.26,.56,-.63)
+		branch.bough([root,elbow,fork,crook,perch],[.194,.152,.119,.079,.024],BRANCH)
+		branch.bough([fork,spur,tip],[.103,.064,.017],BRANCH)
+		branch.rod(crook,crook+frame*Vector3(.23,.48,.55),.058,BRANCH,.18)
+		var basket := fork+Vector3.UP*.076
+		if i in [0,2]:
+			nests.weave(branch,basket,_rng)
+		for bud: Vector3 in [tip,perch]:
+			for k in 4:
+				var axis := Vector3.RIGHT.rotated(Vector3.UP,k*2.42+i)*.25
+				var end := bud+axis+Vector3.UP*_rng.randf_range(.14,.49)
+				branch.rod(bud,end,.024,BRANCH,.25,4)
+				for j in 5:
+					var edge := axis.rotated(Vector3.UP,j*2.3)*.84
+					var spread := edge.cross(Vector3.UP)*.36
+					var leaf := end.lerp(bud,j*.108)
+					branch.quad(leaf,leaf+edge*.5+spread,leaf+edge+Vector3.DOWN*.06,leaf+edge*.5-spread,Color("669341").darkened(.07*j))
+		branch.place(tree)
+		for point: Vector3 in [basket+Vector3.UP*(.172 if i in [0,2] else .045),spur+Vector3.UP*.069,crook.lerp(perch,.62)+Vector3.UP*.063]:
+			var marker := Marker3D.new()
+			tree.add_child(marker)
+			marker.position = point
+			perches.append(marker)
 
 
 func _batch() -> void:

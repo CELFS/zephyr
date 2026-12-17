@@ -112,10 +112,9 @@ func _plant() -> void:
 				_flower(base, height, FLOWER_COLORS[i % FLOWER_COLORS.size()])
 
 	near_tree.position = _ground(-4.8, 5.55)
-	var fork := near_tree.position + Vector3.UP * 1.64
-	_branch(fork, Vector3(-2.98, -0.17, -1.94))
-	_branch(fork, Vector3(-2.25, 0.24, -0.73))
-	_branch(fork, Vector3(-1.92, 0.36, -2.4))
+	var fork := near_tree.position + Vector3.UP * 1.78
+	_branch(fork, Vector3(-2.64,.69,-1.83))
+	_branch(fork+Vector3.UP*.64, Vector3(-1.23,1.19,.83))
 	if valley:
 		_wildflowers()
 		seeds.settled.connect(_sow)
@@ -131,7 +130,7 @@ func _ground(x: float, z: float) -> Vector3:
 	return to_local(hit.position)
 
 
-func _stem(base: Vector3, axis: Vector3, width: float, color: Color) -> Node3D:
+func _stem(base: Vector3, axis: Vector3, width: float, color: Color, stalk_mesh := true) -> Node3D:
 	var stem := Stem.new()
 	stem.length = axis.length()
 	stem.rest = Basis(Quaternion(Vector3.UP, axis.normalized()))
@@ -139,6 +138,8 @@ func _stem(base: Vector3, axis: Vector3, width: float, color: Color) -> Node3D:
 	stem.pivot.transform = Transform3D(stem.rest, base)
 	add_child(stem.pivot)
 	_stems.append(stem)
+	if not stalk_mesh:
+		return stem.pivot
 	var stalk := CylinderMesh.new()
 	stalk.radial_segments = 6
 	stalk.rings = 0
@@ -190,11 +191,24 @@ func _flower(base: Vector3, height: float, color: Color) -> void:
 
 
 func _branch(base: Vector3, axis: Vector3) -> void:
-	var twig := _stem(base, axis, 0.052, Color("6c4021"))
-	for i in 14:
-		var along := axis.length() * (0.4 + 0.6 * i / 13.0)
-		var basis := Basis(Vector3.UP, i * 2.4) * Basis(Vector3.RIGHT, -0.45)
-		leaves.attach(twig, Transform3D(basis, Vector3.UP * along), LEAF_COLORS[i % LEAF_COLORS.size()], _rng)
+	var twig := _stem(base,axis,.086,Color("623e2b"),false)
+	var twigs := preload("../integrated/shapes.gd").new()
+	var length := axis.length()
+	var turn := sin(base.x+axis.z)
+	var bend := Vector3(.14*turn,length*.48,-.118)
+	var fork := Vector3(-.084,length*.73,.061)
+	var tip := Vector3(.093,length,.13*turn)
+	twigs.bough([Vector3.ZERO,bend,fork,tip],[.102,.066,.043,.012],Color("65402c"))
+	for i in 4:
+		var start := bend.lerp(fork,.28) if i==0 else fork.lerp(tip,(i-1)*.43)
+		var axis_local := Vector3(.36,.24,.08).rotated(Vector3.UP,i*2.37+turn)
+		var end := start+axis_local*(1.38-.21*i)
+		twigs.rod(start,end,.027,Color("70442a"),.24,5)
+		for j in 4:
+			var bud := end.lerp(start,j*.18)
+			var basis := Basis(Vector3.UP,i*2.03+j*2.4)*Basis(Vector3.RIGHT,-.63+turn*.41)
+			leaves.attach(twig,Transform3D(basis,bud),LEAF_COLORS[(i+j)%4],_rng)
+	twigs.place(twig)
 
 
 func _wildflowers() -> void:
@@ -221,10 +235,10 @@ func _wildflowers() -> void:
 	for tree: Node3D in valley.get_node("Vegetation").get_children():
 		if tree.position.length_squared() > 850.0:
 			continue
-		for j in 6:
-			var angle := tree.rotation.y + j * 2.4
-			var fork := tree.position + Vector3.UP * tree.scale.y * (2.3 + 0.19 * j)
-			_branch(fork, Vector3(1.9 * tree.scale.x, 0.43, 0).rotated(Vector3.UP, angle))
+		for j in 3:
+			var angle := tree.rotation.y + j * 2.4 + sin(tree.position.x)
+			var fork := tree.position + Vector3.UP * tree.scale.y * (2.44 + 0.43 * j)
+			_branch(fork, Vector3((1.83+.26*sin(j))*tree.scale.x, .96+.21*cos(j), 0).rotated(Vector3.UP, angle))
 	_planted_heads = nectar.size()
 	for i in GARDEN_SIZE + 72:
 		var bloom := Bloom.new()

@@ -436,10 +436,43 @@ msgid "TITLE_WHALE"
 msgstr "山谷上方的海"
 
 msgid "TEXT_WHALE"
-msgstr "星星一颗接一颗地暗下去。\n一片长鳍从河口上方划过。\n\n从这里望下去，两道水流的弧线，\n和旧潮汐图上的笔迹一模一样。\n我这才读懂了那张图。"
+msgstr "羽毛带动了铜环，\n山谷里的叶子升了起来。\n有一片还带着虫眼。\n\n几次呼吸之间，它们聚成了\n铜仪上刻着的那个轮廓。\n最先散开的是尾鳍。"
 
 msgid "TITLE_CONSTELLATION"
 msgstr "落在草间的星图"
 
 msgid "TEXT_CONSTELLATION"
 msgstr "贴地望过去，那是一丛花。\n升到高处，才看清一幅星图。\n\n以后再有人描摹这座山谷，\n恐怕再也画不出两张相同的图了。"
+
+msgid "TRAY"
+msgstr "码头的纸鱼   ·   Q 聚拢    E 携带"
+
+msgid "CARP_BRUSH"
+msgstr "贴着水面飞，按住 B，让纸鱼一尾尾下水。"
+
+msgid "POOL_BRUSH"
+msgstr "飞过水面时按住 B，用花叶画出一条睡莲小径。"
+
+msgid "TITLE_CARP"
+msgstr "纸的背面"
+
+msgid "TEXT_CARP"
+msgstr "有一尾在回水里翻了个身。\n肚皮上印着褪色的墨迹，\n一个日期，还有那天的水深。\n\n有人把旧水文簿裁成了长条，\n一条一条，折成了鱼。"
+
+msgid "TITLE_SCALES"
+msgstr "逆流"
+
+msgid "TEXT_SCALES"
+msgstr "小鱼先浮上来。\n影子掠过，鱼群从中间散开，\n又在影子背后合拢。\n\n纸做的总是顺流而下。\n这些会回头。"
+
+msgid "TITLE_PADS"
+msgstr "水上的路"
+
+msgid "TEXT_PADS"
+msgstr "旧图上有一道铅笔线，\n从一岸笔直地划到另一岸。\n我一直以为那是座小桥。\n\n今天，我也画了一道。\n拿叶子当踏脚石。"
+
+msgid "TITLE_RETURN"
+msgstr "很短的旅程"
+
+msgid "TEXT_RETURN"
+msgstr "头一位过客，只有掌心那么大。\n它一伏，一跃，扑通一声，\n新叶在脚下轻轻一沉。\n\n两圈涟漪碰了一下，\n两岸又静了。"

@@ -43,8 +43,8 @@ func _doe(i: int) -> void:
 	_deer.append(deer)
 	add_child(deer.body)
 	var shape := Shapes.new()
-	shape.oval(Vector3(0,0.96,0),Vector3(.247,.325,.617),Coat)
-	shape.oval(Vector3(0,.84,-.05),Vector3(.205,.235,.475),Belly)
+	shape.mantle([Vector4(-.581,1.05,.034,.093),Vector4(-.467,1.014,.159,.236),Vector4(-.318,.971,.228,.309),Vector4(-.081,.941,.243,.288),Vector4(.122,.961,.201,.244),Vector4(.337,.982,.245,.297),Vector4(.489,1.024,.192,.237),Vector4(.561,1.02,.075,.143)],Coat,Belly)
+	shape.oval(Vector3(0,1.178,.51),Vector3(.08,.081,.179),Coat,.64)
 	shape.oval(Vector3(0,1.06,.52),Vector3(.113,.16,.18),Belly,-.56)
 	if i % 3 == 1:
 		for j in 15:
@@ -54,7 +54,10 @@ func _doe(i: int) -> void:
 		var limb := Shapes.new()
 		var joint := Vector3(0,-.394,.11 if j>1 else -.05)
 		var foot := Vector3(0,-.81,0)
-		limb.rod(Vector3(.0,.17,.0),joint,.112,Coat,.43,7)
+		var haunch := Vector3(0,-.137,-.069 if j>1 else .023)
+		limb.oval(Vector3(0,.081,.014),Vector3(.11,.228,.15),Coat,-.27)
+		limb.rod(Vector3(0,.127,.0),haunch,.114,Coat,.74,9)
+		limb.rod(haunch,joint,.084,Coat,.48,8)
 		limb.rod(joint,foot,.046,Brown,.67,7)
 		limb.oval(foot,Vector3(.052,.046,.072),Brown,0,6)
 		deer.legs.append(limb.place(deer.body, Vector3(.137 if j%2 else -.137,.844,.37 if j>1 else -.37)))
@@ -65,7 +68,13 @@ func _doe(i: int) -> void:
 	face.oval(Vector3(0,.406,-.522),Vector3(.059,.042,.044),Brown)
 	for side: int in [-1,1]:
 		face.oval(Vector3(side*.115,.501,-.312),Vector3.ONE*.024,Brown,0,6)
-		face.rod(Vector3(side*.077,.57,-.213),Vector3(side*.236,.765,-.14),.066,Coat,.12,6)
+		var ear := Vector3(side*.064,.55,-.213)
+		var tip_ear := Vector3(side*.247,.76,-.133)
+		var mid := ear.lerp(tip_ear,.53)
+		var rim := Vector3(-side*.044,.045,.008)
+		face.quad(ear,mid-rim,tip_ear,mid+rim,Coat)
+		face.quad(ear+Vector3.FORWARD*.003,mid-rim*.7+Vector3.FORWARD*.016,tip_ear.lerp(mid,.17)+Vector3.FORWARD*.006,mid+rim*.7+Vector3.FORWARD*.016,Color("e4ae87"))
+		face.oval(Vector3(side*.127,.512,-.324),Vector3.ONE*.006,Belly,0,5)
 		if i%3 == 2:
 			var tip := Vector3(side*.185,.99,-.09)
 			face.rod(Vector3(side*.055,.57,-.232),tip,.027,Belly,.44)
@@ -141,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	var dark := birds.habitat.land.daylight.night
 	if t > _next and dark < 0.45:
 		var call := _calls[_step%3]
-		call.position = birds.habitat.perches[(_step*7)%birds.habitat.perches.size()]
+		call.position = birds.habitat.perches[(_step*7)%birds.habitat.perches.size()].global_position
 		if DisplayServer.get_name() != "headless":
 			call.play()
 		_step += 1

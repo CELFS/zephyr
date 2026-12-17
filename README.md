@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.5.0 · A sea above the valley** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.6.0 · Against the current** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -22,9 +22,13 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 ## Places to linger
 
+**Against the current.** Look for a tray of folded fish beside the lantern on the pier. Face the tray, press **Q** and **E**, then fly low over the river holding **B**. Let the current take the paper downstream. The fish below may turn back or scatter if a boat passes. Read the underside of the paper in the journal with **C**.
+
+**A crossing made of leaves.** Carry fallen leaves, petals or seeds just above the water. Fly a curve and hold **B** to leave floating pads or flowering lilies. Start beside a frog and give it room to jump. The river keeps the latest 64 pads until you restart. Use **R** to let loose pieces drift instead.
+
 **The heron and the island.** Look beyond the paper boat. A heron fishes where the path meets the shallows. Approach slowly or blow across the water. When it takes off, gather a white feather with **Q**, then carry it with **E**. Follow the river past the timber bridge to the island between the two channels. Bring the feather close to the brass rings.
 
-**A sea above the valley.** Look for a band of stars after dark. The clock lets you wait until night. The old instrument draws a passing sky whale closer to the island. Fly alongside it, or gather the points of light around the rings and carry them back to the meadow. Hold **B** low over open ground to plant a line of luminous flowers. Rise above the grass to see the shape you made.
+**A sea above the valley.** Look for a band of stars after dark. The clock lets you wait until night. Once the feather sets the rings turning, leaves gather into the shape of a whale above the island at night. Stay near the instrument to see a faint echo of its rings in the sky. Fly alongside it, or gather the points of light around the rings and carry them back to the meadow. Hold **B** low over open ground to plant a line of luminous flowers. Rise above the grass to see the shape you made.
 
 **Among the reeds.** Follow the shallows upstream to the other fork. Watch the ducks turn away from a gust, the finches change branches and the deer lift their heads at the woodland edge. Dragonflies hover above the lily pads by day.
 
@@ -48,7 +52,7 @@ Try a quick out-and-back stroke over the grass. Now hold **Alt / Option** on the
 
 From the starting view, sweep upward toward the boat. Follow the light along the bending grass tips, then watch for a patch of short ripples moving across the stream. A short stroke may reach only the near bank. Try a longer stroke and listen for the sound of disturbed water moving away from you over the steady stream.
 
-Fly up beside the low branches and blow across the tree. The lower foliage and upper crown sway and settle at different rates. Listen for the rustle shifting between them and watch the shadow move across the bank. The shade also softens as the sunlight fades.
+Fly up beside the low branches and look for a woven nest in the fork. Blow across the tree. The lower foliage and upper crown sway and settle at different rates. Listen for the rustle shifting between them and watch the shadow move across the bank. The shade also softens as the sunlight fades.
 
 To carry a current, turn back toward the flowers or start at [the flower patch](game/prototypes/01_riverbank/carry/carry.tscn). Press **Q** to gather petals and seeds, then **E** to carry them. Fly toward the stream. If the grass hides the petals, raise the current with Alt / Option + wheel up.
 

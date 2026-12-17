@@ -20,6 +20,7 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export_range(0.2, 3.0) var release_seconds := 1.1
 
 signal nothing_in_reach
+signal scattered(part: Parts.Part)
 
 var active: Current
 var carrying := false
@@ -136,6 +137,7 @@ func _scatter() -> void:
 		_brushing = true
 		part.current = null
 		part.velocity = Vector3.DOWN * 1.6
+		scattered.emit(part)
 		break
 
 

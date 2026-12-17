@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-18
+
+### Added
+
+- Watch fish swim beneath the boat and through both side channels. Shoals scatter in a gust and turn toward floating pieces.
+- Gather folded fish from the pier and set them adrift. New river journal entries trace their paper back to the old flood records.
+- Draw a crossing of lily pads and flowers with leaves, petals and seeds. Frogs can jump onto nearby pads or dive when a gust passes.
+- Find woven nests among the branches. Finches settle on the forks and rims.
+
+### Changed
+
+- Reworked the riverbed and softened surface highlights. The deeper channel now obscures more of the bed.
+- Reshaped tree crowns, branches, rock faces and distant slopes. Added clay tiles, round attic windows, masonry and climbing flowers to the cottage.
+- Refined deer and waterbird silhouettes. The sky whale now gathers from leaves after a feather reaches the instrument. The ringed apparition is visible only near the turning rings at night.
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

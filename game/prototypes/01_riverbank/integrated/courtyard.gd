@@ -30,9 +30,7 @@ func _ready() -> void:
 			var point := Vector3(x - 0.58 + j * 0.09, 1.23, 2.24)
 			house.clump(point, Vector3(0.13, 0.16, 0.13), Color("477e39"), j)
 			house.clump(point + Vector3(0, 0.16 + sin(j) * 0.06, 0.04), Vector3.ONE * 0.085, CREAM if j % 3 else Color("fc6653"), j)
-		for j in 12:
-			var z := (j + 0.5) * 0.207
-			house.box(Vector3(0, 5.61 - z * 0.898, side * z), Vector3(7.12, 0.08, 0.33), CLAY.darkened((j % 3) * 0.048), Basis(Vector3.RIGHT, side * 0.64))
+	preload("cottage_finish.gd").build(self)
 	house.box(Vector3(0, 3.31, 2.38), Vector3(7.15, 0.19, 0.21), OAK)
 	house.box(Vector3(1.9, 6.17, -0.5), Vector3(0.9, 0.16, 0.9), OAK)
 	for j in 7:

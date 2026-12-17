@@ -16,6 +16,10 @@ const SIGNAL := Vector3(-0.88, 2.1, -0.65)
 const DELIVER := Vector3(-0.99, 0.83, 0.25)
 enum Stage { IDLE, ARMED, APPROACH, BERTH, LEAVE, AWAY }
 
+signal school_launched
+@onready var paper_fish: Parts = $"../Plants/PaperFish"
+const TRAY := Vector3(-.76,.744,.54)
+var _released := 0
 signal sail_raised
 signal signalled
 signal delivered
@@ -56,10 +60,52 @@ func _ready() -> void:
 	_lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_lit.albedo_color = Color(2.1, 1.04, 0.34)
 	_build_pier()
+	_tray()
 	_build_skiff()
 	_mail()
 	_sail()
 	reset_simulation()
+
+
+func _tray() -> void:
+	var plank := Shapes.new()
+	plank.box(TRAY,Vector3(.87,.048,.56),Walnut)
+	for side: int in [-1,1]:
+		plank.box(TRAY+Vector3(.42*side,.048,0),Vector3(.032,.091,.56),Teak)
+		plank.box(TRAY+Vector3(0,.048,.263*side),Vector3(.86,.091,.031),Teak)
+	plank.place(self)
+	var carp := Shapes.new()
+	for side: int in [-1,1]:
+		var edge := Vector3(side*.078,0,-.027)
+		var back := Vector3(0,.059,-.016)
+		var head := Vector3(0,.006,-.134)
+		var tail := Vector3(0,.014,.073)
+		carp.triangle(head,edge,back,Canvas)
+		carp.triangle(back,edge,tail,Color("ed7044") if side>0 else Color("ff9b49"))
+		carp.triangle(tail,Vector3(side*.077,.038,.145),Vector3(0,.019,.117),Canvas)
+		carp.oval(Vector3(side*.022,.031,-.072),Vector3.ONE*.008,Tar,0,5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 612
+	for i in 20:
+		var point := TRAY+Vector3((i%5-2)*.148,.032+floori(i/10.)*.047,(.119 if i%10<5 else -.119))
+		var pose := Transform3D(Basis(Vector3.UP,rng.randf_range(-.26,.26)),point)
+		paper_fish.attach(self,pose,Color.WHITE,rng)
+	paper_fish.prepare(carp.finish(),river.field.player)
+	paper_fish.settled.connect(_float_carp)
+
+
+func _float_carp(part: Parts.Part,support: CollisionObject3D) -> void:
+	if support == river.valley.get_node("Water") and absf(river.across_at(part.pose.origin))<1.:
+		_released += 1
+		if _released == 3:
+			school_launched.emit()
+
+
+func carrying_fish() -> bool:
+	for part in paper_fish.parts:
+		if part.current != null and part.current == places.interaction.active:
+			return true
+	return false
 
 
 func _lamp(parent: Node3D, point: Vector3, material: Material) -> void:
@@ -173,6 +219,7 @@ func _mail() -> void:
 
 
 func reset_simulation() -> void:
+	_released = 0
 	skiff.hide()
 	_parcel.hide()
 	_blue.hide()
@@ -193,6 +240,7 @@ func reset_simulation() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	paper_fish.advance(river.field,delta)
 	_elapsed += delta
 	var field := sky.field
 	_cloth_flight(delta)

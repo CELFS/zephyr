@@ -28,7 +28,7 @@ func _ready() -> void:
 	environment.fog_density = 0.00165
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.055
-	environment.adjustment_saturation = 1.085
+	environment.adjustment_saturation = 1.015
 	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
@@ -62,12 +62,16 @@ func _process(_delta: float) -> void:
 			mat.set_shader_parameter("flows", field.flows)
 
 
+func reflect_rings(amount: float) -> void:
+	_sky.set_shader_parameter("echo",amount)
+
+
 func _canopies() -> void:
 	var crowns: Array[ArrayMesh] = []
 	var sprays: Array[ArrayMesh] = []
 	var twigs := RandomNumberGenerator.new()
 	twigs.seed = 520
-	for shade: Color in [Color("246356"), Color("53894c"), Color("91b458"), Color("db8b35")]:
+	for shade: Color in [Color("214d42"), Color("427044"), Color("81a645"), Color("ca7332")]:
 		var leaves := Shapes.new()
 		var spray := Shapes.new()
 		for i in 27:
@@ -75,11 +79,25 @@ func _canopies() -> void:
 			var point := Vector3(sqrt(t) * 2.16, 1.45 - 2.5 * t + rng.randf_range(-0.45, 0.45), 0).rotated(Vector3.UP, i * 2.4)
 			var size := rng.randf_range(0.68, 1.24)
 			var paint := shade.darkened(t * 0.29).lightened(rng.randf() * 0.068)
-			leaves.clump(point, Vector3(size, size * 0.64, size), paint, i)
+			var lean := Vector3(.37*sin(i*1.74),.26*sin(i*2.78),.21*cos(i*3.71))
+			point += lean
+			var tuft := Vector3(1.13,.46+.14*cos(i),.86)*size
+			for lobe in 3:
+				var step := Vector3.RIGHT.rotated(Vector3.UP,i+lobe*2.12)
+				var root := point+step*size*.43-Vector3.UP*(lobe-.6)*.18
+				var dye := paint.darkened(.064*lobe)
+				for k in 8:
+					var axis := Vector3.RIGHT.rotated(Vector3.UP,k*TAU/8.+lobe)
+					var next := axis.rotated(Vector3.UP,TAU/8.)
+					var a := root+axis*tuft*.78+Vector3.UP*.106*sin(k*PI*.75)
+					var b := root+next*tuft*.78+Vector3.UP*.106*sin((k+1)*PI*.75)
+					var peak := root+Vector3.UP*tuft.y+step*.18
+					leaves.triangle(peak,b,a,dye.lightened(.04*sin(i+k)))
+					leaves.triangle(root-Vector3.UP*tuft.y*.68,a,b,dye.darkened(.24))
 			for j in 14:
 				var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4 + i)
 				var bud := point + axis * size * 0.76 + Vector3.UP * rng.randf_range(-0.32, 0.34)
-				var wide := axis.cross(Vector3.UP) * rng.randf_range(0.11, 0.25)
+				var wide := axis.cross(Vector3.UP) * rng.randf_range(0.14, 0.31)
 				var end := bud + axis * 0.46 + Vector3.UP * rng.randf_range(-0.41, 0.33)
 				leaves.quad(bud - wide, bud - axis * 0.21, bud + wide, end, paint.lightened(rng.randf() * 0.13))
 			for k in 38:
@@ -91,34 +109,41 @@ func _canopies() -> void:
 				var tone := paint.lerp(Color("f6c663") if shade.r > 0.74 else Color("d2e468"),twigs.randf_range(0.02,0.43))
 				for side: int in [-1,1]:
 					var axis := radial.rotated(Vector3.UP,side*0.67)
-					var broad := axis.cross(Vector3.UP) * 0.099
+					var broad := axis.cross(Vector3.UP) * 0.143
 					var mid := origin + axis * 0.157 + Vector3.UP * 0.051
 					var end := origin + axis * twigs.randf_range(0.24,0.43) + Vector3.UP * twigs.randf_range(-0.19,0.15)
-					spray.quad(origin,mid-broad,end,mid+broad,tone)
+					spray.triangle(origin,mid-broad,end,tone)
+					spray.triangle(origin,end,mid+broad,tone.darkened(.15))
 		crowns.append(leaves.finish())
 		sprays.append(spray.finish())
 	var bark := Shapes.new()
-	for j in 8:
-		var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4)
-		var base := Vector3.UP * (1.9 + j * 0.24)
-		var fork := base + axis * 0.85 + Vector3.UP * 0.97
-		var paint := Color("5b4132").lightened(0.04 * (j % 3))
-		bark.rod(Vector3.UP * 0.94, axis * 1.02 - Vector3.UP * 0.13, 0.28, paint, 0.2)
-		bark.rod(base, fork, 0.165, paint, 0.58)
-		bark.rod(fork, fork + axis * 1.24 + Vector3.UP * 0.81, 0.099, paint, 0.21)
-		bark.rod(fork, fork + axis.rotated(Vector3.UP, 0.75) * 0.98 + Vector3.UP * 1.46, 0.08, paint, 0.15)
+	for foot: Vector3 in [Vector3(-.96,-.19,-.49),Vector3(.58,-.23,-.77),Vector3(.76,-.11,.39),Vector3(-.21,-.16,1.08)]:
+		bark.rod(Vector3.UP*.86,foot,.31,Color("53372b"),.21,7)
+	for bend: Vector3 in [Vector3(-.97,3.16,.13),Vector3(.69,3.91,-.64),Vector3(.26,3.44,.83)]:
+		var axis := bend.slide(Vector3.UP)
+		var fork := bend+axis*.54+Vector3.UP*.77
+		bark.bough([Vector3.UP*(bend.y-.99),bend,fork,fork+axis*.73+Vector3.UP*.39],[.238,.172,.116,.033],Color("603d2c"))
+		bark.rod(fork,fork+axis.rotated(Vector3.UP,1.44)*.75+Vector3.UP*1.01,.09,Color("654430"),.17,6)
 	for j in 9:
 		var axis := Vector3.RIGHT.rotated(Vector3.UP, j*TAU/9.0)
 		var next := axis.rotated(Vector3.UP, TAU/9.0)
 		var paint := Color("58372a").lightened(.036 * (j % 3))
 		bark.quad(axis*.5,axis*.199+Vector3.UP*4.8,next*.199+Vector3.UP*4.8,next*.5,paint)
+	for k in 32:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,k*2.4)
+		var right := axis.cross(Vector3.UP)
+		var h := .19+fmod(k*1.77,3.2)
+		var root := axis*(.51-h*.064)+Vector3.UP*h
+		var cut := root+Vector3.UP*(.49+.29*sin(k))+right*.049-axis*.034
+		bark.triangle(root,cut,root+right*.066,Color("372721") if k%3 else Color("925b3a"))
 	var frame := bark.finish()
 	var trees := valley.get_node("Vegetation").get_children()
 	trees.append($"../Plants/NearTree")
 	for tree in trees:
+		(tree.get_node("Trunk") as MeshInstance3D).hide()
+		(tree.get_node("Branch") as MeshInstance3D).hide()
 		var branches := MeshInstance3D.new()
 		branches.mesh = frame
-		branches.visibility_range_end = 93.0
 		tree.add_child(branches)
 		var autumn := rng.randf() < 0.14
 		var level := 0
@@ -127,6 +152,8 @@ func _canopies() -> void:
 			crown.material_override = null
 			var tint := 3 if autumn and level > 0 else level
 			crown.mesh = crowns[tint]
+			if tree != daylight.tree:
+				crown.scale *= Vector3(1.0+.24*sin(tree.position.x+level),1.0+.31*cos(tree.position.z),1.0+.18*sin(tree.position.z+level))
 			if tree.position.length_squared() < 10000.0:
 				var details := MeshInstance3D.new()
 				details.mesh = sprays[tint]

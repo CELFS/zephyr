@@ -26,6 +26,14 @@ func _ready() -> void:
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
 	if valley.braided:
 		_add_arms(water)
+		_material.set_shader_parameter("clear_stream", true)
+		var gravel := MeshInstance3D.new()
+		gravel.mesh = surface.mesh
+		var silt := ShaderMaterial.new()
+		silt.shader = preload("gravel.gdshader")
+		gravel.material_override = silt
+		gravel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.add_child(gravel)
 	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
 		stone.create_convex_collision()
 	$Backwater/ShelterStone.create_convex_collision()
@@ -147,6 +155,10 @@ func _move_cargo() -> void:
 			part.pose = boat.global_transform * _on_board[part]
 		else:
 			_on_board.erase(part)
+
+
+func floating_parts() -> Array[Parts.Part]:
+	return _floating
 
 
 func _drift(delta: float) -> void:

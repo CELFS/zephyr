@@ -204,12 +204,21 @@ func _context() -> String:
 			if absf(angle) > 0.38:
 				return tr("LEFT_KITE" if angle > 0.0 else "RIGHT_KITE")
 			return tr("DRAWINGS")
+		if hours.post.carrying_fish():
+			return tr("CARP_BRUSH")
 		if encounters.carrying_spray():
 			return tr("SPRAY")
+		if hours.pools.can_paint():
+			return tr("POOL_BRUSH")
 		return tr("TRAIL")
 	if not starlight.is_empty():
 		return tr(starlight)
 	var landing := hours.post
+	var tray := landing.to_global(NightPost.TRAY)
+	if eye.distance_to(tray)<3.6 and (-player.camera.global_basis.z).dot(eye.direction_to(tray))>.85 and not landing.paper_fish.parts.is_empty():
+		for part in landing.paper_fish.parts:
+			if part.pose.origin.distance_squared_to(tray)<.36 and part.current == null:
+				return tr("TRAY")
 	if eye.distance_to(landing.to_global(NightPost.SIGNAL)) < 4.2:
 		if landing.opened and not landing.paired:
 			return tr("CLOTH_HINT")

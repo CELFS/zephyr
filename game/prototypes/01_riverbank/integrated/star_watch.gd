@@ -24,6 +24,8 @@ signal star_garden
 @onready var plumes: Parts = $"../Plants/Plumes"
 @onready var stars: Parts = $"../Plants/Starlight"
 @onready var interaction: Interaction = $"../InteractionSystem"
+const Landscape := preload("landscape.gd")
+@onready var landscape: Landscape = $"../Landscape"
 var whale := Whale.new()
 var observatory := Node3D.new()
 var _wheel: MeshInstance3D
@@ -173,6 +175,7 @@ func reset_simulation() -> void:
 	_rotation = 0.0
 	_garden = 0
 	whale.reset_simulation()
+	landscape.reflect_rings(0.)
 	for i in plumes.parts.size():
 		_retire(plumes,i)
 	for i in stars.parts.size():
@@ -236,6 +239,9 @@ func _physics_process(delta: float) -> void:
 			part.regrow()
 	if _lit:
 		stars.advance(sky.field,delta)
+	if _charged:
+		var distance := target.distance_to(sky.field.player.position)
+		landscape.reflect_rings(1.-smoothstep(4.,19.,distance))
 	if not _seen and whale.visible and whale.position.distance_to(sky.field.player.position) < 23:
 		_seen = true
 		sighting.emit()

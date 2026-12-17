@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/star_watch.gd" id="20_watch"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/marsh.gd" id="21_marsh"]
 
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/shallows.gd" id="22_pool"]
+
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
 
@@ -64,6 +66,12 @@ rest_seconds = 60.0
 script = ExtResource("12_demo")
 response = ExtResource("14_demo")
 rest_seconds = 30.0
+gather_separately = true
+
+[node name="PaperFish" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+rest_seconds = 50.0
 gather_separately = true
 
 [node name="Starlight" type="MultiMeshInstance3D" parent="World/Plants"]
@@ -135,6 +143,9 @@ script = ExtResource("20_watch")
 [node name="Marsh" type="Node3D" parent="World" index="26"]
 script = ExtResource("21_marsh")
 
+[node name="Shallows" type="Node3D" parent="World" index="27"]
+script = ExtResource("22_pool")
+
 [node name="Guide" type="CanvasLayer" parent="." index="3"]
 
 [node name="FieldGuide" type="Control" parent="Guide"]
@@ -143,6 +154,8 @@ script = ExtResource("11_demo")
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="World/Plants/PaperFish" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Shallows" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Marsh" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Pollen" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/StarWatch" method="reset_simulation"]

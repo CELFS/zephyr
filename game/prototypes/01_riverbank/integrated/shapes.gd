@@ -98,3 +98,53 @@ func oval(center: Vector3, radii: Vector3, tint: Color, tilt := 0.0, count := 10
 				triangle(p0, p2, p1, paint)
 			if row < 4:
 				triangle(p0, p3, p2, paint)
+
+
+# Each section gives distance along the spine, height, half-width and half-depth.
+func mantle(sections: Array[Vector4], coat: Color, bib: Color) -> void:
+	for j in sections.size()-1:
+		var a := sections[j]
+		var b := sections[j+1]
+		for k in 16:
+			var angle := k*TAU/16.
+			var u := Vector3(cos(angle),sin(angle),0)
+			var v := u.rotated(Vector3.BACK,TAU/16.)
+			var root := Vector3(0,a.y,a.x)
+			var tip := Vector3(0,b.y,b.x)
+			var span := Vector3(a.z,a.w,0)
+			var end := Vector3(b.z,b.w,0)
+			var tone := coat.lerp(bib,smoothstep(.63,.9,-(u.y+v.y)*.5))
+			quad(root+u*span,root+v*span,tip+v*end,tip+u*end,tone.darkened(.14*maxf(u.y,0.)))
+
+
+func flight_feathers(root: Vector3, length: float, side: int, primary: Color, edge: Color) -> void:
+	for j in 9:
+		var t := j/8.
+		var base := root+Vector3(-.032*side*t,length*t*.32,.058*t)
+		var end := base+Vector3(-side*.093,length*(.19-.26*t),length*(1.-.29*t))
+		var mid := base.lerp(end,.49)+Vector3(.051*side,0,0)
+		var width := Vector3(0,.063*length,0)
+		var tint := primary.lerp(edge,t)
+		triangle(base,mid+width,end,tint)
+		triangle(base,mid-width,end,tint.darkened(.18))
+
+
+# Sweep one connected cross-section through each bend so forks have no exposed caps.
+func bough(path: Array[Vector3], widths: Array[float], tint: Color) -> void:
+	var axis := path[0].direction_to(path[1])
+	var edge := axis.cross(Vector3.FORWARD if absf(axis.z)<.85 else Vector3.RIGHT).normalized()
+	var ring := PackedVector3Array()
+	for i in path.size():
+		var tangent := path[maxi(0,i-1)].direction_to(path[mini(i+1,path.size()-1)])
+		edge = (Quaternion(axis,tangent)*edge).normalized()
+		axis = tangent
+		var rim := PackedVector3Array()
+		for j in 9:
+			rim.append(path[i]+edge.rotated(axis,j*TAU/9.)*widths[i])
+		if i>0:
+			for j in 9:
+				var next := (j+1)%9
+				quad(ring[j],rim[j],rim[next],ring[next],tint.darkened(.045*(j%3)))
+				if i==path.size()-1:
+					triangle(path[i],rim[next],rim[j],tint)
+		ring = rim

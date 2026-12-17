@@ -1,0 +1,143 @@
+extends Node3D
+
+const WindSystem := preload("res://systems/wind/wind_system.gd")
+const Meadow := preload("res://prototypes/01_riverbank/grass/meadow.gd")
+const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const WIND := preload("res://audio/riverbank/wind.wav")
+const STREAM := preload("res://audio/riverbank/stream.wav")
+const RUSTLE := preload("res://audio/riverbank/rustle.wav")
+const PAPER := preload("res://audio/riverbank/paper.wav")
+
+@export var field: WindSystem
+@export var valley: Valley
+@export var meadow: Meadow
+@export var tree: Node3D
+@export var boat: RigidBody3D
+@export var camera: Camera3D
+
+var _air: AudioStreamPlayer3D
+var _water: AudioStreamPlayer3D
+var _grass: AudioStreamPlayer3D
+var _leaves: AudioStreamPlayer3D
+var _paper: AudioStreamPlayer3D
+var _roots := PackedVector3Array()
+var _last_contact := -1.0
+var _last_sample := -1.0
+
+
+func _ready() -> void:
+	_air = _voice(WIND, &"Wind", 1.65, 23.0)
+	_water = _voice(STREAM, &"Water", 4.5, 32.0)
+	_grass = _voice(RUSTLE, &"Vegetation", 2.4, 13.0)
+	_leaves = _voice(RUSTLE, &"Vegetation", 3.0, 17.0)
+	_leaves.global_position = tree.to_global(Vector3.UP * 2.9)
+	_leaves.pitch_scale = 0.76
+	_paper = _voice(PAPER, &"Contact", 3.0, 14.0)
+	boat.max_contacts_reported = 4
+	boat.contact_monitor = true
+	boat.body_entered.connect(_contact)
+	for point in meadow.sample_roots:
+		_roots.append(meadow.to_global(point))
+
+
+func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach: float) -> AudioStreamPlayer3D:
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = sound
+	voice.bus = bus
+	voice.unit_size = near_distance
+	voice.max_distance = reach
+	voice.volume_db = -80.0
+	voice.max_db = -8.0
+	add_child(voice)
+	if sound != PAPER and DisplayServer.get_name() != "headless":
+		voice.play()
+	return voice
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_sound"):
+		var bus := AudioServer.get_bus_index(&"Riverbank")
+		AudioServer.set_bus_mute(bus, not AudioServer.is_bus_mute(bus))
+
+
+func _contact(_body: Node) -> void:
+	if DisplayServer.get_name() == "headless" or field.elapsed - _last_contact < 0.22:
+		return
+	_last_contact = field.elapsed
+	_paper.global_position = boat.global_position
+	_paper.volume_db = linear_to_db(clampf(boat.linear_velocity.length() * 0.65, 0.08, 0.75))
+	_paper.play()
+
+
+func _physics_process(_delta: float) -> void:
+	var ear := camera.global_position
+	var dt := minf(field.elapsed - _last_sample, 0.1)
+	if dt < 0.03:
+		return
+	_last_sample = field.elapsed
+	_stream(ear, dt)
+	_wind(ear, dt)
+	_rustle(ear, dt)
+
+
+func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:
+	var level := db_to_linear(voice.volume_db)
+	var rate := 26.0 if gain > level else 7.0
+	voice.volume_db = linear_to_db(maxf(0.0001, lerpf(level, gain, 1.0 - exp(-rate * dt))))
+
+
+func _stream(ear: Vector3, dt: float) -> void:
+	# Project onto the bending centerline instead of following the camera's Z.
+	var z := clampf(ear.z, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
+	for i in 3:
+		var slope := valley.stream_x(z + 0.5) - valley.stream_x(z - 0.5)
+		var step := ((ear.x - valley.stream_x(z)) * slope + ear.z - z) / (1.0 + slope * slope)
+		z = clampf(z + step, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
+	_water.global_position = Vector3(valley.stream_x(z), 0.05, z)
+	var chop := field.sample_at(_water.global_position).length()
+	_level(_water, 0.35 + minf(0.18, chop * 0.055), dt)
+
+
+func _wind(ear: Vector3, dt: float) -> void:
+	var drift := field.player.get_real_velocity()
+	var center := ear - field.breeze.normalized() * 1.5
+	var weight := 0.12
+	var peak := 0.0
+	for i in field.count:
+		var region := field.regions[i]
+		var point := Vector3(region.x, region.y, region.z)
+		var flow := field.flows[i]
+		var force := flow.w * (0.5 if i < field.swirl_count else Vector3(flow.x, flow.y, flow.z).length())
+		var amount := force / (1.0 + ear.distance_squared_to(point) * 0.06)
+		weight += amount
+		center = center.lerp(point, amount / weight)
+		peak = maxf(peak, amount)
+	_air.global_position = center
+	var intensity := minf(1.0, peak * 0.15 + drift.length() * 0.028)
+	_air.pitch_scale = 0.87 + intensity * 0.32
+	_level(_air, 0.085 + field.breeze.length() * 0.10 + intensity * 0.47, dt)
+
+
+func _rustle(ear: Vector3, dt: float) -> void:
+	var origin := Vector3.ZERO
+	var energy := 0.0
+	var peak := 0.0
+	for root in _roots:
+		var distance := ear.distance_squared_to(root)
+		if distance > 81.0:
+			continue
+		var speed := field.sample_at(root).length()
+		var weight := speed * speed * (1.0 - distance / 81.0)
+		origin += root * weight
+		energy += weight
+		peak = maxf(peak, speed)
+	if energy > 0.0:
+		_grass.global_position = origin / energy + Vector3.UP * 0.25
+	_level(_grass, minf(0.6, peak * 0.13) * smoothstep(0.0, 0.6, energy), dt)
+	var canopy := field.sample_at(_leaves.global_position)
+	_level(_leaves, minf(0.35, canopy.length() * 0.24), dt)
+
+
+func _exit_tree() -> void:
+	for voice: AudioStreamPlayer3D in get_children():
+		voice.stop()

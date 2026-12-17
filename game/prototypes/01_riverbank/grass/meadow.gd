@@ -10,6 +10,7 @@ const GRASS_SHADER := preload("res://prototypes/01_riverbank/grass/grass.gdshade
 @export_range(1, 40) var tufts_per_meter: int = 15
 @export_range(2.0, 12.0) var chunk_size: float = 5.0
 
+var sample_roots := PackedVector3Array()
 var _material := ShaderMaterial.new()
 
 
@@ -74,6 +75,9 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 	batch.instance_count = roots.size()
 	for i in roots.size():
 		var point := roots[i]
+		# Retain a sparse set of real roots without reading back the render batch.
+		if i % 16 == 0:
+			sample_roots.append(point)
 		var variation := sin(point.x * 1.3) * cos(point.z * 1.7)
 		var height := rng.randf_range(0.35, 0.72) + 0.12 * variation
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))

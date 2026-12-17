@@ -5,6 +5,7 @@ const Current := preload("res://systems/wind/holding_current.gd")
 const CAPACITY := 24
 const WAKE_INTERVAL := 0.08
 
+@export_range(0.0, 6.0) var full_reach_strength := 0.0
 @export var player: CharacterBody3D
 @export var breeze := Vector3(0.22, 0.0, -0.12)
 @export_range(1.0, 30.0) var propagation_speed: float = 9.0
@@ -45,7 +46,10 @@ func _ready() -> void:
 
 func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> void:
 	var travel := direction.normalized()
-	_add_source(origin, travel * propagation_speed, travel * strength, radius, gust_duration)
+	var lifetime := gust_duration
+	if full_reach_strength > 0.0:
+		lifetime *= lerpf(0.16, 1.0, smoothstep(0.0, full_reach_strength, strength))
+	_add_source(origin, travel * propagation_speed, travel * strength, radius, lifetime)
 
 
 func _add_source(origin: Vector3, velocity: Vector3, wind: Vector3, radius: float, duration: float) -> void:

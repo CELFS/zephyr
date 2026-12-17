@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/carry/carry.tscn" id="1_carry"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/daylight.gd" id="2_light"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/soundscape.gd" id="3_sound"]
+
+[node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
+player_start = NodePath("World/BankStart")
+
+[node name="WindSystem" parent="World" index="2"]
+full_reach_strength = 4.5
+
+[node name="BankStart" type="Marker3D" parent="World" index="11"]
+position = Vector3(-6.1, 2.04, 1.35)
+rotation_degrees = Vector3(-16, -59, 0)
+
+[node name="Daylight" type="Node" parent="World" index="12" node_paths=PackedStringArray("field", "sun", "tree")]
+process_physics_priority = -2
+script = ExtResource("2_light")
+field = NodePath("../WindSystem")
+sun = NodePath("../Riverbank/Sun")
+tree = NodePath("../Plants/NearTree")
+
+[node name="Soundscape" type="Node3D" parent="World" index="13" node_paths=PackedStringArray("field", "valley", "meadow", "tree", "boat", "camera")]
+script = ExtResource("3_sound")
+field = NodePath("../WindSystem")
+valley = NodePath("../Riverbank")
+meadow = NodePath("../Meadow")
+tree = NodePath("../Plants/NearTree")
+boat = NodePath("../PaperBoat")
+camera = NodePath("../../Player/Camera3D")
+
+[node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
+current = true

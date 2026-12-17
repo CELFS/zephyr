@@ -2,17 +2,30 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.5 · Carrying and anchoring a current** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.6 · The riverbank in motion** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
 Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
 
-Start with the mouse still. Press **Q** to gather petals and seeds above the flowers, then **E** to carry them. Fly toward the stream. Watch the outside of the circle as you turn. If the grass hides the petals, raise the current with Alt / Option + wheel up.
+Start with the mouse still. Listen for the stream and watch the boat drift past the grass. A crosswind will pass through the trees even if you stay where you are.
+
+Try a tiny upward flick. Press **Backspace** to return to the same view, then sweep farther and faster. Follow the rustle toward the bank and watch for the bow to turn. Press **M** to mute the riverbank and repeat the strokes. Press **M** again, put on headphones and turn your head with the right mouse button. Which side is the stream on now?
+
+To carry a current, turn back toward the flowers or start at [the flower patch](game/prototypes/01_riverbank/carry/carry.tscn). Press **Q** to gather petals and seeds, then **E** to carry them. Fly toward the stream. If the grass hides the petals, raise the current with Alt / Option + wheel up.
 
 Brake with **X** above the water and press **F**. Fly away and look back. The petals keep circling where you left them. Come back within five meters, press **F** again and ease them down over the stream with **R**.
 
 ## Controls
+
+### Sight and sound
+
+| Input | Action |
+| --- | --- |
+| M | Toggle the integrated scene's sound. The setting survives a scene restart. |
+| Backspace / Mac Delete | Reset the starting view, boat, plants, light and wind together. |
+
+The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Earlier scenes keep their original wind response and run without the soundscape.
 
 ### Carrying and anchoring
 
@@ -37,8 +50,6 @@ Hold Alt / Option while aiming the pointer to avoid scattering the flowers. Piec
 | Mouse wheel | Adjust wind strength. |
 | Shift + mouse wheel | Adjust the radius independently of strength. |
 
-Press Backspace (Delete on a Mac keyboard) to restart the scene with the boat, plants and camera back at their starting positions.
-
 ### Flight and camera
 
 | Input | Action |
@@ -56,7 +67,8 @@ Open a scene in Godot and choose **Run Current Scene** (F6). The valley has open
 
 | Scene | What to try |
 | --- | --- |
-| [Carrying and anchoring](game/prototypes/01_riverbank/carry/carry.tscn) | Run the current riverbank prototype directly. |
+| [Integrated riverbank](game/prototypes/01_riverbank/integrated/integrated.tscn) | Compare short and long strokes from the bank, with and without sound. |
+| [Carrying and anchoring](game/prototypes/01_riverbank/carry/carry.tscn) | Start by the flowers and leave a current spinning above the water. |
 | [Stream and paper boat](game/prototypes/01_riverbank/water/water.tscn) | Start by the boat and compare its natural drift with a gust across the bow. |
 | [Seeds, petals and leaves](game/prototypes/01_riverbank/lightweight_objects/lightweight_objects.tscn) | Compare a light stroke with a gust strong enough to scatter seeds, petals and leaves. |
 | [Riverbank grass](game/prototypes/01_riverbank/grass/grass.tscn) | Compare a mouse stroke with the wake of low flight in the grass alone. |

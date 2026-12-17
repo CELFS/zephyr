@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-17
+
+### Added
+
+- A playable riverbank scene combining flight, wind, grass, drifting plants, the paper boat and anchored currents.
+- Spatial wind, flowing water, rustling grass and leaves, and soft impacts when the paper boat touches the bank or a rock.
+- Passing crosswinds, swaying tree crowns and slowly shifting sunlight and shadows.
+- An M shortcut to compare the same stroke with and without sound.
+
+### Changed
+
+- The main scene now faces the boat across the grass. In this scene, weak strokes fade sooner so a small flick can stir the grass without reaching the boat.
+- The flower patch remains available separately for carrying and anchoring practice.
+
 ## [0.1.5] - 2026-12-17
 
 ### Added

@@ -2,6 +2,8 @@ extends MultiMeshInstance3D
 
 const Current := preload("res://systems/wind/holding_current.gd")
 
+@export var gather_separately := false
+
 enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
 
 signal settled(part: Part, support: CollisionObject3D)

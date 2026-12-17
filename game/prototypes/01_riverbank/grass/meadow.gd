@@ -28,8 +28,9 @@ func _ready() -> void:
 		var b := faces[i + 1]
 		var c := faces[i + 2]
 		var center := (a + b + c) / 3.0
+		var island := both_banks and valley.braided and absf(center.z - 64.0) < 17.0 and absf(center.x + 6.0) < 20.0
 		var hill := both_banks and absf(center.x - Valley.KITE_HILL.x) < 18.0 and absf(center.z - Valley.KITE_HILL.y) < 17.0
-		if (not hill and absf(center.z) > patch_size.y / 2.0) or (not both_banks and center.x > valley.stream_x(center.z)):
+		if (not island and not hill and absf(center.z) > patch_size.y / 2.0) or (not both_banks and center.x > valley.stream_x(center.z)):
 			continue
 		if not hill and maxf(a.x, maxf(b.x, c.x)) < -patch_size.x:
 			continue
@@ -37,7 +38,9 @@ func _ready() -> void:
 			continue
 		var area := (b - a).cross(c - a).length() * 0.5
 		var density := 0.52 if center.x > valley.stream_x(center.z) else 1.0
-		if hill and center.x < -patch_size.x:
+		if island:
+			density = 0.46
+		elif hill and center.x < -patch_size.x:
 			density = 0.53
 		for j in roundi(area * tufts_per_meter * density):
 			var uv := Vector2(rng.randf(), rng.randf())
@@ -48,7 +51,9 @@ func _ready() -> void:
 				continue
 			if both_banks:
 				var edge := maxf(absf(point.z) / (patch_size.y * 0.5), absf(point.x) / patch_size.x)
-				if hill:
+				if island:
+					edge = Vector2(point.x+6.0,point.z-64.0).length() / 17.0
+				elif hill:
 					edge = minf(edge, Vector2(point.x, point.z).distance_to(Valley.KITE_HILL) / 16.0)
 				if smoothstep(0.54, 1.0, edge) > rng.randf():
 					continue

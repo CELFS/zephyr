@@ -24,6 +24,8 @@ func _ready() -> void:
 	var surface := water.get_node("Surface") as MeshInstance3D
 	surface.layers = 2
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
+	if valley.braided:
+		_add_arms(water)
 	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
 		stone.create_convex_collision()
 	$Backwater/ShelterStone.create_convex_collision()
@@ -34,9 +36,78 @@ func _ready() -> void:
 			batch.settled.connect(_settled.bind(water))
 
 
+func _add_arms(water: StaticBody3D) -> void:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var first := 0
+	for fork: Vector4 in Valley.FORKS:
+		var rows := roundi((fork.y - fork.x) * 4)
+		for row in rows + 1:
+			var z := fork.x + 0.25 * row
+			var arm := valley.channel(z, fork)
+			var span := arm.y + 0.43
+			var bank := valley.stream_x(z) + Valley.STREAM_HALF_WIDTH * fork.z
+			for col in 21:
+				var across := col * 0.1 - 1.0
+				var x := arm.x + span * across
+				x = bank + fork.z * maxf(-0.025, (x - bank) * fork.z)
+				mesh.set_uv(Vector2(across, z))
+				mesh.set_uv2(Vector2(1.0, 0.0))
+				mesh.set_normal(Vector3.UP)
+				mesh.add_vertex(Vector3(x, -0.003, z))
+				if row and col:
+					var a := first + (row - 1) * 21 + col - 1
+					for idx: int in [a, a + 1, a + 22, a, a + 22, a + 21]:
+						mesh.add_index(idx)
+		first += (rows + 1) * 21
+	var arm_surface := MeshInstance3D.new()
+	arm_surface.mesh = mesh.commit()
+	arm_surface.material_override = _material
+	arm_surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arm_surface.layers = 2
+	water.add_child(arm_surface)
+	# The invisible flight floor also catches spray and drifting seeds.
+	var floor_shape := water.get_node("Collision") as CollisionShape3D
+	var box := floor_shape.shape.duplicate() as BoxShape3D
+	box.size.x = 2.0 * Valley.HALF_WIDTH
+	floor_shape.shape = box
+
+
+func nearest_channel(point: Vector3) -> Vector2:
+	var main := Vector2(valley.stream_x(point.z), Valley.STREAM_HALF_WIDTH)
+	var fork := valley.fork_at(point.z)
+	if fork != Vector4.ZERO:
+		var arm := valley.channel(point.z, fork)
+		if arm.y > 0.1 and absf(point.x - arm.x) - arm.y < absf(point.x - main.x) - main.y:
+			return arm
+	return main
+
+
+func across_at(point: Vector3) -> float:
+	var route := nearest_channel(point)
+	return (point.x - route.x) / route.y
+
+
+func current_at(point: Vector3) -> Vector3:
+	var fork := valley.fork_at(point.z)
+	if fork != Vector4.ZERO:
+		var arm := valley.channel(point.z, fork)
+		if arm.y > 0.1 and nearest_channel(point) == arm:
+			var tangent := valley.channel(point.z + 0.5, fork).x - valley.channel(point.z - 0.5, fork).x
+			var drift := Vector3(tangent, 0, 1) * current_speed * clampf(2.6 / arm.y, 0.46, 1.18)
+			var coast := absf(point.x - valley.stream_x(point.z)) - Valley.STREAM_HALF_WIDTH
+			return super.current_at(point).lerp(drift, smoothstep(-1.5, 0.15, coast))
+	return super.current_at(point)
+
+
 func set_post_lights(boat_point: Vector3, lamp: Vector3, afloat: bool, lit: bool) -> void:
 	_material.set_shader_parameter("mail_boat", Vector3(boat_point.x, boat_point.z, float(afloat)))
 	_material.set_shader_parameter("landing_light", Vector3(lamp.x, lamp.z, float(lit)))
+
+
+func set_waterfowl(points: PackedVector4Array) -> void:
+	_material.set_shader_parameter("fowl", points)
+	_material.set_shader_parameter("bird_count", points.size())
 
 
 func set_shoals(points: PackedVector4Array) -> void:

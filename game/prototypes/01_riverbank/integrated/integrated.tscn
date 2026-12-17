@@ -16,15 +16,27 @@
 [ext_resource type="Resource" path="res://prototypes/01_riverbank/lightweight_objects/petal.tres" id="14_demo"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/homestead.gd" id="15_home"]
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/night_post.gd" id="16_post"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/habitat.gd" id="17_habitat"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/river_birds.gd" id="18_birds"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/pollen.gd" id="19_pollen"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/star_watch.gd" id="20_watch"]
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/marsh.gd" id="21_marsh"]
 
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
+
+[node name="Riverbank" parent="World" index="0"]
+braided = true
+
+[node name="RiverReflection" parent="World" index="8"]
+visible = false
 
 [node name="WindSystem" parent="World" index="2"]
 full_reach_strength = 4.5
 
 [node name="Meadow" parent="World" index="3"]
 both_banks = true
+tufts_per_meter = 12
 
 [node name="Plants" parent="World" index="4" node_paths=PackedStringArray("valley")]
 valley = NodePath("../Riverbank")
@@ -47,6 +59,18 @@ rest_seconds = 26.0
 script = ExtResource("12_demo")
 response = ExtResource("14_demo")
 rest_seconds = 60.0
+
+[node name="Plumes" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("14_demo")
+rest_seconds = 30.0
+gather_separately = true
+
+[node name="Starlight" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+rest_seconds = 15.0
+gather_separately = true
 
 [node name="InteractionSystem" parent="World" index="10"]
 capacity = 96
@@ -96,6 +120,21 @@ script = ExtResource("15_home")
 [node name="NightPost" type="Node3D" parent="World" index="21"]
 script = ExtResource("16_post")
 
+[node name="Habitat" type="Node3D" parent="World" index="22"]
+script = ExtResource("17_habitat")
+
+[node name="Birds" type="Node3D" parent="World" index="23"]
+script = ExtResource("18_birds")
+
+[node name="Pollen" type="MultiMeshInstance3D" parent="World" index="24"]
+script = ExtResource("19_pollen")
+
+[node name="StarWatch" type="Node3D" parent="World" index="25"]
+script = ExtResource("20_watch")
+
+[node name="Marsh" type="Node3D" parent="World" index="26"]
+script = ExtResource("21_marsh")
+
 [node name="Guide" type="CanvasLayer" parent="." index="3"]
 
 [node name="FieldGuide" type="Control" parent="Guide"]
@@ -104,6 +143,10 @@ script = ExtResource("11_demo")
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="World/Marsh" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Pollen" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/StarWatch" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Birds" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Homestead" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/NightPost" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Encounters" method="reset_simulation"]

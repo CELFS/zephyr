@@ -61,16 +61,13 @@ msgid "LIFT"
 msgstr "E   带着飞     ·     F   留在这里     ·     R   松开"
 
 msgid "TRAIL"
-msgstr "按住 T 边飞边画     ·     F   留驻     ·     R   在泥土上方松开"
+msgstr "T   绘形     ·     按住 B 沿途撒下     ·     F   留驻     ·     R   松开"
 
 msgid "INK"
 msgstr "在空中画一道弧线，松开 T 保留形状。"
 
 msgid "RETURN"
 msgstr "F   接回留在这里的风"
-
-msgid "NEW_ROOTS"
-msgstr "一粒种子扎了根。等一会儿，看它开花。"
 
 msgid "FOLLOW"
 msgstr "看看对岸，有人沿着小路走下来了。"
@@ -392,3 +389,57 @@ msgstr "两艘船"
 
 msgid "TEXT_PAPER"
 msgstr "小一点的船从上游下水。\n孩子在岸上看了好一会儿。\n\n船头露出一截旧时刻表。\n周五那一栏还依稀看得清。"
+
+msgid "BRUSH_KEY"
+msgstr "B"
+
+msgid "BRUSH"
+msgstr "飞行时按住，沿途撒下携带物"
+
+msgid "LIGHT_BRUSH"
+msgstr "贴近草地飞行，按住 B 沿途种下星光。"
+
+msgid "FEATHER"
+msgstr "Q   拾起水面上的白羽     ·     E   带着它飞"
+
+msgid "RING_LEFT"
+msgstr "向左转，寻找木桥下游河心岛上的石环。"
+
+msgid "RING_RIGHT"
+msgstr "向右转，寻找木桥下游河心岛上的石环。"
+
+msgid "TO_RING"
+msgstr "跟着白鹭飞过木桥，把羽毛带到河心岛上的铜环旁。"
+
+msgid "RING"
+msgstr "石上刻着一片白羽。回到小屋前的浅滩，找找那只白鹭。"
+
+msgid "RING_WAIT"
+msgstr "铜环转起来了。入夜后再来，或按 C 等到夜里。"
+
+msgid "COLLECT_LIGHT"
+msgstr "Q   收拢星光     ·     E   携带     ·     B   撒在草地上"
+
+msgid "TITLE_PLUME"
+msgstr "白鹭飞过之后"
+
+msgid "TEXT_PLUME"
+msgstr "三片白羽，在浅滩上打转。\n白鹭回家总要绕远路。\n它越过木桥，飞向下游分岔的河道。\n\n河心岛上有一架旧铜仪，\n这些年一直指着它落脚的地方。"
+
+msgid "TITLE_WATCH"
+msgstr "铜环的空隙"
+
+msgid "TEXT_WATCH"
+msgstr "白羽落进了铜环之间。\n这点分量，恰好够了。\n\n铜环转过一圈，积灰簌簌而落。\n灰下露出一道刻痕。照这个轮廓看，\n河里哪条鱼也长不了这么大。"
+
+msgid "TITLE_WHALE"
+msgstr "山谷上方的海"
+
+msgid "TEXT_WHALE"
+msgstr "星星一颗接一颗地暗下去。\n一片长鳍从河口上方划过。\n\n从这里望下去，两道水流的弧线，\n和旧潮汐图上的笔迹一模一样。\n我这才读懂了那张图。"
+
+msgid "TITLE_CONSTELLATION"
+msgstr "落在草间的星图"
+
+msgid "TEXT_CONSTELLATION"
+msgstr "贴地望过去，那是一丛花。\n升到高处，才看清一幅星图。\n\n以后再有人描摹这座山谷，\n恐怕再也画不出两张相同的图了。"

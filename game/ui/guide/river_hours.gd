@@ -1,5 +1,7 @@
 extends Control
 
+const StarWatch := preload("res://prototypes/01_riverbank/integrated/star_watch.gd")
+var watch: StarWatch
 const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
 const NightPost := preload("res://prototypes/01_riverbank/integrated/night_post.gd")
 const House := preload("res://prototypes/01_riverbank/integrated/homestead.gd")
@@ -39,6 +41,11 @@ func setup(world: Node, face: Font) -> void:
 	post = world.get_node("NightPost") as NightPost
 	house = world.get_node("Homestead") as House
 	font = face
+	watch = world.get_node("StarWatch") as StarWatch
+	watch.plume_found.connect(remember.bind("PLUME"))
+	watch.dial_awake.connect(remember.bind("WATCH"))
+	watch.sighting.connect(remember.bind("WHALE"))
+	watch.star_garden.connect(remember.bind("CONSTELLATION"))
 	house.page_opened.connect(remember.bind("LEDGER"))
 	house.flower_pressed.connect(remember.bind("PRESS"))
 	house.cat_woke.connect(remember.bind("TABBY"))

@@ -8,7 +8,7 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 @export var crosswind := Vector3(-0.32, 0.0, 0.78)
 @export_range(5.0, 60.0) var interval := 19.0
 
-@export_range(90.0, 1800.0) var day_seconds := 480.0
+@export_range(90.0, 3600.0) var day_seconds := 1440.0
 @export_range(0.0, 24.0) var start_hour := 15.5
 
 var dusk := 0.0
@@ -118,6 +118,9 @@ func _process(delta: float) -> void:
 	var above := smoothstep(0.0, 0.31, solar_axis.y)
 	var moon := smoothstep(0.0, 0.32, -solar_axis.y)
 	sun.light_energy = (1.12 - shade * 0.24) * above + moon * 0.34
-	sun.shadow_opacity = lerpf(0.9, 0.51, shade) * maxf(above, moon * 0.56)
+	sun.shadow_opacity = lerpf(0.76, 0.56, shade) * smoothstep(0.10, 0.41, solar_axis.y)
 	sun.light_color = Color("fff2d6").lerp(Color("ff9b59"), twilight).lerp(Color("94bfff"), night)
-	sun.basis = Basis.looking_at(-solar_axis if solar_axis.y >= 0.0 else solar_axis, Vector3.UP)
+	# Keep low sunlight warm without projecting the far ridge across the valley.
+	var key := solar_axis if solar_axis.y >= 0.0 else -solar_axis
+	key.y = maxf(0.46, key.y)
+	sun.basis = Basis.looking_at(-key.normalized(), Vector3.UP)

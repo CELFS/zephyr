@@ -76,3 +76,25 @@ func place(parent: Node3D, offset := Vector3.ZERO, material: Material = null) ->
 	node.position = offset
 	parent.add_child(node)
 	return node
+
+
+# Elliptical rings for rounded bodies, with a separate belly and back tint.
+func oval(center: Vector3, radii: Vector3, tint: Color, tilt := 0.0, count := 10) -> void:
+	var pose := Basis(Vector3.RIGHT, tilt)
+	for row in 5:
+		var a := (float(row) / 5.0 - 0.5) * PI
+		var b := a + PI / 5.0
+		var paint := tint.darkened(0.052 * (4 - row))
+		for i in count:
+			var axis := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / count)
+			var next := axis.rotated(Vector3.UP, TAU / count)
+			var bottom := center + pose * (Vector3.UP * sin(a) * radii)
+			var top := center + pose * (Vector3.UP * sin(b) * radii)
+			var p0 := bottom + pose * (axis * radii * cos(a))
+			var p1 := bottom + pose * (next * radii * cos(a))
+			var p2 := top + pose * (next * radii * cos(b))
+			var p3 := top + pose * (axis * radii * cos(b))
+			if row > 0:
+				triangle(p0, p2, p1, paint)
+			if row < 4:
+				triangle(p0, p3, p2, paint)

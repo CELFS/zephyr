@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+### Added
+
+- Follow a fishing heron to a divided river, carry a feather to an old observatory and encounter a sky whale under the Milky Way.
+- Gather starlight from the brass rings. Hold B to scatter carried pieces along a flight path and draw in luminous flowers.
+- Two side channels now flow around islands. Lily pads, ferns, berry shrubs, fir groves and rock outcrops follow the new terrain.
+- Ducks leave wakes, finches fly between perches, deer graze near the woodland edge and dragonflies move over the water. Bird calls come from the branches.
+
+### Changed
+
+- Reworked the canopy, river surface, mountain ridges, cloud cover and night sky. A day lasts 24 minutes. Moving ground shade and long shadows at twilight have been reduced.
+- Seed flight, germination and bloom now have local light effects in place of repeated planting notices.
+
+### Fixed
+
+- Removed the rectangular patch of daylight left by the starting bank's reflection probe at night.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added

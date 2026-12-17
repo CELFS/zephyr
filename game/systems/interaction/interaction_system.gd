@@ -28,6 +28,8 @@ var _path := CarryPath.new()
 var _groups: Dictionary[Current, Array] = {}
 var _actions: Array[StringName] = []
 var _gather_delay := 0.0
+var _brushing := false
+var _previous_drop := Vector3.ZERO
 var cursor: Vector2
 
 
@@ -37,6 +39,7 @@ func reset_simulation() -> void:
 	_actions.clear()
 	_groups.clear()
 	_gather_delay = 0.0
+	_brushing = false
 	cursor = Vector2.ZERO
 	_origin = Vector3.ZERO
 
@@ -84,6 +87,11 @@ func _physics_process(delta: float) -> void:
 			_gather()
 		_gather_delay = 0.16
 
+	if carrying and Input.is_action_pressed(&"scatter_trail"):
+		_scatter()
+	else:
+		_brushing = false
+
 	if _groups.is_empty():
 		return
 	for current: Current in _groups.keys():
@@ -114,6 +122,21 @@ func _physics_process(delta: float) -> void:
 			_groups.erase(current)
 			if current == active:
 				_let_go()
+
+
+func _scatter() -> void:
+	# Space the marks by distance so hovering does not empty the current.
+	if _brushing and _previous_drop.distance_squared_to(active.center) < 0.24:
+		return
+	var members: Array = _groups[active]
+	for part: Parts.Part in members:
+		if part.current != active:
+			continue
+		_previous_drop = active.center
+		_brushing = true
+		part.current = null
+		part.velocity = Vector3.DOWN * 1.6
+		break
 
 
 func _begin_carry() -> void:
@@ -174,6 +197,8 @@ func _target(screen: Vector2, single: bool) -> Parts.Part:
 			if offset.length_squared() > reach * reach:
 				continue
 			var score := direction.dot(offset.normalized())
+			if not single and batch.gather_separately and score > 0.93:
+				score += 0.09
 			if score > best and _visible(part.pose.origin):
 				best = score
 				selected = part
@@ -193,11 +218,10 @@ func _select(screen: Vector2, single: bool) -> void:
 	if field.currents.size() < WindSystem.CAPACITY - 1:
 		_origin = selected.pose.origin + Vector3.UP * 0.48
 		active = Current.new(_origin, orbit_radius)
-		if single:
-			for batch in plants.get_children():
-				if batch is Parts and batch.parts.has(selected):
-					active.material = batch
-					break
+		for batch in plants.get_children():
+			if batch is Parts and (single or batch.gather_separately) and batch.parts.has(selected):
+				active.material = batch
+				break
 		field.currents.append(active)
 		_groups[active] = []
 		_lift(selected)
@@ -206,7 +230,7 @@ func _select(screen: Vector2, single: bool) -> void:
 func _gather() -> void:
 	var candidates: Array[Parts.Part] = []
 	for batch in plants.get_children():
-		if not batch is Parts or (active.material != null and batch != active.material):
+		if not batch is Parts or ((active.material != null or batch.gather_separately) and batch != active.material):
 			continue
 		for part: Parts.Part in batch.parts:
 			if part.current != null or part.state == Parts.State.REGROWING or part.dormant:

@@ -14,7 +14,7 @@ const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
 const LEFT := ["MOVE", "VERTICAL", "SPEED", "STOP", "TURN", "HOLD_COURSE", "STROKE", "SUSTAIN", "REPOSITION", "STRENGTH", "SPAN"]
-const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
 @onready var player: FlightPlayer = $"../../Player"
@@ -37,7 +37,6 @@ var _tick := 0.0
 var _opacity := 0.0
 var _origin: Vector3
 var _last_count := 0
-var _last_blooms := 0
 var _notice := ""
 var _until := 0.0
 var _wind_values := Vector2.ZERO
@@ -79,7 +78,6 @@ func reset_simulation() -> void:
 	_stroke = false
 	_moved = false
 	_looked = false
-	_last_blooms = 0
 	_last_count = 0
 	_until = 0.0
 	_age = 0.0
@@ -160,9 +158,6 @@ func _physics_process(delta: float) -> void:
 	if values != _wind_values:
 		_wind_values = values
 		_notify(tr("POWER") % [wind.strength, wind.radius], 2.4)
-	if plants.sprouts.size() > _last_blooms:
-		_last_blooms = plants.sprouts.size()
-		_notify(tr("NEW_ROOTS"), 5.0)
 	var count := control.held_count()
 	if count != _last_count or _drawing != Input.is_action_pressed(&"trace_current"):
 		_last_count = count
@@ -187,11 +182,14 @@ func _context() -> String:
 		return _notice
 	if encounters.kite.celebration > 0.0:
 		return tr("GIFT")
+	var starlight := hours.watch.guidance(eye)
 	if control.active:
 		if not control.carrying:
 			return tr("LIFT")
 		if _drawing:
 			return tr("INK")
+		if not starlight.is_empty():
+			return tr(starlight)
 		var has_cloth := hours.post.cloth.parts[0].current == control.active
 		if encounters.carrying_paper() or has_cloth:
 			if encounters.nearby_hint(eye) == "ROOM":
@@ -209,6 +207,8 @@ func _context() -> String:
 		if encounters.carrying_spray():
 			return tr("SPRAY")
 		return tr("TRAIL")
+	if not starlight.is_empty():
+		return tr(starlight)
 	var landing := hours.post
 	if eye.distance_to(landing.to_global(NightPost.SIGNAL)) < 4.2:
 		if landing.opened and not landing.paired:
@@ -309,7 +309,7 @@ func _book() -> void:
 		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)
 		var rows: Array = LEFT if column == 0 else RIGHT
 		for i in rows.size():
-			var pos := offset + Vector2(0, 133 + i * 34)
+			var pos := offset + Vector2(0, 133 + i * 31)
 			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
 			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
 			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)

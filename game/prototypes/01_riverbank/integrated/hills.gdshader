@@ -1,27 +1,52 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform float elapsed;
+uniform sampler2D cover : filter_linear, repeat_disable;
+uniform float cover_span;
 uniform vec2 porch;
 uniform vec2 landing;
-varying vec2 ground;
+varying vec3 terrain;
+
+float seed(vec2 p) {
+	vec3 a = fract(p.xyx * vec3(.103,.113,.137));
+	a += dot(a,a.yzx+19.19);
+	return fract((a.x+a.z)*a.y);
+}
+
+float wash(vec2 p) {
+	vec2 a = floor(p);
+	vec2 f = fract(p);
+	f = f*f*(3.-2.*f);
+	return mix(mix(seed(a),seed(a+vec2(1,0)),f.x),mix(seed(a+vec2(0,1)),seed(a+1.),f.x),f.y);
+}
 
 void vertex() {
-	ground = (MODEL_MATRIX * vec4(VERTEX, 1.)).xz;
+	terrain = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
 }
 
 void fragment() {
-	vec2 p = ground;
-	float patch = sin(p.x * 0.73 + 1.27 * sin(p.y * 0.56)) * cos(p.y * 0.48 + sin(p.x * 0.37));
-	float moss = sin(p.y * 3.8 + sin(p.x * 5.1)) * sin(p.x * 2.81 + patch);
-	float shade = sin(p.x * 0.078 + elapsed * 0.071) + cos(p.y * 0.13 + p.x * 0.066 - elapsed * 0.095);
-	float light = smoothstep(-1.2, 0.8, shade + 0.25 * patch);
-	vec3 grass = mix(vec3(0.092, 0.235, 0.064), vec3(0.49, 0.57, 0.126), 0.49 + 0.22 * patch + 0.09 * moss + 0.15 * sin(p.x * 0.21 + p.y * 0.27));
-	grass = mix(grass, COLOR.rgb, 0.24);
+	vec2 p = terrain.xz;
+	float ground = wash(p*.044);
+	float patch = wash(p*.19+ground*2.9);
+	float herbs = wash(p*.98+patch*1.56);
+	float flecks = wash(p*4.1);
+	float tone = ground*.56 + patch*.26 + herbs*.13 + flecks*.05;
+	vec3 turf = mix(vec3(.038,.146,.092),vec3(.24,.39,.082),smoothstep(.22,.61,tone));
+	turf = mix(turf,vec3(.65,.49,.137),smoothstep(.53,.79,tone));
+	vec3 granite = mix(vec3(.086,.121,.14),vec3(.39,.343,.279),patch*.8+herbs*.2);
+	float slope = 1.-abs((INV_VIEW_MATRIX * vec4(NORMAL,0.)).y);
+	float rock = smoothstep(.12,.32,slope+ground*.11) * smoothstep(2.,13.,terrain.y);
+	turf = mix(turf,granite,rock);
+	turf = mix(turf,vec3(.66,.73,.78),smoothstep(68.,101.,terrain.y+12.*herbs) * (1.-smoothstep(.19,.6,slope)));
+	float bank = 1.-smoothstep(.02,.42,terrain.y + (herbs-.5)*.26);
+	turf = mix(turf,mix(vec3(.18,.119,.061),vec3(.64,.488,.285),patch),bank);
 	vec2 path = landing - porch;
-	float t = clamp(dot(p - porch, path) / dot(path,path), 0., 1.);
-	float track = length(p - porch - path * t);
-	float dust = 1. - smoothstep(0.38, 0.82, track + moss * 0.11 + patch * 0.13);
-	grass = mix(grass, vec3(0.56,0.39,0.18) * (1. + moss * 0.11), dust);
-	ALBEDO = grass * mix(vec3(0.54,0.69,0.75), vec3(1.05,1.,0.95), light);
+	float t = clamp(dot(p - porch,path) / dot(path,path),0.,1.);
+	float track = length(p - porch - path*t);
+	float dust = 1.-smoothstep(.33,.84,track + (herbs-.5)*.23 + (flecks-.5)*.18);
+	turf = mix(turf,vec3(.49,.295,.125)*(.91+.26*flecks),dust);
+	vec2 local = p / cover_span;
+	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
+	float shade = texture(cover,local+.5).r * edge;
+	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

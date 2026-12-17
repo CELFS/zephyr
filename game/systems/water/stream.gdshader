@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode world_vertex_coords, cull_disabled;
 
+uniform vec4 fowl[9];
+uniform int bird_count;
 uniform vec4 shoals[5];
 uniform int shoal_count;
 uniform vec3 mail_boat;
@@ -68,7 +70,11 @@ void fragment() {
 	slope *= 1.0 - 0.55 * shelter;
 	slope += direction * ripple * pressure * 0.34 + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y));
-	vec3 water = mix(vec3(0.014, 0.135, 0.165), vec3(0.09, 0.41, 0.35), smoothstep(0.42, 1.0, bank));
+	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
+	vec3 water = mix(vec3(.008,.088,.119), vec3(.036,.28,.27),pools);
+	water = mix(water,vec3(.19,.48,.36), smoothstep(.49,1.,bank));
+	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
+	water += lace_edge * vec3(.32,.39,.29) * (.54 + .34 * sin(wave));
 	float glint = smoothstep(0.87, 1.0, crest) * smoothstep(0.28, 1.25, wave);
 	glint *= 1.0 - 0.72 * shelter;
 	float foam = smoothstep(0.62, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
@@ -98,6 +104,18 @@ void fragment() {
 	float copper = mail_boat.z * exp(-bow * 1.7) + landing_light.z * exp(-shore * 1.35);
 	EMISSION = vec3(1.,0.42,0.09) * copper * (0.38 + 0.26 * crest);
 	ALBEDO += vec3(0.11,0.16,0.18) * mail_boat.z * (1. - smoothstep(0.02,0.16,abs(bow - 1.18))) * (0.6 + 0.4 * wave);
-	ROUGHNESS = 0.21 + pressure * 0.18;
-	SPECULAR = 0.65;
+	for (int i = 0; i < bird_count; i++) {
+		vec2 d = water_xz - fowl[i].xy;
+		if (dot(d,d) > 2.25) continue;
+		vec2 heading = vec2(sin(fowl[i].z),cos(fowl[i].z));
+		float back = -dot(d,heading);
+		float along = abs(dot(d,vec2(heading.y,-heading.x)));
+		float rim = abs(along-.16-max(back,0.)*.36+.021*wave);
+		float line = (1.-smoothstep(.0,.064,rim))*smoothstep(-.14,.22,back)*(1.-smoothstep(.22,1.31,back));
+		float radius = length(d);
+		ALBEDO *= .54+.46*smoothstep(.13,.46,radius);
+		ALBEDO += vec3(.48,.66,.63) * (line*fowl[i].w+.25*smoothstep(.78,1.,sin(24.*radius-4.*elapsed))*(1.-smoothstep(.26,.79,radius)));
+	}
+	ROUGHNESS = 0.32 + pressure * 0.16;
+	SPECULAR = 0.28;
 }

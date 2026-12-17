@@ -47,9 +47,11 @@ void vertex() {
 	VERTEX.y -= dot(bend, bend) * lean * 0.6;
 	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
 	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
-	vec3 tip = mix(vec3(0.34, 0.57, 0.078), vec3(0.76, 0.75, 0.18), INSTANCE_CUSTOM.w);
+	float meadow = .5 + .23 * sin(root.x * .52 + sin(root.z * .66)) + .27 * cos(root.z * .36 + root.x * .14);
+	vec3 tip = mix(vec3(.087,.37,.147), vec3(.74,.69,.169), meadow * .72 + INSTANCE_CUSTOM.w * .28);
+	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
 	float sheen = response * height * (0.58 + 0.14 * tremor);
-	blade_color = mix(base, tip, height * height) * (1.0 + 0.44 * length(bend) + sheen);
+	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }
 
 void fragment() {

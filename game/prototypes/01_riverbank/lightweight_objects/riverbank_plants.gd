@@ -4,6 +4,7 @@ const WindSystem := preload("res://systems/wind/wind_system.gd")
 const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifting_parts.gd")
 const Shapes := preload("res://prototypes/01_riverbank/lightweight_objects/plant_meshes.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
+const GARDEN_SIZE := 96
 const WILD := [Color("ff7962"), Color("fff1bc"), Color("ffb52e"), Color("bf9aff")]
 const FLOWER_COLORS := [Color("ff4540"), Color("fff8e0"), Color("ffbf14")]
 const LEAF_COLORS := [Color("d27618"), Color("dca328"), Color("9ab328"), Color("bd5018")]
@@ -21,11 +22,14 @@ class Bloom:
 	var first: int
 	var age := 0.0
 	var watered := false
+	var luminous := false
 
 @export var valley: Valley
 var nectar: Array[Node3D] = []
 var sprouts: Array[Bloom] = []
 var _reserve: Array[Bloom] = []
+signal planted(root: Vector3, luminous: bool)
+signal blooming(head: Vector3, luminous: bool)
 var _planted_heads := 0
 var _wet_soil: Dictionary[Vector2i, float] = {}
 
@@ -69,8 +73,10 @@ func _physics_process(delta: float) -> void:
 		if bloom.age >= 3.2:
 			var head := bloom.stem.pivot.get_child(1) as Node3D
 			nectar.append(head)
+			blooming.emit(head.global_position, bloom.luminous)
 			for j in range(bloom.first, bloom.first + 9):
 				var petal := petals.parts[j]
+				petals.multimesh.set_instance_color(j, Color("b1faff") if bloom.luminous else petal.color)
 				petal.dormant = false
 				petal.regrow()
 	for stem in _stems:
@@ -220,7 +226,7 @@ func _wildflowers() -> void:
 			var fork := tree.position + Vector3.UP * tree.scale.y * (2.3 + 0.19 * j)
 			_branch(fork, Vector3(1.9 * tree.scale.x, 0.43, 0).rotated(Vector3.UP, angle))
 	_planted_heads = nectar.size()
-	for i in 96:
+	for i in GARDEN_SIZE + 72:
 		var bloom := Bloom.new()
 		bloom.first = petals.parts.size()
 		_flower(Vector3.DOWN * 6, _rng.randf_range(0.72, 1.18), WILD[i % 4])
@@ -238,7 +244,7 @@ func _hide_bloom(bloom: Bloom) -> void:
 
 
 func _sow(seed_part: Parts.Part, support: CollisionObject3D) -> void:
-	if support != valley.get_node("Terrain") or sprouts.size() >= _reserve.size():
+	if support != valley.get_node("Terrain") or sprouts.size() >= GARDEN_SIZE:
 		return
 	var root := seed_part.pose.origin - Vector3.UP * seeds.response.clearance
 	for bloom in sprouts:
@@ -262,7 +268,7 @@ func water_soil(point: Vector3) -> void:
 		if bloom.watered or bloom.stem.pivot.position.distance_squared_to(point) > 1.44:
 			continue
 		bloom.watered = true
-		if bloom.age >= 3.2 and sprouts.size() < _reserve.size():
+		if bloom.age >= 3.2 and sprouts.size() < GARDEN_SIZE:
 			_spread(bloom.stem.pivot.position)
 		break
 
@@ -285,9 +291,21 @@ func _spread(root: Vector3) -> void:
 			break
 
 
-func _germinate(root: Vector3, wet: bool) -> void:
+func sow_light(root: Vector3) -> bool:
+	if sprouts.size() >= _reserve.size():
+		return false
+	for bloom in sprouts:
+		if bloom.stem.pivot.position.distance_squared_to(root) < 0.085:
+			return false
+	_germinate(root, true, true)
+	return true
+
+
+func _germinate(root: Vector3, wet: bool, luminous := false) -> void:
 	var sprout := _reserve[sprouts.size()]
 	sprout.watered = wet
+	sprout.luminous = luminous
+	planted.emit(root, luminous)
 	sprouts.append(sprout)
 	sprout.age = 0.0
 	sprout.stem.pivot.position = root

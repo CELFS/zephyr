@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.4.0 · The night post** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.5.0 · A sea above the valley** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -22,6 +22,12 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 ## Places to linger
 
+**The heron and the island.** Look beyond the paper boat. A heron fishes where the path meets the shallows. Approach slowly or blow across the water. When it takes off, gather a white feather with **Q**, then carry it with **E**. Follow the river past the timber bridge to the island between the two channels. Bring the feather close to the brass rings.
+
+**A sea above the valley.** Look for a band of stars after dark. The clock lets you wait until night. The old instrument draws a passing sky whale closer to the island. Fly alongside it, or gather the points of light around the rings and carry them back to the meadow. Hold **B** low over open ground to plant a line of luminous flowers. Rise above the grass to see the shape you made.
+
+**Among the reeds.** Follow the shallows upstream to the other fork. Watch the ducks turn away from a gust, the finches change branches and the deer lift their heads at the woodland edge. Dragonflies hover above the lily pads by day.
+
 **The old landing.** Look upstream from the paper boat for a copper shutter. Blow across the lamp. Watch the bridge after sunset, or open the dial and wait until evening. Follow the light on the water back to the landing. If the boat has gone, the parcel stays. Try a gentle gust over the envelope.
 
 **Between two cups.** Fly through an open window and turn toward the quilt. A gust can wake the cat, bend the steam above the kettle and turn a page of the ledger. Drop petals onto the book. Press **C** to read what you found. Notes and changes to the valley last until you reset or leave.
@@ -30,7 +36,7 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 **Under the trees.** Follow the stream upstream past the stones to the amber grove. Look around the fallen log for a rabbit. Compare a quiet approach with a gust through the leaf litter.
 
-**Around the bend.** Fly downstream beneath the flags on the timber bridge. Try blowing against the waterwheel. When the light turns amber, look for fireflies by the bridge, in the grove and above the meadow. A day lasts eight real minutes. The valley starts at 15:30.
+**Around the bend.** Fly downstream beneath the flags on the timber bridge. Try blowing against the waterwheel. When the light turns amber, look for fireflies by the bridge, in the grove and above the meadow. A day lasts 24 real minutes. The valley starts at 15:30.
 
 **A garden of your own.** Skim the water at speed or blow across it, then gather spray while it is airborne. Release it over soil before sowing, over seedlings to speed growth or over a mature flower you grew to encourage another nearby. A drawn swirl can brush the stream and grass along its length. Watch the butterflies follow it.
 
@@ -68,9 +74,10 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 
 | Input | Action |
 | --- | --- |
-| Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves, drawings, cloth or airborne spray. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
+| Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves, drawings, cloth or airborne spray. Aimed gathers keep white feathers and starlight separate from other materials. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
 | Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
+| Hold B while carrying | Scatter one piece at a time along your path. Hover to stop scattering. |
 | Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |
@@ -78,7 +85,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 
 Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
 
-The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and up to 96 new flowers last within the scene and clear on restart. Seeds need space between roots and only sprout on terrain. The child launches one boat per visit to the scene, during daylight. The landing can signal the mail boat once per night.
+The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and new flowers last within the scene and clear on restart. Ordinary seeds can fill the first 96 planting spots. Starlight can also use 72 additional spots. Seeds need space between roots and only sprout on terrain. Follow the warm specks as seeds drift. A spiral rises from each new root and opens again with the flower. The child launches one boat per visit to the scene, during daylight. The landing can signal the mail boat once per night.
 
 ### Beyond the valley
 

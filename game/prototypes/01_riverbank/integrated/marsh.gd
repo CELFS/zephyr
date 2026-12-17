@@ -1,0 +1,195 @@
+extends Node3D
+
+const Shapes := preload("shapes.gd")
+const Valley := preload("../flight/valley.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+const Birds := preload("river_birds.gd")
+const Coat := Color("ac6333")
+const Belly := Color("f7dbac")
+const Brown := Color("482e26")
+
+class Deer:
+	var body := Node3D.new()
+	var neck: Node3D
+	var legs: Array[MeshInstance3D] = []
+	var panic := 0.0
+	var stride := 0.0
+	var base := Vector3.ZERO
+	var ground := 0.0
+
+@onready var valley: Valley = $"../Riverbank"
+@onready var field: Wind = $"../WindSystem"
+@onready var birds: Birds = $"../Birds"
+var _deer: Array[Deer] = []
+var _flies := MultiMeshInstance3D.new()
+var _wings := MultiMeshInstance3D.new()
+var _ray := PhysicsRayQueryParameters3D.new()
+var _calls: Array[AudioStreamPlayer3D] = []
+var _next := 0.0
+var _step := 0
+
+
+func _ready() -> void:
+	_ray.collision_mask = 1
+	for i in 6:
+		_doe(i)
+	_dragonflies()
+	_voices()
+	reset_simulation()
+
+
+func _doe(i: int) -> void:
+	var deer := Deer.new()
+	_deer.append(deer)
+	add_child(deer.body)
+	var shape := Shapes.new()
+	shape.oval(Vector3(0,0.96,0),Vector3(.247,.325,.617),Coat)
+	shape.oval(Vector3(0,.84,-.05),Vector3(.205,.235,.475),Belly)
+	shape.oval(Vector3(0,1.06,.52),Vector3(.113,.16,.18),Belly,-.56)
+	if i % 3 == 1:
+		for j in 15:
+			shape.oval(Vector3((.232-.028*absf(sin(j))) * (-1 if j%2 else 1),1.07+.06*cos(j*2.61),.28*sin(j*2.61)),Vector3.ONE*.029,Belly,0,5)
+	shape.place(deer.body)
+	for j in 4:
+		var limb := Shapes.new()
+		var joint := Vector3(0,-.394,.11 if j>1 else -.05)
+		var foot := Vector3(0,-.81,0)
+		limb.rod(Vector3(.0,.17,.0),joint,.112,Coat,.43,7)
+		limb.rod(joint,foot,.046,Brown,.67,7)
+		limb.oval(foot,Vector3(.052,.046,.072),Brown,0,6)
+		deer.legs.append(limb.place(deer.body, Vector3(.137 if j%2 else -.137,.844,.37 if j>1 else -.37)))
+	var face := Shapes.new()
+	face.rod(Vector3.ZERO,Vector3(0,.48,-.22),.176,Coat,.51,8)
+	face.oval(Vector3(0,.49,-.27),Vector3(.123,.138,.181),Coat)
+	face.oval(Vector3(0,.418,-.425),Vector3(.091,.084,.122),Belly,-.35)
+	face.oval(Vector3(0,.406,-.522),Vector3(.059,.042,.044),Brown)
+	for side: int in [-1,1]:
+		face.oval(Vector3(side*.115,.501,-.312),Vector3.ONE*.024,Brown,0,6)
+		face.rod(Vector3(side*.077,.57,-.213),Vector3(side*.236,.765,-.14),.066,Coat,.12,6)
+		if i%3 == 2:
+			var tip := Vector3(side*.185,.99,-.09)
+			face.rod(Vector3(side*.055,.57,-.232),tip,.027,Belly,.44)
+			face.rod(tip,tip+Vector3(side*.02,.14,-.14),.015,Belly,.04)
+			face.rod(tip.lerp(Vector3(0,.59,-.25),.4),tip+Vector3(0,.02,-.21),.015,Belly,.05)
+	deer.neck = face.place(deer.body,Vector3(0,1.05,-.406))
+	deer.body.scale *= .67 if i%3 == 1 else 1.0
+	var home := Vector3(-25,0,3) if i<3 else Vector3(21,0,14)
+	deer.base = home + Vector3(sin(i*4.2)*2.8,0,(i%3)*2.36)
+
+
+func _dragonflies() -> void:
+	var body := Shapes.new()
+	body.rod(Vector3.FORWARD*.085,Vector3.BACK*.202,.015,Color("13bfc3"),.3,6)
+	body.oval(Vector3.FORWARD*.079,Vector3.ONE*.026,Color("217483"),0,5)
+	var wing := Shapes.new()
+	for side: int in [-1,1]:
+		for j in 2:
+			wing.triangle(Vector3(0,0,-.041+j*.05),Vector3(side*.21,.013,-.105+j*.15),Vector3(side*.172,.016,-.04+j*.15),Color("bfefff"))
+	for group: MultiMeshInstance3D in [_flies,_wings]:
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = body.finish() if group == _flies else wing.finish()
+		batch.instance_count = 36
+		group.multimesh = batch
+		group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(group)
+
+
+func _voices() -> void:
+	# Short, noisy calls with a falling pitch contour and irregular breath.
+	for i in 3:
+		var sound := AudioStreamWAV.new()
+		sound.format = AudioStreamWAV.FORMAT_16_BITS
+		sound.mix_rate = 22050
+		var data := PackedByteArray()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 554 + i
+		var frames := 3012 + i*1202
+		data.resize(frames*2)
+		var phase := 0.0
+		for j in frames:
+			var u := j / float(frames)
+			var hz := 3610.0 - i*740.0 - 940.0*u + 658*sin(u*4.8) + 107*sin(u*27.)
+			phase += TAU * hz / sound.mix_rate
+			var air := rng.randf_range(-0.07,0.07)
+			var wave := sin(phase) + 0.18*sin(phase*2.01) + air
+			data.encode_s16(2*j,roundi(11000.0 * wave * sin(PI*u) * (1.0-u*.7)))
+		sound.data = data
+		var voice := AudioStreamPlayer3D.new()
+		voice.stream = sound
+		voice.bus = &"Vegetation"
+		voice.max_distance = 24
+		voice.unit_size = 4
+		voice.volume_db = -13.0
+		add_child(voice)
+		_calls.append(voice)
+
+
+func reset_simulation() -> void:
+	_step = 0
+	_next = 1.9
+	for call in _calls:
+		call.stop()
+	for deer in _deer:
+		deer.body.position = deer.base
+		deer.panic = 0.0
+		deer.stride = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	var t := field.elapsed
+	var dark := birds.habitat.land.daylight.night
+	if t > _next and dark < 0.45:
+		var call := _calls[_step%3]
+		call.position = birds.habitat.perches[(_step*7)%birds.habitat.perches.size()]
+		if DisplayServer.get_name() != "headless":
+			call.play()
+		_step += 1
+		_next = t + 5.2 + 2.93*sin(_step*11.6)
+	for i in _deer.size():
+		_graze(_deer[i],i,t,delta)
+	_flies.visible = dark < 0.68
+	_wings.visible = _flies.visible
+	if not _flies.visible:
+		return
+	for i in _flies.multimesh.instance_count:
+		var z := (i%12) * 1.34 - 8.0 + sin(t*.91+i)
+		if i >= 12:
+			z += 64.0 if i < 24 else -58.0
+		var arm := valley.fork_at(z)
+		var x := valley.stream_x(z) if arm == Vector4.ZERO else valley.channel(z,arm).x
+		var point := Vector3(x+2.48*sin(i*4.21+t*.54),.46+.26*sin(t*2.2+i),z)
+		point += field.sample_at(point).limit_length(1.7)*.37
+		var pose := Basis(Vector3.UP, sin(i+t*.9)*2.9)
+		_flies.multimesh.set_instance_transform(i, Transform3D(pose,point))
+		_wings.multimesh.set_instance_transform(i, Transform3D(pose * Basis(Vector3.BACK,sin(t*51+i)*.29),point))
+
+
+func _graze(deer: Deer,i: int,t: float,delta: float) -> void:
+	var eye := field.player.position
+	var point := deer.body.position
+	if point.distance_squared_to(eye)>8100.0:
+		return
+	var away := (point-eye).slide(Vector3.UP)
+	if point.distance_to(eye)<3.1 or field.sample_at(point+Vector3.UP,false).length()>1.2:
+		deer.panic = 3.4
+	deer.panic = maxf(0.0,deer.panic-delta)
+	var alert := smoothstep(.0,1.6,deer.panic)
+	var aim := deer.base + Vector3(3*cos(t*.097+i),0,2.6*sin(t*.132+i))
+	if alert>0:
+		aim = deer.base + away.normalized()*7.5
+	var direction := (aim-point).slide(Vector3.UP)
+	var pace := maxf(alert*3.8, .57*smoothstep(.02,.47,sin(t*.48+i))) * smoothstep(.08,.74,direction.length())
+	point += direction.normalized()*pace*delta
+	_ray.from = Vector3(point.x,26,point.z)
+	_ray.to = _ray.from - Vector3.UP*27
+	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+	if not hit.is_empty() and hit.collider == valley.get_node("Terrain"):
+		point.y = hit.position.y
+		deer.body.position = point
+	if pace > 0.07:
+		deer.body.rotation.y = lerp_angle(deer.body.rotation.y,atan2(-direction.x,-direction.z),delta*3.0)
+	deer.neck.rotation.x = lerpf(deer.neck.rotation.x, -1.65 * (1.-smoothstep(.02,.46,pace)) + .05*sin(t*2.0+i),delta*2.7)
+	deer.stride += minf(12.,pace*5.)*delta
+	for j in 4:
+		deer.legs[j].rotation.x = sin(deer.stride)*minf(pace,.65)*(-1 if j in [0,3] else 1)

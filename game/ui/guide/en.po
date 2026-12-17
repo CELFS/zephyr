@@ -61,16 +61,13 @@ msgid "LIFT"
 msgstr "E   Carry the swirl     ·     F   Leave it here     ·     R   Let go"
 
 msgid "TRAIL"
-msgstr "Hold T to draw as you fly     ·     F   Park     ·     R   Release over soil"
+msgstr "T   Draw     ·     Hold B to scatter     ·     F   Park     ·     R   Let go"
 
 msgid "INK"
 msgstr "Trace a curve in the air. Release T to keep its shape."
 
 msgid "RETURN"
 msgstr "F   Pick up the swirl you left here"
-
-msgid "NEW_ROOTS"
-msgstr "A seed has taken root. Stay a moment and watch it open."
 
 msgid "FOLLOW"
 msgstr "Look across the stream. Someone is coming down the path."
@@ -392,3 +389,57 @@ msgstr "Two boats"
 
 msgid "TEXT_PAPER"
 msgstr "The smaller boat went in upstream.\nThe child stayed to watch it drift.\n\nA scrap of an old timetable\nwas folded into the bow.\nFriday was still legible."
+
+msgid "BRUSH_KEY"
+msgstr "B"
+
+msgid "BRUSH"
+msgstr "Hold to scatter a trail as you fly"
+
+msgid "LIGHT_BRUSH"
+msgstr "Fly low over soil and hold B to plant a trail of light."
+
+msgid "FEATHER"
+msgstr "Q   Gather a white feather from the water     ·     E   Carry it"
+
+msgid "RING_LEFT"
+msgstr "Turn left toward the stone circle beyond the wooden bridge."
+
+msgid "RING_RIGHT"
+msgstr "Turn right toward the stone circle beyond the wooden bridge."
+
+msgid "TO_RING"
+msgstr "Follow the heron past the bridge. Bring the feather to the brass rings on the island."
+
+msgid "RING"
+msgstr "A white feather is etched into the stone. Look for the heron by the cottage."
+
+msgid "RING_WAIT"
+msgstr "The rings are turning. Come back after dark, or press C to wait."
+
+msgid "COLLECT_LIGHT"
+msgstr "Q   Gather starlight     ·     E   Carry it     ·     B   Scatter it over the grass"
+
+msgid "TITLE_PLUME"
+msgstr "What the heron left"
+
+msgid "TEXT_PLUME"
+msgstr "Three feathers turned on the water.\nThe heron took the long way home,\npast the bridge to the divided stream.\n\nOn the island, an old brass instrument\nstill points to the place she landed."
+
+msgid "TITLE_WATCH"
+msgstr "The missing bearing"
+
+msgid "TEXT_WATCH"
+msgstr "A feather slipped between the rings.\nThe weight was just enough.\n\nThe first turn shook the dust loose.\nBeneath it, someone had scratched\nan outline too large for any river fish."
+
+msgid "TITLE_WHALE"
+msgstr "A sea above the valley"
+
+msgid "TEXT_WHALE"
+msgstr "The stars went out one by one.\nA fin crossed the mouth of the river.\n\nOn the hillside, the two arms of water\nlooked like the lines of a tide chart.\nFor once, the old chart made sense."
+
+msgid "TITLE_CONSTELLATION"
+msgstr "An atlas in the grass"
+
+msgid "TEXT_CONSTELLATION"
+msgstr "From the ground, they were flowers.\nFrom the air, a constellation.\n\nNo two charts of this valley\nwill ever quite agree."

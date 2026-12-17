@@ -13,7 +13,6 @@ var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
 var dusk := 0.0
 var _sky := ShaderMaterial.new()
-var _cloud_bank: MeshInstance3D
 @onready var environment: Environment = (valley.get_node("WorldEnvironment") as WorldEnvironment).environment
 @onready var daylight: Daylight = $"../Daylight"
 var rng := RandomNumberGenerator.new()
@@ -23,6 +22,13 @@ func _ready() -> void:
 	rng.seed = 403
 	_sky.shader = preload("valley_sky.gdshader")
 	environment.sky = Sky.new()
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	environment.tonemap_exposure = 0.94
+	environment.tonemap_white = 4.7
+	environment.fog_density = 0.00165
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.055
+	environment.adjustment_saturation = 1.085
 	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
@@ -33,22 +39,19 @@ func _ready() -> void:
 	fabric.set_shader_parameter("fabric", true)
 	_canopies()
 	_borders()
-	_clouds()
 
 
 func _process(_delta: float) -> void:
-	hills.set_shader_parameter("elapsed", field.elapsed)
+	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
 	dusk = daylight.dusk
-	_cloud_bank.position.x = 26.0 * sin(field.elapsed * 0.017)
-	_cloud_bank.position.z = 18.0 * sin(field.elapsed * 0.023)
 	var night := daylight.night
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
-	environment.fog_light_color = Color("d6e7f1").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
+	environment.fog_light_color = Color("b1cfe8").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("d2e5ff").lerp(Color("f7bac2"), amber).lerp(Color("839cd5"), night)
-	environment.ambient_light_energy = 0.52 - night * 0.2
+	environment.ambient_light_energy = 0.40 - night * 0.14
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", field.breeze)
@@ -61,37 +64,77 @@ func _process(_delta: float) -> void:
 
 func _canopies() -> void:
 	var crowns: Array[ArrayMesh] = []
-	for shade: Color in [Color("458153"), Color("76a23d"), Color("a0b539"), Color("d99536")]:
+	var sprays: Array[ArrayMesh] = []
+	var twigs := RandomNumberGenerator.new()
+	twigs.seed = 520
+	for shade: Color in [Color("246356"), Color("53894c"), Color("91b458"), Color("db8b35")]:
 		var leaves := Shapes.new()
+		var spray := Shapes.new()
 		for i in 27:
 			var t := float(i) / 27.0
 			var point := Vector3(sqrt(t) * 2.16, 1.45 - 2.5 * t + rng.randf_range(-0.45, 0.45), 0).rotated(Vector3.UP, i * 2.4)
 			var size := rng.randf_range(0.68, 1.24)
-			leaves.clump(point, Vector3(size, size * 0.76, size), shade.darkened(t * 0.26), i)
+			var paint := shade.darkened(t * 0.29).lightened(rng.randf() * 0.068)
+			leaves.clump(point, Vector3(size, size * 0.64, size), paint, i)
+			for j in 14:
+				var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4 + i)
+				var bud := point + axis * size * 0.76 + Vector3.UP * rng.randf_range(-0.32, 0.34)
+				var wide := axis.cross(Vector3.UP) * rng.randf_range(0.11, 0.25)
+				var end := bud + axis * 0.46 + Vector3.UP * rng.randf_range(-0.41, 0.33)
+				leaves.quad(bud - wide, bud - axis * 0.21, bud + wide, end, paint.lightened(rng.randf() * 0.13))
+			for k in 38:
+				var angle := k * 2.39996 + i
+				var y := 1.0 - (k + 0.5) / 19.0
+				var radial := Vector3.RIGHT.rotated(Vector3.UP,angle)
+				var stem := radial * sqrt(1.0 - y*y) + Vector3.UP * y * 0.66
+				var origin := point + stem * size * twigs.randf_range(0.79,1.12)
+				var tone := paint.lerp(Color("f6c663") if shade.r > 0.74 else Color("d2e468"),twigs.randf_range(0.02,0.43))
+				for side: int in [-1,1]:
+					var axis := radial.rotated(Vector3.UP,side*0.67)
+					var broad := axis.cross(Vector3.UP) * 0.099
+					var mid := origin + axis * 0.157 + Vector3.UP * 0.051
+					var end := origin + axis * twigs.randf_range(0.24,0.43) + Vector3.UP * twigs.randf_range(-0.19,0.15)
+					spray.quad(origin,mid-broad,end,mid+broad,tone)
 		crowns.append(leaves.finish())
+		sprays.append(spray.finish())
+	var bark := Shapes.new()
+	for j in 8:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4)
+		var base := Vector3.UP * (1.9 + j * 0.24)
+		var fork := base + axis * 0.85 + Vector3.UP * 0.97
+		var paint := Color("5b4132").lightened(0.04 * (j % 3))
+		bark.rod(Vector3.UP * 0.94, axis * 1.02 - Vector3.UP * 0.13, 0.28, paint, 0.2)
+		bark.rod(base, fork, 0.165, paint, 0.58)
+		bark.rod(fork, fork + axis * 1.24 + Vector3.UP * 0.81, 0.099, paint, 0.21)
+		bark.rod(fork, fork + axis.rotated(Vector3.UP, 0.75) * 0.98 + Vector3.UP * 1.46, 0.08, paint, 0.15)
+	for j in 9:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP, j*TAU/9.0)
+		var next := axis.rotated(Vector3.UP, TAU/9.0)
+		var paint := Color("58372a").lightened(.036 * (j % 3))
+		bark.quad(axis*.5,axis*.199+Vector3.UP*4.8,next*.199+Vector3.UP*4.8,next*.5,paint)
+	var frame := bark.finish()
 	var trees := valley.get_node("Vegetation").get_children()
 	trees.append($"../Plants/NearTree")
 	for tree in trees:
+		var branches := MeshInstance3D.new()
+		branches.mesh = frame
+		branches.visibility_range_end = 93.0
+		tree.add_child(branches)
 		var autumn := rng.randf() < 0.14
 		var level := 0
 		for name_part: String in ["LowerCrown", "Crown", "UpperCrown"]:
 			var crown := tree.get_node(name_part) as MeshInstance3D
 			crown.material_override = null
-			crown.mesh = crowns[3 if autumn and level > 0 else level]
+			var tint := 3 if autumn and level > 0 else level
+			crown.mesh = crowns[tint]
+			if tree.position.length_squared() < 10000.0:
+				var details := MeshInstance3D.new()
+				details.mesh = sprays[tint]
+				details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				details.visibility_range_end = 46.0
+				crown.add_child(details)
 			crown.rotation.y = rng.randf() * TAU
 			level += 1
-
-
-func _clouds() -> void:
-	var clouds := Shapes.new()
-	for i in 25:
-		var center := Vector3(rng.randf_range(310, 535), rng.randf_range(85, 175), 0).rotated(Vector3.UP, i * 2.4)
-		for j in 9:
-			var radius := rng.randf_range(16, 42)
-			var point := center + Vector3(rng.randf_range(-46, 46), 0, rng.randf_range(-35, 35))
-			clouds.clump(point, Vector3(radius, radius * rng.randf_range(0.3, 0.85), radius), Color("fff9ec"), j)
-	_cloud_bank = clouds.place(self)
-	_cloud_bank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _borders() -> void:
@@ -129,14 +172,16 @@ func _borders() -> void:
 		var v := faces[i + 2] - a
 		if absf(a.z) > 75 or absf(a.x) > 66:
 			continue
-		var shore := absf(a.x - valley.stream_x(a.z)) < 5.6
-		var density := 3.5 if shore else 1.45
+		var shore := valley.water_distance(a) < 1.3
+		var density := 2.15 if shore else 1.45
 		if Vector2(a.x, a.z).distance_to(Valley.KITE_HILL) < 19.0:
 			density = 5.2
 		for j in roundi(u.cross(v).length() * 0.5 * density):
 			var s := rng.randf()
 			var t := rng.randf()
 			var root := a + u * s + v * t if s + t < 1 else a + u * (1 - s) + v * (1 - t)
+			if root.y < 0.028:
+				continue
 			var noise := sin(root.x * 0.72 + sin(root.z)) + cos(root.z * 0.49 - root.x * 0.35)
 			var kind := 4 if noise > 0.48 else 5
 			if not shore:

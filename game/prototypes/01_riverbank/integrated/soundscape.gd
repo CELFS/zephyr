@@ -151,6 +151,13 @@ func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:
 
 func _stream(ear: Vector3, dt: float) -> void:
 	# Project onto the bending centerline instead of following the camera's Z.
+	var water := post.river
+	var route := water.nearest_channel(ear)
+	if not is_equal_approx(route.x, valley.stream_x(ear.z)):
+		_water.global_position = Vector3(route.x, 0.05, ear.z)
+		_level(_water, 0.34 + field.breeze.length() * 0.055, dt)
+		_surface_ripples(ear, ear.z, true)
+		return
 	var z := clampf(ear.z, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
 	for i in 3:
 		var slope := valley.stream_x(z + 0.5) - valley.stream_x(z - 0.5)
@@ -161,7 +168,7 @@ func _stream(ear: Vector3, dt: float) -> void:
 	_surface_ripples(ear, z, dt)
 
 
-func _surface_ripples(ear: Vector3, nearest: float, dt: float) -> void:
+func _surface_ripples(ear: Vector3, nearest: float, dt: float, side_stream := false) -> void:
 	# Sample across the bend so a stroke that only clips the bank is audible there.
 	var center := Vector3.ZERO
 	var total := 0.0
@@ -171,9 +178,10 @@ func _surface_ripples(ear: Vector3, nearest: float, dt: float) -> void:
 			var z := nearest + row * 1.5
 			if absf(z) > Valley.HALF_LENGTH:
 				continue
-			var x := valley.stream_x(z)
+			var route := post.river.nearest_channel(Vector3(ear.x, 0, z)) if side_stream else Vector2(valley.stream_x(z), Valley.STREAM_HALF_WIDTH)
+			var x := route.x
 			for column in range(-3, 4):
-				var point := Vector3(x + column * Valley.STREAM_HALF_WIDTH * 0.3, 0.0, z)
+				var point := Vector3(x + column * route.y * 0.3, 0.0, z)
 				var distance := ear.distance_squared_to(point)
 				if distance >= _ripples.max_distance * _ripples.max_distance:
 					continue

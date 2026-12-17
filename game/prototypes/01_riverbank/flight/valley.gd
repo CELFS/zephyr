@@ -12,6 +12,11 @@ const KITE_HILL := Vector2(-35.0, 10.0)
 const WOODLAND := Vector2(-21.0, -16.0)
 const BRIDGE_Z := 24.0
 const STREAM_HALF_WIDTH := 4.0
+# Each side channel leaves the main river and rejoins it around a low island.
+# Start Z, end Z, bank side and maximum excursion from the main shoreline.
+const FORKS := [Vector4(-102, -18, 1, 22), Vector4(28, 106, -1, 26)]
+@export var braided := false
+
 const RIDGE_DISTANCE := 200.0
 const RIDGE_HEIGHT := 50.0
 const BANK_OFFSETS := [0.0, 0.6, 1.5, 3.0, 5.0, 8.0, 12.0, 16.0, 22.0, 30.0, 40.0, 52.0, 66.0, 82.0, 100.0, 120.0, 140.0, 160.0, 180.0, 192.0, 200.0, 210.0, 225.0]
@@ -24,7 +29,7 @@ func _ready() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_build_bank(surface, -1, 0)
-	_build_bank(surface, 1, ROW_COUNT * (BANK_OFFSETS.size() + 1))
+	_build_bank(surface, 1, ROW_COUNT * (_profile().size() + 1))
 	surface.generate_normals()
 	terrain.mesh = surface.commit()
 	collision.shape = terrain.mesh.create_trimesh_shape()
@@ -48,7 +53,70 @@ func landing() -> Vector3:
 	return Vector3(stream_x(z) + STREAM_HALF_WIDTH + 0.36, 0.0, z)
 
 
+func _profile() -> Array:
+	if not braided:
+		return BANK_OFFSETS
+	var offsets := []
+	for i in 69:
+		offsets.append(i * 0.5)
+	for x: float in BANK_OFFSETS:
+		if x > 34.0:
+			offsets.append(x)
+	return offsets
+
+
+func fork_at(z: float) -> Vector4:
+	if braided:
+		for fork: Vector4 in FORKS:
+			if z >= fork.x and z <= fork.y:
+				return fork
+	return Vector4.ZERO
+
+
+func channel(z: float, fork: Vector4) -> Vector2:
+	var u := clampf(inverse_lerp(fork.x, fork.y, z), 0, 1)
+	var curve := sin(PI * u)
+	var distance := smoothstep(0.0, 10.0, minf(z - fork.x, fork.y - z)) * curve * (fork.w + 2.7 * sin(u * TAU * 2.0) + 1.1 * sin(u * TAU * 3.0))
+	var width := 2.18 + 3.66 * exp(-pow((u - 0.53) * 7.0, 2)) + 0.45 * sin(3.0 * TAU * u)
+	width *= smoothstep(0.0, 2.0, minf(z - fork.x, fork.y - z))
+	return Vector2(stream_x(z) + fork.z * (STREAM_HALF_WIDTH + distance), width)
+
+
+func water_distance(point: Vector3) -> float:
+	var distance := absf(point.x - stream_x(point.z)) - STREAM_HALF_WIDTH
+	var fork := fork_at(point.z)
+	if fork != Vector4.ZERO:
+		var arm := channel(point.z, fork)
+		distance = minf(distance, absf(point.x - arm.x) - arm.y)
+	return distance
+
+
 func _height(offset: float, z: float, side: int) -> float:
+	var level := _original_height(offset, z, side)
+	if not braided:
+		return level
+	var x := stream_x(z) + side * (STREAM_HALF_WIDTH + offset)
+	var rough := sin(0.083 * x + sin(z * 0.064)) * cos(0.092 * z - x * 0.017)
+	var folds := sin(0.17 * x + z * 0.093) * sin(z * 0.13 + 0.7)
+	var inland := smoothstep(24.0, 85.0, offset)
+	var wild := smoothstep(18, 48, absf(z))
+	level += inland * (rough * 8.8 + folds * 2.9 + sin(z * 0.037 + x * 0.07) * 5.6)
+	level += smoothstep(2.0, 14.0, offset) * wild * (1.45 + 1.4 * rough + 0.5 * folds)
+	level += smoothstep(65.0, 185.0, offset) * (12.0 + 18.0 * absf(sin(z * 0.056 + x * 0.029)) + 9.0 * folds)
+	if offset > 1.5:
+		level = maxf(0.42, level)
+	var fork := fork_at(z)
+	if fork.z == side:
+		var arm := channel(z, fork)
+		var edge := absf(x - arm.x) - arm.y
+		var bank := minf(level, 0.016 + 0.24 * edge + 0.014 * edge * edge)
+		if edge < 0.0:
+			return maxf(-0.55, edge * 0.46)
+		level = lerpf(bank, level, smoothstep(2.0, 11.0, edge))
+	return level
+
+
+func _original_height(offset: float, z: float, side: int) -> float:
 	var rise := smoothstep(0.0, 1.5, offset)
 	var hills := sin(z * 0.041 + offset * 0.02) + 0.5 * cos(z * 0.079 - offset * 0.045)
 	if side > 0:
@@ -71,12 +139,13 @@ func _bank_point(offset: float, z: float, side: int) -> Vector3:
 
 func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 	# Follow the stream with narrow strips at the waterline and wider ones uphill.
-	var columns := BANK_OFFSETS.size() + 1
+	var offsets := _profile()
+	var columns := offsets.size() + 1
 	for row in ROW_COUNT:
 		var z := row * ROW_SPACING - HALF_LENGTH
 		var edge := HALF_WIDTH - side * stream_x(z) - STREAM_HALF_WIDTH
 		for column in range(columns):
-			var offset: float = BANK_OFFSETS[column] if column < columns - 1 else edge
+			var offset: float = offsets[column] if column < columns - 1 else edge
 			var point := _bank_point(offset, z, side)
 			var tone := 0.5 + 0.25 * sin(point.x / 21.0) + 0.25 * cos(z / 17.0)
 			var grass := Color("86ac43").lerp(Color("c2ce63"), tone)
@@ -103,6 +172,8 @@ func _plant_groves() -> void:
 				if i == 0 or i == 1:
 					distance = rng.randf_range(42.0, 145.0)
 				var point := _bank_point(distance, z, side)
+				if braided and (point.y < 0.2 or water_distance(point) < 1.1):
+					continue
 				var tree := TREE.instantiate() as Node3D
 				tree.position = point - Vector3.UP * 0.35
 				tree.scale = Vector3.ONE * rng.randf_range(0.68, 1.5)

@@ -28,10 +28,10 @@ msgid "RESUME"
 msgstr "Esc    Return"
 
 msgid "BLOWING"
-msgstr "Blow   ·   V to look"
+msgstr "Blowing"
 
 msgid "LOOKING"
-msgstr "Look   ·   V to blow"
+msgstr "Looking"
 
 msgid "HELD"
 msgstr "In the wind   ·   %d"
@@ -40,16 +40,16 @@ msgid "POWER"
 msgstr "Strength  %.2f     ·     Radius  %.2f m"
 
 msgid "FIRST"
-msgstr "The child’s boat is caught in the eddy. Sweep upward to free it."
+msgstr "Face the boat and click to blow."
 
 msgid "FLY"
 msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
 
 msgid "LOOK"
-msgstr "Press V and move the mouse to look around. Press V again to blow."
+msgstr "Glide one finger to turn. Hold V to blow."
 
 msgid "SWITCH"
-msgstr "Press V to blow again. Hold Shift to fly faster or X to stop."
+msgstr "Hold Shift to fly faster or X to stop."
 
 msgid "FIND"
 msgstr "Try the white seed heads beside the stream. Hold X to hover."
@@ -73,10 +73,10 @@ msgid "FOLLOW"
 msgstr "The child is bringing the second boat. Follow the pair toward the bridge."
 
 msgid "BOAT"
-msgstr "Sweep toward the boat and hold the left button to keep blowing."
+msgstr "Hold the left button to keep blowing toward the boat."
 
 msgid "BOAT_LOOK"
-msgstr "Face the boat, press V, then sweep upward to send it downstream."
+msgstr "Face the boat. Click to blow or hold V and sweep up."
 
 msgid "YARD"
 msgstr "Follow the path behind the cottage to the open dye house."
@@ -130,10 +130,10 @@ msgid "STOP"
 msgstr "Brake to a hover"
 
 msgid "TURN_KEY"
-msgstr "V / Right drag"
+msgstr "Mouse / Trackpad"
 
 msgid "TURN"
-msgstr "Switch view mode or hold to turn"
+msgstr "Look around with one finger"
 
 msgid "HOLD_COURSE_KEY"
 msgstr "Alt + turn"
@@ -142,16 +142,16 @@ msgid "HOLD_COURSE"
 msgstr "Keep flying along your old course"
 
 msgid "STROKE_KEY"
-msgstr "Mouse / Trackpad"
+msgstr "Hold V + glide"
 
 msgid "STROKE"
-msgstr "Sweep up, down or sideways to blow"
+msgstr "Sweep to blow · release to look"
 
 msgid "SUSTAIN_KEY"
-msgstr "Left button"
+msgstr "Left click"
 
 msgid "SUSTAIN"
-msgstr "Hold during a stroke to sustain it"
+msgstr "Blow ahead · hold to sustain"
 
 msgid "REPOSITION_KEY"
 msgstr "Alt / Option"
@@ -229,7 +229,7 @@ msgid "RESET_KEY"
 msgstr "Backspace / Mac ⌫"
 
 msgid "RESET"
-msgstr "Start again and clear your changes"
+msgstr "Reset the current visit"
 
 msgid "GUIDE_KEY"
 msgstr "H"
@@ -686,3 +686,216 @@ msgstr "Under the pinwheel"
 
 msgid "TEXT_PORCH_NOTE"
 msgstr "The first boat was folded here.\nThe card fits in the same crease\non the table."
+
+msgid "ROSE_KEY"
+msgstr "Tab"
+
+msgid "ROSE"
+msgstr "Open the wheel · tap or hold"
+
+msgid "CONTEXT_KEY"
+msgstr "Right click"
+
+msgid "CONTEXT"
+msgstr "Lift, reclaim or let go"
+
+msgid "ROSE_TAB"
+msgstr "Tab   Wind wheel"
+
+msgid "ROSE_SHORT"
+msgstr "Tab"
+
+msgid "ROSE_BLOW"
+msgstr "Blow"
+
+msgid "ROSE_GATHER"
+msgstr "Gather"
+
+msgid "ROSE_LIFT"
+msgstr "Carry"
+
+msgid "ROSE_FORM"
+msgstr "Shape"
+
+msgid "ROSE_DRAW"
+msgstr "Draw"
+
+msgid "ROSE_PARK"
+msgstr "Leave"
+
+msgid "ROSE_SCATTER"
+msgstr "Scatter"
+
+msgid "ROSE_RELEASE"
+msgstr "Drop"
+
+msgid "ROSE_RECALL"
+msgstr "Reclaim"
+
+msgid "ROSE_FINISH"
+msgstr "Finish"
+
+msgid "ROSE_LOOSE"
+msgstr "Loose"
+
+msgid "ROSE_WREATH"
+msgstr "Wreath"
+
+msgid "ROSE_FISH"
+msgstr "Fish"
+
+msgid "ROSE_SPIRAL"
+msgstr "Spiral"
+
+msgid "ROSE_WHALE"
+msgstr "Whale"
+
+msgid "ROSE_FLOWER"
+msgstr "Blossom"
+
+msgid "ROSE_SWALLOW"
+msgstr "Swallow"
+
+msgid "ROSE_SPIN"
+msgstr "Spin"
+
+msgid "ROSE_TOOLS"
+msgstr "Wind wheel"
+
+msgid "ROSE_SHAPES"
+msgstr "Shapes"
+
+msgid "ROSE_CHOOSE"
+msgstr "Click or press Enter"
+
+msgid "ROSE_MOVE"
+msgstr "Slide and release Tab"
+
+msgid "ROSE_NEED"
+msgstr "Gather something first"
+
+msgid "ROSE_EMPTY"
+msgstr "No object in reach"
+
+msgid "ROSE_SCALE"
+msgstr "Scroll   %d%%"
+
+msgid "MAT_Seeds"
+msgstr "Seeds"
+
+msgid "MAT_Petals"
+msgstr "Petals"
+
+msgid "MAT_Leaves"
+msgstr "Leaves"
+
+msgid "MAT_Litter"
+msgstr "Fallen leaves"
+
+msgid "MAT_PaperFish"
+msgstr "Paper fish"
+
+msgid "MAT_FlowerCard"
+msgstr "Flower card"
+
+msgid "MAT_BlueCloth"
+msgstr "Blue cloth"
+
+msgid "MAT_Spray"
+msgstr "Water"
+
+msgid "MAT_Drawings"
+msgstr "Sketch"
+
+msgid "MAT_Starlight"
+msgstr "Starlight"
+
+msgid "MAT_Plumes"
+msgstr "Feather"
+
+msgid "SAVE_WORLD"
+msgstr "S   Save valley"
+
+msgid "SAVED_WORLD"
+msgstr "Valley saved"
+
+msgid "SAVE_FAILED"
+msgstr "Could not save"
+
+msgid "RESTORED_WORLD"
+msgstr "Valley restored"
+
+msgid "LOAD_FAILED"
+msgstr "Cannot read saved valley"
+
+msgid "TITLE_THERMAL"
+msgstr "Above the kite"
+
+msgid "TEXT_THERMAL"
+msgstr "The kite rose without my help.\nI folded into the same turn of air\nand the hillside fell away."
+
+msgid "TITLE_UNDERBRIDGE"
+msgstr "Between the piers"
+
+msgid "TEXT_UNDERBRIDGE"
+msgstr "Below the bridge the air ran faster.\nA handful of leaves came out first.\nI followed them into the light."
+
+msgid "TITLE_PORTRAIT"
+msgstr "A turn in the garden"
+
+msgid "TEXT_PORTRAIT"
+msgstr "The child stopped to watch\nthe little world turning above the grass.\nBoth hands traced its outline."
+
+msgid "TITLE_WREATH"
+msgstr "A wreath for the landing"
+
+msgid "TEXT_WREATH"
+msgstr "Across the river the keeper waved.\nThe flags went up, one by one.\nFor a moment they wore my colours."
+
+msgid "ROSE_PRINT"
+msgstr "Print"
+
+msgid "ROSE_PRINTED"
+msgstr "Printed"
+
+msgid "ROSE_SWIPE"
+msgstr "Wind stroke"
+
+msgid "TIP_PRINT"
+msgstr "Print the shape as you see it, keeping the wind intact."
+
+msgid "TIP_BLOW"
+msgstr "Send a gust toward the centre of your view."
+
+msgid "TIP_GATHER"
+msgstr "Carry the marked object and nearby pieces."
+
+msgid "TIP_LIFT"
+msgstr "Carry a single object or lift your gathered swirl."
+
+msgid "TIP_FORM"
+msgstr "Choose a silhouette, change its size or set it turning."
+
+msgid "TIP_DRAW"
+msgstr "Fly to draw. Finish and start again to add another stroke."
+
+msgid "TIP_PARK"
+msgstr "Leave your work hovering here. You can return for it."
+
+msgid "TIP_RECALL"
+msgstr "Take the nearest visible swirl back into your hands."
+
+msgid "TIP_SCATTER"
+msgstr "Leave a trail as you fly. Choose Finish to stop."
+
+msgid "TIP_FINISH"
+msgstr "Keep what you made and stop adding marks."
+
+msgid "TIP_RELEASE"
+msgstr "Let everything fall here. The gold ring marks the surface below."
+
+msgid "TITLE_WIND_PRINT"
+msgstr "A bend in the thread"
+
+msgid "TEXT_WIND_PRINT"
+msgstr "On the cloth I recognised a bend\nI had taken above the river.\n\nThe dyer left it crooked."

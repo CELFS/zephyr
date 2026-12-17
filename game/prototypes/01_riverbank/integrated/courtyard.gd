@@ -86,7 +86,7 @@ func _table() -> void:
 	table.box(Vector3(2.1, 1.0, 4.4), Vector3(0.58, 0.032, 0.52), CREAM, Basis(Vector3.UP, 0.17))
 	table.rod(Vector3(1.91, 1.04, 4.57), Vector3(2.24, 1.04, 4.38), 0.019, CLAY)
 	table.rod(Vector3(2.47, 0.96, 4.16), Vector3(2.47, 1.89, 4.16), 0.021, TEAL)
-	table.place(self).create_trimesh_collision()
+	table.support(self,Surfaces.paint(Surfaces.Kind.TIMBER))
 	var wheel := Shapes.new()
 	for i in 5:
 		var axis := Vector3.UP.rotated(Vector3.BACK, i * TAU / 5)

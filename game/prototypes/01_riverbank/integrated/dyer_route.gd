@@ -18,6 +18,7 @@ var _original: Mesh
 var _fold := BoxMesh.new()
 var _sheets: Array[MeshInstance3D] = []
 var _queue: ImageTexture
+var _saved: Array[ImageTexture] = []
 var _carried: ImageTexture
 var _wait := 0.
 var _slot := 0
@@ -76,6 +77,7 @@ func setup(worker: Resident, clock: Daylight, yard: Yard) -> void:
 
 func reset_simulation() -> void:
 	_queue = null
+	_saved.clear()
 	_carried = null
 	_wait = 0.
 	_slot = 0
@@ -86,6 +88,10 @@ func reset_simulation() -> void:
 	_worker.parcel.mesh = _original
 	for sheet in _sheets:
 		sheet.hide()
+
+
+func resume_print(pattern: Image) -> void:
+	_saved.append(ImageTexture.create_from_image(pattern))
 
 
 func dry(pattern: Image) -> void:
@@ -110,10 +116,13 @@ func advance(t: float,delta: float) -> void:
 		paint.set_shader_parameter("air",Vector2(air.x,air.z).limit_length(4.6))
 	_wait = maxf(0.,_wait-delta)
 	if not working():
-		if _queue==null or _wait>0. or _clock.hour<6. or _clock.hour>20.:
+		if (_queue==null and _saved.is_empty()) or _wait>0. or _clock.hour<6. or _clock.hour>20.:
 			return
-		_carried = _queue
-		_queue = null
+		if _saved.is_empty():
+			_carried = _queue
+			_queue = null
+		else:
+			_carried = _saved.pop_front()
 		_leg = 0
 		_bundle.albedo_texture = _carried
 		_worker.parcel.mesh = _fold

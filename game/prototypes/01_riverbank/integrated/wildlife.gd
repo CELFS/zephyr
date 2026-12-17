@@ -96,7 +96,14 @@ func _physics_process(delta: float) -> void:
 		_visit(butterflies[i], i, time, delta)
 	for i in swallows.size():
 		var bird := swallows[i]
-		var offset := _route(i, time) - bird.body.position
+		var destination := _route(i,time)
+		if i<3:
+			for flow in land.field.currents:
+				if flow.anchored and flow.form==preload("res://systems/wind/holding_current.gd").Form.SWALLOW and destination.distance_to(flow.center)<21.:
+					var angle := time*1.1+i*2.094
+					destination = flow.center+Vector3(3.5*cos(angle),1.4+.68*sin(angle*2.),2.6*sin(angle))
+					break
+		var offset := destination - bird.body.position
 		var wind := land.field.sample_at(bird.body.position, false)
 		var target := offset * 3.6 + wind * 0.64 + Vector3.UP * wind.length()
 		_fly(bird, target, delta, sin(time * 17 + i) * smoothstep(-0.6, 0.55, cos(time * 2.1 + i)))

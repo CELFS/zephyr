@@ -15,6 +15,9 @@ extends CharacterBody3D
 
 @onready var camera: Camera3D = $Camera3D
 
+var free_flight := false
+var lift_flow := Vector3.ZERO
+var wing := 0.
 var heading: Basis
 var heading_locked: bool = false
 var looking: bool = false
@@ -24,7 +27,9 @@ var glide_rate: float = 0.0
 
 
 func start_at(marker: Marker3D) -> void:
-	_look_latched = false
+	_look_latched = free_flight
+	lift_flow = Vector3.ZERO
+	wing = 0.
 	_dragging = false
 	_update_look()
 	heading_locked = false
@@ -39,6 +44,8 @@ func start_at(marker: Marker3D) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if free_flight and (event.is_action(&"toggle_look") or event.is_action(&"look") or Input.is_action_pressed(&"toggle_look")):
+		return
 	if event.is_action_pressed(&"toggle_look"):
 		_look_latched = not _look_latched
 		_update_look()
@@ -74,12 +81,19 @@ func _physics_process(delta: float) -> void:
 	elif moving:
 		var direction := heading.x * planar.x + heading.z * planar.y + Vector3.UP * vertical
 		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed
-		_steer(direction.normalized(), speed, delta)
+		var desired := direction.normalized()*speed
+		if free_flight:
+			desired += lift_flow
+		_steer(desired.normalized(),desired.length(),delta)
 	elif glide_seconds > 0.0 and glide_rate > 0.0:
 		velocity = velocity.move_toward(Vector3.ZERO, glide_rate * delta)
 	else:
 		velocity = Vector3.ZERO
 
+	if free_flight:
+		var cruise := smoothstep(1.,cruise_speed,velocity.length())
+		wing = lerpf(wing,-planar.x*cruise*.047,1.-exp(-4.8*delta))
+		camera.rotation.z = wing
 	move_and_slide()
 	var rush := smoothstep(cruise_speed, fast_speed, get_real_velocity().length())
 	camera.fov = lerpf(camera.fov, 65.0 + rush * 9.0, 1.0 - exp(-4.5 * delta))
@@ -105,8 +119,11 @@ func _steer(direction: Vector3, speed: float, delta: float) -> void:
 
 
 func _notification(what: int) -> void:
+	if free_flight and what==NOTIFICATION_EXIT_TREE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
-		_look_latched = false
+		_look_latched = free_flight
 		_dragging = false
 		_update_look()
 

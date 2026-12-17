@@ -15,7 +15,7 @@ const Ink := Color("173c39")
 const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
-const LEFT := ["MOVE", "VERTICAL", "SPEED", "STOP", "TURN", "HOLD_COURSE", "STROKE", "SUSTAIN", "REPOSITION", "STRENGTH", "SPAN"]
+const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN"]
 const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
@@ -26,10 +26,15 @@ const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "
 @onready var plants: Plants = $"../../World/Plants"
 @onready var boat: RigidBody3D = $"../../World/PaperBoat"
 
+var rose := preload("wind_rose.gd").new()
+var _save := Rect2()
+var _saved := ""
+var memory := preload("res://prototypes/01_riverbank/integrated/valley_memory.gd").new()
+var _loaded := false
 var hours := RiverHours.new()
 var _font := SystemFont.new()
 var _open := false
-var _enabled := true
+var _enabled := false
 var _stroke := false
 var _moved := false
 var _looked := false
@@ -52,8 +57,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font.font_names = PackedStringArray(["Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", "sans-serif"])
+	player.free_flight = true
+	control.direct = true
+	wind.field.quiet_flight = true
 	add_child(hours)
 	hours.setup($"../../World", _font)
+	memory.setup(hours,control)
+	add_child(rose)
+	rose.setup(control,wind,_font)
+	rose.press = hours.village.can_print
+	rose.impress = hours.village.imprint
 	wind.wind_sent.connect(_on_stroke)
 	control.nothing_in_reach.connect(_missed)
 	control.form_changed.connect(_changed_shape)
@@ -68,6 +81,8 @@ func _resize() -> void:
 	scale = Vector2.ONE * factor
 	size = window / factor
 	hours.resize_book(size)
+	rose.size = size
+	_save = Rect2(size*.5+Vector2(58,-278),Vector2(235,45))
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
 	_resume_button = Rect2(size * 0.5 + Vector2(260, 226), Vector2(185, 42))
 	_hint_button = Rect2(size * 0.5 + Vector2(-445, 226), Vector2(285, 42))
@@ -108,8 +123,17 @@ func _on_stroke() -> void:
 	_stroke = true
 
 
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not _open:
+		if rose.opened:
+			rose.close()
+		_set_open(true)
+
+
 func _set_open(value: bool, clock := false) -> void:
 	_open = value
+	rose.visible = not value
+	_saved = ""
 	hours.visible = not value or clock
 	hours.expand(value and clock)
 	wind.suspend_stroke()
@@ -122,7 +146,14 @@ func _set_open(value: bool, clock := false) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"river_hours"):
+	if not _open and rose.handle(event):
+		get_viewport().set_input_as_handled()
+		return
+	if not _open and event.is_action_pressed(&"ui_cancel"):
+		_set_open(true)
+	elif _open and not hours.dial and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_S:
+		_save_valley()
+	elif event.is_action_pressed(&"river_hours"):
 		_set_open(not hours.dial, true)
 	elif event.is_action_pressed(&"field_guide"):
 		_set_open(not _open or hours.dial)
@@ -137,6 +168,8 @@ func _input(event: InputEvent) -> void:
 		var point := get_local_mouse_position()
 		if not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
+		elif _open and _save.has_point(point):
+			_save_valley()
 		elif _open and _hint_button.has_point(point):
 			_toggle()
 		elif _open and _resume_button.has_point(point):
@@ -150,17 +183,26 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _save_valley() -> void:
+	_saved = "SAVED_WORLD" if memory.save() else "SAVE_FAILED"
+	queue_redraw()
+
+
 func _toggle() -> void:
 	_enabled = not _enabled
-	hours.show_notices = _enabled
+	hours.show_notices = true
 	hours.queue_redraw()
 	_age = 0.0
 	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
-	if _open:
+	if _open or rose.opened:
 		return
+	if not _loaded and plants._planted and hours.watch._ready_sites:
+		_loaded = true
+		if FileAccess.file_exists(memory.path):
+			rose.notice("RESTORED_WORLD" if memory.restore() else "LOAD_FAILED")
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -274,9 +316,7 @@ func _context() -> String:
 		return tr("RETURN")
 	if visit.stage == Visit.Stage.WALK:
 		return tr("FOLLOW")
-	if player.looking and not _moved:
-		return tr("FLY")
-	if not _stroke and not player.looking and not _moved:
+	if not _stroke and not _moved:
 		return tr("FIRST")
 	if not _moved:
 		return tr("FLY")
@@ -300,7 +340,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled:
 		return
 	_age += delta
-	var target := 1.0 if _age < 8.0 or _hint == tr("FIRST") else 0.0
+	var target := 1.0 if _age < 5.0 else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -324,19 +364,10 @@ func _draw() -> void:
 		if not hours.dial:
 			_book()
 		return
-	var mode := tr("LOOKING" if player.looking else "BLOWING")
-	var span := _font.get_string_size(mode, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 73
-	_pill(Rect2(22, 22, span, 38), Dark)
-	for i in 3:
-		var start := Vector2(39, 36 + i * 5)
-		draw_line(start, start + Vector2(17 - i * 3, 0), Gold, 1.6, true)
-	_line(mode, Vector2(68, 47), 16, Paper)
+	if rose.opened:
+		return
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
-	if _last_count > 0:
-		var held := tr("HELD") % _last_count
-		_pill(Rect2(22, 68, 168, 34), Dark)
-		_line(held, Vector2(22, 91), 15, Gold, 168)
 	if _enabled and not _hint.is_empty() and _opacity > 0.0:
 		var width := _font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 56
 		var corner := Vector2((size.x - width) * 0.5, size.y - 96)
@@ -349,7 +380,9 @@ func _book() -> void:
 	var origin := size * 0.5 - Vector2(482, 295)
 	_pill(Rect2(origin, Vector2(964, 590)), Paper, 20)
 	_line(tr("TITLE"), origin + Vector2(38, 51), 29, Ink)
-	_line(tr("PAUSE"), origin + Vector2(690, 47), 15, Moss, 240)
+	_pill(_save,Color("dce7ce"))
+	_line(tr("SAVE_WORLD" if _saved.is_empty() else _saved),_save.position+Vector2(0,28),16,Ink,_save.size.x)
+	_line(tr("PAUSE"), origin + Vector2(787, 47), 14, Moss, 165)
 	for column in 2:
 		var offset := origin + Vector2(38 + column * 458, 0)
 		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)

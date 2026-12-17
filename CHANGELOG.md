@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
+### Added
+
+- An eight-way wind wheel with a second ring of animated silhouettes, trackpad and keyboard selection, a target marker and a ground indicator.
+- Layered flight drawing, rotation, scale and a dye-table print made from the projected positions and colours of carried pieces.
+- Rising air over the kite hill, a faster current under the bridge and visible trails during fast flight. Swallows join a parked swallow figure. The child and keeper respond to creations left nearby.
+- Manual valley saves from the guide, automatic loading at startup and persistent arrangements on furniture, sills and docks.
+
+### Changed
+
+- Free look is the default in the main scene. Click to blow, hold V to sweep or right-click to handle a piece. Ordinary cruising leaves the surroundings quiet. Contextual coaching is opt-in.
+- Refined eyes and facial movement, canopy colour, limewashed walls and workshop lighting.
+
 ## [0.9.0] - 2026-12-18
 
 ### Added

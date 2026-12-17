@@ -14,10 +14,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if interaction.direct and event.is_action_pressed(&"look"):
+		interaction.queue_action(&"context")
+		return
 	for action: StringName in [&"gather", &"wrap", &"anchor", &"release_parts", &"pick_part"]:
 		if event.is_action_pressed(action):
 			if action == &"pick_part":
-				interaction.cursor = event.position
+				interaction.cursor = get_viewport().get_visible_rect().size*.5 if interaction.direct else event.position
 			if action == &"release_parts" and event.shift_pressed:
 				action = &"drop"
 			interaction.queue_action(action)

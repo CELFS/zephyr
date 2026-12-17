@@ -36,11 +36,20 @@ var _stroke := PackedVector3Array()
 var _tip: Vector3
 var _previous := PackedVector3Array()
 var _blend := 1.0
+var magnification := 1.
+var turn := 0.
+var drift := false
+var layers: Array[PackedVector3Array] = []
 
 
 func change_form(view: Basis) -> void:
+	choose((form+1)%Form.size(),view)
+
+
+func choose(index: int,view: Basis) -> void:
 	_snapshot()
-	form = ((form+1)%Form.size()) as Form
+	layers.clear()
+	form = index as Form
 	_orientation = view.orthonormalized()
 	_pulse = 0.
 	_stroke.clear()
@@ -95,6 +104,19 @@ func grip(phase: float) -> float:
 	return support
 
 
+func add_layer() -> void:
+	if _stroke.size()>1:
+		_snapshot()
+		if layers.size()>=3:
+			layers.pop_front()
+		var layer := PackedVector3Array()
+		for p in _stroke:
+			layer.append(p-_tip)
+		layers.append(layer)
+		_stroke.clear()
+		drawing = false
+
+
 func trace() -> void:
 	if not drawing:
 		if form!=Form.FREE or _stroke.size()>1:
@@ -112,6 +134,8 @@ func trace() -> void:
 
 func reshape(delta: float) -> void:
 	_pulse += delta
+	if drift:
+		turn = fposmod(turn+delta*.54,TAU)
 	if _blend < 1.0:
 		_blend = minf(1.0, _blend + delta)
 		if _blend == 1.0:
@@ -128,13 +152,19 @@ func spine(phase: float) -> Vector3:
 	var offset := _along(_stroke, phase) - _tip if _stroke.size() > 1 else Vector3.ZERO
 	if form!=Form.FREE:
 		offset = _orientation*_figure(phase)
+	elif not layers.is_empty():
+		var tracks := layers.size()+int(_stroke.size()>1)
+		var slot := clampi(floori(phase/TAU*tracks),0,tracks-1)
+		var u := clampf(phase*tracks-slot*TAU,0.,TAU)
+		offset = _along(layers[slot],u) if slot<layers.size() else _along(_stroke,u)-_tip
+	offset = offset.rotated(Vector3.UP,turn)*magnification
 	if _blend < 1.0:
 		offset = _along(_previous, phase).lerp(offset, _blend)
 	return center + offset
 
 
 func trail_samples() -> int:
-	if form!=Form.FREE:
+	if form!=Form.FREE or not layers.is_empty():
 		return 5
 	return mini(6, floori(_stroke.size() / 12.0))
 
@@ -146,7 +176,7 @@ func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	var offset := Vector3(cos(angle) * ring, 0.10 * sin(angle + phase), sin(angle) * ring)
 	if form!=Form.FREE:
 		offset *= .16
-	elif _stroke.size() > 1:
+	elif _stroke.size() > 1 or not layers.is_empty():
 		offset *= 0.34
 	var tangent := Vector3(-offset.z, 0.0, offset.x) * SPIN
 	return velocity + tangent + (spine(phase) + offset - point).limit_length(1.8) * 7.0

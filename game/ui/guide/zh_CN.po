@@ -28,10 +28,10 @@ msgid "RESUME"
 msgstr "Esc    返回河岸"
 
 msgid "BLOWING"
-msgstr "划风   ·   V 转头"
+msgstr "吹风"
 
 msgid "LOOKING"
-msgstr "转头   ·   V 划风"
+msgstr "观察"
 
 msgid "HELD"
 msgstr "风中   ·   %d 件"
@@ -40,16 +40,16 @@ msgid "POWER"
 msgstr "风力  %.2f     ·     半径  %.2f 米"
 
 msgid "FIRST"
-msgstr "孩子的纸船困在回水里。向上划动，送它一程。"
+msgstr "面朝纸船，按左键吹风。"
 
 msgid "FLY"
 msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
 
 msgid "LOOK"
-msgstr "按 V 后移动鼠标转头，再按一次 V 恢复划风。"
+msgstr "单指滑动转头，按住 V 滑动吹风。"
 
 msgid "SWITCH"
-msgstr "按 V 恢复划风。按住 Shift 加速，按住 X 停下。"
+msgstr "按住 Shift 加速，按住 X 停下。"
 
 msgid "FIND"
 msgstr "找找溪边白色的蒲公英，按住 X 悬停。"
@@ -73,10 +73,10 @@ msgid "FOLLOW"
 msgstr "孩子把第二只船抱下来了。跟着纸船去桥边看看。"
 
 msgid "BOAT"
-msgstr "朝纸船划动，划动时按住左键，让风继续吹。"
+msgstr "面朝纸船，按住左键持续吹风。"
 
 msgid "BOAT_LOOK"
-msgstr "面朝纸船，按 V 切回划风，再向上划动。"
+msgstr "面朝纸船，点左键或按住 V 向上划风。"
 
 msgid "YARD"
 msgstr "沿小屋旁的小路飞，去看看敞着门的染坊。"
@@ -130,10 +130,10 @@ msgid "STOP"
 msgstr "按住制动至悬停"
 
 msgid "TURN_KEY"
-msgstr "V / 右键拖动"
+msgstr "鼠标 / 触控板"
 
 msgid "TURN"
-msgstr "切换转头模式或按住转头"
+msgstr "移动鼠标或单指滑动转向"
 
 msgid "HOLD_COURSE_KEY"
 msgstr "Alt + 转头"
@@ -142,16 +142,16 @@ msgid "HOLD_COURSE"
 msgstr "转头时保持原来的航向"
 
 msgid "STROKE_KEY"
-msgstr "鼠标 / 触控板"
+msgstr "按住 V 滑动"
 
 msgid "STROKE"
-msgstr "上下左右划动来吹风"
+msgstr "按滑动方向吹风，松开转向"
 
 msgid "SUSTAIN_KEY"
 msgstr "左键"
 
 msgid "SUSTAIN"
-msgstr "划动时按住，持续吹风"
+msgstr "向前吹风，按住持续吹"
 
 msgid "REPOSITION_KEY"
 msgstr "Alt / Option"
@@ -686,3 +686,216 @@ msgstr "纸风车下"
 
 msgid "TEXT_PORCH_NOTE"
 msgstr "第一只船就是在这里折的。\n花笺的一条边，刚好压住了\n桌上那道折痕。"
+
+msgid "ROSE_KEY"
+msgstr "Tab"
+
+msgid "ROSE"
+msgstr "轻点或按住，展开风轮盘"
+
+msgid "CONTEXT_KEY"
+msgstr "右键"
+
+msgid "CONTEXT"
+msgstr "托起、接回或轻放"
+
+msgid "ROSE_TAB"
+msgstr "Tab   风轮盘"
+
+msgid "ROSE_SHORT"
+msgstr "Tab"
+
+msgid "ROSE_BLOW"
+msgstr "吹拂"
+
+msgid "ROSE_GATHER"
+msgstr "汇聚"
+
+msgid "ROSE_LIFT"
+msgstr "携行"
+
+msgid "ROSE_FORM"
+msgstr "塑形"
+
+msgid "ROSE_DRAW"
+msgstr "绘制"
+
+msgid "ROSE_PARK"
+msgstr "留风"
+
+msgid "ROSE_SCATTER"
+msgstr "播撒"
+
+msgid "ROSE_RELEASE"
+msgstr "放下"
+
+msgid "ROSE_RECALL"
+msgstr "接回"
+
+msgid "ROSE_FINISH"
+msgstr "完成"
+
+msgid "ROSE_LOOSE"
+msgstr "回旋"
+
+msgid "ROSE_WREATH"
+msgstr "花环"
+
+msgid "ROSE_FISH"
+msgstr "游鱼"
+
+msgid "ROSE_SPIRAL"
+msgstr "螺旋"
+
+msgid "ROSE_WHALE"
+msgstr "鲸鱼"
+
+msgid "ROSE_FLOWER"
+msgstr "花冠"
+
+msgid "ROSE_SWALLOW"
+msgstr "飞燕"
+
+msgid "ROSE_SPIN"
+msgstr "旋转"
+
+msgid "ROSE_TOOLS"
+msgstr "风的能力"
+
+msgid "ROSE_SHAPES"
+msgstr "形态"
+
+msgid "ROSE_CHOOSE"
+msgstr "点击或按回车"
+
+msgid "ROSE_MOVE"
+msgstr "滑动后松开 Tab"
+
+msgid "ROSE_NEED"
+msgstr "先汇聚一些物质"
+
+msgid "ROSE_EMPTY"
+msgstr "附近没有可选物"
+
+msgid "ROSE_SCALE"
+msgstr "滚动缩放   %d%%"
+
+msgid "MAT_Seeds"
+msgstr "种子"
+
+msgid "MAT_Petals"
+msgstr "花瓣"
+
+msgid "MAT_Leaves"
+msgstr "树叶"
+
+msgid "MAT_Litter"
+msgstr "落叶"
+
+msgid "MAT_PaperFish"
+msgstr "纸鱼"
+
+msgid "MAT_FlowerCard"
+msgstr "花笺"
+
+msgid "MAT_BlueCloth"
+msgstr "蓝布"
+
+msgid "MAT_Spray"
+msgstr "水滴"
+
+msgid "MAT_Drawings"
+msgstr "画稿"
+
+msgid "MAT_Starlight"
+msgstr "星光"
+
+msgid "MAT_Plumes"
+msgstr "羽毛"
+
+msgid "SAVE_WORLD"
+msgstr "S   保存河岸"
+
+msgid "SAVED_WORLD"
+msgstr "河岸已保存"
+
+msgid "SAVE_FAILED"
+msgstr "保存失败"
+
+msgid "RESTORED_WORLD"
+msgstr "已回到上次的河岸"
+
+msgid "LOAD_FAILED"
+msgstr "无法读取河岸存档"
+
+msgid "TITLE_THERMAL"
+msgstr "越过风筝"
+
+msgid "TEXT_THERMAL"
+msgstr "我没有吹，风筝却升高了。\n我钻进同一股气流，\n山坡渐渐退到脚下。"
+
+msgid "TITLE_UNDERBRIDGE"
+msgstr "两座桥墩之间"
+
+msgid "TEXT_UNDERBRIDGE"
+msgstr "桥下的风跑得格外快。\n几片叶子先钻出了桥洞，\n我跟着它们回到阳光里。"
+
+msgid "TITLE_PORTRAIT"
+msgstr "院子里的一圈"
+
+msgid "TEXT_PORTRAIT"
+msgstr "孩子停下来，看着草尖上\n那个小小的世界转动。\n两只手也跟着比画起来。"
+
+msgid "TITLE_WREATH"
+msgstr "给渡站的花环"
+
+msgid "TEXT_WREATH"
+msgstr "河那头的售票人挥了挥手。\n小旗一面接一面升起来，\n暂时染上了我带来的颜色。"
+
+msgid "ROSE_PRINT"
+msgstr "拓印"
+
+msgid "ROSE_PRINTED"
+msgstr "已拓印"
+
+msgid "ROSE_SWIPE"
+msgstr "划风"
+
+msgid "TIP_PRINT"
+msgstr "按眼前的轮廓拓印到布上，保留手里的风。"
+
+msgid "TIP_BLOW"
+msgstr "朝视野中心送出一阵风。"
+
+msgid "TIP_GATHER"
+msgstr "带走标记的物体和附近的散落物。"
+
+msgid "TIP_LIFT"
+msgstr "托起一件物体，或带着刚汇聚的气流飞。"
+
+msgid "TIP_FORM"
+msgstr "挑选形态、调整大小，或让作品转起来。"
+
+msgid "TIP_DRAW"
+msgstr "飞过的路径就是笔画。完成后再画一笔，可以叠加。"
+
+msgid "TIP_PARK"
+msgstr "让作品留在空中，随时可以回来接走。"
+
+msgid "TIP_RECALL"
+msgstr "接回附近看得见的作品。"
+
+msgid "TIP_SCATTER"
+msgstr "沿途撒下物质，选择「完成」停笔。"
+
+msgid "TIP_FINISH"
+msgstr "保留眼前的作品并停笔。"
+
+msgid "TIP_RELEASE"
+msgstr "立即松开，金环标出下方的落点。"
+
+msgid "TITLE_WIND_PRINT"
+msgstr "线里的一道弯"
+
+msgid "TEXT_WIND_PRINT"
+msgstr "在布上，我认出了\n飞过河面时拐的那道弯。\n\n染布人没有把它拉直。"

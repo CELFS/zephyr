@@ -14,6 +14,7 @@ var forearms: Array[MeshInstance3D] = []
 var head: MeshInstance3D
 var stride := 0.
 var pace := 0.
+var _lids: Array[MeshInstance3D] = []
 
 
 func dress(keeper: bool) -> void:
@@ -56,6 +57,11 @@ func dress(keeper: bool) -> void:
 		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
 	chest = vest.place(self,Vector3.UP*.83)
 	head = portrait.place(chest)
+	for side: int in [-1,1]:
+		var lid := Shapes.new()
+		lid.oval(Vector3.ZERO,Vector3(.027,.017,.012),SKIN,0,8)
+		lid.rod(Vector3(-.02,-.002,-.01),Vector3(.02,-.002,-.01),.003,hair)
+		_lids.append(lid.place(head,Vector3(.053*side,.67,-.169)))
 	var bundle := Shapes.new()
 	bundle.box(Vector3.ZERO,Vector3(.43,.168,.291),Color("bd8052") if keeper else Color("376b9d"))
 	bundle.box(Vector3.ZERO,Vector3(.036,.174,.303),SHIRT)
@@ -79,7 +85,12 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	chest.position.x = .022*cos(stride)*pace
 	chest.position.y = .83-.028*step*step+.006*sin(t*2.)
 	chest.rotation.x = -.08 if walking else -.123-.073*sin(t*2.4)
-	head.rotation.y = sin(t*.86)*(.053 if walking else .143)
+	var blink := smoothstep(.0,.069,absf(fposmod(t+float(name.hash()%37)*.1,4.37)-.09))
+	for lid in _lids:
+		lid.visible = blink<.98
+		lid.scale.y = maxf(.01,1.-blink)
+	var focus := basis.inverse()*(aim-position)
+	head.rotation.y = sin(t*.86)*(.053 if walking else .143)+clampf(atan2(-focus.x,-focus.z),-.43,.43)*(1.-pace)
 	head.rotation.x = .12 if waving else -.087-.047*cos(t*1.43)
 	for i in 2:
 		var gait := step*(1. if i else -1.)

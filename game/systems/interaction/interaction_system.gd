@@ -24,6 +24,12 @@ signal form_changed(index: int)
 signal nothing_in_reach
 signal scattered(part: Parts.Part)
 
+var direct := false
+var drawing_tool := false
+var sowing := false
+var focus: Parts.Part
+var focus_kind := ""
+var _scan := 0.
 var active: Current
 var carrying := false
 var _origin: Vector3
@@ -42,6 +48,10 @@ func reset_simulation() -> void:
 		_let_go()
 	_actions.clear()
 	_groups.clear()
+	focus = null
+	_scan = 0.
+	drawing_tool = false
+	sowing = false
 	_gather_delay = 0.0
 	_brushing = false
 	cursor = Vector2.ZERO
@@ -58,8 +68,24 @@ func queue_action(action: StringName) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if direct:
+		_scan -= delta
+		if _scan<=0.:
+			_scan = .115
+			focus = null if active else _target(camera.get_viewport().get_visible_rect().size*.5,false)
+			focus_kind = ""
+			if focus:
+				for batch in plants.get_children():
+					if batch is Parts and batch.parts.has(focus):
+						focus_kind = batch.name
+						break
 	# Selection uses the physics space only during a physics tick.
 	for action in _actions:
+		if action==&"context":
+			if active:
+				action = &"release_parts" if carrying else &"wrap"
+			else:
+				action = &"anchor" if nearby_current() else &"wrap"
 		match action:
 			&"pick_part":
 				_select(cursor, true)
@@ -94,7 +120,7 @@ func _physics_process(delta: float) -> void:
 			_gather()
 		_gather_delay = 0.16
 
-	if carrying and Input.is_action_pressed(&"scatter_trail"):
+	if carrying and (sowing or Input.is_action_pressed(&"scatter_trail")):
 		_scatter()
 	else:
 		_brushing = false
@@ -112,7 +138,7 @@ func _physics_process(delta: float) -> void:
 			var space := camera.get_world_3d().direct_space_state
 			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
 		if current == active and carrying:
-			if Input.is_action_pressed(&"trace_current"):
+			if drawing_tool or Input.is_action_pressed(&"trace_current"):
 				_trace_time += delta
 				if _trace_time>=.20:
 					current.trace()
@@ -128,7 +154,7 @@ func _physics_process(delta: float) -> void:
 			var part: Parts.Part = members[i]
 			if part.current != current:
 				members.remove_at(i)
-			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > gather_radius + 1.5:
+			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification-1.)*2.):
 				part.current = null
 				members.remove_at(i)
 		if members.is_empty():
@@ -160,6 +186,8 @@ func _begin_carry() -> void:
 
 
 func _let_go() -> void:
+	drawing_tool = false
+	sowing = false
 	_trace_time = 0.
 	active.drawing = false
 	active.velocity = Vector3.ZERO

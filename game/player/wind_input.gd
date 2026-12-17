@@ -17,6 +17,7 @@ const TURN_COSINE := cos(PI / 4.0)
 @onready var _initial_strength := strength
 @onready var _initial_radius := radius
 
+var _pulse := 0.
 var _stroke := Vector2.ZERO
 var _length := 0.0
 var _age := 0.0
@@ -48,6 +49,34 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _player.free_flight:
+		if event is InputEventPanGesture:
+			if event.shift_pressed:
+				radius = clampf(radius-event.delta.y*.085,1.5,6.)
+			else:
+				strength = clampf(strength-event.delta.y*.042,.25,3.)
+			return
+		if event.is_action_pressed(&"toggle_look") or event.is_action_pressed(&"wind_release"):
+			_cancel_input()
+			return
+		if event.is_action_released(&"toggle_look"):
+			_finish_stroke()
+			_cancel_input()
+			return
+		if event.is_action(&"look"):
+			return
+		if event.is_action_pressed(&"wind_hold"):
+			if not Input.is_action_pressed(&"toggle_look"):
+				_holding = true
+				blow()
+			return
+		if event.is_action_released(&"wind_hold"):
+			_release_hold()
+			return
+		if event is InputEventMouseMotion:
+			if Input.is_action_pressed(&"toggle_look") and not Input.is_action_pressed(&"wind_release"):
+				_trace(event.screen_relative/get_viewport().get_visible_rect().size.y)
+			return
 	if event.is_action(&"look") or event.is_action_pressed(&"toggle_look") or event.is_action_pressed(&"wind_release"):
 		_finish_stroke()
 		_cancel_input()
@@ -93,7 +122,18 @@ func _trace(step: Vector2) -> void:
 	_idle = 0.0
 
 
+func blow() -> void:
+	_force = 4.6
+	_send(-camera.global_basis.z)
+	_pulse = .11
+
+
 func _physics_process(delta: float) -> void:
+	if _player.free_flight and _holding:
+		_pulse -= delta
+		if _pulse<=0.:
+			blow()
+		return
 	if _length > 0.0:
 		# Count from the first movement, independently of the world's clock.
 		_age += delta

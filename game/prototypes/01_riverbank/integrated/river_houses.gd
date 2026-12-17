@@ -72,7 +72,7 @@ static func build(site: Node3D, quay: bool) -> void:
 		_dye_house(shell,pieces)
 	tiles.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
 	render.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER if quay else Surfaces.Kind.LIME)).create_trimesh_collision()
-	shell.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
+	shell.support(site,Surfaces.paint(Surfaces.Kind.TIMBER))
 	pieces.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 
 

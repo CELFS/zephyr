@@ -77,11 +77,12 @@ func advance(field: WindSystem, delta: float) -> void:
 					var tremor := minf(wind.length() / threshold, 1.0)
 					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)
 				if wind.length() > threshold:
+					part.placed = false
 					part.state = State.AIRBORNE
 					part.age = 0.0
 					part.velocity = wind.limit_length(7.0) * 0.46 + Vector3.UP * response.lift_speed / part.sensitivity
 					part.velocity += Vector3(cos(part.phase), 0.0, sin(part.phase)) * response.scatter_speed
-				elif part.state == State.RESTING:
+				elif part.state == State.RESTING and not part.placed:
 					var delay := rest_seconds + part.phase
 					scale_factor = 1.0 - smoothstep(delay, delay + 1.0, part.age)
 					if part.age >= delay + 1.0:
@@ -124,6 +125,7 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 		part.age = 0.0
 		part.velocity = Vector3.ZERO
 		part.pose.basis = Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, part.phase)
+		part.placed = normal.y>.85 and hit.collider.is_in_group(&"rest_surface")
 		settled.emit(part, hit.collider)
 	else:
 		part.velocity = part.velocity.slide(normal)

@@ -35,8 +35,15 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool) -> void:
 	var lip := center+Vector3(0,-.065,-.139)
 	for sign_x: int in [-1,1]:
 		var eye := center+Vector3(sign_x*.053,.012,-.135)
-		body.oval(eye,Vector3(.022,.011,.009),INK,0,9)
-		body.oval(eye+Vector3(.004,.005,-.007),Vector3.ONE*.004,STITCH,0,6)
+		var cheek := center+Vector3(sign_x*.073,-.025,-.113)
+		body.oval(cheek,Vector3(.031,.017,.011),skin.lerp(Color("b9513f"),.31),-.22,9)
+		body.oval(eye,Vector3(.024,.012,.008),Color("e4c6a3"),0,9)
+		body.oval(eye+Vector3(0,0,-.005),Vector3(.014,.013,.009),INK,0,9)
+		body.rod(eye+Vector3(-sign_x*.018,.008,-.004),eye+Vector3(sign_x*.024,.01,.003),.004,hair,.56,6)
+		for fleck in 3:
+			var mark := cheek+Vector3(sign_x*(fleck-1)*.009,.005*sin(fleck*3.8),-.011)
+			body.oval(mark,Vector3.ONE*.0019,skin.darkened(.19),0,5)
+		body.oval(eye+Vector3(.004,.005,-.014),Vector3.ONE*.004,STITCH,0,6)
 		body.rod(eye+Vector3(-sign_x*.019,.029,.001),eye+Vector3(sign_x*.029,.033,.013),.006,hair,.65)
 		body.rod(lip,lip+Vector3(sign_x*.032,.006,.004),.004,Color("854534"),.51,4)
 		body.oval(center+Vector3(sign_x*.129,-.004,.008),Vector3(.028,.044,.024),skin)

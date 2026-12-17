@@ -52,7 +52,7 @@ func _ready() -> void:
 	_exterior()
 	_supper()
 	_clock()
-	_solid.place(self).create_trimesh_collision()
+	_solid.support(self)
 	_detail.place(self)
 	_tabby()
 	petals.settled.connect(_catch_petal)

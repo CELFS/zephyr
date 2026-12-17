@@ -43,6 +43,11 @@ var _at_loom := false
 var _at_quay := false
 var _fold := false
 var reply_raised := false
+var _watched: WeakRef
+var _reply: WeakRef
+signal imprinted
+signal watched
+signal saluted
 var _read := false
 var _wave := 0.
 var _hoist := 0.
@@ -127,6 +132,10 @@ func reset_simulation() -> void:
 	_wave = 0.
 	_hoist = 0.
 	reply_raised = false
+	_watched = null
+	_reply = null
+	for flag in _swatches:
+		flag.material_override = null
 	_read = false
 	_fold = false
 	_at_loom = false
@@ -193,6 +202,7 @@ func _press(part: Parts.Part,_support: CollisionObject3D,leaf: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	_visitors()
 	if _dirty:
 		_print.update(_cloth)
 		route.dry(_cloth if ink>0 else null)
@@ -217,7 +227,7 @@ func _physics_process(delta: float) -> void:
 		_wave = 5.
 	if reply_raised:
 		_hoist = move_toward(_hoist,1.,delta*.39)
-		_signal.visible = ink>0
+		_signal.visible = ink>0 and not _reply
 		_signal.position.y = 1.02+_hoist*.935
 		if ink>0 and _hoist>=1. and not _read and eye.distance_to(station.to_global(Houses.BELL))<8.2:
 			_read = true
@@ -230,7 +240,7 @@ func _physics_process(delta: float) -> void:
 		flag.visible = _hoist>.012 and not _signal.visible
 	_wave = maxf(0.,_wave-delta)
 	for lamp in _windows:
-		lamp.light_energy = (1.51+.11*sin(_time*3.))*sky.dusk
+		lamp.light_energy = .28+(1.33+.11*sin(_time*3.))*sky.dusk
 	_routines(delta)
 
 
@@ -255,3 +265,78 @@ func _routines(delta: float) -> void:
 	var counter := Vector3(-.81,.025,1.61)
 	sorter.work(counter if watching or (not late and fmod(_time+6.,27.)<10.) else bench,Vector3(0,1,4) if watching else Vector3(1.,1,.88),_time,delta,watching,not late and fmod(_time+6.,27.)<7. and not mail)
 
+
+
+
+func _visitors() -> void:
+	var visitor := false
+	var answer := false
+	for flow in sky.field.currents:
+		if not flow.anchored or flow.releasing:
+			continue
+		if child._available() and flow.center.distance_to(child._child.global_position+Vector3.UP)<4.7:
+			visitor = true
+			if not _watched or _watched.get_ref()!=flow:
+				_watched = weakref(flow)
+				child.greeting = 4.
+				watched.emit()
+			if child.greeting>0.:
+				var toward := flow.center-child._child.global_position
+				child._coat.rotation.y = clampf(wrapf(atan2(-toward.x,-toward.z)-child._child.rotation.y,-PI,PI),-.84,.84)
+		if not answer and flow.form==preload("res://systems/wind/holding_current.gd").Form.WREATH and flow.center.distance_to(station.to_global(Houses.BELL))<5.:
+			answer = true
+			if not _reply or _reply.get_ref()!=flow:
+				_reply = weakref(flow)
+				reply_raised = true
+				_wave = 5.
+				var group: Array = post.places.interaction._groups.get(flow,[])
+				if not group.is_empty():
+					for j in _swatches.size():
+						var material := StandardMaterial3D.new()
+						material.cull_mode = BaseMaterial3D.CULL_DISABLED
+						material.albedo_color = group[j%group.size()].color
+						_swatches[j].material_override = material
+				saluted.emit()
+	if not visitor:
+		_watched = null
+	if not answer and _reply:
+		_reply = null
+		for flag in _swatches:
+			flag.material_override = null
+
+
+
+func can_print() -> bool:
+	var system := post.places.interaction
+	if not system.carrying or not system.active or system.held_count()<3:
+		return false
+	return system.active.center.distance_to(shop.to_global(Houses.PRESS))<2.68
+
+
+# The marks are taken from the moving pieces themselves, including hand-drawn layers.
+func imprint() -> void:
+	if not can_print():
+		return
+	var system := post.places.interaction
+	var view := system.camera.global_basis.inverse()
+	var points := PackedVector2Array()
+	var pigments := PackedColorArray()
+	var bounds := Rect2()
+	for piece: Parts.Part in system._groups[system.active]:
+		var p := view*(piece.pose.origin-system.active.center)
+		var uv := Vector2(p.x,-p.y)
+		bounds = Rect2(uv,Vector2.ZERO) if points.is_empty() else bounds.expand(uv)
+		points.append(uv)
+		pigments.append(piece.color.lerp(Houses.INDIGO,.63))
+	var scale_to_fit := minf(142./maxf(.1,bounds.size.x),68./maxf(.1,bounds.size.y))
+	for i in points.size():
+		var center := Vector2i(Vector2(SIZE)*.5+(points[i]-bounds.get_center())*scale_to_fit)
+		for y in range(-3,4):
+			for x in range(-3,4):
+				var uv := center+Vector2i(x,y)
+				var shade := 1.-smoothstep(1.,3.27,Vector2(x,y).length())
+				_cloth.set_pixelv(uv,_cloth.get_pixelv(uv).lerp(pigments[i],shade*.86))
+	ink += points.size()
+	_dirty = true
+	_fresh = true
+	imprinted.emit()

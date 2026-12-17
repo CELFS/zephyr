@@ -138,7 +138,7 @@ func _build_pier() -> void:
 	dock.rod(SIGNAL + Vector3(0.43, -1.58, 0), SIGNAL + Vector3(0.43, 0.48, 0), 0.064, Walnut)
 	dock.rod(SIGNAL + Vector3(-0.25, 0.42, 0), SIGNAL + Vector3(0.56, 0.42, 0), 0.06, Walnut)
 	dock.rod(SIGNAL + Vector3.UP * 0.25, SIGNAL + Vector3.UP * 0.43, 0.016, Tar)
-	dock.place(self).create_trimesh_collision()
+	dock.support(self,preload("surfaces.gd").paint(preload("surfaces.gd").Kind.TIMBER))
 	_lamp(self, SIGNAL, _light)
 	_beacon.position = SIGNAL
 	_beacon.light_color = Color("ffb25a")

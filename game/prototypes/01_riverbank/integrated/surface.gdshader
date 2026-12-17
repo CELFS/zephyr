@@ -25,7 +25,9 @@ void fragment() {
 		float dapple = dot(weights,vec3(texture(grain,local.zy*.139).r,texture(grain,local.xz*.139).r,texture(grain,local.xy*.139).r));
 		float veins = texture(grain,(local.xz+local.y*vec2(.57,.21))*.48).r;
 		tone = .48+.65*dapple+.33*veins;
-		tone *= .84+.19*smoothstep(-.85,1.1,local.y);
+		tone *= .81+.22*smoothstep(-.85,1.1,local.y);
+		float crown_light = smoothstep(.32,.67,.69*dapple+.31*veins);
+		tint *= mix(vec3(.79,.86,.92),vec3(1.13,1.08,.92),crown_light);
 		tint = mix(tint,tint*vec3(1.28,1.12,.78),smoothstep(.51,.75,dapple));
 		BACKLIGHT = tint*.36;
 	} else if (finish_kind == 2) {
@@ -43,7 +45,10 @@ void fragment() {
 			float rain = texture(grain,boards*vec2(.74,.062)).r;
 			tint = mix(tint,tint*vec3(.59,.64,.46),foot*smoothstep(.21,.67,rain));
 			tone = .72+.34*plaster+.17*lime+.058*smoothstep(.47,.52,lime);
-			tone *= 1.-.31*smoothstep(2.61+rain*.41,3.42,local.y);
+			float lintel = smoothstep(2.39+rain*.42,3.4,local.y);
+			float splash = smoothstep(.25,.8,rain)*(1.-smoothstep(.0,.48,local.y));
+			tone *= 1.-.42*lintel-.19*splash;
+			tint *= mix(vec3(1.04,1.,.96),vec3(.87,.92,1.),lintel);
 			ROUGHNESS = .96;
 		} else if (finish_kind == 5) {
 			vec2 pitch = vec2(local.x,local.z+sign(local.z)*.21*(5.-local.y));

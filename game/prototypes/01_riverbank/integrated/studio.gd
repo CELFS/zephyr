@@ -51,7 +51,7 @@ func _ready() -> void:
 	_wall.box(Vector3(0, 3.37, 0), Vector3(6, 0.06, 4), PLASTER)
 	_furnish()
 	_wall.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.LIME)).create_trimesh_collision()
-	_sills.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
+	_sills.support(self,Surfaces.paint(Surfaces.Kind.TIMBER))
 	_shelves.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 	_sketches()
 	var light := _light

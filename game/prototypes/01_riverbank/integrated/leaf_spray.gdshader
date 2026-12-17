@@ -14,7 +14,9 @@ void vertex() {
 	float flex = (1.-UV.y)*(1.-UV.y);
 	vec3 air = breeze + eye_wind*(1.-smoothstep(1.,9.,distance(eye,p)));
 	VERTEX += flex*(.045*air/(.45+length(air))+vec3(.016*sin(phase+elapsed*2.8),.029*sin(phase+elapsed*3.7),.01*cos(phase)));
-	tint = COLOR.rgb;
+	float cluster = sin(p.x*1.89+p.y*.46+cos(p.z*1.21))+sin(p.z*1.54-p.x*.37);
+	float light = smoothstep(-.77,1.62,cluster+NORMAL.y*.46);
+	tint = COLOR.rgb*mix(vec3(.77,.85,.89),vec3(1.32,1.16,.86),light);
 }
 
 void fragment() {

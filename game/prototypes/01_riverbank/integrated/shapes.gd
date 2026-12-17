@@ -78,6 +78,12 @@ func place(parent: Node3D, offset := Vector3.ZERO, material: Material = null) ->
 	return node
 
 
+func support(parent: Node3D, material: Material = null) -> void:
+	var item := place(parent,Vector3.ZERO,material)
+	item.create_trimesh_collision()
+	item.get_child(0).add_to_group(&"rest_surface")
+
+
 # Elliptical rings for rounded bodies, with a separate belly and back tint.
 func oval(center: Vector3, radii: Vector3, tint: Color, tilt := 0.0, count := 10) -> void:
 	var pose := Basis(Vector3.RIGHT, tilt)

@@ -12,6 +12,9 @@ const WAKE_INTERVAL := 0.08
 @export_range(0.2, 3.0) var gust_duration: float = 1.15
 @export_range(0.1, 5.0) var wake_radius: float = 1.7
 
+var quiet_flight := false
+var column := Vector3.ZERO
+var arch := Vector3.ZERO
 var elapsed: float = 0.0
 var regions := PackedVector4Array()
 var flows := PackedVector4Array()
@@ -86,10 +89,10 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	_wake_time += delta
 	var motion := player.get_real_velocity()
-	if _wake_time >= WAKE_INTERVAL and motion.length_squared() > 0.01:
+	if _wake_time >= WAKE_INTERVAL and motion.length_squared() > (46.24 if quiet_flight else .01):
 		_wake_time = 0.0
 		var rush := smoothstep(6.0, 24.0, motion.length())
-		_add_source(player.global_position, Vector3.ZERO, motion * 0.42, wake_radius * (1.0 + 0.46 * rush), 0.55 + 0.23 * rush)
+		_add_source(player.global_position, Vector3.ZERO, motion * (.24*smoothstep(6.8,16.,motion.length()) if quiet_flight else .42), wake_radius * (1.0 + 0.46 * rush), 0.55 + 0.23 * rush)
 
 	# Persistent currents take the first slots so a gust cannot evict them.
 	count = 0
@@ -145,7 +148,9 @@ func disturbance(point: Vector3) -> Vector3:
 func sample_at(point: Vector3, include_breeze := true, directed_only := false) -> Vector3:
 	var wind := Vector3.ZERO
 	if include_breeze:
-		wind = breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
+		if quiet_flight:
+			wind = airway(point)
+		wind += breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
 	for i in count:
 		if directed_only and (i<swirl_count or _flight_wake[i]!=0):
 			continue
@@ -159,3 +164,16 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false) -
 		else:
 			wind += _velocities[i] * weight * weight
 	return wind
+
+
+
+func airway(point: Vector3) -> Vector3:
+	var offset := point-column
+	var r := offset.x*offset.x+offset.z*offset.z
+	if r<81. and point.y>3. and point.y<32.:
+		var strength := (1.-smoothstep(13.,81.,r))*smoothstep(3.,6.,point.y)*(1.-smoothstep(21.,32.,point.y))
+		return Vector3(offset.z*.46,4.3+.69*sin(elapsed*.59),-offset.x*.46)*strength
+	var local := point-arch
+	if absf(local.x)<4. and absf(local.z)<9. and point.y<2.8:
+		return Vector3.BACK*4.6*(1.-smoothstep(1.7,4.,absf(local.x)))*(1.-smoothstep(1.,9.,absf(local.z)))*(1.-smoothstep(1.2,2.8,point.y))
+	return Vector3.ZERO

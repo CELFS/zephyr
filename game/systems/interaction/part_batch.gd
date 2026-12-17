@@ -11,6 +11,7 @@ signal settled(part: Part, support: CollisionObject3D)
 class Part:
 	var current: Current
 	var dormant := false
+	var placed := false
 	var carrier: Node3D
 	var attachment: Transform3D
 	var pose: Transform3D
@@ -23,12 +24,14 @@ class Part:
 	var outside_seconds := 0.0
 
 	func lift(flow: Current) -> void:
+		placed = false
 		current = flow
 		state = State.AIRBORNE
 		age = 0.0
 		outside_seconds = 0.0
 
 	func regrow() -> void:
+		placed = false
 		current = null
 		state = State.REGROWING
 		age = 0.0

@@ -1,0 +1,79 @@
+extends Node3D
+
+const Valley := preload("../flight/valley.gd")
+const SkyClock := preload("daylight.gd")
+const Shapes := preload("shapes.gd")
+const COUNT := 104
+var thermal := Vector3.ZERO
+var bridge := Vector3.ZERO
+var _wisps := MultiMesh.new()
+var _player: FlightPlayer
+var _sky: SkyClock
+signal rising
+signal racing
+
+
+func setup(player: FlightPlayer, clock: SkyClock, valley: Valley) -> void:
+	_player = player
+	_sky = clock
+	thermal = Vector3(Valley.KITE_HILL.x,0,Valley.KITE_HILL.y)
+	bridge = Vector3(valley.stream_x(Valley.BRIDGE_Z),0,Valley.BRIDGE_Z)
+	clock.field.column = thermal
+	clock.field.arch = bridge
+	var wisp := Shapes.new()
+	var straw := Color("ffefbe")
+	wisp.quad(Vector3.FORWARD*.46,Vector3.LEFT*.027,Vector3.BACK*.36,Vector3.RIGHT*.027,straw)
+	wisp.quad(Vector3.FORWARD*.46,Vector3.UP*.014,Vector3.BACK*.36,Vector3.DOWN*.014,straw)
+	_wisps.transform_format = MultiMesh.TRANSFORM_3D
+	_wisps.mesh = wisp.finish()
+	_wisps.instance_count = COUNT
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = _wisps
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch)
+
+
+func _physics_process(_delta: float) -> void:
+	var eye := _player.global_position
+	var t := _sky.field.elapsed
+	var flow := _sky.field.airway(eye)
+	_player.lift_flow = flow
+	var speed := _player.velocity.length()
+	if speed>3.:
+		if flow.y>2.:
+			rising.emit()
+		if flow.z>2.:
+			racing.emit()
+	var close := eye.distance_squared_to(thermal)<4900.
+	var fast := smoothstep(8.,19.,speed)
+	var visible_count := 0
+	for j in COUNT:
+		var u := fposmod(j*.618034+t*(.099 if j<52 else .231),1.)
+		var p: Vector3
+		var v: Vector3
+		var width := sin(PI*u)
+		if j<52:
+			if not close:
+				continue
+			var angle := j*2.4-t*.79
+			var radial := Vector3(cos(angle),0,sin(angle))
+			p = thermal+radial*(3.+1.38*sin(j*1.91)+u*2.)+Vector3.UP*(5.+u*22.)
+			v = _sky.field.airway(p)
+		elif j<76:
+			if eye.distance_squared_to(bridge)>1200.:
+				continue
+			p = bridge+Vector3(2.9*sin(j*3.92),.62+.39*cos(t+j),14.*u-7.)
+			v = Vector3.BACK
+		else:
+			if fast<=.0:
+				continue
+			var side := Vector3(cos(j*2.4),sin(j*2.4),0.)
+			p = eye+_player.camera.global_basis*(side*(1.3+.62*sin(j)) + Vector3.FORWARD*(7.5-7.*u))
+			v = _player.velocity
+			width *= fast*.45
+		if v.length_squared()<.01:
+			continue
+		var basis := Basis(Quaternion(Vector3.FORWARD,v.normalized())).scaled_local(Vector3(width,width,width*(1.42 if j>=76 else .64)))
+		_wisps.set_instance_transform(visible_count,Transform3D(basis,p))
+		visible_count += 1
+	_wisps.visible_instance_count = visible_count

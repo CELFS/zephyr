@@ -2,19 +2,23 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.9.0 · A flower by post** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.10.0 · The wind wheel** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
 Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
 
-**First flight?** Sweep upward to blow toward the boat. Use **W A S D** to fly and **X** to stop. Press **H** to pause and open the field guide. **J** switches contextual hints on or off. The current mode stays in the upper left. The guide follows the system language, with English as the default and Simplified Chinese available.
+**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. The guide follows the system language, with English as the default and Simplified Chinese available.
 
-**Time and notes.** Click the sun or moon beside the field guide, or press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. The light and daily routines move ahead when you wait. Boats, plants and carried objects resume where you left them.
+**Time and notes.** Press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. The light and daily routines move ahead when you wait. Boats, plants and carried objects resume where you left them.
 
-**Using a trackpad?** Press **V** once and slide one finger to look around. Use WASD to fly while looking. Press **V** again to keep that view and use the same gesture to blow. With a mouse, you can also hold the right button and drag to look.
+**Using a trackpad?** Hold **V** and sweep up, down or sideways to send a gust without moving the view. Release **V** to steer again. Tap **Tab** to open the wheel, slide to an icon and click. You can also hold Tab, slide and release. The valley pauses while you choose. Use arrows and Enter or the number keys 1–8 clockwise from the top. Esc cancels.
 
-The boat starts in a slow eddy behind a stone. Watch it drift, then sweep upward in short strokes. Can you turn the bow twice without sending the boat out of the sheltered water? Sustain a stronger gust to push it into the faster current. Press **Backspace** (Delete on a Mac) to try again.
+**Create with the wheel.** Aim at seeds and choose Gather. Open Shape to preview a figure, scroll to resize it or choose Spin. Choose Draw, fly and choose Finish. Repeat for up to four overlapping strokes, each keeping eight metres of travel. Take at least three pieces to the dye table and choose Print in the Carry slot. The cloth takes the outline from your viewpoint. Leave the original turning above the garden or try a different print.
+
+**Save the valley.** Open the field guide with H and click Save valley or press S. The next launch loads this local snapshot. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, boat positions and ongoing animal and resident movements are transient. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+
+The boat starts in a slow eddy behind a stone. Watch it drift, then give the bow a few short clicks. Can you turn the bow twice without sending the boat out of the sheltered water? Sustain a stronger gust to push it into the faster current. Press **Backspace** (Delete on a Mac) to try again.
 
 Once the boat clears the eddy, look up the path across the stream. Follow the child in the straw hat down to the shallows. Try steering the two boats together, or skim the water to scatter the fish and catch spray. At the cottage, blow along the clothesline and turn the paper pinwheel on the table.
 
@@ -74,11 +78,11 @@ The child folded both boats from the last ferry timetable. One is already caught
 
 ## Playing with the wind
 
-To stir the flowers, turn toward them, fly closer and hold **X** to stop. Leave look mode and sweep upward. Wind starts beside you and weakens as it travels. A light stroke can bend a stem while a stronger one scatters petals. Clicking a flower alone creates no wind. Hold the left button during a stroke to keep blowing.
+To stir the flowers, turn toward them, fly closer and hold **X** to stop. Hold **V** and sweep upward. A light stroke bends a stem while a stronger one scatters petals. Click and hold to blow straight ahead.
 
-Try a quick out-and-back stroke over the grass. Now hold **Alt / Option** on the way back and compare the two grass waves. For a listening pass, put on headphones and turn your head with the right mouse button. Press **M** to repeat the experiment in silence.
+Cruise over the grass and then accelerate with Shift to leave a wake. Fly into the rising spiral of chaff at the kite hill. Skim the stream below the bridge to catch the faster air between the piers. Press M for silence.
 
-From the starting view, sweep upward toward the boat. Follow the light along the bending grass tips, then watch for a patch of short ripples moving across the stream. A short stroke may reach only the near bank. Try a longer stroke and listen for the sound of disturbed water moving away from you over the steady stream.
+From the starting view, hold V and sweep toward the boat. Watch for a patch of short ripples moving across the stream. A short stroke may reach only the near bank.
 
 Fly up beside the low branches and look for a woven nest in the fork. Blow across the tree. The lower foliage and upper crown sway and settle at different rates. Listen for the rustle shifting between them and watch the shadow move across the bank. The shade also softens as the sunlight fades.
 
@@ -98,16 +102,16 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 | M | Toggle the integrated scene's sound. The setting survives a reset. |
 | Backspace / Mac Delete | Return to the starting view and restore the boat, plants, light and wind without reloading the valley. |
 
-To compare two strokes, try the first one, reset, then vary its direction or length. Each reset clears carried and anchored currents, restores the initial wind strength and radius, and returns the pointer to wind control. The ambient sounds keep playing unless muted.
+To compare two strokes, try the first one, reset, then vary its direction or length. Each reset clears carried and anchored currents, restores the initial wind strength and radius, and returns the camera to free look. The ambient sounds keep playing unless muted.
 
-The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Earlier wind scenes share the stroke controls and run without the soundscape.
+The integrated scene uses synthesized wind, flowing water, rustling vegetation and paper contact sounds. The listener follows the camera. Standalone experiments retain their original pointer strokes and V toggle.
 
 ### Carrying and anchoring
 
 | Input | Action |
 | --- | --- |
 | Q | Gather around a visible piece within five meters near the center of the view. Hold while carrying to collect more seeds, petals, leaves, drawings, cloth or airborne spray. Aimed gathers keep white feathers and starlight separate from other materials. The integrated riverbank holds 96 pieces per current. The earlier carry scene holds 24. |
-| Middle click | Lift one piece under the pointer. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
+| Middle click | Lift one piece at the centre of the view. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Hold B while carrying | Scatter one piece at a time along your path. Hover to stop scattering. |
 | Tap T while carrying | Cycle through wreath, fish, spiral, whale, blossom, swallow and free swirl. |
@@ -116,9 +120,9 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |
 | R / Shift + R | Gradually ease off the lift or let go immediately. |
 
-Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
+Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Turn freely to aim. A mint ring marks the target.
 
-The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents and new flowers last within the scene and clear on restart. Ordinary seeds can fill the first 96 planting spots. Starlight can also use 72 additional spots. Seeds need space between roots and only sprout on terrain. Follow the warm specks as seeds drift. A spiral rises from each new root and opens again with the flower. The child launches one boat per visit to the scene, during daylight. The landing can signal the mail boat once per night.
+The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Save anchored currents and new flowers from the field guide before leaving. Ordinary seeds can fill the first 96 planting spots. Starlight can also use 72 additional spots. Seeds need space between roots and only sprout on terrain. Follow the warm specks as seeds drift. A spiral rises from each new root and opens again with the flower. The child launches one boat per visit to the scene, during daylight. The landing can signal the mail boat once per night.
 
 ### Beyond the valley
 
@@ -130,9 +134,9 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 
 | Input | Action |
 | --- | --- |
-| Move the mouse | Sweep up to blow forward, down to blow backward or sideways to blow left or right. Turns and reversals send wind in successive directions. |
-| Hold the left mouse button | Sustain a live stroke. Release to stop feeding it. Wind already in motion keeps traveling and fades. A click alone cannot restart a released or expired gust. |
-| Hold Alt / Option | Stop feeding the gust and move the pointer freely. Release and start a fresh stroke. |
+| Mouse or one finger | Look and steer. Hold V to sweep forward, backward or sideways. |
+| Left click | Send a gust along the view. Hold to sustain. |
+| Hold Alt / Option | Suspend the current stroke. |
 | Mouse wheel | Adjust wind strength. |
 | Shift + mouse wheel | Adjust the radius independently of strength. |
 
@@ -144,9 +148,9 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | Space / Ctrl | Ascend or descend. |
 | Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
 | Hold X | Brake to a hover. |
-| V | Toggle between looking around and blowing. Switching away from the game or restarting returns to wind control. |
-| Drag with the right mouse button | Look around and steer without creating a gust. |
-| Alt / Option while moving and looking around | Hold your course while turning with V or right drag. Release all movement keys, then start moving again to follow the new view. |
+| Tab | Open the wind wheel. Choose Shape for the second ring. |
+| Right click | Take, reclaim or release a current. |
+| Alt / Option while moving | Keep the old course while turning. Release movement keys to unlock. |
 
 Try the [ridge start](game/prototypes/01_riverbank/flight/flight.tscn). Hold **Shift + W** down the slope and look up to level out above the stream. Let go of both keys to coast about 15 meters at full speed, or hold **X** to stop in about 3.4 meters. Near a flower, tap **W** for a tenth of a second to move about a quarter of a meter from rest.
 

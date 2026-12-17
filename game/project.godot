@@ -22,6 +22,13 @@ window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
 
+[input]
+
+switch_camera={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67,"unicode":99)]
+}
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

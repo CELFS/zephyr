@@ -13,5 +13,6 @@ script = ExtResource("1_main")
 [node name="Player" type="Node3D" parent="."]
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
+fov = 58.0
 
 [node name="Debug" type="Node" parent="."]

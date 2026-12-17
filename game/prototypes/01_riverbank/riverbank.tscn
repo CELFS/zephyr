@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://prototypes/01_riverbank/riverbank.gd" id="1_bank"]
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/tree.tscn" id="2_tree"]
+[ext_resource type="PackedScene" path="res://prototypes/01_riverbank/cottage.tscn" id="3_house"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_day"]
 sky_top_color = Color(0.29, 0.61, 0.85, 1)
 sky_horizon_color = Color(0.92, 0.96, 0.96, 1)
@@ -11,9 +15,12 @@ sky_material = SubResource("SkyMaterial_day")
 [sub_resource type="Environment" id="Environment_day"]
 background_mode = 2
 sky = SubResource("Sky_day")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.9, 1, 1)
+ambient_light_energy = 0.46
 
 [sub_resource type="StandardMaterial3D" id="Material_grass"]
-albedo_color = Color(0.64, 0.78, 0.37, 1)
+albedo_color = Color(0.58, 0.74, 0.32, 1)
 
 [sub_resource type="StandardMaterial3D" id="Material_water"]
 albedo_color = Color(0.15, 0.51, 0.57, 1)
@@ -22,36 +29,119 @@ albedo_color = Color(0.15, 0.51, 0.57, 1)
 material = SubResource("Material_water")
 size = Vector2(40, 120)
 
+[sub_resource type="SphereMesh" id="Hill"]
+material = SubResource("Material_grass")
+radial_segments = 24
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="Ochre"]
+albedo_color = Color(1, 0.32, 0.06, 1)
+
+[sub_resource type="SphereMesh" id="Ball"]
+material = SubResource("Ochre")
+
+[sub_resource type="SphereShape3D" id="BallShape"]
+radius = 0.5
+
 [node name="Riverbank" type="Node3D"]
+script = ExtResource("1_bank")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_day")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, -35, 0)
+rotation_degrees = Vector3(-38, 74, 0)
 light_color = Color(1, 0.94, 0.81, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 65.0
 
 [node name="Terrain" type="Node3D" parent="."]
 
 [node name="NearBank" type="CSGPolygon3D" parent="Terrain"]
+use_collision = true
 position = Vector3(0, 0.45, 0)
 rotation_degrees = Vector3(-90, 0, 0)
 polygon = PackedVector2Array(-70, -60, -10, -60, -8, -24, -5, -14, -3, -8, -3, 0, -4, 6, -7, 12, -11, 18, -12, 24, -10, 31, -4, 40, -2, 60, -70, 60)
 material = SubResource("Material_grass")
 
 [node name="FarBank" type="CSGPolygon3D" parent="Terrain"]
+use_collision = true
 position = Vector3(0, 0.75, 0)
 rotation_degrees = Vector3(-90, 0, 0)
 polygon = PackedVector2Array(-3, -60, 70, -60, 70, 60, 4, 60, 2, 40, -4, 31, -6, 24, -5, 18, -1, 12, 3, 6, 4, 0, 3, -8, 1, -14, -2, -24)
 material = SubResource("Material_grass")
 
+[node name="Slope" type="CSGBox3D" parent="Terrain"]
+position = Vector3(-13, 1.25, 3)
+rotation_degrees = Vector3(0, 0, -10)
+size = Vector3(16, 1, 24)
+material = SubResource("Material_grass")
+use_collision = true
+
+[node name="Ridge" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-29, -2, -36)
+scale = Vector3(55, 19, 43)
+mesh = SubResource("Hill")
+
+[node name="Upstream" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(10, -2, -48)
+scale = Vector3(61, 25, 47)
+mesh = SubResource("Hill")
+
+[node name="EastHill" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(38, -2, -7)
+scale = Vector3(48, 18, 70)
+mesh = SubResource("Hill")
+
 [node name="Water" type="MeshInstance3D" parent="."]
+cast_shadow = 0
 mesh = SubResource("Plane_stream")
 
+[node name="Vegetation" type="Node3D" parent="."]
+
+[node name="Oak" parent="Vegetation" instance=ExtResource("2_tree")]
+position = Vector3(5, 0.75, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Willow" parent="Vegetation" instance=ExtResource("2_tree")]
+position = Vector3(-9, 0.45, -12)
+rotation_degrees = Vector3(0, 145, 0)
+
+[node name="Grove" parent="Vegetation" instance=ExtResource("2_tree")]
+position = Vector3(-4, 0.75, -21)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Sapling" parent="Vegetation" instance=ExtResource("2_tree")]
+position = Vector3(-1, 0.75, -19)
+scale = Vector3(0.55, 0.55, 0.55)
+
+[node name="GardenTree" parent="Vegetation" instance=ExtResource("2_tree")]
+position = Vector3(13, 0.75, -12)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Cottage" parent="." instance=ExtResource("3_house")]
+position = Vector3(6, 0.75, -13)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="Ball" type="RigidBody3D" parent="."]
+position = Vector3(-9, 4.6, 2)
+angular_damp = 2.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("Ball")
+
+[node name="Collision" type="CollisionShape3D" parent="Ball"]
+shape = SubResource("BallShape")
+
 [node name="PlayerStart" type="Marker3D" parent="."]
-position = Vector3(-5, 2.2, 6)
-rotation_degrees = Vector3(-13, -26, 0)
+position = Vector3(-13, 5.1, 9)
+rotation_degrees = Vector3(-12, -42, 0)
+
+[node name="BankView" type="Camera3D" parent="PlayerStart"]
+fov = 58.0
 
 [node name="Overview" type="Camera3D" parent="."]
-position = Vector3(-10, 16, 6)
-rotation_degrees = Vector3(-59, -40, 0)
+position = Vector3(-9, 18, 11)
+rotation_degrees = Vector3(-52, -32, 0)
+fov = 65.0
+current = true

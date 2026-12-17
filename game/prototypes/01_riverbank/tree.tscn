@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.38, 0.21, 0.12, 1)
+
+[sub_resource type="CylinderMesh" id="Trunk"]
+material = SubResource("Bark")
+top_radius = 0.18
+bottom_radius = 0.45
+height = 4.8
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Leaves"]
+albedo_color = Color(0.26, 0.53, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="LightLeaves"]
+albedo_color = Color(0.45, 0.66, 0.19, 1)
+
+[sub_resource type="SphereMesh" id="Crown"]
+material = SubResource("Leaves")
+radius = 2.5
+height = 4.2
+radial_segments = 10
+rings = 5
+
+[node name="Tree" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.4, 0)
+mesh = SubResource("Trunk")
+
+[node name="Branch" type="MeshInstance3D" parent="."]
+position = Vector3(-0.77, 3.21, 0)
+rotation_degrees = Vector3(0, 0, 52)
+scale = Vector3(0.48, 0.54, 0.48)
+mesh = SubResource("Trunk")
+
+[node name="LowerCrown" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7, 4.3, 0)
+scale = Vector3(0.86, 0.62, 0.84)
+mesh = SubResource("Crown")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(1.05, 4.95, 0.3)
+mesh = SubResource("Crown")
+
+[node name="UpperCrown" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5, 6.2, -0.4)
+material_override = SubResource("LightLeaves")
+mesh = SubResource("Crown")

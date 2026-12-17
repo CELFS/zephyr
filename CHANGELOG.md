@@ -4,6 +4,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-17
+
+### Changed
+
+- Short movement taps now settle sooner near flowers and the boat. Releasing all movement keys at full speed preserves the long glide.
+- Steering redirects momentum more quickly through turns and when pulling out of a dive. Looking around with Alt / Option still preserves the original course.
+- Releasing Shift while flying returns to cruising speed more quickly. Holding X shortens the stopping distance at both cruise and full speed.
+
 ## [0.1.10] - 2026-12-17
 
 ### Fixed

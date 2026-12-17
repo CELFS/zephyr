@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.10 · A riverbank that replenishes itself** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.11 · From a dive to a hover** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -66,13 +66,15 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 
 | Input | Action |
 | --- | --- |
-| W / A / S / D | Fly forward, left, backward or right. Release to glide to a stop. |
+| W / A / S / D | Fly forward, left, backward or right. Tap to nudge closer. Release at speed for a longer glide. |
 | Space / Ctrl | Ascend or descend. |
-| Hold Shift | Accelerate. |
+| Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
 | Hold X | Brake to a hover. |
 | V | Toggle between looking around and blowing. Switching away from the game or restarting returns to wind control. |
 | Drag with the right mouse button | Look around and steer without creating a gust. |
-| Alt / Option + right drag | Look around while holding your course. Release all movement keys, then start moving again to follow the new view. |
+| Alt / Option while moving and looking around | Hold your course while turning with V or right drag. Release all movement keys, then start moving again to follow the new view. |
+
+Try the [ridge start](game/prototypes/01_riverbank/flight/flight.tscn). Hold **Shift + W** down the slope and look up to level out above the stream. Let go of both keys to coast about 15 meters at full speed, or hold **X** to stop in about 3.4 meters. Near a flower, tap **W** for a tenth of a second to move about a quarter of a meter from rest.
 
 ## Other starting points
 

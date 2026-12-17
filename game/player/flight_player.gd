@@ -5,8 +5,11 @@ extends CharacterBody3D
 @export_range(0.1, 20.0) var cruise_speed: float = 6.0
 @export_range(1.0, 60.0) var fast_speed: float = 24.0
 @export_range(1.0, 80.0) var acceleration: float = 18.0
+@export_range(1.0, 80.0) var cruise_deceleration: float = 36.0
+@export_range(0.0, 10.0) var steering_response: float = 5.5
+@export_range(1.0, 30.0) var glide_deceleration: float = 10.0
 @export_range(0.0, 3.0) var glide_seconds: float = 1.25
-@export_range(1.0, 150.0) var brake_deceleration: float = 60.0
+@export_range(1.0, 150.0) var brake_deceleration: float = 80.0
 @export_group("Look")
 @export_range(0.01, 0.5) var degrees_per_pixel: float = 0.14
 
@@ -40,7 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif looking and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		var change := motion.screen_relative * deg_to_rad(degrees_per_pixel)
-		camera.rotation.y -= change.x
+		camera.rotation.y = wrapf(camera.rotation.y - change.x, -PI, PI)
 		camera.rotation.x = clampf(camera.rotation.x - change.y, deg_to_rad(-89), deg_to_rad(89))
 
 
@@ -48,6 +51,7 @@ func _physics_process(delta: float) -> void:
 	var planar := Input.get_vector(&"fly_left", &"fly_right", &"fly_forward", &"fly_back")
 	var vertical := Input.get_axis(&"fly_down", &"fly_up")
 	var moving := not planar.is_zero_approx() or not is_zero_approx(vertical)
+	var braking := Input.is_action_pressed(&"brake")
 
 	# Keep the original travel axes until all movement keys are released.
 	if not moving:
@@ -57,13 +61,12 @@ func _physics_process(delta: float) -> void:
 	if not heading_locked:
 		heading = camera.global_basis
 
-	if Input.is_action_pressed(&"brake"):
+	if braking:
 		velocity = velocity.move_toward(Vector3.ZERO, brake_deceleration * delta)
 	elif moving:
 		var direction := heading.x * planar.x + heading.z * planar.y + Vector3.UP * vertical
 		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed
-		velocity = velocity.move_toward(direction.normalized() * speed, acceleration * delta)
-		glide_rate = velocity.length() / glide_seconds if glide_seconds > 0.0 else 0.0
+		_steer(direction.normalized(), speed, delta)
 	elif glide_seconds > 0.0 and glide_rate > 0.0:
 		velocity = velocity.move_toward(Vector3.ZERO, glide_rate * delta)
 	else:
@@ -75,6 +78,20 @@ func _physics_process(delta: float) -> void:
 		var normal := get_slide_collision(index).get_normal()
 		if velocity.dot(normal) < 0.0:
 			velocity = velocity.slide(normal)
+	if moving or braking:
+		# Short taps settle quickly. A fast coast can use the full glide time.
+		glide_rate = glide_deceleration
+		if glide_seconds > 0.0:
+			glide_rate = maxf(glide_rate, velocity.length() / glide_seconds)
+
+
+func _steer(direction: Vector3, speed: float, delta: float) -> void:
+	# Redirect momentum across the new heading without boosting straight flight.
+	var along := maxf(0.0, velocity.dot(direction))
+	var off_course := velocity - direction * along
+	var rate := cruise_deceleration if along > speed else acceleration
+	rate += off_course.length() * steering_response
+	velocity = velocity.move_toward(direction * speed, rate * delta)
 
 
 func _notification(what: int) -> void:

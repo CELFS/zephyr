@@ -1,37 +1,48 @@
-# Zephyr
+# Zephyr · 和风
 
-Open `game/project.godot` in Godot 4.8 Standard. The project uses typed GDScript, the Mobile renderer and Jolt Physics at 60 Hz. One 3D unit represents one meter.
+Zephyr is a 3D game about being the wind. Dive from a ridge, skim the grass beside a stream, then hover and watch a gust travel farther than you did.
 
-## Prototype 01b · Wind and grass
+**Current prototype · 0.1.2 · Wind and grass** · [Changelog](CHANGELOG.md)
 
-Run the project (F5) or open `game/prototypes/01_riverbank/grass/grass.tscn` (F6). Hover above the near bank and sweep the mouse upward to send a gust toward the water. Compare a gentle stroke with a quick one, then fly low over the grass.
+## Getting started
 
-| Input | Action |
-| --- | --- |
-| Move the mouse | Send wind from your position. Up blows forward, down blows back, and left or right blows sideways. |
-| Left mouse button | Hold to sustain the current wind. Release to let it fade. |
-| Right mouse button | Turn the camera without drawing a gust. |
-| Alt (Option on Mac) | Reposition the pointer without starting a new gust. |
-| Wheel | Adjust wind strength. |
-| Shift + wheel | Adjust the radius independently. |
+Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). You start above the grass on the near bank.
 
-## Prototype 01a · Flight
+Sweep the mouse upward without clicking. Watch where the grass stops bending. Hold Alt (Option on Mac) as you move the mouse back, then try a faster stroke along the same path. Fly low over the same patch to see how your wake differs from a gust.
 
-Run `game/prototypes/01_riverbank/flight/flight.tscn` (F6) to start on the ridge facing the stream without the grass or wind controls. Both prototypes share the following flight controls.
+## Controls
+
+### Wind
 
 | Input | Action |
 | --- | --- |
-| W / A / S / D | Fly forward, left, backward or right relative to the view. |
-| Space / Ctrl | Ascend or descend vertically. |
-| Shift | Hold to accelerate. |
-| Right mouse button + mouse movement | Look around and steer. |
-| Alt (Option on Mac) + right mouse button | Look around while holding course. Release all movement keys to take the next heading from the view. |
-| X | Hold to brake. Releasing movement keys alone lets you glide to a stop. |
+| Move the mouse | Send a gust from your position. Move up to blow forward, down to blow backward, or sideways to blow left or right. |
+| Hold the left mouse button | Sustain the current gust. Release to let it fade. |
+| Hold Alt / Option | Move the pointer without starting a new gust. |
+| Mouse wheel | Adjust wind strength. |
+| Shift + mouse wheel | Adjust the radius independently of strength. |
 
-Try the descent with W and Shift, look sideways while holding Alt, then brake near the tree. The valley has open edges.
+### Flight and camera
 
-## Fixed camera check
+| Input | Action |
+| --- | --- |
+| W / A / S / D | Fly forward, left, backward or right. Release to glide to a stop. |
+| Space / Ctrl | Ascend or descend. |
+| Hold Shift | Accelerate. |
+| Hold X | Brake to a hover. |
+| Drag with the right mouse button | Look around and steer without creating a gust. |
+| Alt / Option + right drag | Look around while holding your course. Release all movement keys, then start moving again to follow the new view. |
 
-Run `game/prototypes/01_riverbank/riverbank.tscn` (F6) and press C to switch between the two fixed views while the ball rolls down the slope.
+## Other starting points
 
-The reference viewport is 1920 × 1080. The resizable window starts at 1280 × 720.
+Open a scene in Godot and choose **Run Current Scene** (F6). The valley has open edges.
+
+| Scene | What to try |
+| --- | --- |
+| [Riverbank grass](game/prototypes/01_riverbank/grass/grass.tscn) | Start in the same patch of grass as the main project. |
+| [Ridge flight](game/prototypes/01_riverbank/flight/flight.tscn) | Dive toward the stream and brake beside the tree with wind controls and grass disabled. |
+| [Fixed cameras](game/prototypes/01_riverbank/riverbank.tscn) | Press C to switch views as the ball rolls down the slope. |
+
+## Project settings
+
+Zephyr uses typed GDScript, the Mobile renderer and Jolt Physics at 60 Hz. One 3D unit represents one meter. The reference viewport is 1920 × 1080, and the resizable window starts at 1280 × 720.

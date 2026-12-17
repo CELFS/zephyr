@@ -47,7 +47,7 @@ func _ready() -> void:
 			if uv.x + uv.y > 1.0:
 				uv = Vector2.ONE - uv
 			var point := a + (b - a) * uv.x + (c - a) * uv.y
-			if point.y < 0.14 or (not hill and point.x < -patch_size.x):
+			if valley.cultivated(point,.34) or point.y < valley.waterline(point.z)+.14 or (not hill and point.x < -patch_size.x):
 				continue
 			if both_banks:
 				var edge := maxf(absf(point.z) / (patch_size.y * 0.5), absf(point.x) / patch_size.x)
@@ -69,19 +69,23 @@ func _make_tuft() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(_material)
-	for i in 6:
+	for i in 7:
 		var outward := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
 		var across := outward.cross(Vector3.UP)
 		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
-		var tip := root + Vector3.UP * (0.74 + 0.05 * i) + outward * (0.12 + i * 0.04)
-		var mid := root.lerp(tip, 0.55) - outward * 0.045
-		var points := [root - across * 0.045, root + across * 0.045, mid - across * 0.031, mid + across * 0.031, tip]
-		for j in 5:
-			surface.set_uv(Vector2(0.0, [0.0, 0.0, 0.55, 0.55, 1.0][j]))
+		var height := .61+.33*absf(sin(i*3.93))
+		var reach := .19+.26*absf(cos(i*2.26))
+		var width := .021+.015*absf(sin(i*5.1))
+		var tip := root+Vector3.UP*height+outward*reach
+		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
+		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54
+		var points := [root-across*width,root+across*width,mid-across*width*.86,mid+across*width*.86,shoulder-across*width*.48,shoulder+across*width*.48,tip]
+		for j in 7:
+			surface.set_uv(Vector2(float(j%2),[0.,0.,.57,.57,.85,.85,1.][j]))
 			surface.set_normal(Vector3.UP)
 			surface.add_vertex(points[j])
-		for index: int in [0, 1, 2, 2, 1, 3, 2, 3, 4]:
-			surface.add_index(i * 5 + index)
+		for index: int in [0,1,2,2,1,3,2,3,4,4,3,5,4,5,6]:
+			surface.add_index(i*7+index)
 	return surface.commit()
 
 

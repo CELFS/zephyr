@@ -1,0 +1,234 @@
+extends Node3D
+
+const Spray := preload("../water/spray.gd")
+const Houses := preload("river_houses.gd")
+const Resident := preload("resident.gd")
+const Valley := preload("../flight/valley.gd")
+const Daylight := preload("daylight.gd")
+const Post := preload("night_post.gd")
+const Visit := preload("boat_visit.gd")
+const Plants := preload("../lightweight_objects/riverbank_plants.gd")
+const Parts := preload("../lightweight_objects/drifting_parts.gd")
+const Shapes := preload("shapes.gd")
+const THREAD := Color("eadab8")
+const SIZE := Vector2i(160,96)
+signal met_weaver
+signal first_print
+signal station_seen
+signal boat_seen
+signal answered
+signal washed
+
+@onready var valley: Valley = $"../Riverbank"
+@onready var sky: Daylight = $"../Daylight"
+@onready var post: Post = $"../NightPost"
+@onready var child: Visit = $"../BoatVisit"
+@onready var plants: Plants = $"../Plants"
+var shop := Node3D.new()
+var station := Node3D.new()
+var weaver := Resident.new()
+var sorter := Resident.new()
+var _windows: Array[OmniLight3D] = []
+var _signal: MeshInstance3D
+var _cloth := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
+var _print := ImageTexture.new()
+var _fabric := StandardMaterial3D.new()
+var ink := 0
+var _dirty := false
+var _at_loom := false
+var _at_quay := false
+var _fold := false
+var reply_raised := false
+var _read := false
+var _wave := 0.
+var _hoist := 0.
+var _time := 0.
+var _fresh := false
+var _bell: MeshInstance3D
+var _swatches: Array[MeshInstance3D] = []
+
+
+func _ready() -> void:
+	shop.position = Valley.Country.LOOM
+	shop.rotation.y = -PI*.5
+	station.position = valley.quay()
+	station.rotation.y = -PI*.5
+	for site: Node3D in [shop,station]:
+		add_child(site)
+		Houses.build(site,site==station)
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(0,1.97,1.17)
+		lamp.light_color = Color("ffb565")
+		lamp.omni_range = 4.45
+		lamp.omni_attenuation = 1.42
+		site.add_child(lamp)
+		_windows.append(lamp)
+	shop.add_child(weaver)
+	station.add_child(sorter)
+	weaver.dress(false)
+	sorter.dress(true)
+	_cloth.fill(THREAD)
+	_print = ImageTexture.create_from_image(_cloth)
+	_fabric.albedo_texture = _print
+	_fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_fabric.roughness = .93
+	_sheet(shop,Houses.PRESS,Vector2(2.39,1.49),true)
+	_sheet(shop,Houses.RACK,Vector2(2.46,1.53),false)
+	_signal = _sheet(station,Vector3(0,2.,2.27),Vector2(1.37,.83),false)
+	var bronze := Shapes.new()
+	bronze.rod(Vector3.ZERO,Vector3.DOWN*.24,.084,Color("c48236"),2.12,16)
+	bronze.rod(Vector3.DOWN*.24,Vector3.DOWN*.62,.016,Houses.LINEN)
+	_bell = bronze.place(station,Houses.BELL)
+	_wash_line()
+	for batch: Parts in [plants.leaves,plants.petals,$"../Plants/Litter"]:
+		batch.settled.connect(_press.bind(batch!=plants.petals))
+	var spray := $"../Plants/Spray" as Spray
+	spray.landed.connect(_rinse)
+	reset_simulation()
+
+
+func _sheet(site: Node3D, at: Vector3, span: Vector2, flat: bool) -> MeshInstance3D:
+	var fabric := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = span
+	plane.material = _fabric
+	fabric.mesh = plane
+	fabric.position = at
+	if not flat:
+		fabric.rotation.x = PI*.5
+	site.add_child(fabric)
+	return fabric
+
+
+func _wash_line() -> void:
+	var line := Shapes.new()
+	for side: int in [-1,1]:
+		var foot := Vector3(side*1.37,0,2.27)
+		line.rod(foot,foot+Vector3.UP*2.45,.047,Houses.TEAK)
+	line.rod(Vector3(-1.37,2.38,2.27),Vector3(1.37,2.38,2.27),.015,Houses.LINEN)
+	line.place(station)
+	for j in 5:
+		var pennant := Shapes.new()
+		pennant.triangle(Vector3.LEFT*.193,Vector3.RIGHT*.193,Vector3.DOWN*.51,Houses.DYES[j%4])
+		_swatches.append(pennant.place(station,Vector3((j-2)*.495,2.38,2.27)))
+
+
+func reset_simulation() -> void:
+	_time = 0.
+	_wave = 0.
+	_hoist = 0.
+	reply_raised = false
+	_read = false
+	_fold = false
+	_at_loom = false
+	_at_quay = false
+	_fresh = false
+	_signal.hide()
+	weaver.position = Vector3(1.17,.03,1.45)
+	sorter.position = Vector3(-.54,.03,-.53)
+	for person: Resident in [weaver,sorter]:
+		person.stride = 0.
+		person.rotation.y = PI
+	_clean()
+
+
+func _clean() -> void:
+	ink = 0
+	_cloth.fill(THREAD)
+	for row: int in [3,7,88,92]:
+		_cloth.fill_rect(Rect2i(2,row,156,2),Houses.INDIGO)
+	_dirty = true
+
+
+func _on_table(point: Vector3) -> bool:
+	var p := shop.to_local(point)-Houses.PRESS
+	return absf(p.x)<1.19 and absf(p.z)<.74 and absf(p.y)<.095
+
+
+func _rinse(point: Vector3) -> void:
+	if ink>0 and _on_table(point):
+		_clean()
+		washed.emit()
+
+
+func _press(part: Parts.Part,_support: CollisionObject3D,leaf: bool) -> void:
+	if not _on_table(part.pose.origin):
+		return
+	var p := shop.to_local(part.pose.origin)-Houses.PRESS
+	var center := Vector2(p.x/2.39+.5,p.z/1.49+.5)*Vector2(SIZE)
+	var dye := part.color.lerp(Color("526334") if leaf else Color("a2313c"),.39)
+	var length := 16 if leaf else 9
+	for y in range(-length,length+1):
+		var radius := (6. if leaf else 5.)*(1.-pow(absf(float(y)/length),1.5))
+		for x in range(-ceili(radius),ceili(radius)+1):
+			var uv := Vector2i(center+Vector2(x,y).rotated(part.phase))
+			if uv.x<1 or uv.y<10 or uv.x>=159 or uv.y>85:
+				continue
+			var color := dye.lightened(.4) if x==0 and leaf else dye
+			_cloth.set_pixelv(uv,_cloth.get_pixelv(uv).lerp(color,.78))
+	ink += 1
+	_dirty = true
+	if not _fresh:
+		_fresh = true
+		first_print.emit()
+
+
+func _physics_process(delta: float) -> void:
+	_time += delta
+	if _dirty:
+		_print.update(_cloth)
+		_dirty = false
+	var eye := sky.field.player.global_position
+	if not _at_loom and eye.distance_to(shop.to_global(Houses.PRESS))<5.6:
+		_at_loom = true
+		met_weaver.emit()
+	if not _at_quay and eye.distance_to(station.to_global(Houses.BELL))<7.8:
+		_at_quay = true
+		station_seen.emit()
+	var small := child.stage>=Visit.Stage.WATCH and _at_bend(child.paper_position())
+	var large := _at_bend(post.river.boat.position)
+	if not _fold and (large or small):
+		_fold = true
+		_wave = 6.
+		boat_seen.emit()
+	var wind := sky.field.sample_at(station.to_global(Houses.BELL),false)
+	_bell.rotation.x = lerpf(_bell.rotation.x,clampf(wind.x*.22,-.91,.91),delta*6.)
+	if not reply_raised and (_fold or wind.length()>1.25):
+		reply_raised = true
+		_wave = 5.
+	if reply_raised:
+		_hoist = move_toward(_hoist,1.,delta*.39)
+		_signal.visible = ink>0
+		_signal.position.y = 1.02+_hoist*.935
+		if ink>0 and _hoist>=1. and not _read and eye.distance_to(station.to_global(Houses.BELL))<8.2:
+			_read = true
+			child.greeting = 6.
+			answered.emit()
+	for j in _swatches.size():
+		var flag := _swatches[j]
+		flag.position.y = .49+1.89*_hoist
+		flag.rotation.x = -.18+.11*sin(_time*4.+j)-minf(.89,wind.length()*.23)
+		flag.visible = _hoist>.012 and not _signal.visible
+	_wave = maxf(0.,_wave-delta)
+	for lamp in _windows:
+		lamp.light_energy = (1.51+.11*sin(_time*3.))*sky.dusk
+	_routines(delta)
+
+
+func _at_bend(point: Vector3) -> bool:
+	return absf(point.z-Valley.Country.QUAY_Z)<2.1 and absf(post.river.across_at(point))<1.12
+
+
+func _routines(delta: float) -> void:
+	var late := sky.hour<6. or sky.hour>21.5
+	var carrying := fmod(_time,22.)<9.
+	var dye := Vector3(-1.21,.025,.13)
+	var loom := Vector3(1.12,.025,1.42)
+	var work := loom if carrying or ink>0 else dye
+	weaver.work(Vector3(.4,.03,-.14) if late else work,Houses.PRESS if work==loom else Vector3(-1.,0,-1.),_time,delta,false,carrying and not late)
+	var mail := post.stage==Post.Stage.APPROACH or post.stage==Post.Stage.LEAVE
+	var watching := mail or _wave>0.
+	var bench := Vector3(1.12,.025,.11)
+	var counter := Vector3(-.81,.025,1.61)
+	sorter.work(counter if watching or carrying else bench,Vector3(0,1,4) if watching else Vector3(1.,1,.88),_time,delta,watching,carrying and not mail)
+

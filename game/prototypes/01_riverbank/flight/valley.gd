@@ -1,6 +1,7 @@
 @tool
 extends Node3D
 
+const Country := preload("hill_country.gd")
 const TREE := preload("res://prototypes/01_riverbank/tree.tscn")
 const HALF_WIDTH := 250.0
 const HALF_LENGTH := 400.0
@@ -29,10 +30,15 @@ func _ready() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_build_bank(surface, -1, 0)
-	_build_bank(surface, 1, ROW_COUNT * (_profile().size() + 1))
+	_build_bank(surface, 1, _rows().size() * (_profile().size() + 1))
 	surface.generate_normals()
 	terrain.mesh = surface.commit()
 	collision.shape = terrain.mesh.create_trimesh_shape()
+	if braided:
+		for site: Vector3 in [Vector3(-54,-53,2.),Vector3(-83,-27,2.6),Vector3(-71,79,3.),Vector3(54,31,1.54),Vector3(78,-94,3.),Vector3(49,88,2.14),Vector3(-93,184,3.3),Vector3(124,206,3.6),Vector3(-48,-173,2.8),Vector3(101,-265,3.2)]:
+			var side := signi(int(site.x))
+			var point := _bank_point(absf(site.x-stream_x(site.y))-STREAM_HALF_WIDTH,site.y,side)
+			ledges.append(Vector4(point.x,point.y,point.z,site.z*2.5))
 	_plant_groves()
 
 
@@ -59,9 +65,10 @@ func _profile() -> Array:
 	var offsets := []
 	for i in 69:
 		offsets.append(i * 0.5)
-	for x: float in BANK_OFFSETS:
-		if x > 34.0:
-			offsets.append(x)
+	for i in range(36,81,2):
+		offsets.append(float(i))
+	for i in range(85,226,5):
+		offsets.append(float(i))
 	return offsets
 
 
@@ -91,22 +98,27 @@ func water_distance(point: Vector3) -> float:
 	return distance
 
 
+func waterline(z: float) -> float:
+	if not braided:
+		return 0.
+	return 1.46*(1.-smoothstep(-95.,-81.,z))+.77*(1.-smoothstep(-44.,-23.,z))-.64*smoothstep(31.,44.,z)-.48*smoothstep(81.,98.,z)
+
+
 func _height(offset: float, z: float, side: int) -> float:
 	var level := _original_height(offset, z, side)
 	if not braided:
 		return level
 	var x := stream_x(z) + side * (STREAM_HALF_WIDTH + offset)
-	var rough := sin(0.083 * x + sin(z * 0.064)) * cos(0.092 * z - x * 0.017)
-	var folds := sin(0.17 * x + z * 0.093) * sin(z * 0.13 + 0.7)
-	var inland := smoothstep(24.0, 85.0, offset)
-	var wild := smoothstep(18, 48, absf(z))
-	level += inland * (rough * 8.8 + folds * 2.9 + sin(z * 0.037 + x * 0.07) * 5.6)
-	level += smoothstep(2.0, 14.0, offset) * wild * (1.45 + 1.4 * rough + 0.5 * folds)
-	level += smoothstep(65.0, 185.0, offset) * (12.0 + 18.0 * absf(sin(z * 0.056 + x * 0.029)) + 9.0 * folds)
-	var shoulder := smoothstep(36.,83.,offset)
-	var saddle := exp(-pow((z+34.)/46.,2.))
-	var escarpment := smoothstep(-.32,.23,rough+.28*folds)
-	level += shoulder*(escarpment*10.-saddle*16.+6.*cos(x*.049+z*.021))
+	var wild := smoothstep(18.,52.,absf(z))
+	level += smoothstep(2.,18.,offset)*wild*(1.38+.76*cos(z*.046+x*.051))
+	# Keep the river terraces, then join the continuous, world-aligned ridges.
+	if offset>27.:
+		level = lerpf(level,Country.upland(x,z),smoothstep(27.,76.,offset))
+	if side>0:
+		var quay := absf(z-Country.QUAY_Z)
+		level = lerpf(level,.69,(1.-smoothstep(2.85,6.,quay))*smoothstep(.15,1.1,offset)*(1.-smoothstep(4.2,8.,offset)))
+		var loom := maxf(absf(x-Country.LOOM.x),absf(z-Country.LOOM.z))
+		level = lerpf(level,3.92,1.-smoothstep(4.8,7.,loom))
 	if offset > 1.5:
 		level = maxf(0.42, level)
 	var fork := fork_at(z)
@@ -115,9 +127,9 @@ func _height(offset: float, z: float, side: int) -> float:
 		var edge := absf(x - arm.x) - arm.y
 		var bank := minf(level, 0.016 + 0.24 * edge + 0.014 * edge * edge)
 		if edge < 0.0:
-			return maxf(-0.55, edge * 0.46)
+			return waterline(z)+maxf(-.64,edge*.46)
 		level = lerpf(bank, level, smoothstep(2.0, 11.0, edge))
-	return level
+	return level+waterline(z)*(1.-smoothstep(36.,80.,offset))
 
 
 func _original_height(offset: float, z: float, side: int) -> float:
@@ -141,18 +153,32 @@ func _bank_point(offset: float, z: float, side: int) -> Vector3:
 	return Vector3(x, _height(offset, z, side), z)
 
 
+func _rows() -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	for i in ROW_COUNT:
+		var z := i*ROW_SPACING-HALF_LENGTH
+		result.append(z)
+		if braided and (16.<absf(z+1.) and absf(z+1.)<108.):
+			result.append(z+.5)
+			result.append(z+1.)
+			result.append(z+1.5)
+	return result
+
+
 func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 	# Follow the stream with narrow strips at the waterline and wider ones uphill.
 	var offsets := _profile()
 	var columns := offsets.size() + 1
-	for row in ROW_COUNT:
-		var z := row * ROW_SPACING - HALF_LENGTH
+	var ordinates := _rows()
+	for row in ordinates.size():
+		var z := ordinates[row]
 		var edge := HALF_WIDTH - side * stream_x(z) - STREAM_HALF_WIDTH
 		for column in range(columns):
 			var offset: float = offsets[column] if column < columns - 1 else edge
 			var point := _bank_point(offset, z, side)
 			var tone := 0.5 + 0.25 * sin(point.x / 21.0) + 0.25 * cos(z / 17.0)
 			var grass := Color("86ac43").lerp(Color("c2ce63"), tone)
+			surface.set_uv2(Vector2(waterline(z),0.))
 			surface.set_color(Color("d5be88") if column == 0 else grass)
 			surface.add_vertex(point)
 			if row == 0 or column == 0:
@@ -163,6 +189,56 @@ func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 			var c := i - 1 if side > 0 else i - columns
 			for index: int in [a, b, i, a, i, c]:
 				surface.add_index(index)
+
+
+func perimeter() -> PackedVector3Array:
+	var edge := PackedVector3Array()
+	var offsets := _profile()
+	for side: int in [-1,1]:
+		var z := HALF_LENGTH*side
+		for j in offsets.size():
+			edge.append(_bank_point(offsets[offsets.size()-1-j],z,-side))
+		for offset: float in offsets:
+			edge.append(_bank_point(offset,z,side))
+		for ordinate in _rows():
+			var along := -side*ordinate
+			edge.append(_bank_point(HALF_WIDTH-side*stream_x(along)-STREAM_HALF_WIDTH,along,side))
+	return edge
+
+
+func quay() -> Vector3:
+	return Vector3(stream_x(Country.QUAY_Z)+5.7,.85,Country.QUAY_Z)
+
+
+func cultivated(point: Vector3, margin := .0) -> bool:
+	if not braided:
+		return false
+	if absf(point.x-13.)<10. and absf(point.z+13.)<10.:
+		var local := ($Cottage as Node3D).to_local(point)
+		if absf(local.x)<3.71+margin and local.z> -2.6-margin and local.z<3.92+margin:
+			return true
+		if absf(local.x-1.35)<1.54+margin and absf(local.z-4.52)<.87+margin:
+			return true
+	var textile := point-Country.LOOM
+	if absf(textile.x)<4.72+margin and absf(textile.z)<4.83+margin:
+		return true
+	if absf(point.z-Country.QUAY_Z)<3.38+margin and absf(point.x-quay().x)<3.64+margin:
+		return true
+	return false
+
+
+func plantable(point: Vector3) -> bool:
+	return not braided or (point.y>waterline(point.z)+.065 and not cultivated(point,.23) and water_distance(point)>.08 and not stone_at(point,.14))
+
+
+var ledges: Array[Vector4] = []
+
+
+func stone_at(point: Vector3,padding: float) -> bool:
+	for rock: Vector4 in ledges:
+		if absf(point.z-rock.z)<rock.w+padding and Vector2(point.x-rock.x,point.z-rock.z).length_squared()<pow(rock.w+padding,2.):
+			return true
+	return false
 
 
 func _plant_groves() -> void:
@@ -176,7 +252,12 @@ func _plant_groves() -> void:
 				if i == 0 or i == 1:
 					distance = rng.randf_range(42.0, 145.0)
 				var point := _bank_point(distance, z, side)
-				if braided and (point.y < 0.2 or water_distance(point) < 1.1):
+				if braided:
+					var across := absf(_height(distance+1.,z,side)-_height(distance-1.,z,side))
+					var along := absf(_height(distance,z+1.,side)-_height(distance,z-1.,side))
+					if maxf(across,along)>.85 or cultivated(point,2.) or stone_at(point,1.5):
+						continue
+				if braided and (point.y < waterline(z)+.2 or water_distance(point) < 1.1):
 					continue
 				var tree := TREE.instantiate() as Node3D
 				tree.position = point - Vector3.UP * 0.35

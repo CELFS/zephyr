@@ -1,0 +1,87 @@
+@tool
+extends RefCounted
+
+# Each ridge has a centre, two half spans, a bearing and a rise in metres.
+# The low gap between the two western spurs frames the kite hill.
+const WEST := [
+	[Vector2(-164,-274),Vector2(85,169),.31,39.],
+	[Vector2(-95,-108),Vector2(53,89),-.61,16.],
+	[Vector2(-209,-51),Vector2(86,125),.29,25.],
+	[Vector2(-109,83),Vector2(67,109),-.52,23.],
+	[Vector2(-184,248),Vector2(103,173),.52,42.],
+	[Vector2(-63,335),Vector2(41,83),-.34,13.]
+]
+const EAST := [
+	[Vector2(140,-341),Vector2(74,154),-.42,32.],
+	[Vector2(81,-179),Vector2(57,99),.43,19.],
+	[Vector2(214,-116),Vector2(98,175),-.18,37.],
+	[Vector2(105,-21),Vector2(63,109),-.69,14.],
+	[Vector2(174,104),Vector2(94,155),.41,31.],
+	[Vector2(72,186),Vector2(49,81),.35,16.],
+	[Vector2(197,337),Vector2(127,119),-.33,39.]
+]
+const LOOM := Vector3(23.4,4.,-6.7)
+const QUAY_Z := 18.
+const FOREST := [
+	Vector4(212,-68,48,121),Vector4(207,93,42,72),Vector4(-205,84,49,104),
+	Vector4(-198,-148,38,86),Vector4(60,1,23,43),Vector4(-68,16,19,50),
+	Vector4(-108,-285,62,132),Vector4(-175,-110,51,95),Vector4(-74,-61,46,27),
+	Vector4(-127,37,82,33),Vector4(-73,126,32,67),Vector4(-178,240,72,114),
+	Vector4(-49,324,34,84),Vector4(133,-329,78,86),Vector4(58,-178,30,102),
+	Vector4(159,-98,69,69),Vector4(72,-40,55,31),Vector4(67,58,41,74),
+	Vector4(166,154,71,105),Vector4(91,251,68,74),Vector4(173,347,68,112)
+]
+
+
+static func upland(x: float,z: float) -> float:
+	var point := Vector2(x,z)
+	var y := 4.+28.*smoothstep(24.,217.,absf(x))
+	for ridge: Array in (WEST if x<0. else EAST):
+		var uv := (point-Vector2(ridge[0])).rotated(ridge[2])/Vector2(ridge[1])
+		var d := uv.length_squared()
+		if d<4.:
+			y += float(ridge[3])*exp(-1.48*d)*(1.-smoothstep(3.,4.,d))
+	return y
+
+
+static func woodland(point: Vector2) -> float:
+	var cover := 0.
+	for belt: Vector4 in FOREST:
+		var delta := point-Vector2(belt.x,belt.y)
+		if absf(delta.y)>belt.w*1.27:
+			continue
+		delta.x += delta.y*.31
+		var dist := (delta/Vector2(belt.z,belt.w)).length_squared()
+		cover = maxf(cover,1.-smoothstep(.26,1.21,dist))
+	return cover
+
+
+# The skirt follows the actual boundary vertices, including the banks at both ends.
+static func horizon(parent: Node3D, rim: PackedVector3Array, material: Material) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := rim.size()
+	for row in 27:
+		var r := row/26.
+		for j in count:
+			var point := rim[j]
+			var dir := Vector2(point.x,point.z).normalized()
+			var distance := r*(168.+291.*r)
+			var v := Vector2(point.x,point.z)+dir*distance
+			var roll := 41.+29.*sin(v.x*.009+v.y*.006)+18.*cos(v.y*.013-v.x*.005)
+			var rise := 35.+roll*exp(-pow((distance-187.)/104.,2.))
+			rise += smoothstep(231.,440.,distance)*(84.+31.*sin(v.x*.016+v.y*.011))
+			var y := lerpf(point.y,rise,smoothstep(0.,105.,distance))
+			surface.add_vertex(Vector3(v.x,y,v.y))
+			if row:
+				var a := (row-1)*count+j
+				var b := (row-1)*count+(j+1)%count
+				for idx: int in [a,b,b+count,a,b+count,a+count]:
+					surface.add_index(idx)
+	surface.generate_normals()
+	var hills := MeshInstance3D.new()
+	hills.name = "OuterHills"
+	hills.mesh = surface.commit()
+	hills.material_override = material
+	hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(hills)

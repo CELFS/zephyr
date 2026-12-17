@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const BEAM := Color("593629")
 const EAVE := Color("85452e")
@@ -42,7 +43,7 @@ static func build(parent: Node3D) -> void:
 				var brick := Color("944e36").lightened(rng.randf_range(.0,.16))
 				house.box(base+Vector3(side*.342,0,(j-.5)*.38),Vector3(.101,.154,.37),brick)
 				house.box(base+Vector3((j-.5)*.358,0,side*.345),Vector3(.35,.154,.1),brick)
-	house.place(parent)
+	house.place(parent,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 
 
 static func _tiles(house: Shapes,side: int,rng: RandomNumberGenerator) -> void:

@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 varying vec2 river;
 void vertex() {
-	float edge = smoothstep(.72,1.,abs(UV.x));
+	float edge = smoothstep(.72,1.,UV2.x);
 	VERTEX.y -= mix(.81,.025,edge);
 	river = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
 }
@@ -23,7 +23,7 @@ float sediment(vec2 p) {
 void fragment() {
 	float silt = sediment(river*vec2(.89,.41));
 	float sand = sediment(river*vec2(2.6,1.21)+silt*1.9);
-	float shallows = smoothstep(.58,1.,abs(UV.x)+.23*(silt-.5));
+	float shallows = smoothstep(.58,1.,UV2.x+.23*(silt-.5));
 	vec3 bed = mix(vec3(.007,.052,.063),vec3(.069,.154,.123),silt);
 	ALBEDO = mix(bed,vec3(.29,.247,.139),shallows*(.48+.37*sand));
 }

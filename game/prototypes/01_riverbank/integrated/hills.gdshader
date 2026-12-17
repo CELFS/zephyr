@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 
+uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cover : filter_linear, repeat_disable;
 uniform float cover_span;
 uniform vec2 porch;
@@ -25,15 +26,17 @@ void vertex() {
 }
 
 void fragment() {
+	// Both channels reveal the same gravel mesh under the waterline.
+	if (terrain.y < UV2.x-.009 && abs(terrain.y-UV2.x)<1.0) discard;
 	vec2 p = terrain.xz;
-	float ground = wash(p*.044);
-	float patch = wash(p*.19+ground*2.9);
+	float ground = texture(grain,p*.0016).r;
+	float patch = texture(grain,p*.005+ground*.043).r;
 	float far_bank = smoothstep(23.,96.,length(VERTEX));
 	float herbs = mix(wash(p*.98+patch*1.56),patch,far_bank);
-	float flecks = mix(wash(p*4.1),.5,far_bank);
-	float tone = ground*.56 + patch*.26 + herbs*.13 + flecks*.05;
-	vec3 turf = mix(vec3(.038,.146,.092),vec3(.24,.39,.082),smoothstep(.22,.61,tone));
-	turf = mix(turf,vec3(.65,.49,.137),smoothstep(.53,.79,tone));
+	float flecks = mix(texture(grain,p*.77).r,.5,far_bank);
+	float tone = ground*.46 + patch*.28 + herbs*.1 + flecks*.04 + .064;
+	vec3 turf = mix(vec3(.039,.099,.048),vec3(.236,.317,.064),smoothstep(.22,.61,tone));
+	turf = mix(turf,vec3(.44,.372,.09),smoothstep(.53,.79,tone));
 	vec3 granite = mix(vec3(.086,.121,.14),vec3(.39,.343,.279),patch*.8+herbs*.2);
 	float slope = 1.-abs((INV_VIEW_MATRIX * vec4(NORMAL,0.)).y);
 	float rock = smoothstep(.12,.32,slope+ground*.11) * smoothstep(2.,13.,terrain.y);
@@ -43,16 +46,22 @@ void fragment() {
 	granite *= 1. - .19*seam;
 	turf = mix(turf,granite,rock);
 	turf = mix(turf,vec3(.107,.19,.15),far_bank*.29);
-	turf = mix(turf,vec3(.66,.73,.78),smoothstep(68.,101.,terrain.y+12.*herbs) * (1.-smoothstep(.19,.6,slope)));
-	float bank = 1.-smoothstep(.02,.42,terrain.y + (herbs-.5)*.26);
+	turf = mix(turf,vec3(.075,.146,.097),smoothstep(62.,120.,terrain.y));
+	float level = UV2.x;
+	float bank = 1.-smoothstep(.02,.42,terrain.y-level + (herbs-.5)*.26);
 	turf = mix(turf,mix(vec3(.18,.119,.061),vec3(.64,.488,.285),patch),bank);
 	vec2 path = landing - porch;
 	float t = clamp(dot(p - porch,path) / dot(path,path),0.,1.);
 	float track = length(p - porch - path*t);
+	float branch = length(p-vec2(14.,-9.)-vec2(9.,2.3)*clamp(dot(p-vec2(14.,-9.),vec2(9.,2.3))/86.29,0.,1.));
+	track = min(track,branch);
 	float dust = 1.-smoothstep(.33,.84,track + (herbs-.5)*.23 + (flecks-.5)*.18);
 	turf = mix(turf,vec3(.49,.295,.125)*(.91+.26*flecks),dust);
 	vec2 local = p / cover_span;
 	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
 	float shade = texture(cover,local+.5).r * edge;
+	float depth = max(0.,level-terrain.y);
+	vec3 wet = mix(vec3(.036,.098,.079),vec3(.013,.063,.065),smoothstep(.0,.3,depth));
+	turf = mix(turf,wet,1.-smoothstep(-.055,.061,terrain.y-level));
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

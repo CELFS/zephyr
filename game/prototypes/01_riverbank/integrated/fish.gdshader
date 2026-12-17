@@ -7,5 +7,5 @@ void vertex() {
 }
 void fragment() {
 	ALBEDO = COLOR.rgb;
-	EMISSION = COLOR.rgb * .26;
+	ROUGHNESS = .48;
 }

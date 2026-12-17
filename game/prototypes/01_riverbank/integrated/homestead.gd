@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Studio := preload("studio.gd")
 const Daylight := preload("daylight.gd")
@@ -191,14 +192,18 @@ func _tabby() -> void:
 	_cat.position = BED + Vector3(0.04, 0.345, 0.32)
 	var fur := Color("bd6d36")
 	var back := Shapes.new()
-	back.clump(Vector3.ZERO, Vector3(0.267, 0.181, 0.352), fur, 0.84)
+	back.oval(Vector3.ZERO, Vector3(.267,.181,.352),fur,0.,16)
 	for j in 4:
 		back.clump(Vector3(-0.025, 0.072, -0.21 + j * 0.113), Vector3(0.161, 0.122, 0.042), Wood, j)
-	back.place(_cat)
+	back.place(_cat,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 	var head := Shapes.new()
-	head.clump(Vector3.ZERO, Vector3(0.162, 0.16, 0.176), fur, 1.03)
+	head.oval(Vector3.ZERO,Vector3(.162,.16,.176),fur,0.,16)
+	head.oval(Vector3(.178,-.029,0.),Vector3(.021,.015,.023),Color("9d5542"))
 	for side: int in [-1, 1]:
-		head.clump(Vector3(0.123, -0.038, side * 0.045), Vector3.ONE * 0.061, Cream, 1.6)
+		head.oval(Vector3(.123,-.047,side*.045),Vector3(.067,.052,.056),Cream)
+		for k in 3:
+			var root := Vector3(.169,-.044,side*.06)
+			head.rod(root,root+Vector3(.036,(k-1)*.022,side*.164),.0024,Cream,.24,3)
 		head.rod(Vector3(0.142, 0.015, side * 0.054), Vector3(0.124, 0.021, side * 0.101), 0.009, Ink)
 	_head = head.place(_cat, Vector3(0.125, 0.04, -0.193))
 	for side: int in [-1, 1]:

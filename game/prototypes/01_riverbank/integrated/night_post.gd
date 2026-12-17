@@ -44,6 +44,7 @@ var _beacon := OmniLight3D.new()
 var _light := StandardMaterial3D.new()
 var _lit := StandardMaterial3D.new()
 var _envelope: MeshInstance3D
+var _bow := OmniLight3D.new()
 var _elapsed := 0.0
 var _last_trip := -1
 var _wind := 0.0
@@ -191,7 +192,7 @@ func _build_skiff() -> void:
 	paddle.rod(Vector3(0.48, -0.49, 0), Vector3(0.79, -0.81, 0), 0.054, Walnut, 1.53)
 	_pole = paddle.place(skiff, Vector3(0.26, 0.61, 0.59))
 	_lamp(skiff, Vector3(0, 0.8, -1.16), _lit)
-	var amber := OmniLight3D.new()
+	var amber := _bow
 	amber.position = Vector3(0, 0.91, -1.16)
 	amber.light_color = Color("ffa446")
 	amber.light_energy = 1.18
@@ -220,7 +221,8 @@ func _mail() -> void:
 
 func reset_simulation() -> void:
 	_released = 0
-	skiff.hide()
+	skiff.show()
+	_moor()
 	_parcel.hide()
 	_blue.hide()
 	_pole_line.clear_surfaces()
@@ -262,7 +264,11 @@ func _physics_process(delta: float) -> void:
 	_beacon.light_energy = (1.88 + 0.12 * sin(field.elapsed * 4.3)) if on else 0.0
 	if stage == Stage.APPROACH or stage == Stage.BERTH or stage == Stage.LEAVE:
 		_travel(delta)
-	river.set_post_lights(skiff.global_position, _beacon.global_position, skiff.visible, on)
+	else:
+		_moor()
+	_bow.light_energy = sky.dusk*1.17
+	_lit.albedo_color = Color("b58751").lerp(Color(2.1,1.04,.34),sky.dusk)
+	river.set_post_lights(skiff.global_position,_beacon.global_position,sky.night>.4,on)
 	if arrived and not opened and field.sample_at(to_global(DELIVER), false).length() > 0.9:
 		opened = true
 		cloth.parts[0].dormant = false
@@ -273,9 +279,18 @@ func _physics_process(delta: float) -> void:
 		_envelope.rotation.x = -2.82 * _unfold
 
 
+func _moor() -> void:
+	var z := Valley.Country.QUAY_Z
+	var point := Vector3(river.valley.stream_x(z)+1.78,0,z)
+	point.y = river.height_at(point)
+	skiff.global_position = point
+	skiff.global_rotation = Vector3(0,atan(river.valley.stream_x(z+.5)-river.valley.stream_x(z-.5)),.023*sin(sky.field.elapsed*1.8))
+	_pole.rotation.x = .12
+
+
 func _travel(delta: float) -> void:
 	skiff.show()
-	var travel := absf(Valley.BRIDGE_Z - LANDING)
+	var travel := absf(Valley.Country.QUAY_Z - LANDING)
 	var u := clampf(_elapsed / 21.0, 0.0, 1.0)
 	var z := LANDING
 	if stage == Stage.APPROACH:
@@ -283,11 +298,12 @@ func _travel(delta: float) -> void:
 	elif stage == Stage.LEAVE:
 		z += travel * u * (0.38 + 0.62 * u)
 	var offset := 0.62 + 0.39 * (1.0 - smoothstep(0.0, 4.0, z - LANDING))
+	offset += 1.16*smoothstep(Valley.Country.QUAY_Z-5.,Valley.Country.QUAY_Z,z)
 	var point := Vector3(river.valley.stream_x(z) + offset, 0, z)
 	point.y = river.height_at(point) + 0.016 * sin(sky.field.elapsed * 2.7)
 	skiff.global_position = point
 	var slope := river.valley.stream_x(z + 0.5) - river.valley.stream_x(z - 0.5)
-	var turn := smoothstep(2.0, 7.0, _elapsed) if stage == Stage.BERTH else float(stage == Stage.LEAVE)
+	var turn := smoothstep(2.0, 7.0, _elapsed) if stage == Stage.BERTH else float(stage == Stage.LEAVE)* (1.-smoothstep(.78,1.,u))
 	skiff.global_rotation = Vector3(0, atan(slope) + turn * PI, 0.032 * sin(sky.field.elapsed * 1.9))
 	_pole.rotation.x = lerpf(_pole.rotation.x, sin(sky.field.elapsed * 3.55) * 0.76 if stage != Stage.BERTH else 0.0, delta * 5.0)
 	if stage == Stage.APPROACH and u >= 1.0:
@@ -303,7 +319,7 @@ func _travel(delta: float) -> void:
 		_elapsed = 0.0
 	elif stage == Stage.LEAVE and u >= 1.0:
 		stage = Stage.AWAY
-		skiff.hide()
+		_moor()
 		_elapsed = 0.0
 
 

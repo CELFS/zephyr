@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "Strength  %.2f     ·     Radius  %.2f m"
 
 msgid "FIRST"
-msgstr "Sweep the mouse or trackpad upward to blow toward the boat."
+msgstr "The child’s boat is caught in the eddy. Sweep upward to free it."
 
 msgid "FLY"
 msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
@@ -70,7 +70,7 @@ msgid "RETURN"
 msgstr "F   Pick up the swirl you left here"
 
 msgid "FOLLOW"
-msgstr "Look across the stream. Someone is coming down the path."
+msgstr "The child is bringing the second boat. Follow the pair toward the bridge."
 
 msgid "BOAT"
 msgstr "Sweep toward the boat and hold the left button to keep blowing."
@@ -79,7 +79,7 @@ msgid "BOAT_LOOK"
 msgstr "Face the boat, press V, then sweep upward to send it downstream."
 
 msgid "YARD"
-msgstr "Blow across the washing and the paper pinwheel. The open window leads inside."
+msgstr "Follow the path behind the cottage to the open dye house."
 
 msgid "DIVE"
 msgstr "Aim down and hold Shift + W to dive. Hold X to brake."
@@ -322,7 +322,7 @@ msgid "TITLE_ON_BANK"
 msgstr "The last crossing"
 
 msgid "TEXT_ON_BANK"
-msgstr "The bridge is younger than the cottage.\nA few steps upstream, the old landing\nstill has a light, even in daylight.\n\nOn the table inside the window,\na ledger lies open between two cups."
+msgstr "The child folded two boats from\nthe last Friday ferry timetable.\nThe first is caught behind a stone.\n\nA flag once went up at the station\nwhen a boat made the bend.\nWill anyone still be watching?"
 
 msgid "TITLE_LEDGER"
 msgstr "The boatman's ledger"
@@ -346,7 +346,7 @@ msgid "TITLE_LANTERN"
 msgstr "The copper shutter"
 
 msgid "TEXT_LANTERN"
-msgstr "The shutter gave way at the hinge.\nThe wick was burning all along.\n\nFrom the bridge, the little light\nmust look like a star caught in the reeds.\nAfter dark, watch the water below it."
+msgstr "The shutter gave way at the hinge.\nThe wick was burning all along.\n\nA second light answered downstream.\nAfter dark, the post comes upriver\nfrom the shed just before the bridge."
 
 msgid "TITLE_ARRIVAL"
 msgstr "Upstream"
@@ -476,3 +476,54 @@ msgstr "A very short journey"
 
 msgid "TEXT_RETURN"
 msgstr "The first traveller fit in my palm.\nA quick crouch, a small splash,\nand the new leaf tipped underfoot.\n\nFor a moment two rings touched,\nthen both banks were still."
+
+msgid "DYE_HINT"
+msgstr "Gather leaves or petals with Q, then carry them to the linen with E."
+
+msgid "PRINT_TABLE"
+msgstr "Hold B over the linen to print a trail, or press Shift + R to drop a handful."
+
+msgid "WASH_TABLE"
+msgstr "Shift + R   Rinse the linen with river spray."
+
+msgid "TABLE_DONE"
+msgstr "The print is drying. Look for the brass bell at the station before the bridge."
+
+msgid "QUAY_HINT"
+msgstr "Blow across the brass bell or guide a paper boat around the bend."
+
+msgid "TITLE_DYER"
+msgstr "The dyer’s hands"
+
+msgid "TEXT_DYER"
+msgstr "The dyer turned up her cuffs.\nHer wrists were blue to the bone.\n\nA narrow strip lay on the sill,\njust wide enough for a kite tail.\nThe broad linen was still blank."
+
+msgid "TITLE_LINEN"
+msgstr "Contact print"
+
+msgid "TEXT_LINEN"
+msgstr "The leaves lifted. Their veins stayed.\nThe dyer hung the cloth up to dry.\n\nWhen the ferry ran, every household\nhad a pattern of its own.\nYou could read a flag across the bend."
+
+msgid "TITLE_QUAY"
+msgstr "The last Friday"
+
+msgid "TEXT_QUAY"
+msgstr "The bridge opened on a Thursday.\nOn Friday the clerk came to work,\nruled a line under the final fare\nand kept his chair by the water.\n\nHe sorts the post here now."
+
+msgid "TITLE_RECEIPT"
+msgstr "One passenger"
+
+msgid "TEXT_RECEIPT"
+msgstr "The clerk saw a paper bow and waved.\nIn the old ledger, under Friday,\nhe entered one passenger.\n\nHe left the fare blank."
+
+msgid "TITLE_FLAGS"
+msgstr "Your house flag"
+
+msgid "TEXT_FLAGS"
+msgstr "The cloth went up above the mailbags.\nI knew that crooked little line.\nI had made it myself.\n\nAcross the water the child\nraised both arms."
+
+msgid "TITLE_RINSE"
+msgstr "Another Friday"
+
+msgid "TEXT_RINSE"
+msgstr "The colours ran to the edge.\nA single blue thread held fast.\n\nThe dyer spread the linen out again."

@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Habitat := preload("habitat.gd")
 const Water := preload("../water/riverbank_water.gd")
@@ -63,7 +64,7 @@ func _egret() -> void:
 			var span := Vector3(side * 0.064, 0, -0.054)
 			wing.quad(base - span, base + span, end + span * 0.72, end - span * 0.4, Ivory if i < 8 else Indigo)
 		_wings.append(wing.place(heron, Vector3(side * 0.077, 0.73, 0)))
-	body.place(heron)
+	body.place(heron,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 	var neck := Shapes.new()
 	var curve := [Vector3.ZERO, Vector3(0,0.16,-0.11), Vector3(0,0.34,0.017), Vector3(0,0.53,-0.032), Vector3(0,0.59,-0.13)]
 	for i in curve.size() - 1:
@@ -103,11 +104,17 @@ func _flock() -> void:
 			var foot := Vector3(.031*side,.009,-.036)
 			body.rod(foot,foot+Vector3.UP*.048,.007,Gold)
 			body.rod(foot,foot+Vector3.FORWARD*.033,.006,Gold,.42)
+			for toe in 3:
+				body.rod(foot,foot+Vector3(side*.023*(toe-1),-.005,-.024),.003,Gold,.17,4)
 			var wing := Shapes.new()
+			for k in 7:
+				var base := Vector3(side*.093,.032,-.04+k*.024)
+				var end := Vector3(side*(.34-.013*k),-.017,.034+.034*k)
+				wing.quad(base,base+Vector3.BACK*.04,end+Vector3.BACK*.026,end,Indigo.lightened(.028*k))
 			wing.quad(Vector3(0,0,-0.053),Vector3(side*0.18,0.055,-0.036),Vector3(side*0.319,0,0.073),Vector3(0,0,0.125), Indigo)
 			wing.triangle(Vector3(0,0.012,0),Vector3(side*0.175,0.064,0),Vector3(0,0.012,0.043), Ivory)
 			f.wings.append(wing.place(f.bird, Vector3(0,0.108,0)))
-		body.place(f.bird)
+		body.place(f.bird,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 		_finches.append(f)
 
 
@@ -128,7 +135,7 @@ func _waterfowl() -> void:
 			plumage.flight_feathers(Vector3(side*.174,.068,-.064),.387,side,Color("35466b"),Color("97806e"))
 			plumage.rod(Vector3(side*.084,.389,-.23),Vector3(side*.068,.369,-.097),.014,Color("358670") if drake else Color("d9b17e"),.42)
 			plumage.oval(Vector3(side*0.099,0.363,-0.243), Vector3.ONE * 0.015, Indigo, 0.0, 6)
-		plumage.place(duck)
+		plumage.place(duck,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 		duck.scale *= 1.0 if drake else 0.77
 		_ducks.append(duck)
 	_alarm.resize(_ducks.size())
@@ -139,7 +146,7 @@ func _spot(index: int) -> Vector3:
 	if index == 0:
 		return Vector3(valley.stream_x(FISHING) + 3.25, 0, FISHING)
 	var arm := valley.channel(64.0, Valley.FORKS[1])
-	return Vector3(arm.x + arm.y * 0.67, 0, 64)
+	return Vector3(arm.x + arm.y * 0.67,valley.waterline(64.),64)
 
 
 func reset_simulation() -> void:
@@ -239,7 +246,7 @@ func _swim_to(i: int, t: float) -> Vector3:
 	var x := valley.stream_x(z)
 	if i >= 6:
 		x = valley.channel(z, Valley.FORKS[0]).x
-	return Vector3(x + sin(t * 0.34 + i * 1.83) * 1.23, 0, z)
+	return Vector3(x + sin(t * 0.34 + i * 1.83) * 1.23,valley.waterline(z),z)
 
 
 func _swim(i: int, t: float, delta: float) -> void:

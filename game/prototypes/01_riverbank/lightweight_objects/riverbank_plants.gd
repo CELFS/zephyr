@@ -213,13 +213,18 @@ func _branch(base: Vector3, axis: Vector3) -> void:
 
 func _wildflowers() -> void:
 	# Signed distances from the waterline keep both banks planted around bends.
-	for patch: Vector2 in [Vector2(-2.0, 2.15), Vector2(-3, -5), Vector2(-3, -13), Vector2(-6, -18), Vector2(-12, -24), Vector2(-22, 9), Vector2(-5, 12), Vector2(-2, 20), Vector2(-4, 27), Vector2(2, -4), Vector2(1.8, 4), Vector2(3, 11), Vector2(4, 19), Vector2(6, -9), Vector2(10, -12), Vector2(14, -11), Vector2(21, -6), Vector2(13, -19)]:
+	for patch: Vector2 in [Vector2(-2.0, 2.15), Vector2(-3, -5), Vector2(-3, -13), Vector2(-6, -18), Vector2(-12, -24), Vector2(-22, 9), Vector2(-5, 12), Vector2(-2, 20), Vector2(-4, 27), Vector2(2, -4), Vector2(1.8, 4), Vector2(3, 11), Vector2(4, 19), Vector2(6, -9), Vector2(10, -12), Vector2(14, -11), Vector2(21, -6), Vector2(13, -19), Vector2(15,-5), Vector2(13,-2), Vector2(12,-7), Vector2(17,-1)]:
 		var shade := _rng.randi_range(0, 3)
 		for i in 8:
 			var z := patch.y + _rng.randf_range(-1.45, 1.45)
 			var x := valley.stream_x(z) + signf(patch.x) * 4.0 + patch.x + _rng.randf_range(-0.95, 0.95)
-			var root := _ground(x, z)
-			if root.y > 5.0:
+			var sample_ray := PhysicsRayQueryParameters3D.create(Vector3(x,24,z),Vector3(x,-3,z),1)
+			sample_ray.exclude = [field.player.get_rid()]
+			var surface := get_world_3d().direct_space_state.intersect_ray(sample_ray)
+			if surface.is_empty() or surface.collider!=valley.get_node("Terrain"):
+				continue
+			var root := to_local(surface.position)
+			if root.y > 5.0 or not valley.plantable(root):
 				continue
 			var height := _rng.randf_range(0.55, 1.12)
 			if i == 0:
@@ -261,6 +266,8 @@ func _sow(seed_part: Parts.Part, support: CollisionObject3D) -> void:
 	if support != valley.get_node("Terrain") or sprouts.size() >= GARDEN_SIZE:
 		return
 	var root := seed_part.pose.origin - Vector3.UP * seeds.response.clearance
+	if not valley.plantable(root):
+		return
 	for bloom in sprouts:
 		if bloom.stem.pivot.position.distance_squared_to(root) < 0.085:
 			return
@@ -300,13 +307,13 @@ func _spread(root: Vector3) -> void:
 			if bloom.stem.pivot.position.distance_squared_to(hit.position) < 0.09:
 				clear = false
 				break
-		if clear:
+		if clear and valley.plantable(hit.position):
 			_germinate(hit.position, true)
 			break
 
 
 func sow_light(root: Vector3) -> bool:
-	if sprouts.size() >= _reserve.size():
+	if sprouts.size() >= _reserve.size() or not valley.plantable(root):
 		return false
 	for bloom in sprouts:
 		if bloom.stem.pivot.position.distance_squared_to(root) < 0.085:

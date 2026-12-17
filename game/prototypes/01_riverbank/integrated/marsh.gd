@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Valley := preload("../flight/valley.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
@@ -14,6 +15,7 @@ class Deer:
 	var legs: Array[MeshInstance3D] = []
 	var panic := 0.0
 	var stride := 0.0
+	var ears: Array[MeshInstance3D] = []
 	var base := Vector3.ZERO
 	var ground := 0.0
 
@@ -49,7 +51,7 @@ func _doe(i: int) -> void:
 	if i % 3 == 1:
 		for j in 15:
 			shape.oval(Vector3((.232-.028*absf(sin(j))) * (-1 if j%2 else 1),1.07+.06*cos(j*2.61),.28*sin(j*2.61)),Vector3.ONE*.029,Belly,0,5)
-	shape.place(deer.body)
+	shape.place(deer.body,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 	for j in 4:
 		var limb := Shapes.new()
 		var joint := Vector3(0,-.394,.11 if j>1 else -.05)
@@ -62,27 +64,39 @@ func _doe(i: int) -> void:
 		limb.oval(foot,Vector3(.052,.046,.072),Brown,0,6)
 		deer.legs.append(limb.place(deer.body, Vector3(.137 if j%2 else -.137,.844,.37 if j>1 else -.37)))
 	var face := Shapes.new()
-	face.rod(Vector3.ZERO,Vector3(0,.48,-.22),.176,Coat,.51,8)
+	face.bough([Vector3(0,-.05,.034),Vector3(0,.153,-.104),Vector3(0,.339,-.198),Vector3(0,.48,-.22)],[.174,.146,.102,.087],Coat)
+	face.oval(Vector3(0,.164,-.205),Vector3(.076,.181,.047),Belly,-.51)
 	face.oval(Vector3(0,.49,-.27),Vector3(.123,.138,.181),Coat)
 	face.oval(Vector3(0,.418,-.425),Vector3(.091,.084,.122),Belly,-.35)
 	face.oval(Vector3(0,.406,-.522),Vector3(.059,.042,.044),Brown)
 	for side: int in [-1,1]:
-		face.oval(Vector3(side*.115,.501,-.312),Vector3.ONE*.024,Brown,0,6)
+		face.oval(Vector3(side*.112,.5,-.315),Vector3(.02,.024,.045),Belly,-.28,9)
+		face.oval(Vector3(side*.117,.502,-.317),Vector3(.022,.021,.032),Color("281d19"),0,10)
+		face.oval(Vector3(side*.055,.409,-.53),Vector3(.011,.009,.016),Color("1c191c"),0,6)
 		var ear := Vector3(side*.064,.55,-.213)
 		var tip_ear := Vector3(side*.247,.76,-.133)
 		var mid := ear.lerp(tip_ear,.53)
 		var rim := Vector3(-side*.044,.045,.008)
-		face.quad(ear,mid-rim,tip_ear,mid+rim,Coat)
-		face.quad(ear+Vector3.FORWARD*.003,mid-rim*.7+Vector3.FORWARD*.016,tip_ear.lerp(mid,.17)+Vector3.FORWARD*.006,mid+rim*.7+Vector3.FORWARD*.016,Color("e4ae87"))
+		var pinna := Shapes.new()
+		var apex := tip_ear-ear
+		var center := mid-ear
+		pinna.quad(Vector3.ZERO,center-rim,apex,center+rim,Coat)
+		pinna.quad(Vector3.FORWARD*.003,center-rim*.68+Vector3.FORWARD*.016,apex*.86+Vector3.FORWARD*.006,center+rim*.68+Vector3.FORWARD*.016,Color("e4ae87"))
+		var ear_mesh := MeshInstance3D.new()
+		ear_mesh.mesh = pinna.finish()
+		ear_mesh.position = ear
+		deer.ears.append(ear_mesh)
 		face.oval(Vector3(side*.127,.512,-.324),Vector3.ONE*.006,Belly,0,5)
 		if i%3 == 2:
 			var tip := Vector3(side*.185,.99,-.09)
 			face.rod(Vector3(side*.055,.57,-.232),tip,.027,Belly,.44)
 			face.rod(tip,tip+Vector3(side*.02,.14,-.14),.015,Belly,.04)
 			face.rod(tip.lerp(Vector3(0,.59,-.25),.4),tip+Vector3(0,.02,-.21),.015,Belly,.05)
-	deer.neck = face.place(deer.body,Vector3(0,1.05,-.406))
+	deer.neck = face.place(deer.body,Vector3(0,1.05,-.406),Surfaces.paint(Surfaces.Kind.COAT))
+	for ear_mesh in deer.ears:
+		deer.neck.add_child(ear_mesh)
 	deer.body.scale *= .67 if i%3 == 1 else 1.0
-	var home := Vector3(-25,0,3) if i<3 else Vector3(21,0,14)
+	var home := Vector3(-25,0,3) if i<3 else Vector3(32,0,9)
 	deer.base = home + Vector3(sin(i*4.2)*2.8,0,(i%3)*2.36)
 
 
@@ -167,7 +181,7 @@ func _physics_process(delta: float) -> void:
 			z += 64.0 if i < 24 else -58.0
 		var arm := valley.fork_at(z)
 		var x := valley.stream_x(z) if arm == Vector4.ZERO else valley.channel(z,arm).x
-		var point := Vector3(x+2.48*sin(i*4.21+t*.54),.46+.26*sin(t*2.2+i),z)
+		var point := Vector3(x+2.48*sin(i*4.21+t*.54),valley.waterline(z)+.46+.26*sin(t*2.2+i),z)
 		point += field.sample_at(point).limit_length(1.7)*.37
 		var pose := Basis(Vector3.UP, sin(i+t*.9)*2.9)
 		_flies.multimesh.set_instance_transform(i, Transform3D(pose,point))
@@ -199,6 +213,10 @@ func _graze(deer: Deer,i: int,t: float,delta: float) -> void:
 	if pace > 0.07:
 		deer.body.rotation.y = lerp_angle(deer.body.rotation.y,atan2(-direction.x,-direction.z),delta*3.0)
 	deer.neck.rotation.x = lerpf(deer.neck.rotation.x, -1.65 * (1.-smoothstep(.02,.46,pace)) + .05*sin(t*2.0+i),delta*2.7)
+	for k in 2:
+		var twitch := pow(maxf(0.,sin(t*2.3+i*2.71+k)),16.)
+		deer.ears[k].rotation.x = .25*twitch-.34*alert
+	deer.body.scale.y = (.67 if i%3==1 else 1.)*(1.+.009*sin(t*2.7+i))
 	deer.stride += minf(12.,pace*5.)*delta
 	for j in 4:
 		deer.legs[j].rotation.x = sin(deer.stride)*minf(pace,.65)*(-1 if j in [0,3] else 1)

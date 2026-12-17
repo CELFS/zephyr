@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.6.0 · Against the current** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.7.0 · The Friday flag** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -20,6 +20,16 @@ Once the boat clears the eddy, look up the path across the stream. Follow the ch
 
 For a different crossing, face a white dandelion head. Press **Q**, then **E**. Hold **T** while flying a curve above the water and release **T** to keep the shape. Park it with **F**, watch for butterflies, then reclaim it. Drop the seeds over open ground with **Shift + R**. Wait a few seconds for flowers to open. Their petals can travel back across the river with you.
 
+## The Friday flag
+
+The child folded both boats from the last ferry timetable. One is already caught in the eddy. Send it on its way and follow the child down from the cottage. The old ticket clerk still watches the bend from the mail station just before the bridge.
+
+**Print a flag.** Look for the open dye house beyond the cottage, beside two beehives. Gather petals or leaves with **Q**, then carry them with **E**. Fly low over the linen on the right-hand table. Hold **B** as you move to print a line, or press **Shift + R** for a handful. The cloth on the rack picks up the pattern. Drop river spray on the table to wash it out and try another design.
+
+**Send a signal.** Guide either paper boat downstream to the station or blow across the brass bell under its roof. The clerk waves and the line goes up. If you printed the linen, look for your own flag. The flag and the cloth share the same pattern until you restart. Press **C** and turn the journal pages to read about the last ferry and the people who still use the landing.
+
+**Follow the post.** The skiff waits at the station between trips. Blow open the lamp at the cottage landing and wait until dark to see the boatman bring the parcel upriver.
+
 ## Places to linger
 
 **Against the current.** Look for a tray of folded fish beside the lantern on the pier. Face the tray, press **Q** and **E**, then fly low over the river holding **B**. Let the current take the paper downstream. The fish below may turn back or scatter if a boat passes. Read the underside of the paper in the journal with **C**.
@@ -32,7 +42,7 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 **Among the reeds.** Follow the shallows upstream to the other fork. Watch the ducks turn away from a gust, the finches change branches and the deer lift their heads at the woodland edge. Dragonflies hover above the lily pads by day.
 
-**The old landing.** Look upstream from the paper boat for a copper shutter. Blow across the lamp. Watch the bridge after sunset, or open the dial and wait until evening. Follow the light on the water back to the landing. If the boat has gone, the parcel stays. Try a gentle gust over the envelope.
+**The old landing.** Look upstream from the paper boat for a copper shutter. Blow across the lamp. Watch the station by the bridge after sunset, or open the dial and wait until evening. Follow the light on the water back to the landing. If the boat has gone, the parcel stays. Try a gentle gust over the envelope.
 
 **Between two cups.** Fly through an open window and turn toward the quilt. A gust can wake the cat, bend the steam above the kettle and turn a page of the ledger. Drop petals onto the book. Press **C** to read what you found. Notes and changes to the valley last until you reset or leave.
 

@@ -4,6 +4,25 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-18
+
+### Added
+
+- A dye house and a mail station connect the child’s paper boats to the former ferry service. A dyer and the former ticket clerk work beside the river, and the mail skiff now has a home berth.
+- Press leaves and petals into linen, rinse the cloth with river spray and hoist the pattern at the station. Either paper boat or a gust at the bell can raise the signal.
+- Added beehives and foraging bees, six journal entries and contextual guidance in English and Simplified Chinese.
+
+### Changed
+
+- Shaped the valley around long ridges, saddles and woodland belts. Trees follow gentler slopes and avoid rock outcrops. The terrain continues visually beyond the flight boundary.
+- Unified the river and its branches across four graded reaches. Banks, floating objects, waterfowl, fish and spray follow the local water level. Rebalanced night lighting, surface reflections and wind ripples.
+- Added surface texture to timber, bark, foliage, ground and animal coats. Refined the rabbit, cat, deer, finches, grasses and shoreline stones.
+
+### Fixed
+
+- Kept grass, wildflowers and new plant growth off the cottage porch and the new work platforms.
+- Removed overlapping water surfaces and the bright false bank across channel junctions.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

@@ -15,6 +15,7 @@ enum Stage { WAIT, WALK, LOWER, WATCH, RETURN, HOME }
 @onready var river: River = $"../WaterSystem"
 signal launched
 
+var greeting := 0.
 var stage := Stage.WAIT
 var _clock := 0.0
 var _stride := 0.0
@@ -82,6 +83,7 @@ func paper_position() -> Vector3:
 
 
 func reset_simulation() -> void:
+	greeting = 0.
 	stage = Stage.WAIT
 	_clock = 0.0
 	_stride = 0.0
@@ -115,6 +117,10 @@ func _physics_process(delta: float) -> void:
 		_coat.rotation.y = sin(_clock * 0.73) * 0.24
 		_arms[0].rotation.x = 0.7 + brace * 1.96
 		_arms[1].rotation.x = 0.72 + sin(_clock * 2.2) * 0.18
+		if greeting>0.:
+			greeting = maxf(0.,greeting-delta)
+			for arm in _arms:
+				arm.rotation.x = 2.54+.3*sin(_clock*5.)
 		if stage == Stage.WAIT and river.boat.position.distance_to(river.backwater.global_position) >= 3.9:
 			_coat.rotation.y = 0.0
 			_next(Stage.WALK)

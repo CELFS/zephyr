@@ -74,7 +74,7 @@ func _ready() -> void:
 		frog.body.mesh = frog_mesh
 		var z: float = [-3.8,3.6,12.,-15.,-42.,-62.,-79.,43.,61.,83.][i]
 		var lane := _channel(_schools[REACHES.find(z)] if i>=4 else _schools[0],z)
-		frog.home = Vector3(lane.x+lane.y*(.73 if i%2 else -.71),.042,z)
+		frog.home = Vector3(lane.x+lane.y*(.73 if i%2 else -.71),valley.waterline(z)+.042,z)
 		var pad := MeshInstance3D.new()
 		pad.mesh = _pads
 		pad.position = frog.home
@@ -117,7 +117,7 @@ func reset_simulation() -> void:
 
 
 func can_paint() -> bool:
-	if not control.active or control.active.center.y>5. or valley.water_distance(control.active.center)>0.:
+	if not control.active or control.active.center.y>valley.waterline(control.active.center.z)+5. or valley.water_distance(control.active.center)>0.:
 		return false
 	for batch: Parts in [plants.leaves,plants.seeds,plants.petals,$"../Plants/Litter"]:
 		for part in batch.parts:
@@ -157,7 +157,7 @@ func _settle(part: Parts.Part, support: CollisionObject3D, batch: Parts) -> void
 	else:
 		lily = _garden[_next]
 	lily.mesh = _flowers if batch == plants.petals or batch == plants.seeds else _pads
-	lily.position = Vector3(point.x,.035,point.z)
+	lily.position = Vector3(point.x,valley.waterline(point.z)+.035,point.z)
 	lily.rotation.y = part.phase
 	lily.scale = Vector3.ONE*.01
 	_ages[_next] = 0.
@@ -179,7 +179,7 @@ func _channel(school: School,z: float) -> Vector2:
 func _route(i: int,t: float) -> Vector3:
 	var z: float = REACHES[i]+sin(t*.31+i*.81)*2.36
 	var lane := _channel(_schools[i],z)
-	return Vector3(lane.x+lane.y*.34*sin(t*.45+i*3.7),-.145,z)
+	return Vector3(lane.x+lane.y*.34*sin(t*.45+i*3.7),valley.waterline(z)-.145,z)
 
 
 func _physics_process(delta: float) -> void:
@@ -188,14 +188,14 @@ func _physics_process(delta: float) -> void:
 	for part: Parts.Part in _trail.keys():
 		if _trail[part]<t or part.current != null or part.state!=Parts.State.AIRBORNE:
 			_trail.erase(part)
-		elif part.pose.origin.y<5. and valley.water_distance(part.pose.origin)<-.08:
+		elif part.pose.origin.y<valley.waterline(part.pose.origin.z)+5. and valley.water_distance(part.pose.origin)<-.08:
 			# A low brush stroke presses the lightest seeds through the breeze.
 			part.velocity.y = minf(part.velocity.y,-2.1)
 	for i in _garden.size():
 		_ages[i] += delta
 		var pad := _garden[i]
 		pad.scale = Vector3.ONE*(.01+smoothstep(0.,1.55,_ages[i]))
-		pad.position.y = .037+.008*sin(t*2.4+i)
+		pad.position.y = valley.waterline(pad.position.z)+.037+.008*sin(t*2.4+i)
 	for i in range(_ripples.size()-1,-1,-1):
 		_ripples[i].z -= delta*.82
 		if _ripples[i].z<=0.:
@@ -256,7 +256,7 @@ func _swim(i: int,t: float,delta: float) -> void:
 	p += school.velocity*delta
 	var lane := _channel(school,p.z)
 	p.x = clampf(p.x,lane.x-lane.y*.57,lane.x+lane.y*.57)
-	p.y = -.146-.16*school.panic
+	p.y = valley.waterline(p.z)-.146-.16*school.panic
 	school.center = p
 
 
@@ -270,7 +270,7 @@ func _draw(i: int,t: float) -> void:
 		var lane := _channel(school,z)
 		var x := school.center.x+.57*cos(phase)+.15*sin(t*1.45+phase)
 		x = clampf(x,lane.x-lane.y+.32,lane.x+lane.y-.32)
-		var center := Vector3(x,school.center.y+.03*cos(t*1.47+phase),z)
+		var center := Vector3(x,school.center.y+valley.waterline(z)-valley.waterline(school.center.z)+.03*cos(t*1.47+phase),z)
 		var size := (.82 if kind==0 else .69 if kind==1 else .46)*(.89+.23*sin(phase))
 		var frame := Basis(Vector3.UP,yaw+.24*sin(phase+t*1.9)).scaled(Vector3.ONE*size)
 		_fish[kind].set_instance_transform(floori(i/3.)*GROUP+k,Transform3D(frame,center))
@@ -282,7 +282,7 @@ func _jump(frog: Frog,t: float,delta: float) -> void:
 		frog.body.position = frog.start.lerp(frog.destination,frog.leap)+Vector3.UP*sin(frog.leap*PI)*.34
 		if frog.leap>=1.:
 			_ring(frog.destination,.65)
-			if frog.destination.y>0. and frog.destination!=frog.home and not _returned:
+			if frog.destination.y>valley.waterline(frog.destination.z) and frog.destination!=frog.home and not _returned:
 				_returned = true
 				frogs_returned.emit()
 		return
@@ -292,11 +292,11 @@ func _jump(frog: Frog,t: float,delta: float) -> void:
 		return
 	var origin := frog.body.position
 	var aim := frog.home
-	if origin.y>=0. and river.field.sample_at(origin,false).length_squared()>1.:
+	if origin.y>=valley.waterline(origin.z) and river.field.sample_at(origin,false).length_squared()>1.:
 		aim = origin-river.current_at(origin).normalized()*.67
-		aim.y = -.15
+		aim.y = valley.waterline(aim.z)-.15
 		frog.rest = 2.7
-	elif origin.y>=0.:
+	elif origin.y>=valley.waterline(origin.z):
 		for pad in _garden:
 			if pad.position.distance_to(origin)<1.85 and pad.position.distance_to(origin)>.37 and pad.position.distance_to(frog.home)<2.6:
 				aim = pad.position

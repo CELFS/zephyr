@@ -48,12 +48,14 @@ void vertex() {
 	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
 	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
 	float meadow = .5 + .23 * sin(root.x * .52 + sin(root.z * .66)) + .27 * cos(root.z * .36 + root.x * .14);
-	vec3 tip = mix(vec3(.087,.37,.147), vec3(.74,.69,.169), meadow * .72 + INSTANCE_CUSTOM.w * .28);
+	vec3 tip = mix(vec3(.078,.246,.084), vec3(.66,.611,.128), meadow * .72 + INSTANCE_CUSTOM.w * .28);
 	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }
 
 void fragment() {
-	ALBEDO = blade_color;
+	float rib = 1.-smoothstep(.04,.36,abs(UV.x-.5));
+	ALBEDO = blade_color*(.89+.14*rib+.12*UV.x);
+	BACKLIGHT = blade_color*UV.y*.27;
 }

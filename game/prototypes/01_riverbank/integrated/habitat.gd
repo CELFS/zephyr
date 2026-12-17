@@ -3,6 +3,7 @@ extends Node3D
 const Shapes := preload("shapes.gd")
 const Valley := preload("../flight/valley.gd")
 const Landscape := preload("landscape.gd")
+const Surfaces := preload("surfaces.gd")
 const BERRY := Color("c74732")
 const IVORY := Color("fff2c9")
 const BRANCH := Color("70442a")
@@ -22,8 +23,8 @@ func _ready() -> void:
 	for tint: Color in [Color("236350"), Color("528433"), Color("347565"), Color("8e9639")]:
 		_register(_shrub(tint, _meshes.size()))
 	_register(_fern())
-	_register(_fir(Color("215749")))
-	_register(_fir(Color("2b665b")))
+	_register(_broadleaf(Color("34583b"),false))
+	_register(_broadleaf(Color("627c39"),true))
 	_register(_outcrop())
 	_register(_lily())
 	_register(_dry_grass())
@@ -60,7 +61,7 @@ func _register(mesh: Mesh) -> void:
 func _put(kind: int, point: Vector3, radius: float, stretch := 1.0) -> void:
 	var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(radius, radius * stretch, radius))
 	_placements[kind].append(Transform3D(basis, point))
-	if kind < 8:
+	if kind < 8 and absf(point.x)<128. and absf(point.z)<128.:
 		_shade(point, radius * (2.92 if kind >= 5 else 1.38))
 
 
@@ -98,28 +99,36 @@ func _fern() -> Mesh:
 	return shape.finish(land.foliage)
 
 
-func _fir(tint: Color) -> Mesh:
+func _broadleaf(tint: Color,tall: bool) -> Mesh:
 	var shape := Shapes.new()
-	shape.rod(Vector3.DOWN * 0.67, Vector3.UP * 7.4, 0.23, BRANCH, 0.21)
-	for layer in 6:
-		var y := 1.42 + 1.03 * layer
-		var radius := 1.97 - 0.22 * layer
-		for j in 9:
-			var axis := Vector3.RIGHT.rotated(Vector3.UP, j * TAU / 9.0 + 0.71 * layer)
-			var edge := axis.rotated(Vector3.UP, TAU / 9.0)
-			var tip := axis * radius * _rng.randf_range(0.87, 1.14) + Vector3.UP * (y - _rng.randf_range(0.16, 0.61))
-			var base := Vector3.UP * (y + 0.18)
-			var high := Vector3.UP * (y + 2.47)
-			var paint := tint.lightened(0.038 * layer + 0.044 * _rng.randf())
-			shape.triangle(high, tip, base + edge * radius, paint)
-			for k in 3:
-				var bough := tip.lerp(base+edge*radius,k/3.0)
-				var spur := axis.rotated(Vector3.UP,k*.22)
-				var needle := bough + spur*.24 - Vector3.UP * _rng.randf_range(.15,.47)
-				shape.triangle(bough-spur*.29 + Vector3.UP*.51,needle,bough+spur.cross(Vector3.UP)*.36,paint.darkened(.06*k))
-			shape.triangle(base, tip, base + edge * radius, paint.darkened(0.25))
-			shape.triangle(high, tip, base + axis.rotated(Vector3.UP, -TAU / 9.0) * radius, paint.darkened(0.1))
-	return shape.finish()
+	shape.rod(Vector3.DOWN*.55,Vector3.UP*4.21,.242,BRANCH,.33)
+	var form := Vector3(1.81,2.31,1.72) if tall else Vector3(2.26,1.81,2.09)
+	for k in 4:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,2.41*k)
+		var center := axis*(1.04 if tall else 1.37)+Vector3.UP*(3.71+.36*k)
+		if k==3:
+			center = Vector3.UP*(5.37 if tall else 4.96)
+		if k<3:
+			shape.triangle(Vector3(.14,1.92,0),center,Vector3(-.14,2.58,.1),BRANCH)
+		var size := form*_rng.randf_range(.84,1.13)
+		var shade := tint.darkened(.071*(4-k))
+		for j in 8:
+			var dir := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+k)
+			var next := dir.rotated(Vector3.UP,TAU/8.)
+			var a := dir*size*(.84+.11*cos(j*PI*.75))
+			var b := next*size*(.84+.11*cos((j+1)*PI*.75))
+			var high := center+Vector3.UP*size.y*.84
+			var low := center-Vector3.UP*size.y*.73
+			var mid := center+Vector3.UP*size.y*.51
+			shape.triangle(low,center+a,center+b,shade.darkened(.19))
+			shape.quad(center+a,mid+a*.82,mid+b*.82,center+b,shade)
+			shape.triangle(high,mid+b*.82,mid+a*.82,shade.lightened(.048))
+			var tuft := center+a+Vector3.UP*(.39*cos(k+j*3.1))
+			var wide := dir.cross(Vector3.UP)*.34
+			var tip := tuft+dir*.42-Vector3.UP*.19
+			shape.quad(tuft-wide-dir*.36,tuft+Vector3.UP*.43,tuft+wide-dir*.33,tip,shade.lightened(.04))
+			shape.triangle(tuft-dir*.29,tuft+wide*.84,tip-Vector3.UP*.28,shade)
+	return shape.finish(Surfaces.paint(Surfaces.Kind.CANOPY))
 
 
 func _outcrop() -> Mesh:
@@ -176,44 +185,53 @@ func _dry_grass() -> Mesh:
 func _scatter() -> void:
 	var faces := valley.terrain.mesh.get_faces()
 	var house := valley.get_node("Cottage") as Node3D
+	var occupied: Dictionary[Vector2i,bool] = {}
+	for rock: Vector4 in valley.ledges:
+		_put(7,Vector3(rock.x,rock.y-.27,rock.z),rock.w/2.5)
+	for tree: Node3D in valley.get_node("Vegetation").get_children():
+		occupied[Vector2i(floori(tree.position.x/3.8),floori(tree.position.z/3.8))] = true
 	for i in range(0, faces.size(), 3):
 		var a := faces[i]
 		var u := faces[i + 1] - a
 		var v := faces[i + 2] - a
-		var area := absf(u.cross(v).y) * 0.5
+		var normal := u.cross(v)
+		var area := absf(normal.y)*.5
+		var up := absf(normal.normalized().y)
+		if up<.83:
+			continue
 		var far := absf(a.z) > 115.0 or absf(a.x) > 92.0
-		var density := 0.008 if far else 0.097
+		var density := .049 if far else .097
 		for j in floori(area * density + _rng.randf()):
 			var s := _rng.randf()
 			var t := _rng.randf()
 			var point := a + u * s + v * t if s + t < 1 else a + u * (1 - s) + v * (1 - t)
 			var xz := Vector2(point.x, point.z)
 			var coast := valley.water_distance(point)
-			if point.y < 0.14 or coast < 0.29 or point.distance_to(house.position) < 6.6:
+			if point.y-valley.waterline(point.z)<.14 or coast<.29 or point.distance_to(house.position)<6.6 or valley.cultivated(point,1.) or valley.stone_at(point,.87):
 				continue
 			if xz.distance_to(Valley.WOODLAND) < 4.0 or xz.distance_to(Valley.KITE_HILL) < 3.5:
 				continue
 			var belt := sin(point.x * 0.175 + sin(point.z * 0.31)) + cos(point.z * 0.136 - point.x * 0.078)
-			if far:
-				if belt > 0.28 and point.y < 78 and coast > 4.0:
-					_put(5 + j % 2, point, _rng.randf_range(0.65, 1.78), _rng.randf_range(0.83, 1.34))
-				elif belt < -1.2 and point.y > 18:
-					_put(7, point, _rng.randf_range(1.4, 5.0))
+			var wood := Valley.Country.woodland(xz)
+			if far or (coast>25. and wood>.14):
+				if up<.903 or coast<4.4 or point.y>72. or valley.stone_at(point,1.8):
+					continue
+				var density_limit := wood*smoothstep(.901,.961,up)*(1.-smoothstep(55.,72.,point.y))
+				if _rng.randf()>density_limit*(.72+.22*belt):
+					continue
+				var cell := Vector2i(floori(point.x/3.8),floori(point.z/3.8))
+				if not occupied.has(cell):
+					occupied[cell] = true
+					_put(5 if belt<.34 else 6,point,_rng.randf_range(.69,1.28),_rng.randf_range(.84,1.18))
 				continue
 			var local := house.to_local(point)
 			if point.length() < 7 or (absf(local.x) < 3.0 and local.z > 0.0 and local.z < 18.0):
 				continue
-			if coast > 11.0 and belt > 1.0 and absf(point.z) > 28.0:
-				if _rng.randf() < 0.33:
-					_put(5 + i % 2, point, _rng.randf_range(0.55, 1.36))
-			elif coast > 6.0 and belt < -1.31:
-				if _rng.randf() < 0.18:
-					_put(7, point, _rng.randf_range(0.53, 2.2))
-			elif coast < 3.0 or belt > 0.02:
+			if coast < 3.0 or belt > 0.02:
 				var kind := _rng.randi_range(0, 4) if coast > 1.0 else 9
 				_put(kind, point, _rng.randf_range(0.53, 1.27), _rng.randf_range(0.72, 1.17))
 				if kind < 4 and _rng.randf() > .56:
-					_put(4,point + u * .16, .81)
+					_put(4,point.lerp(a,.042),.81)
 			if coast > 0.7 and coast < 5 and absf(point.z) > 20.0:
 				_put(9,point, _rng.randf_range(.53,1.03))
 
@@ -224,7 +242,7 @@ func _ponds() -> void:
 			var z := _rng.randf_range(fork.x + 6, fork.y - 6)
 			var arm := valley.channel(z, fork)
 			var x := arm.x + (1.0 if i % 2 else -1.0) * arm.y * _rng.randf_range(0.56, 0.82)
-			_put(8, Vector3(x, 0.033 + _rng.randf() * 0.009, z), _rng.randf_range(0.64, 1.18))
+			_put(8, Vector3(x,valley.waterline(z)+.033 + _rng.randf() * 0.009, z), _rng.randf_range(0.64, 1.18))
 
 
 func _hazels() -> void:
@@ -288,7 +306,8 @@ func _batch() -> void:
 				group.visibility_range_end = 65
 				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				group.visibility_range_end = 360
+				group.visibility_range_end = 345
+				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(group)
 	_placements.clear()
 
@@ -315,9 +334,9 @@ func _irises() -> void:
 	var faces := valley.terrain.mesh.get_faces()
 	for i in range(0,faces.size(),3):
 		var root := (faces[i]+faces[i+1]+faces[i+2])/3.0
-		if absf(root.z)>112 or root.y < 0.07 or root.y > 0.71:
+		if absf(root.z)>112 or root.y-valley.waterline(root.z)<.07 or root.y-valley.waterline(root.z)>.71 or valley.cultivated(root,.3):
 			continue
 		if valley.water_distance(root) > 1.97 or sin(root.z*1.29+root.x*.47)<.38:
 			continue
-		if _rng.randf() < .73:
+		if _rng.randf() < (.28 if absf(root.z)>16. else .56):
 			_put(kind,root,_rng.randf_range(.66,1.24))

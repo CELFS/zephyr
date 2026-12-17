@@ -117,9 +117,9 @@ func _process(delta: float) -> void:
 	var shade := smoothstep(-0.45, 0.9, sin(time * 0.29) * cos(time * 0.11))
 	var above := smoothstep(0.0, 0.31, solar_axis.y)
 	var moon := smoothstep(0.0, 0.32, -solar_axis.y)
-	sun.light_energy = (1.12 - shade * 0.24) * above + moon * 0.34
+	sun.light_energy = (1.12 - shade * 0.24) * above + moon * 0.235
 	sun.shadow_opacity = lerpf(0.76, 0.56, shade) * smoothstep(0.10, 0.41, solar_axis.y)
-	sun.light_color = Color("fff2d6").lerp(Color("ff9b59"), twilight).lerp(Color("94bfff"), night)
+	sun.light_color = Color("fff2d6").lerp(Color("ff9b59"), twilight).lerp(Color("a6bee1"), night)
 	# Keep low sunlight warm without projecting the far ridge across the valley.
 	var key := solar_axis if solar_axis.y >= 0.0 else -solar_axis
 	key.y = maxf(0.46, key.y)

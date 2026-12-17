@@ -183,6 +183,15 @@ func _context() -> String:
 	if encounters.kite.celebration > 0.0:
 		return tr("GIFT")
 	var starlight := hours.watch.guidance(eye)
+	var village := hours.village
+	var near_table := eye.distance_to(village.shop.to_global(village.Houses.PRESS))<4.8
+	if near_table:
+		if control.active and control.carrying and starlight.is_empty():
+			return tr("WASH_TABLE" if encounters.carrying_spray() else "PRINT_TABLE")
+		if not control.active:
+			return tr("TABLE_DONE" if village.ink>0 else "DYE_HINT")
+	if not control.active and eye.distance_to(village.station.to_global(village.Houses.BELL))<4.4 and not village.reply_raised:
+		return tr("QUAY_HINT")
 	if control.active:
 		if not control.carrying:
 			return tr("LIFT")

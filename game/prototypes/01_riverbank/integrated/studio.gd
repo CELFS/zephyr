@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Yard := preload("courtyard.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
@@ -46,8 +47,8 @@ func _ready() -> void:
 		_shelves.box(Vector3(side * 1.54, 3.26, 0), Vector3(0.15, 0.23, 4), WOOD)
 	_wall.box(Vector3(0, 3.37, 0), Vector3(6, 0.06, 4), PLASTER)
 	_furnish()
-	_wall.place(self).create_trimesh_collision()
-	_shelves.place(self)
+	_wall.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER)).create_trimesh_collision()
+	_shelves.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 	_sketches()
 	var light := _light
 	light.light_color = Color("ffdeaa")

@@ -1,0 +1,15 @@
+[gd_resource type="NoiseTexture2D" format=3]
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+noise_type = 0
+seed = 708
+frequency = 0.035
+fractal_octaves = 5
+fractal_gain = 0.57
+
+[resource]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = true
+noise = SubResource("Noise")

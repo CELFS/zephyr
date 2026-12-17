@@ -25,7 +25,7 @@ func _ready() -> void:
 	surface.layers = 2
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
 	if valley.braided:
-		_add_arms(water)
+		_flight_floor(water)
 		_material.set_shader_parameter("clear_stream", true)
 		var gravel := MeshInstance3D.new()
 		gravel.mesh = surface.mesh
@@ -44,41 +44,69 @@ func _ready() -> void:
 			batch.settled.connect(_settled.bind(water))
 
 
-func _add_arms(water: StaticBody3D) -> void:
+func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
+	if not valley.braided:
+		return super._stream_mesh(half_length,spacing)
+	# A single cross-section spans the two channels. Dry islands occlude the middle.
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var first := 0
-	for fork: Vector4 in Valley.FORKS:
-		var rows := roundi((fork.y - fork.x) * 4)
-		for row in rows + 1:
-			var z := fork.x + 0.25 * row
-			var arm := valley.channel(z, fork)
-			var span := arm.y + 0.43
-			var bank := valley.stream_x(z) + Valley.STREAM_HALF_WIDTH * fork.z
-			for col in 21:
-				var across := col * 0.1 - 1.0
-				var x := arm.x + span * across
-				x = bank + fork.z * maxf(-0.025, (x - bank) * fork.z)
-				mesh.set_uv(Vector2(across, z))
-				mesh.set_uv2(Vector2(1.0, 0.0))
-				mesh.set_normal(Vector3.UP)
-				mesh.add_vertex(Vector3(x, -0.003, z))
-				if row and col:
-					var a := first + (row - 1) * 21 + col - 1
-					for idx: int in [a, a + 1, a + 22, a, a + 22, a + 21]:
-						mesh.add_index(idx)
-		first += (rows + 1) * 21
-	var arm_surface := MeshInstance3D.new()
-	arm_surface.mesh = mesh.commit()
-	arm_surface.material_override = _material
-	arm_surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	arm_surface.layers = 2
-	water.add_child(arm_surface)
+	const CUTS := 64
+	var row := 0
+	var z := -half_length
+	while z<=half_length:
+		var mid := valley.stream_x(z)
+		var half := Valley.STREAM_HALF_WIDTH
+		var left := mid-half-.24
+		var right := mid+half+.24
+		var fork := valley.fork_at(z)
+		var arm := valley.channel(z,fork) if fork!=Vector4.ZERO else Vector2(mid,0.)
+		left = minf(left,arm.x-arm.y-.49)
+		right = maxf(right,arm.x+arm.y+.49)
+		var base := valley.waterline(z)
+		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
+		for col in CUTS+1:
+			var x := lerpf(left,right,float(col)/CUTS)
+			var distance := absf(x-mid)-half
+			if arm.y>.01:
+				var other := absf(x-arm.x)-arm.y
+				var join := maxf(0.,1.-absf(other-distance)/2.45)
+				distance = minf(distance,other)-join*join*.6125
+			mesh.set_uv(Vector2((x-mid)/half,z))
+			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
+			mesh.set_normal(Vector3(0,1,grade).normalized())
+			mesh.add_vertex(Vector3(x,base,z))
+			if row and col:
+				var idx := row*(CUTS+1)+col
+				var a := idx-CUTS-2
+				for vertex: int in [a,a+1,idx,a,idx,idx-1]:
+					mesh.add_index(vertex)
+		row += 1
+		z += .25 if absf(z)<112. else spacing
+	return mesh.commit()
+
+
+func _flight_floor(water: StaticBody3D) -> void:
 	# The invisible flight floor also catches spray and drifting seeds.
 	var floor_shape := water.get_node("Collision") as CollisionShape3D
-	var box := floor_shape.shape.duplicate() as BoxShape3D
-	box.size.x = 2.0 * Valley.HALF_WIDTH
-	floor_shape.shape = box
+	var plane := SurfaceTool.new()
+	plane.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in Valley.ROW_COUNT:
+		var z := row*Valley.ROW_SPACING-Valley.HALF_LENGTH
+		for side: int in [-1,1]:
+			plane.add_vertex(Vector3(Valley.HALF_WIDTH*side,valley.waterline(z),z))
+		if row:
+			for j: int in [0,1,3,0,3,2]:
+				plane.add_index(2*row-2+j)
+	floor_shape.position = Vector3.ZERO
+	floor_shape.shape = plane.commit().create_trimesh_shape()
+
+
+func height_at(point: Vector3) -> float:
+	return valley.waterline(point.z)+super.height_at(point)
+
+
+func set_night(value: float) -> void:
+	_material.set_shader_parameter("night",value)
 
 
 func nearest_channel(point: Vector3) -> Vector2:

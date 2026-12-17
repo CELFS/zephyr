@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Daylight := preload("daylight.gd")
 const Shapes := preload("shapes.gd")
 const FOLIAGE := preload("foliage.gdshader")
@@ -8,6 +9,8 @@ const Wind := preload("res://systems/wind/wind_system.gd")
 
 @onready var valley: Valley = $"../Riverbank"
 @onready var field: Wind = $"../WindSystem"
+const River := preload("../water/riverbank_water.gd")
+@onready var river: River = $"../WaterSystem"
 var hills := ShaderMaterial.new()
 var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
@@ -25,7 +28,7 @@ func _ready() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = 0.94
 	environment.tonemap_white = 4.7
-	environment.fog_density = 0.00165
+	environment.fog_density = 0.00184
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.055
 	environment.adjustment_saturation = 1.015
@@ -33,7 +36,9 @@ func _ready() -> void:
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
 	hills.shader = preload("hills.gdshader")
+	hills.set_shader_parameter("grain",preload("grain.tres"))
 	valley.terrain.material_override = hills
+	Valley.Country.horizon(self,valley.perimeter(),hills)
 	foliage.shader = FOLIAGE
 	fabric.shader = FOLIAGE
 	fabric.set_shader_parameter("fabric", true)
@@ -45,13 +50,14 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
 	dusk = daylight.dusk
 	var night := daylight.night
+	river.set_night(night)
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
 	environment.fog_light_color = Color("b1cfe8").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
-	environment.ambient_light_color = Color("d2e5ff").lerp(Color("f7bac2"), amber).lerp(Color("839cd5"), night)
-	environment.ambient_light_energy = 0.40 - night * 0.14
+	environment.ambient_light_color = Color("d2e5ff").lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
+	environment.ambient_light_energy = 0.38 - night * 0.157
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", field.breeze)
@@ -114,8 +120,8 @@ func _canopies() -> void:
 					var end := origin + axis * twigs.randf_range(0.24,0.43) + Vector3.UP * twigs.randf_range(-0.19,0.15)
 					spray.triangle(origin,mid-broad,end,tone)
 					spray.triangle(origin,end,mid+broad,tone.darkened(.15))
-		crowns.append(leaves.finish())
-		sprays.append(spray.finish())
+		crowns.append(leaves.finish(Surfaces.paint(Surfaces.Kind.CANOPY)))
+		sprays.append(spray.finish(Surfaces.paint(Surfaces.Kind.CANOPY)))
 	var bark := Shapes.new()
 	for foot: Vector3 in [Vector3(-.96,-.19,-.49),Vector3(.58,-.23,-.77),Vector3(.76,-.11,.39),Vector3(-.21,-.16,1.08)]:
 		bark.rod(Vector3.UP*.86,foot,.31,Color("53372b"),.21,7)
@@ -136,7 +142,7 @@ func _canopies() -> void:
 		var root := axis*(.51-h*.064)+Vector3.UP*h
 		var cut := root+Vector3.UP*(.49+.29*sin(k))+right*.049-axis*.034
 		bark.triangle(root,cut,root+right*.066,Color("372721") if k%3 else Color("925b3a"))
-	var frame := bark.finish()
+	var frame := bark.finish(Surfaces.paint(Surfaces.Kind.BARK))
 	var trees := valley.get_node("Vegetation").get_children()
 	trees.append($"../Plants/NearTree")
 	for tree in trees:
@@ -168,7 +174,7 @@ func _borders() -> void:
 	var meshes: Array[ArrayMesh] = []
 	for color: Color in [Color("ffb740"), Color("fff7e3"), Color("fa7564"), Color("a98adf")]:
 		var flower := Shapes.new()
-		var tip := Vector3(0.12, 0.86, 0.0)
+		var tip := Vector3(.082,.69,0.)
 		flower.rod(Vector3.ZERO, tip, 0.014, Color("548235"), 0.55, 3)
 		for i in 6:
 			var d := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6.0)
@@ -188,8 +194,10 @@ func _borders() -> void:
 	rush.rod(Vector3.UP * 0.85, Vector3.UP * 1.09, 0.047, Color("954d28"))
 	meshes.append(rush.finish(foliage))
 	var rock := Shapes.new()
-	rock.clump(Vector3.ZERO, Vector3(0.39, 0.29, 0.31), Color("999580"), 2.8)
-	meshes.append(rock.finish())
+	rock.oval(Vector3.ZERO,Vector3(.43,.243,.309),Color("756f5f"),-.22,8)
+	rock.oval(Vector3(.091,.157,-.061),Vector3(.314,.095,.218),Color("69723e"),-.16,7)
+	rock.oval(Vector3(.279,.006,.179),Vector3(.205,.139,.15),Color("716c5c"),.31,6)
+	meshes.append(rock.finish(Surfaces.paint(Surfaces.Kind.BARK)))
 	var groups: Array = [[], [], [], [], [], []]
 	var cottage := valley.get_node("Cottage") as Node3D
 	var faces := valley.terrain.mesh.get_faces()
@@ -200,17 +208,17 @@ func _borders() -> void:
 		if absf(a.z) > 75 or absf(a.x) > 66:
 			continue
 		var shore := valley.water_distance(a) < 1.3
-		var density := 2.15 if shore else 1.45
+		var density := 3.8 if shore else .91
 		if Vector2(a.x, a.z).distance_to(Valley.KITE_HILL) < 19.0:
 			density = 5.2
-		for j in roundi(u.cross(v).length() * 0.5 * density):
+		for j in floori(u.cross(v).length()*.5*density+rng.randf()):
 			var s := rng.randf()
 			var t := rng.randf()
 			var root := a + u * s + v * t if s + t < 1 else a + u * (1 - s) + v * (1 - t)
-			if root.y < 0.028:
+			if root.distance_squared_to(Vector3(-6.1,1.,1.35))<1.8 or root.y < valley.waterline(root.z)+.028 or valley.cultivated(root,.46) or valley.stone_at(root,.28):
 				continue
 			var noise := sin(root.x * 0.72 + sin(root.z)) + cos(root.z * 0.49 - root.x * 0.35)
-			var kind := 4 if noise > 0.48 else 5
+			var kind := 4 if noise > 0.18 else 5
 			if not shore:
 				var hillside := Vector2(root.x, root.z).distance_to(Valley.KITE_HILL)
 				if hillside < 19.0:
@@ -218,9 +226,9 @@ func _borders() -> void:
 				if noise < 0.77 or root.distance_squared_to(cottage.position) < 19:
 					continue
 				kind = posmod(floori(root.z * 0.21 + sin(root.x * 0.8) * 0.65 + rng.randf() * 0.6), 4)
-			var size := rng.randf_range(0.42, 1.19)
+			var size := rng.randf_range(.38,.86)
 			if kind == 5:
-				size *= rng.randf_range(0.32, 1.45)
+				size *= rng.randf_range(.69,1.95)
 			var pose := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
 			groups[kind].append(Transform3D(pose, root - Vector3.UP * 0.035))
 	for i in meshes.size():

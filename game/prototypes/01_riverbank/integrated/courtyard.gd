@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Landscape := preload("landscape.gd")
 const OAK := Color("975832")
@@ -38,7 +39,7 @@ func _ready() -> void:
 	house.clump(Vector3(0.3, 1.05, 2.18), Vector3.ONE * 0.066, Color("f5bf5f"), 0.0)
 	for i in 5:
 		house.box(Vector3(0, 0.1, 2.19 + i * 0.25), Vector3(6.4, 0.18, 0.24), OAK.lightened(0.06 * (i % 2)))
-	house.place(self)
+	house.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 	_laundry()
 	_table()
 

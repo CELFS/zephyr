@@ -4,6 +4,7 @@ render_mode world_vertex_coords, depth_draw_always, cull_disabled;
 uniform vec4 fowl[9];
 uniform int bird_count;
 uniform vec4 shoals[12];
+uniform float night;
 uniform bool clear_stream = false;
 uniform int shoal_count;
 uniform vec3 mail_boat;
@@ -48,15 +49,16 @@ void vertex() {
 	}
 	float phase = (UV.y - speed * elapsed) * 4.0 + UV.x * 1.7;
 	float wave = 0.012 * sin(phase) + 0.006 * sin(UV.x * 5.0 + elapsed * 2.1);
-	VERTEX.y += (wave + 0.006 * wake) * (1.0 - smoothstep(0.8, 1.0, abs(UV.x)));
+	VERTEX.y += (wave + 0.006 * wake) * (1.0 - smoothstep(0.8, 1.0, clear_stream ? UV2.x : abs(UV.x)));
 }
 
 void fragment() {
-	float bank = abs(UV.x);
+	float bank = clear_stream ? UV2.x : abs(UV.x);
+	float light = 1. - night*.76;
 	// Soften the running highlights behind the stone. Gusts and wakes stay visible.
 	float shelter = 1.0 - smoothstep(0.68, 1.0, distance(water_xz, backwater.xy) / max(backwater.z, 0.001));
 	float downstream = UV.y - elapsed * speed;
-	float across = UV.x * 12.0;
+	float across = water_xz.x*2.3 + sin(water_xz.y*.42);
 	float wave = sin(downstream * 5.0 + sin(across)) + 0.42 * sin(downstream * 11.0 - across * 2.0);
 	wave += 0.33 * sin(downstream * 8.0 + across * 4.7 + sin(downstream * 14.0));
 	float strength = length(gust);
@@ -69,23 +71,25 @@ void fragment() {
 	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
 	vec2 slope = vec2(sin(across + wave), wave) * 0.05;
 	slope *= 1.0 - 0.55 * shelter;
-	slope += direction * ripple * pressure * 0.34 + wake * vec2(0.04, -0.06);
-	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y));
+	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
+	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
-	vec3 water = mix(vec3(.007,.063,.089), vec3(.025,.182,.186),pools);
+	vec3 water = mix(vec3(.006,.052,.054), vec3(.023,.147,.114),pools);
 	water = mix(water,vec3(.165,.33,.241), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
-	water += lace_edge * vec3(.32,.39,.29) * (.54 + .34 * sin(wave));
+	water += light * lace_edge * vec3(.12,.15,.093) * (.54 + .34 * sin(wave));
 	float glint = smoothstep(.916,1.,crest)*smoothstep(.45,1.31,wave);
 	glint *= smoothstep(-.5,.94,sin(across*1.52+downstream+wave));
 	glint *= 1.0 - 0.72 * shelter;
 	float foam = smoothstep(0.62, 1.0, ripple) * pressure + smoothstep(0.48, 2.0, wake);
-	water = mix(water, vec3(0.16, 0.46, 0.50), pressure * 0.56);
-	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (glint * 0.32 + foam * 0.42);
+	float riffle = smoothstep(.039,.15,UV2.y)*smoothstep(.22,1.52,wave+crest);
+	water += vec3(.16,.23,.19)*riffle*light;
+	water *= 1. + .14*ripple*pressure*light;
+	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (light*(glint*.26+foam*.25));
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
 	// Shallow gravel and the moving silhouettes below the reflected light.
 	float lace = sin(across * 4.2 + wave) * sin(downstream * 9.0 + wave);
-	ALBEDO += vec3(0.21, 0.16, 0.07) * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
+	ALBEDO += vec3(.114,.087,.034) * light * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
 	for (int i = 0; i < shoal_count; i++) {
 		vec2 delta = water_xz - shoals[i].xy;
 		float ring = abs(length(delta) - (1. - shoals[i].z) * shoals[i].w);
@@ -109,10 +113,11 @@ void fragment() {
 		ALBEDO *= .54+.46*smoothstep(.13,.46,radius);
 		ALBEDO += vec3(.48,.66,.63) * (line*fowl[i].w+.25*smoothstep(.78,1.,sin(24.*radius-4.*elapsed))*(1.-smoothstep(.26,.79,radius)));
 	}
-	ROUGHNESS = 0.32 + pressure * 0.16;
-	SPECULAR = 0.21;
+	ALBEDO = mix(ALBEDO,ALBEDO*vec3(.47,.68,.87)+vec3(.008,.031,.051),night);
+	ROUGHNESS = .33 + pressure*.07 + night*.18;
+	SPECULAR = .21-.14*night;
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
-	float sheen = .72 - .19*clear_bank + .22*pow(grazing,2.) + .19*glint + .23*foam + .14*pressure;
+	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	ALPHA = clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;
 }

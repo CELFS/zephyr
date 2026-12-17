@@ -3,6 +3,7 @@ extends "../lightweight_objects/drifting_parts.gd"
 const River := preload("riverbank_water.gd")
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
 @onready var garden: Plants = get_parent() as Plants
+signal landed(point: Vector3)
 const POOL := 288
 
 @export var river: River
@@ -27,8 +28,7 @@ func _ready() -> void:
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color("80dce9")
 	glass.roughness = 0.13
-	glass.emission_enabled = true
-	glass.emission = Color("275775")
+	glass.metallic_specular = .29
 	bead.material = glass
 	for i in POOL:
 		attach(self, Transform3D(Basis.IDENTITY, Vector3.DOWN * 6), Color.WHITE, _rng)
@@ -50,6 +50,8 @@ func reset_simulation() -> void:
 
 
 func _splash(part: Part, support: CollisionObject3D) -> void:
+	if support:
+		landed.emit(part.pose.origin)
 	if support == river.valley.get_node("Terrain"):
 		garden.water_soil(part.pose.origin)
 	part.dormant = true
@@ -63,9 +65,10 @@ func _physics_process(delta: float) -> void:
 		_delay = 0.055
 		for i in range(field.swirl_count, field.count):
 			var region := field.regions[i]
-			if absf(region.y) >= region.w:
+			var base := river.valley.waterline(region.z)
+			if absf(region.y-base) >= region.w:
 				continue
-			var point := Vector3(region.x, 0.05, region.z)
+			var point := Vector3(region.x,base+.05,region.z)
 			if absf(river.across_at(point)) > 0.97 or absf(point.z) > Valley.HALF_LENGTH:
 				continue
 			var air := field.sample_at(point, false)

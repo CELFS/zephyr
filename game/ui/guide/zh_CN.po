@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "风力  %.2f     ·     半径  %.2f 米"
 
 msgid "FIRST"
-msgstr "向上滑动鼠标或触控板，朝纸船吹一阵风。"
+msgstr "孩子的纸船困在回水里。向上划动，送它一程。"
 
 msgid "FLY"
 msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
@@ -70,7 +70,7 @@ msgid "RETURN"
 msgstr "F   接回留在这里的风"
 
 msgid "FOLLOW"
-msgstr "看看对岸，有人沿着小路走下来了。"
+msgstr "孩子把第二只船抱下来了。跟着纸船去桥边看看。"
 
 msgid "BOAT"
 msgstr "朝纸船划动，划动时按住左键，让风继续吹。"
@@ -79,7 +79,7 @@ msgid "BOAT_LOOK"
 msgstr "面朝纸船，按 V 切回划风，再向上划动。"
 
 msgid "YARD"
-msgstr "吹动晾衣绳和纸风车。从敞开的窗户可以飞进屋里。"
+msgstr "沿小屋旁的小路飞，去看看敞着门的染坊。"
 
 msgid "DIVE"
 msgstr "转头向下，按住 Shift + W 俯冲，按住 X 刹停。"
@@ -322,7 +322,7 @@ msgid "TITLE_ON_BANK"
 msgstr "最后一班渡船"
 
 msgid "TEXT_ON_BANK"
-msgstr "先有小屋，许多年后才有了桥。\n往上游几步，旧渡口还留着一盏灯。\n\n从窗户望进去，两只茶杯之间，\n摊着一本渡船账簿。"
+msgstr "孩子把最后一张周五渡船时刻表\n折成了两只船。大的一只，\n让浅滩边的石头留住了。\n\n从前，船过河弯，渡站便会升旗。\n现在还有人在那儿等吗？"
 
 msgid "TITLE_LEDGER"
 msgstr "摆渡人的账簿"
@@ -346,7 +346,7 @@ msgid "TITLE_LANTERN"
 msgstr "铜灯罩"
 
 msgid "TEXT_LANTERN"
-msgstr "灯罩沿着铰链慢慢掀起。\n灯芯原来一直亮着。\n\n从桥上看过来，这盏小灯\n大概像落在芦苇里的一颗星。\n天黑后，留意桥下的水面。"
+msgstr "灯罩沿着铰链慢慢掀起。\n灯芯原来一直亮着。\n\n下游有另一盏灯应了它。\n入夜后，邮船会从桥前的渡站出发，\n逆流而来。"
 
 msgid "TITLE_ARRIVAL"
 msgstr "逆水而来"
@@ -476,3 +476,54 @@ msgstr "很短的旅程"
 
 msgid "TEXT_RETURN"
 msgstr "头一位过客，只有掌心那么大。\n它一伏，一跃，扑通一声，\n新叶在脚下轻轻一沉。\n\n两圈涟漪碰了一下，\n两岸又静了。"
+
+msgid "DYE_HINT"
+msgstr "用 Q 聚起花瓣或叶片，再用 E 带到桌上的麻布旁。"
+
+msgid "PRINT_TABLE"
+msgstr "在麻布上方按住 B 留下花纹，或按 Shift + R 一把撒下。"
+
+msgid "WASH_TABLE"
+msgstr "Shift + R   洒下河水，洗净布面。"
+
+msgid "TABLE_DONE"
+msgstr "花布晾起来了。桥前的渡站挂着一只铜铃。"
+
+msgid "QUAY_HINT"
+msgstr "吹动铜铃，或送一只纸船绕过河弯。"
+
+msgid "TITLE_DYER"
+msgstr "染布人的手"
+
+msgid "TEXT_DYER"
+msgstr "她挽起袖口，腕上还留着\n一圈洗不掉的靛蓝。\n\n裁下来的窄条刚好够做风筝尾巴。\n桌上那一大幅，还是空白。"
+
+msgid "TITLE_LINEN"
+msgstr "草木印"
+
+msgid "TEXT_LINEN"
+msgstr "叶子飞开了，叶脉还在。\n染布人把布晾了起来。\n\n从前坐渡船，每户人家都有花样。\n隔着一道河弯，看一眼旗子，\n就知道是谁在等。"
+
+msgid "TITLE_QUAY"
+msgstr "最后一个周五"
+
+msgid "TEXT_QUAY"
+msgstr "桥是周四通的。\n周五，售票人照常来上班，\n在最后一笔船钱底下划了一道线。\n\n椅子还放在靠河的那头。\n现在他坐在这里分信。"
+
+msgid "TITLE_RECEIPT"
+msgstr "一位乘客"
+
+msgid "TEXT_RECEIPT"
+msgstr "一截纸船头露出河弯。\n售票人朝它招了招手。\n\n旧账簿上，周五那一栏，\n他填了一位乘客。\n船钱那格空着。"
+
+msgid "TITLE_FLAGS"
+msgstr "这一家的旗"
+
+msgid "TEXT_FLAGS"
+msgstr "布从邮袋上方升起来。\n那道歪歪扭扭的印子我认得，\n是我自己留下的。\n\n河那头，孩子举起了两只手。"
+
+msgid "TITLE_RINSE"
+msgstr "又一个周五"
+
+msgid "TEXT_RINSE"
+msgstr "水把颜色带到布边。\n一根蓝线还牢牢缝在那里。\n\n她把麻布重新铺平。"

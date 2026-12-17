@@ -1,5 +1,6 @@
 extends Node3D
 
+const Surfaces := preload("surfaces.gd")
 const Shapes := preload("shapes.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
@@ -59,20 +60,24 @@ func setup(field: Wind, leaves: Parts, ground: Callable) -> void:
 func _bunny() -> void:
 	add_child(rabbit)
 	var body := Shapes.new()
-	body.clump(Vector3(0, 0.23, 0.08), Vector3(0.24, 0.255, 0.34), Fur, 2.0)
-	body.clump(Vector3(0, 0.29, 0.41), Vector3.ONE * 0.111, White, 1.4)
-	body.clump(Vector3(0, 0.41, -0.2), Vector3(0.195, 0.21, 0.18), Fur, 0.6)
-	body.clump(Vector3(0, 0.36, -0.36), Vector3.ONE * 0.065, White, 0.1)
-	body.clump(Vector3(0, 0.39, -0.42), Vector3.ONE * 0.029, Color("a55945"), 1.7)
-	for side: int in [-1, 1]:
-		body.clump(Vector3(0.12 * side, 0.437, -0.32), Vector3.ONE * 0.036, Color("341d15"), 0.4)
-		body.clump(Vector3(0.12 * side, 0.08, -0.15), Vector3(0.075, 0.083, 0.16), White, 1.0)
-		body.clump(Vector3(0.145 * side, 0.145, 0.15), Vector3(0.11, 0.148, 0.18), Fur, 0.6)
+	body.mantle([Vector4(-.226,.244,.069,.072),Vector4(-.128,.253,.164,.19),Vector4(.04,.233,.197,.216),Vector4(.185,.256,.211,.231),Vector4(.32,.238,.178,.186),Vector4(.389,.228,.057,.093)],Fur,White)
+	body.oval(Vector3(0,.297,.408),Vector3(.084,.097,.093),White)
+	body.oval(Vector3(0,.396,-.195),Vector3(.158,.164,.161),Fur,.1,14)
+	body.oval(Vector3(0,.369,-.346),Vector3(.028,.017,.021),Color("884937"))
+	for side: int in [-1,1]:
+		body.oval(Vector3(.041*side,.341,-.319),Vector3(.052,.044,.046),White)
+		body.oval(Vector3(.127*side,.422,-.28),Vector3(.028,.034,.032),Color("241912"))
+		body.oval(Vector3(.142*side,.435,-.303),Vector3.ONE*.009,White,0,6)
+		for j in 3:
+			var root := Vector3(.058*side,.347,-.351)
+			body.rod(root,root+Vector3(.148*side,(j-1)*.028,.011*j),.0023,White,.23,3)
+		body.oval(Vector3(.102*side,.076,-.133),Vector3(.071,.068,.151),White)
+		body.oval(Vector3(.148*side,.158,.166),Vector3(.105,.158,.17),Fur)
 		var ear := Shapes.new()
-		ear.clump(Vector3(side * 0.046, 0.18, 0), Vector3(0.082, 0.236, 0.055), Fur, 0.32)
-		ear.clump(Vector3(side * 0.046, 0.18, -0.025), Vector3(0.055, 0.18, 0.042), Color("e39b81"), 0.43)
+		ear.oval(Vector3(side*.039,.155,0),Vector3(.061,.197,.035),Fur,.08)
+		ear.oval(Vector3(side*.039,.161,-.014),Vector3(.04,.161,.024),Color("d58c77"),.08)
 		_ears.append(ear.place(rabbit, Vector3(0.078 * side, 0.53, -0.17)))
-	body.place(rabbit)
+	body.place(rabbit,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.COAT))
 
 
 func reset_simulation() -> void:

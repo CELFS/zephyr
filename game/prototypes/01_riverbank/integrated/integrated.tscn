@@ -24,6 +24,10 @@
 
 [ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/shallows.gd" id="22_pool"]
 
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/village.gd" id="23_village"]
+
+[ext_resource type="Script" path="res://prototypes/01_riverbank/integrated/apiary.gd" id="24_bees"]
+
 [node name="Integrated" node_paths=PackedStringArray("player_start") instance=ExtResource("1_carry")]
 player_start = NodePath("World/BankStart")
 
@@ -85,8 +89,8 @@ capacity = 96
 gather_radius = 1.6
 
 [node name="BankStart" type="Marker3D" parent="World" index="11"]
-position = Vector3(-6.1, 2.04, 1.35)
-rotation_degrees = Vector3(-16, -59, 0)
+position = Vector3(-6.1, 2.54, 1.35)
+rotation_degrees = Vector3(-19, -56, 0)
 
 [node name="Daylight" type="Node" parent="World" index="12" node_paths=PackedStringArray("field", "sun", "tree")]
 process_physics_priority = -2
@@ -146,6 +150,12 @@ script = ExtResource("21_marsh")
 [node name="Shallows" type="Node3D" parent="World" index="27"]
 script = ExtResource("22_pool")
 
+[node name="Village" type="Node3D" parent="World" index="28"]
+script = ExtResource("23_village")
+
+[node name="Apiary" type="Node3D" parent="World" index="29"]
+script = ExtResource("24_bees")
+
 [node name="Guide" type="CanvasLayer" parent="." index="3"]
 
 [node name="FieldGuide" type="Control" parent="Guide"]
@@ -154,6 +164,8 @@ script = ExtResource("11_demo")
 [node name="Listener" type="AudioListener3D" parent="Player/Camera3D" index="0"]
 current = true
 
+[connection signal="simulation_reset" from="." to="World/Apiary" method="reset_simulation"]
+[connection signal="simulation_reset" from="." to="World/Village" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Plants/PaperFish" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Shallows" method="reset_simulation"]
 [connection signal="simulation_reset" from="." to="World/Marsh" method="reset_simulation"]

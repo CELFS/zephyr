@@ -2,6 +2,8 @@ extends Control
 
 const StarWatch := preload("res://prototypes/01_riverbank/integrated/star_watch.gd")
 const Shallows := preload("res://prototypes/01_riverbank/integrated/shallows.gd")
+const Village := preload("res://prototypes/01_riverbank/integrated/village.gd")
+var village: Village
 var pools: Shallows
 var watch: StarWatch
 const Daylight := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
@@ -43,6 +45,13 @@ func setup(world: Node, face: Font) -> void:
 	post = world.get_node("NightPost") as NightPost
 	house = world.get_node("Homestead") as House
 	font = face
+	village = world.get_node("Village") as Village
+	village.met_weaver.connect(remember.bind("DYER"))
+	village.first_print.connect(remember.bind("LINEN"))
+	village.station_seen.connect(remember.bind("QUAY"))
+	village.boat_seen.connect(remember.bind("RECEIPT"))
+	village.answered.connect(remember.bind("FLAGS"))
+	village.washed.connect(remember.bind("RINSE"))
 	pools = world.get_node("Shallows") as Shallows
 	pools.followed.connect(remember.bind("SCALES"))
 	pools.water_garden.connect(remember.bind("PADS"))

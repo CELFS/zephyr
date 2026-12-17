@@ -4,6 +4,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-17
+
+### Fixed
+
+- Loose seeds, petals and leaves that fell beyond the terrain could drift forever. They now regrow on their original plants after two seconds outside the valley or below the recovery floor. Carried and anchored pieces stay with their current.
+- The paper boat could keep floating beyond the end of the stream. It now returns to its starting eddy with its motion and wake cleared. Pieces still aboard regrow independently of other floating pieces.
+- Declared the next carry position as a vector explicitly to avoid a type inference error when the editor reloads the interaction script.
+
 ## [0.1.9] - 2026-12-17
 
 ### Changed

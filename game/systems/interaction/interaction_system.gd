@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 			var destination := _origin + Vector3.UP * current.height
 			if carrying:
 				destination = _path.follow(camera, carry_distance, current.height, delta)
-			var next := current.next_center(destination, delta)
+			var next: Vector3 = current.next_center(destination, delta)
 			var space := camera.get_world_3d().direct_space_state
 			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
 		var members: Array = _groups[current]

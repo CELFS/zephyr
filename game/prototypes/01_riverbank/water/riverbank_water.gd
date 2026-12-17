@@ -9,9 +9,12 @@ const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifti
 var _floating: Array[Parts.Part] = []
 var _on_board: Dictionary[Parts.Part, Transform3D] = {}
 var _obstacle := PhysicsRayQueryParameters3D.new()
+var _boat_start: Transform3D
+var _outside_seconds := 0.0
 
 
 func _ready() -> void:
+	_boat_start = boat.global_transform
 	var water := valley.get_node("Water") as StaticBody3D
 	# Keep the flight floor and ray queries separate from hull contacts.
 	water.collision_layer = 4
@@ -39,6 +42,10 @@ func _settled(part: Parts.Part, support: CollisionObject3D, water: StaticBody3D)
 
 
 func _physics_process(delta: float) -> void:
+	_outside_seconds = _outside_seconds + delta if Valley.outside(boat.global_position) else 0.0
+	if _outside_seconds >= Valley.RECOVERY_DELAY:
+		_return_boat()
+
 	for part: Parts.Part in _on_board.keys():
 		if part.state == Parts.State.RESTING:
 			part.pose = boat.global_transform * _on_board[part]
@@ -59,3 +66,17 @@ func _physics_process(delta: float) -> void:
 			_floating.remove_at(i)
 		else:
 			part.pose.origin = target
+
+
+func _return_boat() -> void:
+	# Clear only cargo still resting on the hull. A gust may have lifted it away.
+	for part: Parts.Part in _on_board:
+		if part.state == Parts.State.RESTING:
+			part.regrow()
+	_on_board.clear()
+	boat.global_transform = _boat_start
+	boat.linear_velocity = Vector3.ZERO
+	boat.angular_velocity = Vector3.ZERO
+	boat.reset_physics_interpolation()
+	_trail.fill(Vector4.ZERO)
+	_outside_seconds = 0.0

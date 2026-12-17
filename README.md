@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.1.9 · Carrying a current over the bank** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.1.10 · A riverbank that replenishes itself** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -45,6 +45,12 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 Fly within five meters for direct selection. Increasing wind strength does not extend that reach. Hold Alt / Option while aiming the pointer to avoid scattering the flowers.
 
 The current rises over slopes and stays above water while you carry it. If a trunk blocks the way, move sideways to guide the current around it. Individual pieces can still catch on obstacles or slip free. Anchored currents last within the scene and clear on restart.
+
+### Beyond the valley
+
+Fly past the edge with a current and its pieces keep circling, even if you leave it there. Once released, seeds, petals and leaves that spend two consecutive seconds outside the valley or more than two meters below water level grow back on their original plants. Bringing them back inside resets the timer. There is no height limit above the valley.
+
+The same boundary returns a lost paper boat to its starting eddy. Pieces still on board grow back on their plants. The rest of the riverbank keeps moving.
 
 ### Wind
 

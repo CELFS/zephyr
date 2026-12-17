@@ -4,6 +4,8 @@ extends Node3D
 const TREE := preload("res://prototypes/01_riverbank/tree.tscn")
 const HALF_WIDTH := 250.0
 const HALF_LENGTH := 400.0
+const RECOVERY_DELAY := 2.0
+const RECOVERY_FLOOR := -2.0
 const ROW_SPACING := 2.0
 const ROW_COUNT := int(2.0 * HALF_LENGTH / ROW_SPACING) + 1
 const STREAM_HALF_WIDTH := 4.0
@@ -24,6 +26,10 @@ func _ready() -> void:
 	terrain.mesh = surface.commit()
 	collision.shape = terrain.mesh.create_trimesh_shape()
 	_plant_groves()
+
+
+static func outside(point: Vector3) -> bool:
+	return absf(point.x) > HALF_WIDTH or absf(point.z) > HALF_LENGTH or point.y < RECOVERY_FLOOR
 
 
 func stream_x(z: float) -> float:

@@ -1,6 +1,7 @@
 extends MultiMeshInstance3D
 
 const WindSystem := preload("res://systems/wind/wind_system.gd")
+const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
 const Current := preload("res://systems/wind/holding_current.gd")
 const Response := preload("res://prototypes/01_riverbank/lightweight_objects/wind_response.gd")
 
@@ -19,6 +20,14 @@ class Part:
 	var velocity := Vector3.ZERO
 	var state := State.ATTACHED
 	var age: float = 0.0
+	var outside_seconds := 0.0
+
+	func regrow() -> void:
+		state = State.REGROWING
+		age = 0.0
+		outside_seconds = 0.0
+		velocity = Vector3.ZERO
+		pose = carrier.global_transform * attachment
 
 @export var response: Response
 @export_range(1.0, 60.0) var rest_seconds: float = 9.0
@@ -57,6 +66,14 @@ func advance(field: WindSystem, delta: float) -> void:
 	for i in parts.size():
 		var part := parts[i]
 		part.age += delta
+		if part.state == State.AIRBORNE or part.state == State.RESTING:
+			# A carried or parked piece belongs to its current until released.
+			if part.current == null and Valley.outside(part.pose.origin):
+				part.outside_seconds += delta
+				if part.outside_seconds >= Valley.RECOVERY_DELAY:
+					part.regrow()
+			else:
+				part.outside_seconds = 0.0
 		var scale_factor := 1.0
 		if part.state == State.ATTACHED or part.state == State.REGROWING:
 			part.pose = part.carrier.global_transform * part.attachment
@@ -81,8 +98,7 @@ func advance(field: WindSystem, delta: float) -> void:
 					var delay := rest_seconds + part.phase
 					scale_factor = 1.0 - smoothstep(delay, delay + 1.0, part.age)
 					if part.age >= delay + 1.0:
-						part.state = State.REGROWING
-						part.age = 0.0
+						part.regrow()
 			State.AIRBORNE:
 				_drift(part, wind, phase, field.elapsed, delta)
 		var pose := part.pose

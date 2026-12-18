@@ -4,6 +4,25 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-18
+
+### Added
+
+- Residents keep individual waking hours, walking rhythms and changing interests. They can return to an interrupted outing, pick up a friend’s interest, make plans for a bench or spend time alone.
+- Families set aside food for late arrivals. Diners can wrap a spare helping for home. Uneaten portions return to the soil. A covered bowl and a light in the window mark a waiting supper.
+- Draw with U beside a window or a passer-by. Folded birds, fans, flowers and kites can carry the pattern along a wind line, change hands and turn up in another household.
+- Added gestures for greeting, serving, listening, shading the eyes and folding paper, with nearby sounds of dishes, folding and fluttering.
+- Journeys remember unfinished outings, appointments, meals, gifts and paper in flight. Earlier saves can still be opened.
+
+### Changed
+
+- Dressed homes in each family’s colours, with individual quilts, pennants and a tea stand. Afternoon light moves across the floor and warm lamps respond to the air at the window.
+- Varied hair, hat pins, stride and breathing. Friends sitting together turn towards each other.
+
+### Fixed
+
+- Cleared grass beneath cottage floors and kept strokes near hanging paper at window height.
+
 ## [0.33.0] - 2026-12-18
 
 ### Added

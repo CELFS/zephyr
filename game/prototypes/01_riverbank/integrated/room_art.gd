@@ -64,8 +64,6 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color) -> void:
 	for i in 15:
 		var patch := Vector3((i-7)*(w-.17)/7.5,.256,-1.47)
 		s.box(patch,Vector3((w-.17)/7.5,.055,.99),dye.lerp(PAPER,.13+.14*(i%5)))
-		if i%3==1:
-			s.oval(patch+Vector3(0,.081,-.217),Vector3(.254,.099,.191),PAPER,0,7)
 	for i in 13:
 		s.box(Vector3(.0,.031,(i-6)*.106),Vector3(1.52,.012,.105),dye if i%4 else PAPER)
 	var chest := Vector3(-w+.39,.31,-.36)

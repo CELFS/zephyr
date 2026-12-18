@@ -13,6 +13,7 @@ var legs: Array[MeshInstance3D] = []
 var parcel: MeshInstance3D
 var forearms: Array[MeshInstance3D] = []
 var head: MeshInstance3D
+var tempo := 1.
 var stride := 0.
 var pace := 0.
 var _pause := 0.
@@ -78,7 +79,7 @@ func inhale(remaining: float,holding: bool) -> void:
 			lid.scale.y = ease
 
 
-func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT) -> void:
+func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT,identity := -1) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
 	if mender:
@@ -130,6 +131,30 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	vest.oval(Vector3(-.248,.055,.029),Vector3(.008,.014,.014),Tailoring.STITCH,0,6)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
+	if identity>=0:
+		var side := -1. if identity%2==0 else 1.
+		var band := thread.lerp(SHIRT,.26)
+		var pin := Vector3(side*.147,.789,-.091)
+		if identity%4==0:
+			var quill := Vector3(side*.083,.178,.073)
+			portrait.rod(pin,pin+quill,.007,lining,.32,4)
+			for j in 7:
+				var base := pin+quill*(.21+j*.1)
+				for edge: int in [-1,1]:
+					portrait.rod(base,base+Vector3(edge*(.038-.004*j),.038,.009),.011,band if j<5 else SHIRT,.19,4)
+		elif identity%4==1:
+			for j in 5:
+				var petal := Vector3.UP.rotated(Vector3.BACK,TAU*j/5.)
+				portrait.oval(pin+petal*.031,Vector3(.025,.027,.018),band,0,5)
+			portrait.oval(pin+Vector3.FORWARD*.015,Vector3.ONE*.016,lining,0,5)
+		elif identity%4==2:
+			for j in 4:
+				var knot := Vector3(side*(.143+.01*sin(float(j))),.69-j*.057,.097)
+				portrait.oval(knot,Vector3(.048,.054,.053),hair if j<3 else band,0,6)
+		else:
+			for j in 3:
+				var strand := Vector3(.063-j*.032,.809,-.154)
+				portrait.rod(strand,strand+Vector3(-.054,-.105+j*.012,-.031),.025,hair,.15,6)
 	if mender:
 		portrait.oval(Vector3(0,.72,.157),Vector3(.142,.123,.092),hair)
 		portrait.oval(Vector3(0,.792,.218),Vector3(.103,.084,.071),hair)
@@ -206,14 +231,14 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	pace = move_toward(pace,smoothstep(.012,.34,distance),delta*4.8)
 	var travel := minf(distance,delta*speed*maxf(.21,pace))
 	position = position.move_toward(point,travel)
-	stride += travel*TAU/1.06
+	stride += travel*TAU/(1.06*sqrt(tempo))
 	var step := sin(stride)*pace
-	chest.rotation.z = .038*cos(stride)*pace+.017*(1.-pace)*sin(t*.91+_phase)
+	chest.rotation.z = .038*cos(stride)*pace+.017*(1.-pace)*sin(t*.91*tempo+_phase)
 	chest.rotation.y = -.094*step
 	chest.position.x = .022*cos(stride)*pace
 	var breath := sin(t*(1.74+.082*_phase)+_phase)
 	chest.position.y = .83-.028*step*step+.007*breath
-	chest.position.x += .011*sin(t*.91+_phase)*(1.-pace)
+	chest.position.x += .011*sin(t*.91*tempo+_phase)*(1.-pace)
 	chest.scale.z = 1.+.017*breath
 	_scarf.rotation.x = -.24-.32*pace+.052*breath-_swing.x
 	_scarf.rotation.z = .18+.12*step+_swing.y
@@ -228,7 +253,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	head.rotation.y = _gaze
 	head.rotation.z = -.046*step+.024*sin(t*.75+_phase)
 	var pitch := clampf(atan2(focus.y-1.42,maxf(.15,Vector2(focus.x,focus.z).length())),-.32,.26)
-	head.rotation.x = .12 if waving else lerpf(-.087,pitch,.59*(1.-pace))-.037*cos(t*1.43+_phase)
+	head.rotation.x = .12 if waving else lerpf(-.087,pitch,.59*(1.-pace))-.037*cos(t*1.43*tempo+_phase)
 	for i in 2:
 		var gait := step*(1. if i else -1.)
 		Gait.pose(legs[i],stride+PI*i,pace,.79,1.06,.028*step*step)

@@ -1,0 +1,314 @@
+extends RefCounted
+
+const Days := preload("days_out.gd")
+const Rooms := preload("home_life.gd")
+const Memory := preload("social_memory.gd")
+const Sounds := preload("close_sounds.gd")
+const Pastime := Days.Hobby
+const Moment := Memory.Moment
+const FOOD := [Rooms.Tables.CRAFT.MILL,Rooms.Tables.CRAFT.SALT,Rooms.Tables.CRAFT.TEA]
+enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN }
+
+var days: Days
+var sound: Sounds
+var _delay := .0
+
+
+func setup(walks: Days,voices: Sounds) -> void:
+	days = walks
+	sound = voices
+	days.encounter.connect(_meet)
+	days.flower_visit.connect(_housework)
+	days.at_bench.connect(_bench)
+	days.home_arrival.connect(_arrival)
+	days.after_meal.connect(_pack)
+
+
+func reset() -> void:
+	_delay = .0
+
+
+func _near(p: Vector3) -> bool:
+	return p.distance_squared_to(days._wind.player.position)<100.
+
+
+func _hand(a: Days.Local,task: Gesture,duration := 2.7) -> void:
+	if not a.body.visible or a.package or a.hook or a.source_bed>=0: return
+	if a.action in [Pastime.RIDE,Pastime.KITE,Pastime.TEND] and not a.indoors: return
+	a.rhythm.task = task
+	a.rhythm.gesture = duration
+
+
+func _bond(a: Days.Local,b: Days.Local,hour: float,kind: Moment,strength: float) -> void:
+	for person: Days.Local in [a,b]:
+		var friend := b if person==a else a
+		person.social.remember(friend.id,kind,person.route,hour,strength)
+		person.rhythm.remember(friend.id,hour)
+		person.lonely *= .61
+		person.friends[friend.id] = minf(1.,person.friends.get(friend.id,.0)+strength*.57)
+
+
+func _meet(a: Days.Local,b: Days.Local,hour: float) -> void:
+	if a.social.quiet_until>hour or b.social.quiet_until>hour: return
+	if a.rhythm.expected==b.id and a.rhythm.rendezvous<=hour: return
+	var kin := a.room==b.room
+	if a.route!=b.route or a.crossing or b.crossing: return
+	if a.social.feeling(b.id,hour)>.19 or kin:
+		var receiver := a if a.tired>b.tired else b
+		var friend := b if receiver==a else a
+		if receiver.tired>.56 and friend.rhythm.care>.37 and hour-friend.rhythm.offered>2.:
+			receiver.tired *= .68
+			friend.rhythm.offered = hour
+			_bond(a,b,hour,Moment.COMPANY,.084)
+			_hand(friend,Gesture.WAVE)
+		for person: Days.Local in [a,b]:
+			var other := a if person==b else b
+			var k := other.favourite
+			person.rhythm.leaning[k] = minf(.5,person.rhythm.leaning[k]+person.rhythm.curiosity*.069)
+	if kin or a.home!=b.home or a.home!=a.route or a.indoors or b.indoors: return
+	if a.rhythm.expected>=0 or b.rhythm.expected>=0: return
+	if minf(a.social.feeling(b.id,hour),b.social.feeling(a.id,hour))<.23: return
+	if maxf(a.rhythm.part_at,b.rhythm.part_at)>hour-9.: return
+	if maxf(a.tired,b.tired)>.84 or maxf(a.hunger,b.hunger)>.81: return
+	var occasion := hour+.81+.65*(a.rhythm.patience+b.rhythm.patience)
+	if fposmod(occasion,24.)>18.3: occasion = floorf(hour/24.)*24.+32.1
+	for person: Days.Local in [a,b]:
+		person.rhythm.expected = b.id if person==a else a.id
+		person.rhythm.rendezvous = occasion
+		person.rhythm.part_at = occasion+2.4+minf(a.rhythm.patience,b.rhythm.patience)
+
+
+func _bench(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	var b := days.people[h.expected]
+	if hour>h.part_at or b.rhythm.expected!=a.id: return
+	if b.crossing or b.indoors or b.route!=a.route or b.homeward: return
+	if b.action!=Pastime.REST or absf(b.at-a.at)>.34 or hour<h.rendezvous: return
+	_bond(a,b,hour,Moment.BENCH,.21)
+	for person: Days.Local in [a,b]:
+		var friend := b if person==a else a
+		person.rhythm.expected = -1
+		person.rhythm.meetings += 1
+		person.stop = hour+.21+person.rhythm.patience*.32
+		person.tired *= .51
+		person.glance = friend.body.position+Vector3.UP
+		person.pause = 2.7
+		_hand(person,Gesture.LISTEN)
+	days._talk(a,b)
+
+
+# Leave a full helping for the next diner before wrapping anything to take home.
+func _pack(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	var r := a.room
+	if h.bundle>=0 or a.package or a.source_bed>=0 or a.route!=a.home or r.saved_for>=0: return
+	if r.pantry.x+r.pantry.y+r.pantry.w>.76 or hour-h.packed_at<5.: return
+	var guest := -1
+	var need := .77-.41*h.care
+	for id in r.family:
+		var kin := days.people[id]
+		if id==a.id or kin.rhythm.bundle>=0 or kin.route!=a.home: continue
+		if kin.hunger>need:
+			need = kin.hunger
+			guest = id
+	if guest<0: return
+	var table := days.tables.places[a.route]
+	var best := -1.
+	for k: int in FOOD:
+		if table.pantry[k]<.74: continue
+		var taste := days.people[guest].savour[k]+.14*table.pantry[k]
+		if taste>best:
+			h.bundle = k
+			best = taste
+	if h.bundle<0: return
+	table.pantry[h.bundle] -= .37
+	h.packed_at = hour
+	days.tables._show(table)
+	_hand(a,Gesture.FOLD)
+	if a.body.visible and _near(a.body.position): sound.hit(a.body.position+Vector3.UP,Sounds.Kind.FOLD,.18)
+
+
+func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
+	var h := a.rhythm
+	if a.room==r and h.bundle>=0:
+		if hour-h.packed_at>7. or r.pantry[h.bundle]>2.63:
+			r.soil = minf(3.,r.soil+.23)
+		else:
+			r.pantry[h.bundle] += .37
+			r.donors[h.bundle] = a.id
+			h.brought_home += 1
+			days.tables._show(r)
+			_hand(a,Gesture.SERVE)
+		h.bundle = -1
+	if days._bedtime(a) or a.social.quiet_until>hour: return
+	for id in r.company:
+		if a.id==id: continue
+		var b := days.people[id]
+		if b.heading_out or days._bedtime(b) or b.social.quiet_until>hour: continue
+		if a.room!=b.room or hour-a.rhythm.remembered<1. and a.rhythm.old_friend==id: continue
+		_bond(a,b,hour,Moment.COMPANY,.068)
+		b.glance = a.body.position+Vector3.UP*1.4
+		b.pause = 2.05
+		_hand(b,Gesture.WAVE)
+		break
+
+
+func _expire(r: Rooms.Room,hour: float) -> void:
+	if r.saved_for<0 or hour-r.set_at<7.+2.*days._season.w: return
+	r.soil = minf(3.,r.soil+.23)
+	r.cover = minf(1.,r.cover+.046)
+	r.spoilt += 1
+	r.saved_for = -1
+	r.cook = -1
+	r.dish = -1
+
+
+func _plate(a: Days.Local,r: Rooms.Room,hour: float) -> void:
+	if r.saved_for>=0 or hour-r.set_at<2.5 or a.hunger>.72: return
+	var need := .49-.16*a.rhythm.care
+	var recipient := -1
+	for id in r.family:
+		if a.id==id or r.company.has(id): continue
+		var kin := days.people[id]
+		var weight: float = kin.hunger*.78+kin.tired*.21+a.friends.get(id,.0)*.17
+		if kin.homeward: weight += .25
+		if kin.route!=r.route: weight -= .21
+		if weight>need:
+			need = weight
+			recipient = id
+	if recipient<0: return
+	var best := -1.
+	var k := -1
+	for dish: int in FOOD:
+		if r.pantry[dish]<.37: continue
+		var score := days.people[recipient].savour[dish]+minf(1.,r.pantry[dish])*.28
+		if score>best:
+			k = dish
+			best = score
+	if k<0: return
+	r.pantry[k] -= .37
+	r.cook = a.id
+	r.saved_for = recipient
+	r.dish = k
+	r.set_at = hour
+	r.portions += 1
+	r.warmth = maxf(.68,r.warmth)
+	days.tables._show(r)
+	_hand(a,Gesture.SERVE)
+	if a.body.visible and _near(r.root.global_position): sound.hit(r.root.to_global(r.desk),Sounds.Kind.BOWL,.22)
+
+
+func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
+	_expire(r,hour)
+	if a.social.visit>=0: return
+	if r.saved_for==a.id and hour-a.last_meal>2.1 and a.hunger>.32:
+		var donor := days.people[r.cook]
+		a.dish = r.dish
+		a.meals += 1
+		a.last_meal = hour
+		a.hunger *= .12
+		a.savour[r.dish] = minf(1.,a.savour[r.dish]+.12)
+		a.tired *= .69
+		a.thank = donor.id
+		a.social.remember(donor.id,Moment.SUPPER,r.route,hour,.23)
+		a.rhythm.remember(donor.id,hour)
+		a.friends[donor.id] = minf(1.,a.friends.get(donor.id,.0)+.17)
+		r.warmth = maxf(r.warmth,.58)
+		r.last = hour
+		r.served += 1
+		r.served_late += 1
+		r.soil = minf(3.,r.soil+.18)
+		r.saved_for = -1
+		r.cook = -1
+		r.dish = -1
+		_hand(a,Gesture.WARM)
+		if a.body.visible and _near(r.root.global_position): sound.hit(r.root.to_global(r.desk),Sounds.Kind.BOWL,.16)
+	elif not days._bedtime(a):
+		_plate(a,r,hour)
+
+
+func _pause(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	if a.pause>.0 or a.social.partner>=0 or hour-h.last_pause<1.3 or a.homeward: return
+	if a.package or a.crossing or a.hook or a.hunger>.76 or a.heading_out: return
+	if a.action not in [Pastime.WALK,Pastime.GATHER,Pastime.REST]: return
+	var p := a.body.position+Vector3.UP*1.28
+	var gust := days._wind.disturbance(p)
+	var point := p
+	var task := Gesture.NONE
+	if gust.length_squared()>2.25:
+		point -= gust.normalized()
+		task = Gesture.SHADE
+	elif days._wind.climate.sun>.59 and a.tired>.44 and h.patience>.45:
+		point += Vector3.UP*.5+days._wind.breeze
+		task = Gesture.SHADE
+	else:
+		var line := days.stitches.nearest(p,2.86)
+		if line and h.curiosity>.38:
+			point = line.points[-1]
+			task = Gesture.EXAMINE
+		elif a.seed>=0 and h.care>.4:
+			point = a.body.to_global(Vector3(.23,1.31,-.27))
+			task = Gesture.EXAMINE
+		elif h.alone>24. and a.social.reserve>.46:
+			point += days._wind.sample_at(p)
+			task = Gesture.LISTEN
+	if task==Gesture.NONE: return
+	h.last_pause = hour
+	h.pause_count += 1
+	h.alone = .0
+	a.pause = 1.28+2.2*h.patience
+	a.glance = point
+	a.tired = maxf(.0,a.tired-.04*h.patience)
+	_hand(a,task,a.pause)
+
+
+func advance(dt: float,hour: float) -> void:
+	_delay -= dt
+	var scan := _delay<=.0
+	if scan:
+		_delay = .39
+		for room in days.hearths.rooms: _expire(room,hour)
+	for a in days.people:
+		if a.social.partner<0 and a.seat<0: a.rhythm.alone = minf(60.,a.rhythm.alone+dt)
+		else: a.rhythm.alone = .0
+		if not a.body.visible:
+			a.rhythm.gesture = .0
+			continue
+		if scan and not a.indoors: _pause(a,hour)
+		if a.rhythm.gesture<=.0: continue
+		var h := a.rhythm
+		h.gesture = maxf(.0,h.gesture-dt)
+		if a.package or a.hook or a.jar.visible or a.tending_until>hour or a.action in [Pastime.RIDE,Pastime.KITE]: continue
+		if a.indoors and days._bedtime(a): continue
+		var u := smoothstep(.0,.38,h.gesture)
+		var t := days._wind.elapsed*h.pace
+		var upper := a.body.arms[0]
+		var lower := a.body.forearms[0]
+		var head := a.body.head
+		match h.task:
+			Gesture.WAVE:
+				upper.rotation.x = lerp_angle(upper.rotation.x,1.88,u)
+				lower.rotation.x = lerp_angle(lower.rotation.x,.81+.29*sin(t*6.),u)
+				head.rotation.z = lerpf(head.rotation.z,.083,u)
+			Gesture.SERVE,Gesture.FOLD:
+				a.body.chest.rotation.x = lerpf(a.body.chest.rotation.x,-.27,u)
+				for j in 2:
+					a.body.arms[j].rotation.x = .68+.15*sin(t*3.7+PI*j)
+					a.body.forearms[j].rotation.x = 1.14+.24*cos(t*3.+PI*j)
+				head.rotation.x = -.41
+			Gesture.WARM:
+				upper.rotation.x = .66
+				lower.rotation.x = 1.74+.27*sin(t*2.)
+				head.rotation.x = -.21+.06*cos(t)
+			Gesture.SHADE:
+				upper.rotation.x = 1.23+.16*sin(t)
+				lower.rotation.x = 1.47
+				head.rotation.x = -.17
+			Gesture.LISTEN:
+				head.rotation.z = lerpf(head.rotation.z,.137,u)
+				head.rotation.x = lerpf(head.rotation.x,-.094+.061*sin(t),u)
+			Gesture.EXAMINE:
+				upper.rotation.x = .73
+				lower.rotation.x = 1.54+.09*sin(t)
+				head.rotation.x = -.28

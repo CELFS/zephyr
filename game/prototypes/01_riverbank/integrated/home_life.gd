@@ -36,6 +36,16 @@ class Room extends Tables.Supper:
 	var sprout := .0
 	var plant: MeshInstance3D
 	var desk: Vector3
+	var saved_for := -1
+	var cook := -1
+	var dish := -1
+	var set_at := -24.
+	var served_late := 0
+	var spoilt := 0
+	var portions := 0
+
+	func peg() -> Vector3:
+		return root.to_global(Vector3(-width*.61+.29,2.24,2.22))
 
 signal leaf_fell(point: Vector3)
 signal letter_at_desk(room: Room,item: Tables.Trade.Belonging,hour: float)
@@ -150,6 +160,13 @@ func reset() -> void:
 	_delay = .0
 	for r in rooms:
 		r.company.clear()
+		r.saved_for = -1
+		r.cook = -1
+		r.dish = -1
+		r.set_at = -24.
+		r.served_late = 0
+		r.spoilt = 0
+		r.portions = 0
 		r.pantry = Vector4(.43,.0,.21,.34)
 		r.pantry[r.local] += 1.58
 		r.donors.fill(-1)
@@ -286,7 +303,7 @@ func advance(dt: float,hour: float) -> void:
 	_light.hide()
 	_delay -= dt
 	for r in rooms:
-		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<1.6)
+		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<1.6 or r.saved_for>=0)
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
 		if not r.root.visible: continue
@@ -297,7 +314,8 @@ func advance(dt: float,hour: float) -> void:
 			closest = dist
 			_light.show()
 			_light.global_position = r.root.to_global(Vector3(-.37,1.93,.77))
-			_light.light_energy = (1.28+.061*sin(t*6.)) if r.lamp.visible else .73*sun
+			_light.light_color = Color("ffbd75") if r.lamp.visible else Color("ffdf9f")
+			_light.light_energy = (1.04+.16*r.warmth+.038*sin(t*5.1)+.12*r.stir) if r.lamp.visible else .62*sun
 		if _delay<=0.:
 			for flow in wind.currents:
 				if flow.releasing or not flow.breath.alive: continue
@@ -330,14 +348,14 @@ func advance(dt: float,hour: float) -> void:
 			wind.emit_gust(r.leaf.global_position,axis-Vector3.UP*.32,1.17,.64)
 		r.leaf.rotation.z = r.page+.047*r.stir*sin(t*15.)
 		r.sun.visible = sun>.08
-		r.sun.position.x = r.width*.61+.28*cos(day*.26)
+		r.sun.position.x = r.width*.53+.49*cos((day-6.)*.26)
 		r.sun.scale.x = .46+sun*.43+.24*r.stir
 		r.dust.visible = r.sun.visible or r.lamp.visible
 		r.dust.rotation.y += dt*(.16+r.stir*2.4)
 		r.dust.position.y = .95+.12*sin(t*1.6)+.16*r.stir+.28*r.flutter+.13*r.flick
 		r.dust.position.x = lerpf(r.sun.position.x,r.desk.x,.64*r.flutter)+.12*pull
-		r.sun.position.z = .94+.35*sin((day-12.)*.31)
-		r.sun.rotation.y = (day-12.)*.092
+		r.sun.position.z = .83+.53*sin((day-12.)*.31)
+		r.sun.rotation.y = (day-12.)*.116
 		r.sun.scale.z = 1.+.63*(1.-sun)
 		if r.cat:
 			var rest := Vector3(r.sun.position.x,.05,.91) if r.sun.visible and r.stir<.42 else Vector3(.53,.05,.34)
@@ -359,7 +377,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions])
 	return rows
 
 
@@ -379,12 +397,27 @@ func restore(rows: Array,album: Array) -> void:
 		r.stocked = row[7]
 		r.drying = row[8]
 		r.warmth = row[9]
+		if row.size()>22:
+			r.saved_for = row[16]
+			r.cook = row[17]
+			r.dish = row[18]
+			r.set_at = row[19]
+			r.served_late = row[20]
+			r.spoilt = row[21]
+			r.portions = row[22]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]
 		r.sprout = row[13]
 		hang(r,looms.picture(row[14],album),row[15])
 		tables._show(r)
+
+
+func near_window(point: Vector3) -> bool:
+	for r in rooms:
+		if r.root.global_position.distance_squared_to(point)>36.: continue
+		if r.peg().distance_squared_to(point)<3.61: return true
+	return false
 
 
 func inside(point: Vector3) -> bool:

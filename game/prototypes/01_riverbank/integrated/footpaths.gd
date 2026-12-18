@@ -123,6 +123,25 @@ func setup(valley: Valley) -> void:
 
 
 # Interpolate on the same diagonal as the bank mesh, including its irregular rows.
+# Extend the existing path mask under fitted floors, including side homes.
+func clear_floor(root: Node3D,width: float) -> void:
+	var reach := ceili((width+2.8)*SCALE)
+	var p := root.global_position
+	var center := Vector2i((Vector2(p.x,p.z)+EXTENT*.5)*SCALE)
+	for y in range(-reach,reach+1):
+		for x in range(-reach,reach+1):
+			var cell := center+Vector2i(x,y)
+			var q := (Vector2(cell)+Vector2(.5,.5))/SCALE-EXTENT*.5
+			var here := root.to_local(Vector3(q.x,p.y,q.y))
+			if absf(here.x)<width+.46 and absf(here.z)<2.58:
+				mask.set_pixelv(cell,Color.WHITE)
+
+
+func refresh_mask() -> void:
+	mask.generate_mipmaps()
+	map_paths.update(mask)
+
+
 func ground(p: Vector2) -> Vector3:
 	var r := clampi(_rows.bsearch(p.y)-1,0,_rows.size()-2)
 	var v := inverse_lerp(_rows[r],_rows[r+1],p.y)

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.33.0 · A picture at rest** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.34.0 · A life of their own** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## A life of their own
+
+**Look in at the window.** Follow the path uphill from the angler to the turquoise roof. The cat follows a patch of sunlight. Match the colours of the quilts and little pennants to the coats of the people who come home. A covered bowl on the side table means someone has saved a helping. The lamp can stay on even after the cook goes out.
+
+**Leave a drawing.** Hover about two metres from the paper hanging at the open window. Hold **U** and trace a wide loop or a curve out towards the path. Release, wait a moment and click to blow at the folds. A passer-by with free hands can catch the paper. Look for it tucked beside a bag, in a friend’s hands or hanging at another window.
+
+**Come back later.** Use **C** to let time pass. Someone who left a kite in the rain may try again in clear weather. Two neighbours who enjoyed each other’s company may turn up at the same bench. A diner with a hungry family may bring home a cloth bundle if the common table has enough to spare.
 
 ## A picture at rest
 

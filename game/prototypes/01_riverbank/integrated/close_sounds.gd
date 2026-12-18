@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Short non-tonal contact sounds, generated once and shared by a small voice pool.
-enum Kind { BEAD, EARTH, ROOF, LEAF, PAGE, FOOT, CLOTH, LAP, REEDS, FLUTTER }
+enum Kind { BEAD, EARTH, ROOF, LEAF, PAGE, FOOT, CLOTH, LAP, REEDS, FLUTTER, BOWL, FOLD, PAPER_WIND }
 const RATE := 22050
 var clips: Array[AudioStreamWAV] = []
 var voices: Array[AudioStreamPlayer3D] = []
@@ -36,8 +36,8 @@ func _clip(kind: int) -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = RATE
-	var duration: float = [.113,.091,.083,.146,.369,.193,.274,.51,.74,.32][kind]
-	var smooth: float = [.74,.23,.33,.68,.83,.086,.21,.13,.53,.31][kind]
+	var duration: float = [.113,.091,.083,.146,.369,.193,.274,.51,.74,.32,.175,.29,.57][kind]
+	var smooth: float = [.74,.23,.33,.68,.83,.086,.21,.13,.53,.31,.41,.83,.62][kind]
 	var count := int(duration*RATE)
 	var bytes := PackedByteArray()
 	bytes.resize(2*count)
@@ -66,6 +66,12 @@ func _clip(kind: int) -> AudioStreamWAV:
 			Kind.REEDS:
 				var sweep := smoothstep(.0,.31,u)*(1.-smoothstep(.32,1.,u))
 				sample = (low-deep)*(.18+.56*crackle)*sweep
+			Kind.BOWL:
+				sample = deep*2.3*tail+(low-deep)*.53*exp(-absf(u-.17)*41.)
+			Kind.FOLD:
+				sample = (low-deep)*crackle*(.56*exp(-absf(u-.27)*11.)+.49*exp(-absf(u-.74)*17.))
+			Kind.PAPER_WIND:
+				sample = (low-deep)*crackle*(.24+.23*sin(u*18.))*sin(PI*u)
 			Kind.FLUTTER:
 				var flap := exp(-absf(u-.18)*18.)+.76*exp(-absf(u-.53)*16.)+.32*exp(-absf(u-.82)*20.)
 				sample = (low+deep)*flap*.76

@@ -233,7 +233,18 @@ func _touch(r: Room,hour: float) -> void:
 				m.burr = PackedInt32Array()
 				m.add(&"SOWN",p.pose.origin,hour)
 				tables._note.call("SEED_UNFOLDS")
-			var lost := minf(m.moisture,.009+r.stir*.022+r.warmth*.012)
+			if m.silt>.012 or m.spores>.012:
+				var soil := minf(.025,minf(m.silt,3.-r.soil))
+				var spores := minf(.019,minf(m.spores,1.-r.cover))
+				r.soil += soil
+				r.cover += spores
+				m.silt -= soil
+				m.spores -= spores
+				if r.seed>=0: r.sprout = minf(1.,r.sprout+soil*.26+spores*.13)
+				if soil+spores>.01:
+					m.add(&"SILT_DROP",p.pose.origin,hour)
+					tables._note.call("WINDOW_SOIL")
+			var lost := minf(maxf(.0,m.moisture-m.ice),.009+r.stir*.022+r.warmth*.012)
 			m.moisture -= lost
 			r.drying = minf(1.,r.drying+lost)
 			if tables.open_parcel(r,item,hour): tables._note.call("BASKET_OPEN")

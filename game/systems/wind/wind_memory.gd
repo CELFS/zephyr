@@ -9,6 +9,8 @@ var alive := false
 var identity := 0
 var twin := 0
 var water := .0
+var spores := .0
+var silt := .0
 var pollen := -1
 var warmth := .0
 var spin := 1.
@@ -79,7 +81,7 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"pollen":pollen,"warmth":warmth,
+	return {"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
@@ -90,6 +92,8 @@ func restore(data: Dictionary) -> void:
 	identity = data.id
 	twin = data.twin
 	water = data.water
+	spores = data.get("spores",.0)
+	silt = data.get("silt",.0)
 	pollen = data.pollen
 	warmth = data.warmth
 	spin = data.spin

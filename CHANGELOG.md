@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-18
+
+### Added
+
+- Twenty-six rain gardens along the thirteen lanes. Water pools beside fallen wood, spills downhill with silt, salt and spores, freezes, thaws and feeds nearby groves. Twenty-six more loose belongings bring the total to 184.
+- Mud and spores on belongings and living winds. Wet surfaces exchange minerals. Rough fibres carry dust. A seed on cloth can take root by a different pool.
+- Wind drawings can carry earth and spores along a curve and across intersections. Damp strokes can grow mushrooms or saplings. Mature caps shed spores before returning to the soil.
+- Walkers tend wet wood, carry jars home or to another hollow and remember earlier helpers. Window gardens, shared meals and orchard harvests take part in the cycle.
+- Ripples, spray, mineral crusts, ferns, winged visitors, wind colours, new piece traces, conversations and journal entries in both languages.
+
+### Changed
+
+- Resting belongings can exchange material with neighbours. Liquid water, frozen moisture, salt and sediment have different effects on contact and carrying weight.
+- Journeys retain garden conditions, jar contents, mushroom spores, wind cargo and marks on existing pieces. Older saves keep their resident and object order.
+
 ## [0.26.0] - 2026-12-18
 
 ### Added

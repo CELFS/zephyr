@@ -704,6 +704,7 @@ func _paint(item: Belonging) -> void:
 		tint = tint.lerp(GardenArt.TONES[cloth.stain],.47)
 	if cloth.pollen>=0:
 		tint = tint.lerp(GardenArt.TONES[cloth.pollen],.21)
+	tint = tint.lerp(Color("b16c40"),cloth.silt*.61).lerp(Color("f4bd52"),cloth.spores*.51)
 	tint = tint.lerp(Color("e2efe2"),cloth.salt*.54).darkened(cloth.fibre*.18)
 	if item.owner>=0 and item.owner<crew.size():
 		tint = tint.lerp(Art.PAINT[item.owner],.34)

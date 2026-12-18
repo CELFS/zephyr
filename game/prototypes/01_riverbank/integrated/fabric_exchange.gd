@@ -6,6 +6,7 @@ const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const Art := preload("garden_craft.gd")
 var _until := .0
 var _step := 0
+var _nearby: Dictionary[Vector3i,Array] = {}
 
 
 func _touch(a: Parts.Part,b: Parts.Part,hour: float) -> bool:
@@ -13,9 +14,20 @@ func _touch(a: Parts.Part,b: Parts.Part,hour: float) -> bool:
 	var to := b.matter
 	if not donor or not to or a.pose.origin.distance_squared_to(b.pose.origin)>.49:
 		return false
-	var exchange := (donor.moisture-to.moisture)*.13*minf(donor.uptake,to.uptake)
-	donor.moisture -= exchange
-	to.moisture += exchange
+	var contact := minf(donor.uptake,to.uptake)
+	var exchange := (donor.moisture-to.moisture)*.13*contact
+	var water := clampf(exchange,-maxf(.0,to.moisture-to.ice),maxf(.0,donor.moisture-donor.ice))
+	var film := clampf(donor.moisture+to.moisture-donor.ice-to.ice,.0,1.)
+	var salt := (donor.salt-to.salt)*film*contact*.081
+	var mud := (donor.silt-to.silt)*film*contact*.19
+	var dust := (donor.spores-to.spores)*(.044+contact*.18)*(1.-film*.46)
+	var change := to.absorb(water,mud,dust)
+	donor.absorb(-change.x,-change.y,-change.z)
+	donor.salt -= salt
+	to.salt += salt
+	if absf(change.y)>.016 or absf(change.z)>.016:
+		var receiving := b if change.y+change.z>.0 else a
+		receiving.matter.add(&"SEEP",receiving.pose.origin,hour)
 	var heat := (donor.warmth-to.warmth)*.17
 	donor.warmth -= heat
 	to.warmth += heat
@@ -47,6 +59,23 @@ func advance(delta: float,hour: float,control: Interaction,trade: Trade,note: Ca
 				continue
 			if _touch(a,b,hour) and flow.center.distance_squared_to(control.field.player.position)<81.:
 				note.call("COLOUR_BLEED")
+	# Loose pieces at rest can touch without belonging to the same current.
+	_nearby.clear()
+	for item in trade.goods:
+		var p := item.piece
+		if p.dormant or p.current or p.state!=Parts.State.RESTING or not p.matter: continue
+		if p.pose.origin.distance_squared_to(control.field.player.position)>1600.: continue
+		var key := Vector3i((p.pose.origin/1.4).floor())
+		for x in range(-1,2):
+			for z in range(-1,2):
+				for y in range(-1,2):
+					var cell := key+Vector3i(x,y,z)
+					if not _nearby.has(cell): continue
+					for q: Parts.Part in _nearby[cell]:
+						var dyed := _touch(p,q,hour) if _step%2 else _touch(q,p,hour)
+						if dyed and p.pose.origin.distance_squared_to(control.field.player.position)<81.: note.call("COLOUR_BLEED")
+		if not _nearby.has(key): _nearby[key] = []
+		_nearby[key].append(p)
 	for item in trade.goods:
 		var part := item.piece
 		if part.dormant or not part.matter:

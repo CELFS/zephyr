@@ -18,11 +18,14 @@ class Stroke:
 		return colors[i] if i<colors.size() else tint
 	var born := .0
 	var watered := false
+	var silt := .0
+	var spores := .0
 	var fertile := false
 	var sprouted := 0
 	var print_data := PackedByteArray()
 	var bounds := AABB()
 
+var brush: Callable
 var pigment: Callable
 var indoors: Callable
 var airborne: Callable
@@ -86,7 +89,7 @@ func pen(down: bool,undo := false) -> void:
 				draft.fertile = true
 			for part: Trade.Parts.Part in _control._groups.get(flow,[]):
 				if not part.matter: continue
-				if part.matter.kind in [&"SEED",&"PETAL"]: draft.fertile = true
+				if part.matter.kind in [&"SEED",&"PETAL"] or part.matter.pollen>=0 or not part.matter.burr.is_empty(): draft.fertile = true
 				if part.matter.stain>=0: tone = part.matter.stain
 				if part.matter.moisture>.42: draft.watered = true
 		draft.tint = Art.TONES[tone%Art.TONES.size()]
@@ -97,6 +100,22 @@ func pen(down: bool,undo := false) -> void:
 
 
 func _dab(p: Vector3) -> void:
+	if brush.is_valid(): brush.call(p,draft)
+	if _control.active:
+		var flow := _control.active
+		var dust := minf(minf(flow.breath.spores,.028),1.-draft.spores)
+		var mud := minf(minf(flow.breath.silt,.041),1.-draft.silt)
+		flow.breath.spores -= dust
+		flow.breath.silt -= mud
+		draft.spores += dust
+		draft.silt += mud
+		for part: Trade.Parts.Part in _control._groups.get(flow,[]):
+			if not part.matter or part.current!=flow: continue
+			var m := part.matter
+			var take := m.absorb(.0,-minf(.032,1.-draft.silt),-minf(.019,1.-draft.spores))
+			draft.silt -= take.y
+			draft.spores -= take.z
+			if draft.silt>.95 and draft.spores>.95: break
 	var ink := draft.tint if draft.colors.is_empty() else draft.colors[draft.colors.size()-1]
 	if pigment.is_valid():
 		var shade: Color = pigment.call(p)
@@ -118,8 +137,16 @@ func _dab(p: Vector3) -> void:
 		ink = ink.lerp(other.tone(k),.37)
 		draft.watered = draft.watered or other.watered
 		draft.fertile = draft.fertile or other.fertile
+		var share := minf(other.spores*.22,1.-draft.spores)
+		draft.spores += share
+		other.spores -= share
+		var earth := minf(other.silt*.22,1.-draft.silt)
+		draft.silt += earth
+		other.silt -= earth
 		_note.call("COLOURS_MEET")
 		break
+	if draft.spores>.03: ink = ink.lerp(Color("fac761"),.17*draft.spores)
+	if draft.silt>.03: ink = ink.lerp(Color("b76841"),.14*draft.silt)
 	draft.points.append(p)
 	draft.colors.append(ink)
 
@@ -228,11 +255,19 @@ func pass_time(hour: float) -> void:
 			line.sprouted += 1
 			continue
 		var soil := _control.field.climate.sample(p)
-		if not line.fertile and not line.watered and soil.w<.46: continue
+		if not line.fertile and not line.watered and soil.w<.46 and line.silt<.04: continue
 		if p.y-_paths.ground(Vector2(p.x,p.z)).y>2.6: continue
 		var family := 2 if line.watered else 0
-		if _sow.call(p,family,1) and p.distance_squared_to(_control.field.player.position)<100.:
-			_note.call("STITCH_BLOOM")
+		var age := 1
+		if line.spores>=.035 and (line.watered or soil.w>.44):
+			family = 1
+		elif line.silt>=.078 and line.fertile and line.watered:
+			age = 3
+		if _sow.call(p,family,age):
+			if family==1: line.spores -= .035
+			if age==3: line.silt -= .078
+			if p.distance_squared_to(_control.field.player.position)<100.:
+				_note.call("SPORE_LINE" if family==1 else "WOOD_LINE" if age==3 else "STITCH_BLOOM")
 		line.sprouted += 1
 
 
@@ -270,7 +305,7 @@ func advance(dt: float) -> void:
 func snapshot() -> Array:
 	var rows: Array = []
 	for line in lines:
-		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors])
+		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors,line.silt,line.spores])
 	return rows
 
 
@@ -285,5 +320,8 @@ func restore(rows: Array) -> void:
 		line.fertile = row[4]
 		line.sprouted = row[5]
 		if row.size()>6: line.colors = row[6]
+		if row.size()>8:
+			line.silt = row[7]
+			line.spores = row[8]
 		line.print_data = _pattern(line)
 		lines.append(line)

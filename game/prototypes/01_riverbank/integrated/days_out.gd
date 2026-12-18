@@ -2,6 +2,7 @@ extends Node3D
 
 const Memory := preload("social_memory.gd")
 const Moment := Memory.Moment
+const Gardens := preload("rain_gardens.gd")
 const Pairs := preload("paired_birds.gd")
 const Paths := preload("footpaths.gd")
 const Walks := preload("shore_walks.gd")
@@ -49,6 +50,10 @@ const SHARED := {0:0,22:0,48:0,10:1,11:1,55:1,56:0,57:0,58:0,59:0,60:2,61:2,62:2
 const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM","YARD","PARCEL","TABLE"]
 
 class Local:
+	var tending_until := .0
+	var rain_jar := Vector3.ZERO
+	var source_bed := -1
+	var jar: MeshInstance3D
 	var social: Memory
 	var colour: Color
 	var body := Body.new()
@@ -132,6 +137,7 @@ class Local:
 	var companion := -1
 	var utensil := MeshInstance3D.new()
 
+var gardens := Gardens.new()
 var mobiles := Pairs.new()
 var visiting_rooms: Dictionary[Hearths.Room,int] = {}
 var hearths := Hearths.new()
@@ -153,7 +159,7 @@ var _quiet := .0
 var _note: Callable
 
 
-func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches) -> void:
+func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches,sow: Callable) -> void:
 	stitches = brush
 	_homes = homes
 	_note = note
@@ -172,10 +178,14 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 	tables.setup(paths,homes._trade,villages,grove,note)
 	hearths.setup(walks,tables,looms)
 	mobiles.setup(tables,looms)
+	add_child(gardens)
+	gardens.setup(paths,tables,looms,note,sow)
+	brush.brush = gardens.brush
 	hearths.letter_at_desk.connect(_reply)
 	brush.pigment = _pigment
 	brush.indoors = hearths.inside
 	brush.airborne = _above_road
+	var bottle := Trade.Keeps.bottle()
 	for row: Array in LOCALS:
 		var a := Local.new()
 		a.id = people.size()
@@ -199,6 +209,8 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 		a.body.dress(a.id%3!=2,a.id%5==4,a.colour,Hearths.Tables.PALETTE[a.room.local])
 		add_child(a.gear)
 		a.gear.setup(a.body,Art.TONES[row[3]])
+		a.jar = Gardens.Art.prop(a.body.forearms[1],bottle,Vector3(-.08,-.37,-.04))
+		a.jar.hide()
 		a.body.forearms[0].add_child(a.utensil)
 		a.utensil.position = Vector3(0,-.314,-.084)
 		a.utensil.visibility_range_end = 33.
@@ -216,6 +228,7 @@ func reset(hour: float) -> void:
 	tables.reset()
 	hearths.reset()
 	mobiles.reset()
+	gardens.reset()
 	visiting_rooms.clear()
 	senders.clear()
 	_meet = 0.
@@ -223,6 +236,10 @@ func reset(hour: float) -> void:
 	for a in people:
 		a.social = Memory.new(a.id)
 		a.thread.rotation.x = PI*.5
+		a.tending_until = .0
+		a.source_bed = -1
+		a.rain_jar = Vector3.ZERO
+		a.jar.hide()
 		a.route = a.home
 		a.link = -1
 		a.crossing = false
@@ -449,7 +466,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 			Hobby.KITE: score += clampf(wind*.39,.0,.92)-rain*1.42
 			Hobby.RIDE: score += .41-rain*.78-_season.w*.82
 			Hobby.WALK: score += .29+a.lonely*.56
-			Hobby.GATHER: score += .39*(1.-tables.supply(a.route))+grove.interest(a.route,a.seed)+.18*mini(a.gifts,3)-rain*.56-_season.w
+			Hobby.GATHER: score += gardens.interest(a.route,a.at)*.54+.39*(1.-tables.supply(a.route))+grove.interest(a.route,a.seed)+.18*mini(a.gifts,3)-rain*.56-_season.w
 			Hobby.DINE:
 				var t := tables.places[a.route]
 				var hour_bonus := maxf(.0,1.-minf(absf(day-12.2),absf(day-18.1))*.62)
@@ -483,6 +500,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 			for id in r.company:
 				pull += .16*a.friends.get(id,.0)+.21*people[id].tired
 		if a.seed>=0 and r.seed<0: pull += .47
+		if a.source_bed>=0 and r.seed>=0: pull += .55
 		if a.learned>r.painted: pull += .41
 		if r.pantry.x+r.pantry.y+r.pantry.w>.32: pull += a.hunger*.93
 		if pull>best or action==Hobby.REST:
@@ -873,6 +891,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var night := _bedtime(a)
 	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
 	a.body.visible = near
+	a.jar.visible = near and a.source_bed>=0 and not a.package and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST,Hobby.VISIT] and not a.thread.visible
 	if near: a.body.forearms[1].rotation.z = .0
 	a.gear.visible = near
 	a.hunger = minf(1.,a.hunger+dt*(.0011 if night else .0032 if a.action in [Hobby.TEND,Hobby.RIDE] else .0024))
@@ -993,7 +1012,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.position = point
 		_enter(a)
 		return
-	if not night and not visiting and (gathering or sewing or a.action==Hobby.WALK): _basket(a,near)
+	if not night and not visiting and (gathering or sewing or a.action==Hobby.WALK):
+		_basket(a,near)
+		if a.pause<=0. and _clock>=a.work and not a.package: _tend_garden(a,near)
 	if not night and (gathering or (a.seed>=0 and a.action==Hobby.WALK)) and _clock-a.picked>.17:
 		var patch := grove.nearby(a.route,a.at)
 		if patch>=0 and grove.exchange(patch,a.seed,_season,a.packet):
@@ -1065,6 +1086,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			_learn(a,porch.cloth,porch.date)
 			if near and incoming: _say(a,"HANG","NEW_AWNING")
 	if a.pause>0.: focus = a.glance
+	if a.pause>.0 and a.tending_until>_clock and not a.package:
+		var shift := sin(PI*clampf(a.pause/2.47,.0,1.))
+		var facing := point.direction_to(focus).slide(Vector3.UP)
+		var step := point+facing*minf(1.29,maxf(.0,point.distance_to(focus)-1.23))*shift
+		point = paths.ground(Vector2(step.x,step.z))
 	if not near:
 		a.body.position = point
 		a.gear.clear()
@@ -1145,6 +1171,19 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			leg.rotation.x = 1.54
 			(leg.get_child(0) as Node3D).rotation.x = -1.58
 		a.body.forearms[0].rotation.x = 1.48
+	if a.jar.visible:
+		a.body.arms[1].rotation.x = .56
+		a.body.forearms[1].rotation.x = 1.12
+		a.jar.rotation.x = -1.68+.081*sin(_wind.elapsed*2.)
+	if a.pause>.0 and a.tending_until>_clock:
+		var scoop := sin(a.pause*PI/2.47)
+		a.body.chest.rotation.x = -.16-.52*scoop
+		a.body.head.rotation.x = -.34
+		a.body.arms[0].rotation.x = .64+.52*scoop
+		a.body.forearms[0].rotation.x = .77-.54*scoop
+		if a.jar.visible:
+			a.body.arms[1].rotation.x = .6+.66*scoop
+			a.jar.rotation.x = -1.68-.83*scoop
 	if a.social.partner>=0:
 		var partner := people[a.social.partner]
 		var across := a.body.to_local(partner.body.position)
@@ -1196,6 +1235,7 @@ func advance(dt: float,hour: float) -> void:
 	tables.advance(dt,hour)
 	hearths.advance(dt,hour)
 	mobiles.advance(dt,hour)
+	gardens.advance(dt,hour)
 	_meet -= dt
 	if _meet<=0.:
 		_meet = .43
@@ -1222,8 +1262,8 @@ func snapshot() -> Dictionary:
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
-			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot()])
-	return {"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed])
+	return {"gardens":gardens.snapshot(),"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
 func restore(data: Dictionary) -> void:
@@ -1241,6 +1281,7 @@ func restore(data: Dictionary) -> void:
 	looms.restore(data.get("looms",[]),album)
 	hearths.restore(data.get("rooms",[]),album)
 	mobiles.restore(data.get("mobiles",[]),album)
+	gardens.restore(data.get("gardens",[]))
 	visiting_rooms.clear()
 	for a in people:
 		if a.id>=data.rows.size() and a.indoors: _residence(a).company.append(a.id)
@@ -1250,6 +1291,9 @@ func restore(data: Dictionary) -> void:
 		a.social = Memory.new(a.id)
 		if row.size()>57:
 			a.social.restore(row[57])
+			if row.size()>59:
+				a.rain_jar = row[58]
+				a.source_bed = row[59]
 			if a.social.visit>=0 and row[51]: visiting_rooms[_residence(a)] = a.id
 		elif row.size()>33:
 			for id: int in row[33]:
@@ -1362,6 +1406,19 @@ func _enter(a: Local) -> void:
 
 func _keep_house(a: Local,r: Hearths.Room) -> void:
 	var public_table := tables.places[r.route]
+	if a.source_bed>=0 and (r.seed>=0 or r.drying<.34 or a.social.visit>=0):
+		r.drying = minf(1.,r.drying+a.rain_jar.x)
+		r.soil = minf(3.,r.soil+a.rain_jar.y)
+		r.cover = minf(1.,r.cover+a.rain_jar.z)
+		if r.seed>=0: r.sprout = minf(1.,r.sprout+a.rain_jar.x*.77+a.rain_jar.y)
+		if a.social.visit>=0:
+			var host := people[a.social.visit]
+			host.social.remember(a.id,Moment.CARE,r.route,_clock,.27)
+			host.thank = a.id
+		a.source_bed = -1
+		a.rain_jar = Vector3.ZERO
+		a.jar.hide()
+		if a.body.visible: _say(a,"WINDOW_JAR","CARRIED_RAIN")
 	if a.social.visit<0 and _clock-r.stocked>3.:
 		var k := r.local
 		if public_table.pantry[k]>1.09 and r.pantry[k]<1.48:
@@ -1552,6 +1609,7 @@ func _call_on(a: Local) -> bool:
 		if a.host==id: score += .91
 		if a.thank==id: score += .56
 		if a.seed>=0 and host.room.seed<0: score += .29
+		if a.source_bed>=0 and host.room.seed>=0: score += .47
 		if host.social.feeling(a.id,_clock)<.06 and a.host!=id: continue
 		if score>best:
 			choice = id
@@ -1631,7 +1689,9 @@ func _above_road(point: Vector3) -> bool:
 
 
 func _shared_colour(point: Vector3) -> Color:
-	var tint := mobiles.pigment(point)
+	var tint := gardens.pigment(point)
+	if tint.a>.0: return tint
+	tint = mobiles.pigment(point)
 	if tint.a>.0: return tint
 	for a in people:
 		if a.social.partner<0 or a.id>a.social.partner: continue
@@ -1698,3 +1758,53 @@ func _reply(r: Hearths.Room,item: Trade.Belonging,hour: float) -> void:
 	hearths.hang(r,item.design,hour)
 	_learn(a,item.design,hour)
 	_say(a,"ONE_FLOWER","STITCH_REPLY")
+
+
+func _tend_garden(a: Local,near: bool) -> void:
+	for h in gardens.sites:
+		if h.route!=a.route or absf(h.at-a.at)>1.22 or h.frost>.56: continue
+		if _clock-h.attended<.62 or (h.helper==a.id and _clock-h.attended<3.): continue
+		var t := tables.places[h.route]
+		var bed := grove.plots[h.bed]
+		if a.source_bed>=0 and a.source_bed!=h.bed and h.water<.52:
+			h.water = minf(1.,h.water+a.rain_jar.x)
+			h.silt = minf(1.,h.silt+a.rain_jar.y)
+			h.spores = minf(1.,h.spores+a.rain_jar.z)
+			a.source_bed = -1
+			a.rain_jar = Vector3.ZERO
+			if near: _say(a,"WINDOW_JAR","CARRIED_RAIN")
+		elif a.source_bed<0 and h.water>.64:
+			a.rain_jar = Vector3(.16,minf(.057,h.silt),minf(.046,h.spores))
+			a.source_bed = h.bed
+			h.water -= a.rain_jar.x
+			h.silt -= a.rain_jar.y
+			h.spores -= a.rain_jar.z
+		var scoop := minf(t.soil,minf(.18,1.-h.debris))
+		var water := minf(.18,maxf(.0,h.water-.41))
+		if scoop<.02 and water<.03 and h.fungus<.45: continue
+		t.soil -= scoop
+		h.debris += scoop
+		h.water -= water
+		bed.damp = minf(1.,bed.damp+water)
+		var cell := _wind.climate.slot(bed.position)
+		_wind.climate.state[cell].w = minf(1.,_wind.climate.state[cell].w+water*.15)
+		if h.fungus>.45:
+			h.fungus -= .12
+			bed.loam = minf(1.,bed.loam+.08)
+		if h.helper>=0 and h.helper!=a.id and _clock-h.attended<24.:
+			var other := people[h.helper]
+			h.partner = h.helper
+			a.social.remember(other.id,Moment.CARE,h.route,_clock,.11)
+			a.thank = other.id
+			if near: _say(a,"AFTER_YOU","TENDED_TWICE")
+		elif near: _say(a,"MULCH","GARDEN_HAND")
+		h.helper = a.id
+		h.attended = _clock
+		h.turns += 1
+		h.splash = .73
+		a.glance = h.root.position+Vector3.UP*.38
+		a.pause = 2.47
+		a.tending_until = _clock+.044
+		a.work = _clock+.24
+		a.tired = minf(1.,a.tired+.036)
+		return

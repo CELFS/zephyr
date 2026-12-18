@@ -76,6 +76,8 @@ func _draw() -> void:
 	var marks := PackedStringArray()
 	marks.append(tr("WET_TOUCH" if _item.wet>.4 else ("DAMP_TOUCH" if _item.wet>.12 else "DRY_TOUCH")))
 	marks.append(tr("WARM_TOUCH" if m.warmth>.56 else "COOL_TOUCH"))
+	if m.spores>.04: marks.append(tr("SPORE_TOUCH"))
+	if m.silt>.04: marks.append(tr("SILT_TOUCH"))
 	if m.salt>.12: marks.append(tr("SALT_TOUCH"))
 	if m.stain>=0: marks.append(tr("DYE_TOUCH"))
 	if m.pollen>=0: marks.append(tr("GOLD_TOUCH"))

@@ -66,6 +66,8 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 	if air.pollen>=0:
 		base = base.lerp(Art.TONES[air.pollen],.62)
 	base = base.lerp(BLUE,air.water*.81)
+	base = base.lerp(Color("ce8044"),minf(.73,air.silt*1.64))
+	base = base.lerp(Color("ffd972"),minf(.82,air.spores*1.76))
 	if air.spin<0.:
 		base = base.lerp(PALE,.36)
 	var free := flow.breath.weave==0 and flow.form==Flow.Form.FREE and flow.layers.is_empty() and flow._stroke.size()<2
@@ -93,6 +95,10 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 		_mark(tip+tangent*.5,tangent.limit_length(.27)*1.24,.017+.014*alpha,Color(base,alpha))
 	if not near:
 		return
+	for i in mini(12,ceili(26.*air.spores+12.*air.silt)):
+		var a := i*2.4+t*.81
+		var mote := flow.spine(fposmod(a,TAU))+Vector3(.23*cos(a),.19*sin(t+i),.23*sin(a))
+		_mark(mote,Vector3(.021,.036,.013),.035,Color("ffdb81") if i<26.*air.spores else Color("b86639"))
 	if air.recording:
 		for j in range(1,air.path.size(),2):
 			var a := air.path[j-1]

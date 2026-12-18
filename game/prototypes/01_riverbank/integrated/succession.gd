@@ -26,6 +26,7 @@ class Colony:
 	var node: MeshInstance3D
 	var perch: Marker3D
 	var fruit := -1
+	var spores := .0
 
 @onready var system: Interaction = $"../InteractionSystem"
 @onready var land: Valley = $"../Riverbank"
@@ -92,9 +93,10 @@ func setup(journal: Callable) -> void:
 	fronts.setup(system.field,land,neighbours,_note,_now())
 	add_child(outings)
 	add_child(stitches)
-	outings.setup(neighbours,land,_note,stitches)
+	outings.setup(neighbours,land,_note,stitches,_colonise)
 	stitches.setup(system,outings.paths,traffic,_note,_colonise)
 	weather.hearth = outings.hearths.warm
+	weather.deposition = outings.gardens.shower
 	add_child(rain_threads)
 	rain_threads.setup(system.field)
 	plants.planted.connect(_new_seed)
@@ -112,6 +114,7 @@ func setup(journal: Callable) -> void:
 	for batch in plants.get_children():
 		if batch is Parts and batch.name in [&"Litter",&"Leaves",&"Samaras",&"PearPetals",&"Seeds"]:
 			batch.settled.connect(outings.grove.fallen)
+			batch.settled.connect(outings.gardens.fallen)
 	wings.settled.connect(_landed)
 	for i in 3:
 		_patches.append(Art.patch(false,i))
@@ -169,7 +172,7 @@ func _now() -> float:
 func snapshot() -> Dictionary:
 	var sites: Array = []
 	for spot in _spots:
-		sites.append([spot.root,spot.habit,spot.age,spot.kind])
+		sites.append([spot.root,spot.habit,spot.age,spot.kind,spot.spores])
 	var pads: Array = []
 	for pad in pools._garden:
 		pads.append([pad.position,pad.mesh==pools._flowers,pad.rotation.y])
@@ -193,7 +196,8 @@ func restore(data: Dictionary) -> void:
 	_cuttings = data.cuttings
 	_crossings = data.crossings
 	for item: Array in data.sites:
-		_grow(item[0],item[1],item[2],item[3])
+		if _grow(item[0],item[1],item[2],item[3]) and item.size()>4:
+			_spots[-1].spores = item[4]
 	for item: Array in data.pads:
 		pools.root_pad(item[0],item[1],item[2])
 	pools.restore_stocks(data.get("stocks",[]))
@@ -281,14 +285,24 @@ func _change() -> void:
 		fronts.air.evolve(clock,6.)
 	if _now()-clock<48.: outings.catch_up(clock)
 	outings.grove.pass_time(clock)
+	outings.gardens.pass_time(clock)
 	outings.looms.pass_time(clock)
 	outings.villages.pass_time(clock)
 	outings.hearths.pass_time(clock)
 	outings.tables.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
-	for spot in _spots:
+	for i in range(_spots.size()-1,-1,-1):
+		var spot := _spots[i]
 		spot.age += 1
+		if spot.habit==Habit.MUSHROOM:
+			var soil := system.field.climate.sample(spot.root)
+			spot.spores = minf(.36,spot.spores+.068*soil.w)
+			if spot.age>=14+roundi(12.*soil.w):
+				outings.gardens.decay(spot.root,spot.spores)
+				spot.node.queue_free()
+				_spots.remove_at(i)
+				continue
 		_mature(spot)
 	# The first warm hours open the backwaters even if no wind has been left.
 	var day := floori(clock/24.)
@@ -453,6 +467,8 @@ func _grow(point: Vector3,habit: Habit,age: int,kind: int) -> bool:
 func _mature(spot: Colony) -> void:
 	var tree := spot.habit==Habit.TREE
 	var size := .27+.73*smoothstep(0.,8. if tree else 2.,spot.age)
+	if spot.habit==Habit.MUSHROOM:
+		size *= 1.-.76*smoothstep(11.,26.,spot.age)
 	spot.node.scale = Vector3.ONE*size
 	if not tree:
 		return
@@ -472,6 +488,13 @@ func _mature(spot: Colony) -> void:
 
 
 func _observe() -> void:
+	for spot in _spots:
+		if spot.habit!=Habit.MUSHROOM or spot.age<2 or spot.spores<=.0: continue
+		for flow in system.field.currents:
+			if flow.releasing or not flow.breath.alive or flow.center.distance_squared_to(spot.root)>2.56: continue
+			var dust := minf(spot.spores,minf(.064,1.-flow.breath.spores))
+			spot.spores -= dust
+			flow.breath.spores += dust
 	var eye := system.field.player.global_position
 	for spot in _spots:
 		if spot.root.distance_squared_to(eye)>17.:

@@ -249,6 +249,10 @@ func _divide(flow: Interaction.Current) -> void:
 	branch.breath.warmth = flow.breath.warmth
 	flow.breath.water *= .5
 	branch.breath.water = flow.breath.water
+	flow.breath.spores *= .5
+	flow.breath.silt *= .5
+	branch.breath.spores = flow.breath.spores
+	branch.breath.silt = flow.breath.silt
 	branch.breath.strength = flow.breath.strength*.79
 	flow.breath.strength = branch.breath.strength
 	branch.form = flow.form
@@ -344,6 +348,8 @@ func _reunite(flow: Interaction.Current) -> void:
 	flow.breath.strength = clampf((flow.breath.strength+peer.breath.strength)*(.81 if same else .34),.52,1.92)
 	flow.breath.wake = 1.
 	flow.breath.water = minf(1.,flow.breath.water+peer.breath.water)
+	flow.breath.silt = minf(1.,flow.breath.silt+peer.breath.silt)
+	flow.breath.spores = minf(1.,flow.breath.spores+peer.breath.spores)
 	flow.breath.warmth = maxf(flow.breath.warmth,peer.breath.warmth)
 	if peer.breath.pollen>=0:
 		flow.breath.pollen = peer.breath.pollen

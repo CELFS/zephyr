@@ -41,6 +41,10 @@ func decorate(pose: Transform3D,m: Matter) -> void:
 		_mark(pose,point,Vector3(.109,.068,.085),color)
 		_mark(pose,point+Vector3.UP*.011,Vector3(.016,.063,.092),Color("fff1b7"))
 		_mark(pose,point+Vector3.UP*.068,Vector3(.067,.021,.019),Color("ffe8a9"),.27)
+	for i in mini(6,ceili((m.silt+m.spores)*6.)):
+		var angle := i*2.4
+		var point := Vector3(.097*cos(angle),.068 if flat else .142,.064*sin(angle))
+		_mark(pose,point,Vector3(.024,.009,.013),Color("efc878") if m.spores*7.>i else Color("9e5931"),angle)
 	if not flat:
 		return
 	if not m.burr.is_empty():

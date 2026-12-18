@@ -47,6 +47,8 @@ var provision := -1
 var packed_at := -1.
 var packed_by := -1
 var shared_at := -10.
+var silt := .0
+var spores := .0
 var burr := PackedInt32Array()
 
 
@@ -62,7 +64,7 @@ func _init(stock: StringName) -> void:
 
 
 func load_mass() -> float:
-	return mass+moisture*uptake*.32+salt*.04+ice*.21+(.083 if provision>=0 else .0)
+	return mass+silt*.16+moisture*uptake*.32+salt*.04+ice*.21+(.083 if provision>=0 else .0)
 
 
 func resistance() -> float:
@@ -129,7 +131,7 @@ func visit(event: StringName,point: Vector3,hour: float) -> void:
 
 
 func snapshot() -> Array:
-	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr,provision,packed_at,packed_by,shared_at]
+	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr,provision,packed_at,packed_by,shared_at,silt,spores]
 
 
 func restore(row: Array) -> void:
@@ -150,3 +152,14 @@ func restore(row: Array) -> void:
 	packed_at = row[14] if row.size()>16 else -1.
 	packed_by = row[15] if row.size()>16 else -1
 	shared_at = row[16] if row.size()>16 else -10.
+	silt = row[17] if row.size()>18 else .0
+	spores = row[18] if row.size()>18 else .0
+
+
+# Only the liquid fraction can wick through a contact. Dry dust favours rough fibres.
+func absorb(wet: float,minerals: float,dust: float) -> Vector3:
+	var transfer := Vector3(clampf(wet,-maxf(.0,moisture-ice),1.-moisture),clampf(minerals,-silt,1.-silt),clampf(dust,-spores,1.-spores))
+	moisture += transfer.x
+	silt += transfer.y
+	spores += transfer.z
+	return transfer

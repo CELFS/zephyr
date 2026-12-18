@@ -2744,3 +2744,117 @@ msgstr "从另一条小路来"
 
 msgid "TEXT_POT_GIFT"
 msgstr "来时手里捧着的种子，走的时候留在了窗边。"
+
+msgid "SPORE_TOUCH"
+msgstr "孢子"
+
+msgid "SILT_TOUCH"
+msgstr "泥沙"
+
+msgid "TRACE_SEEP"
+msgstr "沾上了另一件东西的痕迹"
+
+msgid "TRACE_SILT_PICKUP"
+msgstr "擦过雨窝"
+
+msgid "TRACE_SILT_DROP"
+msgstr "留下一点泥土"
+
+msgid "SAY_OUT_AFTER_YOU"
+msgstr "有人比我先来过了。"
+
+msgid "SAY_OUT_MULCH"
+msgstr "这些正好铺在树底下。"
+
+msgid "TITLE_BELOW_RAIN"
+msgstr "往坡下去"
+
+msgid "TEXT_BELOW_RAIN"
+msgstr "水到了低处的雨窝。山坡上的东西，也一起下来了。"
+
+msgid "TITLE_LEAF_BED"
+msgstr "落叶底下"
+
+msgid "TEXT_LEAF_BED"
+msgstr "曾经在头顶遮过阴的一小片，落在湿漉漉的朽木旁。"
+
+msgid "TITLE_MUD_COAT"
+msgstr "水底捎来的"
+
+msgid "TEXT_MUD_COAT"
+msgstr "水先甩掉了。岸边的泥，还沾着一点。"
+
+msgid "TITLE_SPORE_WIND"
+msgstr "风里的一片森林"
+
+msgid "TEXT_SPORE_WIND"
+msgstr "一点金色的粉末，在我和擦身而过的东西之间换了个地方。"
+
+msgid "TITLE_FUNGUS_RING"
+msgstr "水洼外面"
+
+msgid "TEXT_FUNGUS_RING"
+msgstr "掠过湿木头，隔着一小段路，有把小伞撑开了。"
+
+msgid "TITLE_RAIN_BOWL"
+msgstr "一捧天光"
+
+msgid "TEXT_RAIN_BOWL"
+msgstr "雨早就停了。我从小小的水洼里又抖出一场雨。"
+
+msgid "TITLE_SPORE_RAIN"
+msgstr "和雨一起落下的"
+
+msgid "TEXT_SPORE_RAIN"
+msgstr "我捎来的那阵雨底下，冒出了一朵小蘑菇。"
+
+msgid "TITLE_SPORE_LINE"
+msgstr "一行小伞"
+
+msgid "TEXT_SPORE_LINE"
+msgstr "湿润的弧线贴着泥土经过的地方，长出了蘑菇。"
+
+msgid "TITLE_WOOD_LINE"
+msgstr "长出来的一笔"
+
+msgid "TEXT_WOOD_LINE"
+msgstr "一点水，一点土，还有一点生机，一起经过。留下了一株树苗。"
+
+msgid "TITLE_TENDED_TWICE"
+msgstr "另一双手"
+
+msgid "TEXT_TENDED_TWICE"
+msgstr "有人来照看雨窝。上一个来的人，已经替他做了一点。"
+
+msgid "TITLE_GARDEN_HAND"
+msgstr "小路旁边"
+
+msgid "TEXT_GARDEN_HAND"
+msgstr "路过的人在湿木旁弯了弯腰。树根旁的土，颜色深了一点。"
+
+msgid "TITLE_WINDOW_SOIL"
+msgstr "窗边的另一面山坡"
+
+msgid "TEXT_WINDOW_SOIL"
+msgstr "绸带进了屋，来时的小路也跟进来了一点。"
+
+msgid "TITLE_GARDEN_SUPPER"
+msgstr "从雨窝到饭桌"
+
+msgid "TEXT_GARDEN_SUPPER"
+msgstr "水边聚起一小群翅膀。后来，果园的收成有一份去了共食棚。"
+
+msgid "TITLE_RETURN_TO_WOOD"
+msgstr "小伞站过的地方"
+
+msgid "TEXT_RETURN_TO_WOOD"
+msgstr "小伞不见了。它们留下的东西，有一些又回到了雨窝里。"
+
+msgid "SAY_OUT_WINDOW_JAR"
+msgstr "路那头的雨，捎了一点来。"
+
+msgid "TITLE_CARRIED_RAIN"
+msgstr "罐子里的雨"
+
+msgid "TEXT_CARRIED_RAIN"
+msgstr "有人捧着一场小雨走了一段路，又把它倒了出来。"

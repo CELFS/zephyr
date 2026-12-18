@@ -9,6 +9,7 @@ const Threads := preload("silk_wind.gd")
 const STEP := .26
 var _field: Wind
 var _homes: Homes
+var deposition: Callable
 var hearth: Callable
 var _soil: Callable
 var _note: Callable
@@ -48,6 +49,12 @@ func _meet(a: Flow,b: Flow) -> void:
 	var exchange := (left.water-right.water)*rate
 	left.water -= exchange
 	right.water += exchange
+	var spores := (left.spores-right.spores)*rate
+	left.spores -= spores
+	right.spores += spores
+	var mud := (left.silt-right.silt)*rate
+	left.silt -= mud
+	right.silt += mud
 	var heat := (left.warmth-right.warmth)*rate
 	left.warmth -= heat
 	right.warmth += heat
@@ -120,6 +127,11 @@ func _collect(flow: Flow) -> void:
 			item.wet -= .057
 			air.water += .044
 		var trace := item.piece.matter
+		if item.piece.state!=Parts.State.ATTACHED:
+			var exchange := trace.absorb(.0,(air.silt-trace.silt)*.11*maxf(item.wet,air.water),(air.spores-trace.spores)*.14)
+			air.silt -= exchange.y
+			air.spores -= exchange.z
+			if absf(exchange.z)>.04: _near(p,"SPORE_WIND")
 		if air.pollen<0 and trace.pollen>=0:
 			air.pollen = trace.pollen
 		elif air.pollen<0 and item.batch.name in Parts.Matter.FLOWERING:
@@ -156,6 +168,7 @@ func _shower(flow: Flow,hour: float) -> void:
 		return
 	var plants := _homes._trade._porch._story._home.village.plants
 	plants.water_soil(ground)
+	if deposition.is_valid(): deposition.call(flow,ground,hour)
 	if air.pollen>=0:
 		_homes.exchange._root(ground,air.pollen)
 	if flow.form==Flow.Form.LANTERN and _homes._trade._porch._story._home.village.sky.dusk>.38:

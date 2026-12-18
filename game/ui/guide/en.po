@@ -2744,3 +2744,117 @@ msgstr "From the other path"
 
 msgid "TEXT_POT_GIFT"
 msgstr "The visitor’s hands were empty on the way out. A seed stayed by the window."
+
+msgid "SPORE_TOUCH"
+msgstr "Spores"
+
+msgid "SILT_TOUCH"
+msgstr "Silt"
+
+msgid "TRACE_SEEP"
+msgstr "Picked up a trace from another piece"
+
+msgid "TRACE_SILT_PICKUP"
+msgstr "Brushed a rain pool"
+
+msgid "TRACE_SILT_DROP"
+msgstr "Left a little soil behind"
+
+msgid "SAY_OUT_AFTER_YOU"
+msgstr "Someone’s been here before me."
+
+msgid "SAY_OUT_MULCH"
+msgstr "These can go under the trees."
+
+msgid "TITLE_BELOW_RAIN"
+msgstr "Further down"
+
+msgid "TEXT_BELOW_RAIN"
+msgstr "Water reached the hollow below. Some of the hillside came along with it."
+
+msgid "TITLE_LEAF_BED"
+msgstr "Under the leaves"
+
+msgid "TEXT_LEAF_BED"
+msgstr "A scrap of the old canopy settled beside the wet wood."
+
+msgid "TITLE_MUD_COAT"
+msgstr "From the bottom"
+
+msgid "TEXT_MUD_COAT"
+msgstr "The water shook off first. A little of the bank stayed behind."
+
+msgid "TITLE_SPORE_WIND"
+msgstr "A forest in the air"
+
+msgid "TEXT_SPORE_WIND"
+msgstr "A little golden dust moved between the air and the things I passed."
+
+msgid "TITLE_FUNGUS_RING"
+msgstr "Beyond the rim"
+
+msgid "TEXT_FUNGUS_RING"
+msgstr "I blew across wet wood. A small cap opened a little way off."
+
+msgid "TITLE_RAIN_BOWL"
+msgstr "A basin of sky"
+
+msgid "TEXT_RAIN_BOWL"
+msgstr "The rain had stopped. I shook another shower out of the hollow."
+
+msgid "TITLE_SPORE_RAIN"
+msgstr "What fell with the rain"
+
+msgid "TEXT_SPORE_RAIN"
+msgstr "A little mushroom took root beneath the shower I carried."
+
+msgid "TITLE_SPORE_LINE"
+msgstr "A line of caps"
+
+msgid "TEXT_SPORE_LINE"
+msgstr "A mushroom rose where the damp curve passed over the earth."
+
+msgid "TITLE_WOOD_LINE"
+msgstr "A stroke that grew"
+
+msgid "TEXT_WOOD_LINE"
+msgstr "Water, earth and a little life went by together. A sapling stayed behind."
+
+msgid "TITLE_TENDED_TWICE"
+msgstr "After another pair of hands"
+
+msgid "TEXT_TENDED_TWICE"
+msgstr "Someone came to tend the hollow. The last visitor had left a little work done."
+
+msgid "TITLE_GARDEN_HAND"
+msgstr "Beside the path"
+
+msgid "TEXT_GARDEN_HAND"
+msgstr "A walker bent down by the wet wood. The earth beside the roots was darker."
+
+msgid "TITLE_WINDOW_SOIL"
+msgstr "Another hillside at the window"
+
+msgid "TEXT_WINDOW_SOIL"
+msgstr "A little of the path came indoors with the cloth."
+
+msgid "TITLE_GARDEN_SUPPER"
+msgstr "From the hollow to the table"
+
+msgid "TEXT_GARDEN_SUPPER"
+msgstr "Wings gathered by the water. Later, a little of the harvest went to the shared table."
+
+msgid "TITLE_RETURN_TO_WOOD"
+msgstr "Where the caps were"
+
+msgid "TEXT_RETURN_TO_WOOD"
+msgstr "The caps had gone. A little of what they left had found its way back to the hollow."
+
+msgid "SAY_OUT_WINDOW_JAR"
+msgstr "A little rain from up the road."
+
+msgid "TITLE_CARRIED_RAIN"
+msgstr "Rain in a jar"
+
+msgid "TEXT_CARRIED_RAIN"
+msgstr "Someone carried a little shower along the path and poured it out again."

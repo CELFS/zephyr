@@ -22,6 +22,7 @@ class Bee:
 var _bees: Array[Bee] = []
 var _rng := RandomNumberGenerator.new()
 var _flowers: Array[Node3D] = []
+signal visited(flower: Node3D)
 var visit: Array[Marker3D] = []
 var _seen := 0
 @onready var plants: Plants = $"../Plants"
@@ -117,5 +118,7 @@ func _physics_process(delta: float) -> void:
 		bee.body.position = point
 		bee.wings.scale.x = .72+.28*cos(t*6.)
 		if u>=1.:
+			if not bee.returning and is_instance_valid(bee.flower):
+				visited.emit(bee.flower)
 			bee.rest = _rng.randf_range(.45,2.7)
 			bee.body.visible = not bee.returning

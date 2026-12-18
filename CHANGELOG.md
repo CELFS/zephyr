@@ -4,6 +4,16 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-18
+
+### Added
+
+- Follow a finch from the paper boat to a nest that develops over several visits. Line it with pear petals and watch the young birds leave.
+- Meet the mender. A lost straw hat can come back with a green patch. A gentle breeze can also give a resident a moment of rest.
+- Move pears, water saplings, carry pollen between flowering trees and share fruit. Bees, honey, the mill and the afternoon table connect these visits.
+- Follow the lighthouse keeper’s reply inland. A mature pear tree near the cottage can change the flight.
+- Keep household memories, the orchard, the nest and the reply in each existing save slot. New observations and dialogue are available in English and Simplified Chinese.
+
 ## [0.13.0] - 2026-12-18
 
 ### Added

@@ -1136,3 +1136,186 @@ msgstr "跳过"
 
 msgid "FRONT_SLOT"
 msgstr "旅程 %d"
+
+msgid "MAT_StrawHat"
+msgstr "草帽"
+
+msgid "MAT_Pears"
+msgstr "梨"
+
+msgid "SAY_HAT_FLY"
+msgstr "孩子　呀！她最后缝的那几针也开了。"
+
+msgid "SAY_HAT_AGAIN"
+msgstr "孩子　早知道就系上带子了。"
+
+msgid "SAY_HAT_DIRECT"
+msgstr "孩子　又回到我头上了。你是怎么做到的？"
+
+msgid "SAY_MEND"
+msgstr "补衣人　我认得这针脚。她教我的。"
+
+msgid "SAY_MEND_DONE"
+msgstr "补衣人　补了块旧围裙的布。这下咱俩穿的一样了。"
+
+msgid "SAY_MENDER_FIRST"
+msgstr "补衣人　从前她下了渡船，总会在这儿给我留个梨。"
+
+msgid "SAY_MENDER_LATE"
+msgstr "补衣人　那块绿布还挺结实。旧围裙是块好料子。"
+
+msgid "SAY_MEAL_HONEY"
+msgstr "补衣人　梨片上淋点蜂蜜。她爱这么吃。"
+
+msgid "SAY_MEAL_PEAR"
+msgstr "补衣人　一个梨，分两份。你先挑。"
+
+msgid "SAY_MEAL_EARLY"
+msgstr "补衣人　面包今天发得早。咱们能多坐一会儿了。"
+
+msgid "SAY_MEAL_FIRST"
+msgstr "补衣人　顺手就切成三份了。老习惯。"
+
+msgid "SAY_MEAL_QUESTION"
+msgstr "孩子　从前你们天天都在门口吃吗？"
+
+msgid "SAY_MEAL_TWO"
+msgstr "孩子　要不要把她的杯子也拿出来？"
+
+msgid "SAY_MEAL_STAY"
+msgstr "补衣人　这只归你了。她带了蓝的那只上岛。"
+
+msgid "SAY_MEAL_OTHER"
+msgstr "补衣人　冬天也在这儿。为了看渡船回来。"
+
+msgid "SAY_MEAL_BOAT"
+msgstr "孩子　她能认出哪面帆是我的吗？"
+
+msgid "SAY_MEAL_SILENCE"
+msgstr "孩子　我以为在这儿看不清那么小的船。"
+
+msgid "SAY_MEAL_WATER"
+msgstr "补衣人　先看见的，是水面上有一道光在动。"
+
+msgid "SAY_REPLY"
+msgstr "孩子　她没署名，在那儿画了朵花。"
+
+msgid "SAY_REPLY_TREE"
+msgstr "孩子　是梨花！跟外面那棵树开的一样。"
+
+msgid "TITLE_BREATH"
+msgstr "两秒钟"
+
+msgid "TEXT_BREATH"
+msgstr "有人闭了一会儿眼睛。\n手里的活也等了一会儿。\n\n没想到，一阵风也可以是\n一个人独处的片刻。"
+
+msgid "TITLE_RIBBON"
+msgstr "一针绿"
+
+msgid "TEXT_RIBBON"
+msgstr "帽子回来的时候，\n多了一小块别人的围裙。\n\n远看像帽带里\n夹着一片叶子。"
+
+msgid "TITLE_PEAR_ROOT"
+msgstr "梨核里"
+
+msgid "TEXT_PEAR_ROOT"
+msgstr "我以为我只是掉了一个梨。\n\n这里现在有两片叶子，\n中间藏着一整个夏天。"
+
+msgid "TITLE_PEAR_FLOWER"
+msgstr "梨子之前"
+
+msgid "TEXT_PEAR_FLOWER"
+msgstr "第一个来的只想要花粉。\n它可不吃梨。\n\n细小的翅膀擦过白花，\n留下了一点金色。"
+
+msgid "TITLE_PEAR_FRUIT"
+msgstr "小路的起点"
+
+msgid "TEXT_PEAR_FRUIT"
+msgstr "伸手就够得着熟透的梨。\n一个可以回到饭桌上。\n\n另一个，兴许会成为\n河对岸的一棵树。"
+
+msgid "TITLE_HALVES"
+msgstr "两份"
+
+msgid "TEXT_HALVES"
+msgstr "一只梨从窗户进了屋。\n再见时，它已经切好摆在门外。\n\n其中一半切得细一些，\n正好给那双小手拿。"
+
+msgid "TITLE_HONEY_PEAR"
+msgstr "来自同一朵花"
+
+msgid "TEXT_HONEY_PEAR"
+msgstr "梨片上有一线蜂蜜。\n\n说不定它们曾经是\n同一朵花的一部分。"
+
+msgid "TITLE_SECOND_CUP"
+msgstr "多出来的杯子"
+
+msgid "TEXT_SECOND_CUP"
+msgstr "原先桌边只有一只杯子。\n现在有了两只。\n\n杯口磨旧的那只，\n换了一双小一点的手。"
+
+msgid "TITLE_FLOUR"
+msgstr "多出来的一会儿"
+
+msgid "TEXT_FLOUR"
+msgstr "太阳还没到山脊，\n面粉已经磨完了。\n\n转了那么多圈，原来能让\n下午多出一点时间。"
+
+msgid "TITLE_ROOST"
+msgstr "中途歇脚"
+
+msgid "TEXT_ROOST"
+msgstr "鸟落在梨树上，\n嘴下衔着折好的回信。\n\n原来只要有个地方能歇脚，\n回家的路就会拐个弯。"
+
+msgid "TITLE_PETAL_REPLY"
+msgstr "落款"
+
+msgid "TEXT_PETAL_REPLY"
+msgstr "一座岛，一间小屋，\n一朵花代替了署名。\n\n孩子也把一朵花\n别在了草帽的缎带里。"
+
+msgid "MAT_PearPetals"
+msgstr "梨花瓣"
+
+msgid "TITLE_HAT_BACK"
+msgstr "兜了个圈"
+
+msgid "TEXT_HAT_BACK"
+msgstr "小手伸出去接帽子，\n只抓到了一把风。\n\n帽子已经好端端地\n戴回了头上。"
+
+msgid "TITLE_PEAR_WIND"
+msgstr "白色的来客"
+
+msgid "TEXT_PEAR_WIND"
+msgstr "一片梨花落在另一棵树下。\n\n树枝一生也够不到彼此。\n花可以。"
+
+msgid "TITLE_RED_THREAD"
+msgstr "一根红线"
+
+msgid "TEXT_RED_THREAD"
+msgstr "雀儿从纸船折缝里\n挑出了一根红线。\n\n我在小屋的檐下\n看见了线的另一头。"
+
+msgid "TITLE_NEST_PETAL"
+msgstr "柔软的里子"
+
+msgid "TEXT_NEST_PETAL"
+msgstr "一片花瓣被细枝绊住了。\n它留在那里，成了巢的里子。\n\n这么轻的东西，\n也能留住一点暖意。"
+
+msgid "TITLE_NESTLING"
+msgstr "第一次试飞之前"
+
+msgid "TEXT_NESTLING"
+msgstr "两张小嘴同时张开。\n\n它们最先认识的家里，\n有一根从船上捡来的红线。"
+
+msgid "SAY_ISLAND_AUNT"
+msgstr "孩子　信上那朵花，是你教她画的吗？"
+
+msgid "SAY_ISLAND_TWINS"
+msgstr "补衣人　我和妹妹到处画。连鞋上都画。"
+
+msgid "SAY_ISLAND_IDENTICAL"
+msgstr "孩子　那你们怎么分得清哪双是谁的？"
+
+msgid "SAY_ISLAND_LEFT"
+msgstr "补衣人　妹妹画的花总往左歪。你瞧信上那朵。"
+
+msgid "TITLE_SISTERS"
+msgstr "往左歪的花"
+
+msgid "TEXT_SISTERS"
+msgstr "姐妹俩画过同一朵花。\n一个留在河边穿针引线，\n一个去海上守灯。\n\n现在我也认得\n那封信上的署名了。"

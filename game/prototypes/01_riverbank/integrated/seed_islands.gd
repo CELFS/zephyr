@@ -21,7 +21,7 @@ static func samara() -> Mesh:
 	return wings.finish()
 
 
-static func tree(kind: int) -> Mesh:
+static func tree(kind: int,berries := true) -> Mesh:
 	var stem := Shapes.new()
 	var crown := Shapes.new()
 	var rng := RandomNumberGenerator.new()
@@ -50,7 +50,7 @@ static func tree(kind: int) -> Mesh:
 				var tint := green.lerp(Color("bbca51"),rng.randf_range(.01,.46)).darkened(.13-.012*k)
 				crown.quad(root,rib+edge,leaf,rib,tint)
 				crown.quad(root,rib,leaf,rib-edge,tint.darkened(.18))
-			if (j+l)%3==0:
+			if berries and (j+l)%3==0:
 				for k in 3:
 					var p := tip+axis*.046*k-Vector3.UP*.093
 					crown.oval(p,Vector3.ONE*.043,FRUIT.lightened(.06*k),0,5)

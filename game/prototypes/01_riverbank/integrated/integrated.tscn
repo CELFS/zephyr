@@ -55,6 +55,23 @@ valley = NodePath("../Riverbank")
 script = ExtResource("8_spray")
 river = NodePath("../../WaterSystem")
 
+[node name="StrawHat" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+rest_seconds = 60.0
+gather_separately = true
+
+[node name="PearPetals" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("14_demo")
+rest_seconds = 14.0
+
+[node name="Pears" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+rest_seconds = 60.0
+gather_separately = true
+
 [node name="Chart" type="MultiMeshInstance3D" parent="World/Plants"]
 script = ExtResource("12_demo")
 response = ExtResource("14_demo")

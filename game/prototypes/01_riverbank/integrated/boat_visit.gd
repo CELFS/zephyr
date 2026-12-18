@@ -36,6 +36,7 @@ var _stride := 0.0
 var _start: Vector3
 var _shore: Vector3
 var _child := Node3D.new()
+var hat: MeshInstance3D
 var _coat: MeshInstance3D
 var _legs: Array[MeshInstance3D] = []
 var _arms: Array[MeshInstance3D] = []
@@ -86,9 +87,10 @@ func _model() -> void:
 		var lock := Vector3(.163*sin(angle),.699+.025*sin(3.*angle),-.15*cos(angle))
 		coat.oval(lock,Vector3(.041,.064,.049),Color("50342b"))
 	coat.oval(Vector3(0,.548,-.194),Vector3(.024,.028,.021),SKIN.darkened(.05))
-	coat.rod(Vector3(0, 0.74, 0), Vector3(0, 0.765, 0), 0.33, Color("e7b867"), 1.0, 14)
-	coat.rod(Vector3(0, 0.76, 0), Vector3(0, 0.91, 0), 0.218, Color("f5ce7e"), 0.77, 12)
-	coat.rod(Vector3(0, 0.765, 0), Vector3(0, 0.81, 0), 0.224, Color("b34428"), 0.96, 12)
+	var straw := Shapes.new()
+	straw.rod(Vector3(0, 0.74, 0), Vector3(0, 0.765, 0), 0.33, Color("e7b867"), 1.0, 14)
+	straw.rod(Vector3(0, 0.76, 0), Vector3(0, 0.91, 0), 0.218, Color("f5ce7e"), 0.77, 12)
+	straw.rod(Vector3(0, 0.765, 0), Vector3(0, 0.81, 0), 0.224, Color("b34428"), 0.96, 12)
 	for side: int in [-1, 1]:
 		coat.oval(Vector3(side*.068,.579,-.184),Vector3(.014,.017,.011),INDIGO)
 		coat.oval(Vector3(side*.066,.587,-.193),Vector3.ONE*.004,Color.WHITE,0,5)
@@ -96,6 +98,7 @@ func _model() -> void:
 		coat.oval(Vector3(side*.163,.554,.0),Vector3(.024,.041,.027),SKIN)
 		_legs.append(Gait.make(_child,side,.51,.104,INDIGO,Color("8c3c2c")))
 	_coat = coat.place(_child, Vector3.UP * 0.51)
+	hat = straw.place(_coat)
 	for side: int in [-1, 1]:
 		var arm := Shapes.new()
 		arm.rod(Vector3.ZERO, Vector3.DOWN * 0.316, 0.08, GOLD, 0.76, 8)

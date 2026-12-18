@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.13.0 · A wind at dusk** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.14.0 · A place at the table** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -18,9 +18,13 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Create with the wheel.** Aim at seeds and choose Gather. Open Shape to preview a figure, scroll to resize it or choose Spin. Choose Draw, fly and choose Finish. Repeat for up to four overlapping strokes, each keeping eight metres of travel. Take at least three pieces to the dye table and choose Print in the Carry slot. The cloth takes the outline from your viewpoint. Leave the original turning above the garden or try a different print.
 
+**A place at the table.** Watch the finch on the first boat. It carries red thread to the cottage eaves. Try a gentle breeze across a face, then a stronger gust at the child's hat. If the hat lands within reach of the mender, stay to see what comes back. The mill, the afternoon meal and the birds keep their own hours.
+
+A pear from the dish can root on open soil. Splash the young tree or leave it to grow. Bees visit nearby blossoms. Carry petals to another flowering tree or the nest. When the fruit ripens, a pear can start another tree or be shared at a table. After the tide report reaches the island, watch for a returning pigeon.
+
 **Follow a sail.** Leave a shape near the cottage in daylight and linger. A child may sketch it. Try moving the wet ink or drying the cloth. Follow the little boat past the station to the sea. At the harbour, carry the tide report from the table to the ship or straight to the island. Fly upstream to the lake and west to the mill. Nearby voices appear as text.
 
-**Save the valley.** Open the field guide with H and click Save valley or press S. This writes to the selected slot. Starting a new journey in an occupied slot leaves the old save intact until you save. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. The new gardens, water lilies, sail patterns and the cloth boat’s crossing are saved. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+**Save the valley.** Open the field guide with H and click Save valley or press S. This writes to the selected slot. Starting a new journey in an occupied slot leaves the old save intact until you save. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. Gardens, water lilies, sail patterns, the crossing, the hat repair, pear trees, the nest and the keeper’s reply are saved. A loose hat is preserved when parked or placed. Backspace starts a fresh visit. Save again to replace the previous snapshot.
 
 ## Returning to the river
 

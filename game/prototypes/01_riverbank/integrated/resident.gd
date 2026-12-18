@@ -14,12 +14,42 @@ var forearms: Array[MeshInstance3D] = []
 var head: MeshInstance3D
 var stride := 0.
 var pace := 0.
+var _pause := 0.
+var _breath := 0.
+var _rest := 0.
 var _lids: Array[MeshInstance3D] = []
 
 
-func dress(keeper: bool) -> void:
+# Only a directed breeze reaches the face. A passing camera leaves people alone.
+func feel(air: Vector3,delta: float) -> bool:
+	_rest = maxf(0.,_rest-delta)
+	var force := air.length()
+	_breath = move_toward(_breath,1. if force>.21 and force<2.65 else 0.,delta*3.7)
+	var noticed := _rest<=0. and _breath>.48
+	if noticed:
+		_pause = 2.1
+		_rest = 12.
+	_pause = maxf(0.,_pause-delta)
+	if _pause>0.:
+		var ease := smoothstep(0.,.44,minf(_pause,2.1-_pause))
+		head.rotation.x = lerpf(head.rotation.x,.34,ease)
+		chest.rotation.x = lerpf(chest.rotation.x,.03,ease)
+		for lid in _lids:
+			lid.visible = true
+			lid.scale.y = ease
+	if force>=2.65:
+		head.rotation.x = -.26
+		arms[1].rotation.x = 1.68
+		forearms[1].rotation.x = 1.53
+	return noticed
+
+
+func dress(keeper: bool,mender := false) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
+	if mender:
+		hair = Color("c2b8a3")
+		coat = Color("98462c")
 	var vest := Shapes.new()
 	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
 	if not keeper:
@@ -29,7 +59,19 @@ func dress(keeper: bool) -> void:
 	vest.rod(Vector3.UP*.411,Vector3.UP*.48,.175,SHIRT,.79,12)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
-	if keeper:
+	if mender:
+		portrait.oval(Vector3(0,.72,.157),Vector3(.142,.123,.092),hair)
+		portrait.oval(Vector3(0,.792,.218),Vector3(.103,.084,.071),hair)
+		portrait.rod(Vector3(-.144,.76,.194),Vector3(.141,.85,.192),.011,Color("b46935"))
+		for side: int in [-1,1]:
+			var glass := Vector3(side*.066,.657,-.188)
+			for j in 10:
+				var a := glass+Vector3.UP.rotated(Vector3.BACK,j*TAU/10.)*.047
+				var b := glass+Vector3.UP.rotated(Vector3.BACK,(j+1)*TAU/10.)*.047
+				portrait.rod(a,b,.004,BOOT)
+			portrait.rod(glass+Vector3(side*.046,0,0),Vector3(side*.172,.659,.0),.005,BOOT)
+		portrait.rod(Vector3(-.02,.662,-.188),Vector3(.02,.662,-.188),.005,BOOT)
+	elif keeper:
 		portrait.oval(Vector3(0,.816,0),Vector3(.168,.095,.177),coat)
 		portrait.oval(Vector3(0,.784,-.141),Vector3(.139,.022,.116),BOOT)
 		portrait.oval(Vector3(0,.565,-.087),Vector3(.098,.062,.07),hair)

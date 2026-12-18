@@ -1136,3 +1136,186 @@ msgstr "Skip"
 
 msgid "FRONT_SLOT"
 msgstr "Journey %d"
+
+msgid "MAT_StrawHat"
+msgstr "Straw hat"
+
+msgid "MAT_Pears"
+msgstr "Pear"
+
+msgid "SAY_HAT_FLY"
+msgstr "Child   ·   Oh! There goes the last of her stitching."
+
+msgid "SAY_HAT_AGAIN"
+msgstr "Child   ·   I knew I should have tied it."
+
+msgid "SAY_HAT_DIRECT"
+msgstr "Child   ·   Right back on my head. How did you do that?"
+
+msgid "SAY_MEND"
+msgstr "Mender   ·   I know this stitch. She taught it to me."
+
+msgid "SAY_MEND_DONE"
+msgstr "Mender   ·   A bit of my old apron. Now we match."
+
+msgid "SAY_MENDER_FIRST"
+msgstr "Mender   ·   She used to leave a pear here for me after the crossing."
+
+msgid "SAY_MENDER_LATE"
+msgstr "Mender   ·   The green still holds. Good cloth, that apron."
+
+msgid "SAY_MEAL_HONEY"
+msgstr "Mender   ·   A little honey on the slices. Just as she liked them."
+
+msgid "SAY_MEAL_PEAR"
+msgstr "Mender   ·   One pear, two shares. You choose first."
+
+msgid "SAY_MEAL_EARLY"
+msgstr "Mender   ·   The loaf rose early. We have time to sit a while."
+
+msgid "SAY_MEAL_FIRST"
+msgstr "Mender   ·   I still cut three pieces out of habit."
+
+msgid "SAY_MEAL_QUESTION"
+msgstr "Child   ·   Did you two eat out here every day?"
+
+msgid "SAY_MEAL_TWO"
+msgstr "Child   ·   Shall I bring her cup out too?"
+
+msgid "SAY_MEAL_STAY"
+msgstr "Mender   ·   That one is yours now. She took the blue one to the island."
+
+msgid "SAY_MEAL_OTHER"
+msgstr "Mender   ·   Even in winter. We wanted to see the ferry come in."
+
+msgid "SAY_MEAL_BOAT"
+msgstr "Child   ·   Will she know which sail is mine?"
+
+msgid "SAY_MEAL_SILENCE"
+msgstr "Child   ·   I thought the boat was too small to see from here."
+
+msgid "SAY_MEAL_WATER"
+msgstr "Mender   ·   You see the light move across the water first."
+
+msgid "SAY_REPLY"
+msgstr "Child   ·   She drew a flower where her name should be."
+
+msgid "SAY_REPLY_TREE"
+msgstr "Child   ·   A pear flower! Just like the ones outside."
+
+msgid "TITLE_BREATH"
+msgstr "Two seconds"
+
+msgid "TEXT_BREATH"
+msgstr "Someone closed their eyes.\nThe work waited a moment.\n\nI had never thought of a breeze\nas a little time to oneself."
+
+msgid "TITLE_RIBBON"
+msgstr "A green stitch"
+
+msgid "TEXT_RIBBON"
+msgstr "A hat came back with a piece\nof somebody else’s apron.\n\nFrom a distance it looks\nlike a leaf caught in the band."
+
+msgid "TITLE_PEAR_ROOT"
+msgstr "Inside a pear"
+
+msgid "TEXT_PEAR_ROOT"
+msgstr "I thought I had dropped a pear.\n\nThere are two leaves here now,\nwith a whole summer between them."
+
+msgid "TITLE_PEAR_FLOWER"
+msgstr "Before the fruit"
+
+msgid "TEXT_PEAR_FLOWER"
+msgstr "The first visitor came for pollen.\nIt had no use for a pear.\n\nA small wing brushed the flower\nand left a little gold behind."
+
+msgid "TITLE_PEAR_FRUIT"
+msgstr "Where a path might start"
+
+msgid "TEXT_PEAR_FRUIT"
+msgstr "Ripe pears within reach.\nOne could go back to the table.\n\nAnother could be a tree\non the far side of the water."
+
+msgid "TITLE_HALVES"
+msgstr "Two shares"
+
+msgid "TEXT_HALVES"
+msgstr "A pear went in through the window.\nLater there were slices outside.\n\nOne half had been cut smaller\nfor a smaller hand."
+
+msgid "TITLE_HONEY_PEAR"
+msgstr "From the same flower"
+
+msgid "TEXT_HONEY_PEAR"
+msgstr "A trace of honey on a pear.\n\nHow strange if both had once\nbeen part of the same flower."
+
+msgid "TITLE_SECOND_CUP"
+msgstr "The spare cup"
+
+msgid "TEXT_SECOND_CUP"
+msgstr "There used to be one cup here.\nNow there are two.\n\nThe one with the worn rim\nhas found a smaller pair of hands."
+
+msgid "TITLE_FLOUR"
+msgstr "Time for tea"
+
+msgid "TEXT_FLOUR"
+msgstr "The mill finished before the sun\nreached the ridge.\n\nAll that turning, just to leave\na little more of the afternoon."
+
+msgid "TITLE_ROOST"
+msgstr "A pause on the way"
+
+msgid "TEXT_ROOST"
+msgstr "A bird rested in the pear tree.\nUnder its bill, a folded reply.\n\nA place to stop can change\nthe shape of a journey."
+
+msgid "TITLE_PETAL_REPLY"
+msgstr "A signature"
+
+msgid "TEXT_PETAL_REPLY"
+msgstr "An island, a cottage,\na flower in place of a name.\n\nThe child tucked a blossom\nunder the ribbon of the hat."
+
+msgid "MAT_PearPetals"
+msgstr "Pear blossom"
+
+msgid "TITLE_HAT_BACK"
+msgstr "A round trip"
+
+msgid "TEXT_HAT_BACK"
+msgstr "A hand went up to catch the hat.\nIt caught nothing but air.\n\nThe hat had already settled\nback on the child’s head."
+
+msgid "TITLE_PEAR_WIND"
+msgstr "A visitor in white"
+
+msgid "TEXT_PEAR_WIND"
+msgstr "A white petal from a tree upstream\nlanded under a second tree.\n\nThe two branches never touch.\nTheir flowers can."
+
+msgid "TITLE_RED_THREAD"
+msgstr "The red thread"
+
+msgid "TEXT_RED_THREAD"
+msgstr "A finch picked up a loose thread\nfrom the fold of a paper boat.\n\nI found the other end\nunder the eaves of the cottage."
+
+msgid "TITLE_NEST_PETAL"
+msgstr "A softer lining"
+
+msgid "TEXT_NEST_PETAL"
+msgstr "A petal caught in the nest.\nIt stayed, tucked between twigs.\n\nSomething so slight can keep\na little warmth from escaping."
+
+msgid "TITLE_NESTLING"
+msgstr "Before the first flight"
+
+msgid "TEXT_NESTLING"
+msgstr "Two beaks opened at once.\n\nThe first thing they saw of home\nwas a red thread from a boat."
+
+msgid "SAY_ISLAND_AUNT"
+msgstr "Child   ·   Did you teach her to draw that flower?"
+
+msgid "SAY_ISLAND_TWINS"
+msgstr "Mender   ·   My sister and I drew them on everything. Even our shoes."
+
+msgid "SAY_ISLAND_IDENTICAL"
+msgstr "Child   ·   How could you tell the pairs apart?"
+
+msgid "SAY_ISLAND_LEFT"
+msgstr "Mender   ·   Hers always leaned left. Look at the one on the letter."
+
+msgid "TITLE_SISTERS"
+msgstr "The left petal"
+
+msgid "TEXT_SISTERS"
+msgstr "Two sisters drew the same flower.\nOne kept a needle by the river.\nOne keeps a light at sea.\n\nNow I know how to read\nthe name on the letter."

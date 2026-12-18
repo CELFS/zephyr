@@ -69,6 +69,7 @@ func reset_simulation() -> void:
 		for bloom in sprouts:
 			_hide_bloom(bloom)
 		sprouts.clear()
+		petals.multimesh.visible_instance_count = _reserve[0].first
 		_wet_soil.clear()
 	for stem in _stems:
 		stem.bend = Vector3.ZERO
@@ -148,6 +149,8 @@ func _plant() -> void:
 		_pollen_cloud()
 	seeds.prepare(Shapes.seed(), field.player)
 	petals.prepare(Shapes.petal(), field.player)
+	# The unused nursery is a contiguous tail. Keep the original indices for saves and carrying.
+	if not _reserve.is_empty(): petals.multimesh.visible_instance_count = _reserve[0].first
 	leaves.prepare(Shapes.leaf(), field.player)
 
 
@@ -183,6 +186,8 @@ func _mesh(parent: Node3D, shape: PrimitiveMesh, height: float, color: Color) ->
 	material.albedo_color = color
 	var instance := MeshInstance3D.new()
 	instance.mesh = shape
+	instance.visibility_range_end = 54.
+	instance.visibility_range_end_margin = 4.
 	instance.material_override = material
 	instance.position.y = height
 	parent.add_child(instance)
@@ -362,6 +367,7 @@ func _germinate(root: Vector3, wet: bool, luminous := false) -> void:
 	sprout.luminous = luminous
 	planted.emit(root, luminous)
 	sprouts.append(sprout)
+	petals.multimesh.visible_instance_count = sprout.first+9
 	sprout.age = 0.0
 	sprout.stem.pivot.position = root
 	sprout.stem.growth = 0.01

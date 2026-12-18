@@ -20,6 +20,7 @@ func setup(walks: Days,voices: Sounds) -> void:
 	days.encounter.connect(_meet)
 	days.flower_visit.connect(_housework)
 	days.at_bench.connect(_bench)
+	days.at_table.connect(_wrap)
 	days.home_arrival.connect(_arrival)
 	days.after_meal.connect(_pack)
 
@@ -72,11 +73,50 @@ func _meet(a: Days.Local,b: Days.Local,hour: float) -> void:
 	if maxf(a.rhythm.part_at,b.rhythm.part_at)>hour-9.: return
 	if maxf(a.tired,b.tired)>.84 or maxf(a.hunger,b.hunger)>.81: return
 	var occasion := hour+.81+.65*(a.rhythm.patience+b.rhythm.patience)
-	if fposmod(occasion,24.)>18.3: occasion = floorf(hour/24.)*24.+32.1
+	if fposmod(occasion,24.)>18.3 or floorf(occasion/24.)>floorf(hour/24.): occasion = floorf(hour/24.)*24.+32.1
 	for person: Days.Local in [a,b]:
 		person.rhythm.expected = b.id if person==a else a.id
 		person.rhythm.rendezvous = occasion
 		person.rhythm.part_at = occasion+2.4+minf(a.rhythm.patience,b.rhythm.patience)
+	var giver := a if a.rhythm.care+b.hunger>b.rhythm.care+a.hunger else b
+	var friend := b if giver==a else a
+	if giver.rhythm.care<.32 or giver.rhythm.bundle>=0 or giver.rhythm.harvest>0: return
+	if giver.package or giver.source_bed>=0 or giver.hook or giver.hunger>.68: return
+	if friend.hunger<.21 and friend.tired<.38 and friend.lonely<.4: return
+	if days.tables.supply(a.route)>.46: giver.rhythm.sharing_with = friend.id
+
+
+# A promise reserves no food. The table may be empty by the time they get there.
+func _wrap(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	var id := h.sharing_with
+	h.sharing_with = -1
+	if id<0 or h.expected!=id or h.bundle>=0 or a.package or a.source_bed>=0: return
+	var friend := days.people[id]
+	if friend.rhythm.expected!=a.id or hour>h.part_at or days._bedtime(a): return
+	_portion(a,id,hour)
+	if h.bundle>=0:
+		h.sharing_with = id
+		a.stop = hour+.09
+
+
+func _share(a: Days.Local,b: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	if h.sharing_with!=b.id: return
+	h.sharing_with = -1
+	if h.bundle<0 or hour-h.packed_at>7. or b.hunger<.14 or hour-b.last_meal<2.1: return
+	var dish := h.bundle
+	h.bundle = -1
+	b.last_meal = hour
+	b.meals += 1
+	b.hunger *= .14
+	b.savour[dish] = minf(1.,b.savour[dish]+.09)
+	b.thank = a.id
+	b.dish = dish
+	_bond(a,b,hour,Moment.GIFT,.18)
+	_hand(a,Gesture.SERVE)
+	_hand(b,Gesture.WARM)
+	if _near(a.body.position): sound.hit(b.body.position+Vector3.UP,Sounds.Kind.BOWL,.18)
 
 
 func _bench(a: Days.Local,hour: float) -> void:
@@ -85,6 +125,8 @@ func _bench(a: Days.Local,hour: float) -> void:
 	if hour>h.part_at or b.rhythm.expected!=a.id: return
 	if b.crossing or b.indoors or b.route!=a.route or b.homeward: return
 	if b.action!=Pastime.REST or absf(b.at-a.at)>.34 or hour<h.rendezvous: return
+	if a.body.position.distance_squared_to(b.body.position)>6.25: return
+	if (a.body.visible and a.bench<.95) or (b.body.visible and b.bench<.95): return
 	_bond(a,b,hour,Moment.BENCH,.21)
 	for person: Days.Local in [a,b]:
 		var friend := b if person==a else a
@@ -97,6 +139,8 @@ func _bench(a: Days.Local,hour: float) -> void:
 		person.glance = friend.body.position+Vector3.UP
 		person.pause = 2.7
 		_hand(person,Gesture.LISTEN)
+	_share(a,b,hour)
+	_share(b,a,hour)
 	days._talk(a,b)
 
 
@@ -104,7 +148,7 @@ func _bench(a: Days.Local,hour: float) -> void:
 func _pack(a: Days.Local,hour: float) -> void:
 	var h := a.rhythm
 	var r := a.room
-	if h.bundle>=0 or a.package or a.source_bed>=0 or a.route!=a.home or r.saved_for>=0: return
+	if h.sharing_with>=0 or h.bundle>=0 or a.package or a.source_bed>=0 or a.route!=a.home or r.saved_for>=0: return
 	if r.pantry.x+r.pantry.y+r.pantry.w>.76 or hour-h.packed_at<5.: return
 	var guest := -1
 	var need := .77-.41*h.care
@@ -114,7 +158,11 @@ func _pack(a: Days.Local,hour: float) -> void:
 		if kin.hunger>need:
 			need = kin.hunger
 			guest = id
-	if guest<0: return
+	if guest>=0: _portion(a,guest,hour)
+
+
+func _portion(a: Days.Local,guest: int,hour: float) -> void:
+	var h := a.rhythm
 	var table := days.tables.places[a.route]
 	var best := -1.
 	for k: int in FOOD:
@@ -134,6 +182,7 @@ func _pack(a: Days.Local,hour: float) -> void:
 func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	var h := a.rhythm
 	if a.room==r and h.bundle>=0:
+		h.sharing_with = -1
 		if hour-h.packed_at>7. or r.pantry[h.bundle]>2.63:
 			r.soil = minf(3.,r.soil+.23)
 		else:

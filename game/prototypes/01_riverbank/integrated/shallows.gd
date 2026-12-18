@@ -47,6 +47,7 @@ class Frog:
 @onready var control: Interaction = $"../InteractionSystem"
 var _schools: Array[School] = []
 var _fish: Array[MultiMesh] = []
+var _drawn := PackedInt32Array([0,0,0])
 var _frogs: Array[Frog] = []
 var _scales := ShaderMaterial.new()
 var _ripples := PackedVector4Array()
@@ -128,7 +129,6 @@ func reset_simulation() -> void:
 		school.panic = 0.
 		school.wait = 0.
 		school.visitor = false
-		_draw(i,0.)
 
 
 func can_paint() -> bool:
@@ -213,7 +213,6 @@ func restore_stocks(rows: Array) -> void:
 		s.size = rows[i][3]
 		s.alarm = rows[i][4]
 		s.center = _route(i,river.field.elapsed)
-		_draw(i,river.field.elapsed)
 
 
 func season_turn(hour: float) -> void:
@@ -238,7 +237,6 @@ func season_turn(hour: float) -> void:
 			s.brood = clampi(roundi(s.spawn),0,GROUP-ADULTS)
 		s.size = smoothstep(52.,146.,h)
 		s.alarm *= .45
-		_draw(i,river.field.elapsed)
 
 
 func _route(i: int,t: float) -> Vector3:
@@ -266,13 +264,18 @@ func _physics_process(delta: float) -> void:
 		if _ripples[i].z<=0.:
 			_ripples.remove_at(i)
 	var eye := river.field.player.global_position
+	# Keep the complete spawning population, but submit only nearby shoals and live fry.
+	_drawn.fill(0)
 	for i in _schools.size():
 		if _schools[i].center.distance_squared_to(eye)<2304.:
 			_swim(i,t,delta)
 			_draw(i,t)
+	for kind in _fish.size():
+		if _fish[kind].visible_instance_count!=_drawn[kind]:
+			_fish[kind].visible_instance_count = _drawn[kind]
 	for frog in _frogs:
-		frog.body.visible = river.field.climate.season.w<.56
-		if frog.body.visible and frog.home.distance_squared_to(eye)<784.:
+		frog.body.visible = river.field.climate.season.w<.56 and frog.home.distance_squared_to(eye)<784.
+		if frog.body.visible:
 			_jump(frog,t,delta)
 	river.set_shoals(_ripples)
 
@@ -337,7 +340,7 @@ func _draw(i: int,t: float) -> void:
 	var school := _schools[i]
 	var yaw := atan2(-school.velocity.x,-school.velocity.z)
 	var kind := i%3
-	for k in GROUP:
+	for k in ADULTS+school.brood:
 		var phase := i*3.1+k*2.4
 		var z := school.center.z+.27*((k%ADULTS)-3)+.096*sin(t*2.+phase)
 		var lane := _channel(school,z)
@@ -346,10 +349,11 @@ func _draw(i: int,t: float) -> void:
 		var center := Vector3(x,school.center.y+valley.waterline(z)-valley.waterline(school.center.z)+.03*cos(t*1.47+phase),z)
 		var size := (.82 if kind==0 else .69 if kind==1 else .46)*(.89+.23*sin(phase))
 		if k>=ADULTS:
-			size *= .28+.64*school.size if k-ADULTS<school.brood else .001
+			size *= .28+.64*school.size
 			center.x += .19*cos(phase)
 		var frame := Basis(Vector3.UP,yaw+.24*sin(phase+t*1.9)).scaled(Vector3.ONE*size)
-		_fish[kind].set_instance_transform(floori(i/3.)*GROUP+k,Transform3D(frame,center))
+		_fish[kind].set_instance_transform(_drawn[kind],Transform3D(frame,center))
+		_drawn[kind] += 1
 
 
 func _jump(frog: Frog,t: float,delta: float) -> void:

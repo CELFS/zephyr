@@ -77,6 +77,7 @@ func setup(outings: Days,habits: Habits) -> void:
 		roof.visibility_range_end = 82.
 		shades.append(roof)
 	days.home_arrival.connect(_arrive)
+	days.wet_wait.connect(_caught_in_rain)
 	days.flower_visit.connect(_work)
 	days.stitches.completed.connect(_pattern)
 
@@ -222,6 +223,12 @@ func _work(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	h.labour = .0
 	h.owner = -1
 	h.helper = -1
+
+
+# A wet wait makes a roof worth working on. Supplies still have to arrive.
+func _caught_in_rain(a: Days.Local,rain: float) -> void:
+	if days.walks.sheltered[a.home]: return
+	contributions[a.home] += smoothstep(.31,.78,rain)*(.11+.19*a.rhythm.care)
 
 
 func _shelter(i: int,tint: Color) -> void:

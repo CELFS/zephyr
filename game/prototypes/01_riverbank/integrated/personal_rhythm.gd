@@ -37,6 +37,7 @@ var fold_time := -48.
 var carried := false
 var habit := 0
 var pace := 1.
+var sharing_with := -1
 var bundle := -1
 var packed_at := -48.
 var brought_home := 0
@@ -95,7 +96,7 @@ func remember(id: int,hour: float) -> void:
 func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
-		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture]
+		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with]
 
 
 func restore(row: Array) -> void:
@@ -133,4 +134,5 @@ func restore(row: Array) -> void:
 		brought_home = row[29]
 	harvest = row[30] if row.size()>30 else 0
 	task = row[31] if row.size()>32 else 0
+	sharing_with = row[33] if row.size()>33 else -1
 	gesture = row[32] if row.size()>32 else .0

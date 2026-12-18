@@ -4,6 +4,23 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-19
+
+### Added
+
+- Friends can plan to bring food to a meeting, walk to the common table, wrap a spare helping and share it at a bench. A journey remembers who the food is for.
+- Waiting in the rain for a missed meeting contributes to a wayside shelter. Friends consider the roof when deciding whether to go out in a shower.
+
+### Changed
+
+- Give walkers room to follow one another and leave two places on each bench. Move baskets and parcels onto side shelves and support the footrest on sloping ground.
+- Split riverbank flowers, reeds and stones into local batches. Limit distant stem detail and draw only nearby schools and their living fry.
+
+### Fixed
+
+- Check the host again at the door, let guests turn towards their host and keep sleepers out of household conversations. Avoid greetings across steep drops and separate bends in a path.
+- Skip outdoor wind sampling for residents inside and use the warmth of the room they are visiting.
+
 ## [0.41.0] - 2026-12-19
 
 ### Added

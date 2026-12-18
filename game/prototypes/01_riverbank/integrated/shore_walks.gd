@@ -100,6 +100,17 @@ func _wayside(i: int) -> void:
 	rests.append(track.sample_baked(d))
 	var face := Basis(axis,Vector3.UP,crosswise)
 	seats.append(Transform3D(face,p))
+	# Support the front of the seat where the bank drops away under a walker's feet.
+	var rail := p-crosswise*.58
+	var tread := paths.ground(Vector2(rail.x,rail.z))
+	if tread.y<p.y-.035:
+		for j in 3:
+			wood.box(rail+crosswise*(j-1)*.14-Vector3.UP*.018,Vector3(1.83,.06,.13),REED.darkened(.13*j),face)
+		for side: float in [-.73,.73]:
+			var edge := rail+axis*side
+			var base := paths.ground(Vector2(edge.x,edge.z))
+			wood.rod(base-Vector3.UP*.12,edge,.054,OAK)
+			wood.rod(edge,edge+crosswise*.58,.044,OAK)
 	for j in 4:
 		wood.box(p+Vector3.UP*.46+crosswise*(j-1.5)*.135,Vector3(1.91,.067,.123),REED.lightened(.034*j),face)
 	for sign_x: int in [-1,1]:
@@ -109,10 +120,17 @@ func _wayside(i: int) -> void:
 		wood.box(end+Vector3.UP*((bottom-p.y+.44)*.5),Vector3(.115,p.y+.44-bottom,.53),OAK,face)
 		wood.rod(end+crosswise*.24,end+crosswise*.31+Vector3.UP*.96,.045,OAK)
 	wood.box(p+crosswise*.3+Vector3.UP*.821,Vector3(1.93,.178,.051),TEAL if i%2 else POPPY,face)
-	RiverArt.basket(details,p+Vector3.UP*.49-axis*.61,.139)
+	# Keep parcels and the basket off the two places where people sit.
+	for side: int in [-1,1]:
+		var end := p+axis*1.12*side
+		var ground := paths.ground(Vector2(end.x,end.z))
+		wood.box(end+Vector3.UP*.46,Vector3(.37,.058,.46),REED,face)
+		wood.rod(ground-Vector3.UP*.13,end+Vector3.UP*.45,.063,OAK)
+		wood.rod(p+axis*.71*side+Vector3.UP*.21,end+Vector3.UP*.43,.035,OAK)
+	RiverArt.basket(details,p+Vector3.UP*.49-axis*1.12,.139)
 	var shelf := Marker3D.new()
 	add_child(shelf)
-	shelf.position = p+Vector3.UP*.523+axis*.49
+	shelf.position = p+Vector3.UP*.523+axis*1.12
 	hooks.append(shelf)
 	var post := p+axis*1.61
 	wood.rod(post-Vector3.UP*.43,post+Vector3.UP*2.21,.064,OAK,.82)

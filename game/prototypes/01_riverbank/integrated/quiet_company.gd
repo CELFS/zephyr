@@ -189,6 +189,7 @@ func _miss(a: Days.Local,b: Days.Local,hour: float) -> void:
 	if hour-h.arrived<.12 or hour-a.rhythm.part_at>4.: return
 	if b.met.get(a.id,-48.)>=h.arrived: return
 	var weather := days._wind.climate.rainfall(days.walks.rests[a.home])
+	if weather>.31: days.wet_wait.emit(a,weather)
 	h.doubt = clampf(.72+.16*a.social.reserve-.34*a.rhythm.patience-.42*weather,.13,.83)
 	h.hurt = b.id
 	h.since = hour

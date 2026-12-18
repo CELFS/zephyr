@@ -5,6 +5,7 @@ const Climate := preload("res://systems/wind/air_mass.gd")
 var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_R8)
 var _cover := ImageTexture.new()
 var _last_snow := -100.
+var _banks: Array[MultiMeshInstance3D] = []
 var _sprays: Array[MeshInstance3D] = []
 var _crowns: Array[MeshInstance3D] = []
 var leaf_paint := ShaderMaterial.new()
@@ -279,6 +280,7 @@ func _canopies() -> void:
 
 
 func canopy_distance(detail: float,forest: float) -> void:
+	for patch in _banks: patch.visibility_range_end = detail+24.
 	for crown in _crowns: crown.visibility_range_end = minf(275.,forest)
 	# Keep the leaf sprays overlapping the solid crown during the handover.
 	for spray in _sprays: spray.visibility_range_end = clampf(detail+9.,31.,54.)
@@ -320,7 +322,7 @@ func _borders() -> void:
 	rock.oval(Vector3(.091,.157,-.061),Vector3(.314,.095,.218),Color("69723e"),-.16,7)
 	rock.oval(Vector3(.279,.006,.179),Vector3(.205,.139,.15),Color("716c5c"),.31,6)
 	meshes.append(rock.finish(Surfaces.paint(Surfaces.Kind.BARK)))
-	var groups: Array = [[], [], [], [], [], []]
+	var groups: Dictionary[Vector3i,Array] = {}
 	var cottage := valley.get_node("Cottage") as Node3D
 	var faces := valley.terrain.mesh.get_faces()
 	for i in range(0, faces.size(), 3):
@@ -352,15 +354,22 @@ func _borders() -> void:
 			if kind == 5:
 				size *= rng.randf_range(.69,1.95)
 			var pose := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
-			groups[kind].append(Transform3D(pose, root - Vector3.UP * 0.035))
-	for i in meshes.size():
+			# Give each stretch of river its own bounds for frustum and distance culling.
+			var cell := Vector3i(floori(root.x/22.),floori(root.z/22.),kind)
+			if not groups.has(cell): groups[cell] = []
+			groups[cell].append(Transform3D(pose, root - Vector3.UP * 0.035))
+	for i in groups:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = meshes[i]
+		batch.mesh = meshes[i.z]
 		batch.instance_count = groups[i].size()
 		for j in batch.instance_count:
 			batch.set_instance_transform(j, groups[i][j])
 		var patch := MultiMeshInstance3D.new()
 		patch.multimesh = batch
+		patch.visibility_range_end = 84.
+		patch.visibility_range_end_margin = 4.
+		patch.extra_cull_margin = 1.2
+		_banks.append(patch)
 		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(patch)

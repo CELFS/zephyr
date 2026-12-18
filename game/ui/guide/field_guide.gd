@@ -29,12 +29,14 @@ const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "
 @onready var plants: Plants = $"../../World/Plants"
 @onready var boat: RigidBody3D = $"../../World/PaperBoat"
 
+var studio := preload("shape_book.gd").new()
 var chart := preload("pocket_map.gd").new()
 var card := preload("piece_card.gd").new()
 var rose := preload("wind_rose.gd").new()
 var _save := Rect2()
 var _title := Rect2()
 var _saved := ""
+var _chapter := 0
 var memory := preload("res://prototypes/01_riverbank/integrated/valley_memory.gd").new()
 var _loaded := false
 var entering := false
@@ -42,7 +44,8 @@ var hours := RiverHours.new()
 var _font := SystemFont.new()
 var _open := false
 var _quiet_view := false
-var _enabled := false
+var _enabled := true
+var _first_flight := true
 var _stroke := false
 var _moved := false
 var _looked := false
@@ -74,6 +77,12 @@ func _ready() -> void:
 	memory.setup(hours,control)
 	add_child(rose)
 	rose.setup(control,wind,_font)
+	control.feedback.connect(rose.notice)
+	control.artwork.connect(_made)
+	rose.edit.connect(_edit_shape)
+	add_child(studio)
+	studio.hide()
+	studio.closed.connect(_leave_shape)
 	add_child(chart)
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
@@ -97,6 +106,7 @@ func _resize() -> void:
 	size = window / factor
 	hours.resize_book(size)
 	rose.size = size
+	studio.position = size*.5-Vector2(480,280)
 	card.position = Vector2(size.x-410.,82.)
 	chart.position = Vector2(size.x-221.,size.y-226.)
 	_title = Rect2(size*.5+Vector2(305,-278),Vector2(165,45))
@@ -115,6 +125,7 @@ func reset_simulation() -> void:
 		card.hide()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
+	_first_flight = true
 	_moved = false
 	_looked = false
 	_last_count = 0
@@ -129,6 +140,21 @@ func reset_simulation() -> void:
 
 var _figure_until := 0.
 var _figure_label := ""
+
+
+func _made(flow: Interaction.Current) -> void:
+	_first_flight = false
+	hours.remember_shape(flow.design)
+
+
+func _edit_shape() -> void:
+	_set_open(true)
+	studio.open(control,_font)
+
+
+func _leave_shape() -> void:
+	studio.hide()
+	_set_open(false)
 
 
 func _changed_shape(index: int) -> void:
@@ -151,7 +177,7 @@ func _notification(what: int) -> void:
 		_set_open(true)
 
 
-func _set_open(value: bool, clock := false) -> void:
+func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
@@ -162,7 +188,7 @@ func _set_open(value: bool, clock := false) -> void:
 	card.hide()
 	_saved = ""
 	hours.visible = not value or clock
-	hours.expand(value and clock)
+	hours.expand(value and clock,journal)
 	wind.suspend_stroke()
 	if value:
 		player.guide_opened()
@@ -174,6 +200,10 @@ func _set_open(value: bool, clock := false) -> void:
 
 func _input(event: InputEvent) -> void:
 	if entering:
+		return
+	if studio.visible:
+		studio.handle(event)
+		get_viewport().set_input_as_handled()
 		return
 	if not _open and not rose.opened and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F2:
 		_quiet_view = not _quiet_view
@@ -198,6 +228,10 @@ func _input(event: InputEvent) -> void:
 		memory.life.stitches.pen(false)
 		return
 	if not _open and not rose.opened:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_1:
+			_edit_shape()
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed(&"borrow"):
 			memory.life.stitches.pen(false)
 			wind.suspend_stroke()
@@ -242,10 +276,15 @@ func _input(event: InputEvent) -> void:
 		return
 	if not _open and event.is_action_pressed(&"ui_cancel"):
 		_set_open(true)
+	elif _open and not hours.dial and (event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right")):
+		_chapter = 1-_chapter
+		queue_redraw()
 	elif _open and not hours.dial and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_S:
 		_save_valley()
 	elif event.is_action_pressed(&"river_hours"):
-		_set_open(not hours.dial, true)
+		_set_open(not hours.reading,true,true)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Y and not event.shift_pressed:
+		_set_open(not hours.dial or hours.reading,true)
 	elif event.is_action_pressed(&"field_guide"):
 		_set_open(not _open or hours.dial)
 	elif _open and event.is_action_pressed(&"ui_cancel"):
@@ -253,12 +292,16 @@ func _input(event: InputEvent) -> void:
 	elif hours.dial:
 		if hours.handle(event):
 			_set_open(false)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_hints"):
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
 		if not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
+		elif _open and Rect2(size*.5+Vector2(-444,-231),Vector2(888,42)).has_point(point):
+			_chapter = int(point.x>=size.x*.5)
+			queue_redraw()
 		elif _open and _title.has_point(point) and title_requested.has_connections():
 			title_requested.emit()
 		elif _open and _save.has_point(point):
@@ -296,6 +339,7 @@ func _physics_process(delta: float) -> void:
 		_loaded = true
 		if FileAccess.file_exists(memory.path):
 			if memory.restore():
+				_first_flight = false
 				rose.notice("RESTORED_WORLD")
 			else:
 				rose.notice("LOAD_FAILED")
@@ -322,7 +366,7 @@ func _physics_process(delta: float) -> void:
 		_last_count = count
 		_drawing = Input.is_action_pressed(&"trace_current")
 		queue_redraw()
-	var next := _context() if _enabled else ""
+	var next := _context() if _enabled and not entering else ""
 	if next != _hint:
 		_hint = next
 		_age = 0.0
@@ -339,6 +383,13 @@ func _context() -> String:
 	var eye := player.global_position
 	if _until > wind.field.elapsed and not control.active and not hours.dial:
 		return _notice
+	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
+	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
+	if _first_flight and eye.distance_squared_to(_origin)<100.:
+		if control.active: return tr("SH_INVITE")
+		if not _stroke: return tr("FIRST")
+		if control.focus: return tr("SH_PICK")
+		return tr("SH_FIND")
 	var post := memory.life.highlands.hint(eye)
 	if not post.is_empty(): return tr(post)
 	if encounters.kite.celebration > 0.0:
@@ -429,7 +480,7 @@ func _context() -> String:
 	var nearby := encounters.nearby_hint(eye)
 	if not _looked and nearby.is_empty():
 		return tr("LOOK")
-	if nearby.is_empty() and control.can_gather():
+	if nearby.is_empty() and control.focus:
 		return tr("COLLECT")
 	if not nearby.is_empty():
 		return tr(nearby)
@@ -444,10 +495,10 @@ func _context() -> String:
 
 func _process(delta: float) -> void:
 	chart.visible = chart.enabled and not player.listening and not entering and not _open and not rose.opened and not card.visible
-	if _open or not _enabled:
+	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if _age < 5.0 else 0.0
+	var target := 1.0 if _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -468,12 +519,12 @@ func _line(value: String, at: Vector2, px: int, tint: Color, width := -1.0) -> v
 
 func _draw() -> void:
 	if _open:
-		if not hours.dial:
+		if not hours.dial and not studio.visible:
 			_book()
 		return
 	if rose.opened:
 		return
-	if not _caption.is_empty():
+	if not _caption.is_empty() and not (_first_flight and not _moved):
 		var span := _font.get_string_size(_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+48.
 		var at := Vector2((size.x-span)*.5,size.y-153.)
 		_pill(Rect2(at,Vector2(span,42)),Dark)
@@ -499,17 +550,30 @@ func _book() -> void:
 		_line(tr("FRONT_HOME"),_title.position+Vector2(0,28),16,Paper,_title.size.x)
 	else:
 		_line(tr("PAUSE"), origin + Vector2(787, 47), 14, Moss, 165)
+	var rows: Array = LEFT if _chapter==0 else RIGHT
 	for column in 2:
-		var offset := origin + Vector2(38 + column * 458, 0)
-		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)
-		var rows: Array = LEFT if column == 0 else RIGHT
-		for i in rows.size():
-			var pos := offset + Vector2(0, 126 + i * 25)
-			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
-			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
-			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)
+		var offset := origin+Vector2(38+column*448,0)
+		var tab := Rect2(offset+Vector2(0,64),Vector2(440,42))
+		_pill(tab,Ink if column==_chapter else Color("dce7ce"),12)
+		_line(tr("FLIGHT" if column==0 else "MATERIAL"),offset+Vector2(0,91),17,Paper if column==_chapter else Ink,440)
+		for i in 8:
+			var key: String = rows[column*8+i]
+			var pos := offset+Vector2(6,133+i*47)
+			draw_line(pos+Vector2(0,22),pos+Vector2(425,22),Color("d7dfca"))
+			_cell(tr(key+"_KEY"),pos,143.,Moss)
+			_cell(tr(key),pos+Vector2(153,0),271.,Ink)
 	_line(tr("CLOCK_HELP"), origin + Vector2(327, 548), 15, Moss, 403)
 	_pill(_hint_button, Color("dce7ce"))
 	_line(tr("HINT_ON" if _enabled else "HINT_OFF"), _hint_button.position + Vector2(0, 27), 16, Ink, 285)
 	_pill(_resume_button, Ink)
 	_line(tr("RESUME"), _resume_button.position + Vector2(0, 27), 16, Paper, 185)
+
+
+func _cell(value: String,at: Vector2,width: float,tint: Color) -> void:
+	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+	var px := 15
+	var height := _font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,flags).y
+	while height>43. and px>10:
+		px -= 1
+		height = _font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,flags).y
+	draw_multiline_string(_font,at+Vector2(0,_font.get_ascent(px)-height*.5),value,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,tint,flags)

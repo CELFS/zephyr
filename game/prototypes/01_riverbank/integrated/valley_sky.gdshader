@@ -4,7 +4,12 @@ uniform vec3 axis = vec3(0.0, 1.0, 0.0);
 uniform float night;
 uniform float echo;
 uniform float amber;
-uniform float drift;
+uniform vec2 travel;
+uniform float altitude;
+uniform mat3 stars_frame;
+uniform vec3 moon_axis;
+uniform float phase;
+uniform bool simple_clouds = false;
 uniform float overcast;
 
 float hash(vec2 p) {
@@ -73,8 +78,9 @@ void sky() {
 	top = mix(top,vec3(.002,.005,.029),night);
 	vec3 air = mix(horizon,top,pow(h,.41));
 	if (night > .01 && h > .0) {
-		vec2 uv = ray.xz / (1. + h);
-		float across = dot(ray,normalize(vec3(.34,-.38,.86)));
+		vec3 pole = stars_frame * ray;
+		vec2 uv = pole.xz / max(.27,1. + pole.y);
+		float across = dot(pole,normalize(vec3(.34,-.38,.86)));
 		float dust = layers(uv * 8.31 + 64.3);
 		float lace = layers(uv * 34.1);
 		float belt = exp(-22.*across*across) * smoothstep(.17,.75,dust);
@@ -86,22 +92,36 @@ void sky() {
 		float spark = stars(uv,53.,.7) * 1.9 + stars(uv,121.,.76) + stars(uv,251.,.58)*(.4+belt);
 		air += (galaxy + spark * mix(vec3(.65,.86,1.),vec3(1.,.86,.53),lace)) * night * smoothstep(.01,.27,h);
 	}
-	air = companion(air,ray);
+	air = companion(air,stars_frame * ray);
 	float solar = max(0.,dot(ray,axis));
-	float lunar = max(0.,dot(ray,-axis));
+	float lunar = max(0.,dot(ray,moon_axis));
 	air += vec3(1.,.65,.32)*(.42*pow(solar,18.)+1.1*pow(solar,360.));
 	air += vec3(2.8,2.2,1.36)*smoothstep(.99931,.99942,solar);
 	air += vec3(.25,.43,.75)*(.38*pow(lunar,90.)+.72*pow(lunar,600.));
-	air += vec3(1.14,1.19,1.25)*smoothstep(.99947,.99955,lunar);
+	if (lunar>.9992) {
+		vec3 east = normalize(cross(moon_axis,vec3(0.,1.,0.)));
+		vec2 disc = vec2(dot(ray,east),dot(ray,cross(east,moon_axis)))/.036;
+		float depth = sqrt(max(0.,1.-dot(disc,disc)));
+		float light = smoothstep(-.04,.09,depth*cos(phase)+disc.x*sin(phase));
+		float rock = .49+.36*grain(disc*3.6)+.23*grain(disc*11.);
+		air = mix(air,vec3(.07,.11,.19)+light*rock*vec3(1.14,1.19,1.25),smoothstep(.99931,.9994,lunar));
+	}
 	if (h > 0.) {
-		vec2 cloud_uv = ray.xz / (.18 + h) * vec2(1.28,2.25) + vec2(drift*.0021,0.);
-		float vapour = layers(cloud_uv);
-		float mass = smoothstep(.581-.22*overcast,.728-.16*overcast,vapour) * smoothstep(.0,.135,h);
-		vec3 lit = mix(vec3(.98,.95,.83),vec3(1.,.58,.37),amber);
-		vec3 cloud = mix(mix(vec3(.51,.66,.74),vec3(.35,.23,.39),amber),lit,smoothstep(.55,.72,vapour) + solar*.14);
+		vec2 slope = ray.xz/(.16+h);
+		vec2 uv = travel*.017 + slope*max(.05,(57.-altitude)*.017);
+		float fade = smoothstep(.0,.15,h);
+		float high = grain(slope*vec2(2.,6.)+travel*.006+14.);
+		air = mix(air,vec3(.91,.90,.86),.33*fade*smoothstep(.49,.89,high)*(1.-night));
+		float vapour = layers(uv);
+		float edge = .58-.22*overcast;
+		float mass = smoothstep(edge,edge+.15,vapour)*fade*(1.-smoothstep(53.,67.,altitude));
+		vec3 lit = mix(vec3(1.,.98,.89),vec3(1.,.56,.30),amber);
+		float rim = simple_clouds ? 1.-mass : smoothstep(-.035,.13,vapour-layers(uv+axis.xz*.096));
+		vec3 shadow = mix(vec3(.44,.57,.72),vec3(.3,.21,.36),amber);
+		vec3 cloud = mix(shadow,lit,clamp(.28+rim*.66+solar*.21,0.,1.));
 		cloud *= mix(vec3(1.),vec3(.54,.63,.73),overcast);
-		cloud += vec3(.24,.18,.09)*solar*mass*(1.-mass)*3.;
-		air = mix(air,mix(cloud,vec3(.036,.055,.084),night),mass*(.91-.32*night));
+		cloud += vec3(.31,.21,.12)*solar*mass*(1.-mass)*3.;
+		air = mix(air,mix(cloud,vec3(.026,.045,.088)+vec3(.22,.27,.35)*pow(lunar,18.)*rim,night),mass*.96);
 	}
 	COLOR = mix(air,horizon*.64,smoothstep(.0,.24,-ray.y));
 }

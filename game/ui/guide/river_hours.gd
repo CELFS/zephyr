@@ -21,9 +21,13 @@ var post: NightPost
 var house: House
 var font: Font
 var dial := false
+var reading := false
+var _switch := Rect2()
+var _minute := -1
 var show_notices := true
 var offset := 0
 var page := 0
+var keepsake: Array = []
 var notes: Array[String] = []
 var times: Array[String] = []
 var _moon := false
@@ -101,16 +105,26 @@ func setup(world: Node, face: Font) -> void:
 
 func resize_book(bounds: Vector2) -> void:
 	size = bounds
-	_badge = Rect2(Vector2(size.x - 246, 22), Vector2(78, 38))
-	_center = size * 0.5 + Vector2(-222, -6)
-	_return = Rect2(size * 0.5 + Vector2(291, -252), Vector2(145, 38))
+	_badge = Rect2(Vector2(size.x - 302, 22), Vector2(134, 38))
+	_center = size * 0.5 + Vector2(0, -6)
+	_return = Rect2(size * 0.5 + Vector2(207, -252), Vector2(145, 38))
+	_switch = Rect2(size*.5+Vector2(-352,-252),Vector2(166,38))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
 	_less = Rect2(_center + Vector2(-160, 198), Vector2(48, 39))
 	_more = Rect2(_center + Vector2(112, 198), Vector2(48, 39))
-	_left = Rect2(size * 0.5 + Vector2(36, 192), Vector2(162, 39))
-	_right = Rect2(size * 0.5 + Vector2(254, 192), Vector2(162, 39))
+	_left = Rect2(size * 0.5 + Vector2(-306, 192), Vector2(162, 39))
+	_right = Rect2(size * 0.5 + Vector2(144, 192), Vector2(162, 39))
 	queue_redraw()
+
+
+func remember_shape(lines: Array) -> void:
+	var i := notes.find("OWN_SHAPE")
+	if i>=0:
+		notes.remove_at(i)
+		times.remove_at(i)
+	keepsake = lines.duplicate(true)
+	remember("OWN_SHAPE")
 
 
 func remember(key: String) -> void:
@@ -119,11 +133,12 @@ func remember(key: String) -> void:
 	notes.append(key)
 	times.append(tr("DATE") % sky.day + "   /   " + Daylight.stamp(sky.hour))
 	page = notes.size() - 1
-	_toast = 5.0
+	_toast = 4.0 if sky.field.elapsed>12. else .0
 	queue_redraw()
 
 
 func reset_book() -> void:
+	keepsake = []
 	notes.clear()
 	times.clear()
 	remember("ON_BANK")
@@ -145,7 +160,9 @@ func _process(delta: float) -> void:
 		_toast -= delta
 		if _toast <= 0.0:
 			queue_redraw()
-	if _moon != moon:
+	var minute := floori(sky.hour*60.)
+	if _moon != moon or _minute!=minute:
+		_minute = minute
 		_moon = moon
 		queue_redraw()
 
@@ -154,7 +171,9 @@ func over_clock(point: Vector2) -> bool:
 	return _badge.has_point(point)
 
 
-func expand(value: bool) -> void:
+func expand(value: bool,journal := false) -> void:
+	reading = value and journal
+	if reading: page = maxi(0,notes.size()-1)
 	dial = value
 	offset = 0
 	_toast = 0.0
@@ -162,17 +181,25 @@ func expand(value: bool) -> void:
 
 
 func handle(event: InputEvent) -> bool:
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
+	if click and _return.has_point(get_local_mouse_position()): return true
+	if click and _switch.has_point(get_local_mouse_position()):
+		expand(true,not reading)
+		return false
+	if reading:
+		var previous := event.is_action_pressed(&"ui_left",true) or event.is_action_pressed(&"ui_up",true)
+		var next := event.is_action_pressed(&"ui_right",true) or event.is_action_pressed(&"ui_down",true)
+		if previous or (click and _left.has_point(get_local_mouse_position())): page = maxi(0,page-1)
+		if next or (click and _right.has_point(get_local_mouse_position())): page = mini(notes.size()-1,page+1)
+		queue_redraw()
+		return false
 	var confirm := event.is_action_pressed(&"ui_accept")
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Y:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Y and event.shift_pressed:
 		offset = 0 if offset==Daylight.Year.HOURS else Daylight.Year.HOURS
 	elif event.is_action_pressed(&"ui_left", true):
 		offset = clampi(offset - 1,0,23)
 	elif event.is_action_pressed(&"ui_right", true):
 		offset = mini(23, offset + 1)
-	elif event.is_action_pressed(&"ui_up", true):
-		page = maxi(0, page - 1)
-	elif event.is_action_pressed(&"ui_down", true):
-		page = mini(notes.size() - 1, page + 1)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var point := get_local_mouse_position()
 		if _return.has_point(point):
@@ -185,10 +212,6 @@ func handle(event: InputEvent) -> bool:
 			offset = clampi(offset - 1,0,23)
 		elif _more.has_point(point):
 			offset = mini(23, offset + 1)
-		elif _left.has_point(point):
-			page = maxi(0, page - 1)
-		elif _right.has_point(point):
-			page = mini(notes.size() - 1, page + 1)
 		elif absf(point.distance_to(_center) - RADIUS) < 44.0:
 			var target := fposmod((point - _center).angle() / TAU * 24.0 + 6.0, 24.0)
 			offset = posmod(roundi(target - sky.hour), 24)
@@ -240,7 +263,7 @@ func _draw() -> void:
 	if not dial:
 		_panel(_badge, Dark, 19)
 		_symbol(_badge.position + Vector2(23, 19), _moon, 10)
-		_label("C", _badge.position + Vector2(54, 19), 16, Milk)
+		_label(tr("HOUR_BADGE") % Daylight.stamp(sky.hour), _badge.position + Vector2(83, 19), 15, Milk)
 		if show_notices and _toast > 0.0:
 			var text := tr("LOGGED") % tr("TITLE_" + notes.back())
 			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 42
@@ -248,7 +271,12 @@ func _draw() -> void:
 			_label(text, Vector2(size.x * 0.5, 96), 16, Brass)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color("07182294"))
-	_panel(Rect2(size * 0.5 - Vector2(477, 279), Vector2(954, 558)), Color("102935f9"), 24)
+	_panel(Rect2(size * 0.5 - Vector2(377, 279), Vector2(754, 558)), Color("102935f9"), 24)
+	_button(_return,tr("CLOSE"))
+	_button(_switch,tr("OPEN_TIME" if reading else "OPEN_BOOK"))
+	if reading:
+		_journal()
+		return
 	var value := fposmod(sky.hour + offset, 24.0)
 	var days := sky.day + floori((sky.hour + offset) / 24.0)
 	var absolute := (days-1)*24.+value
@@ -275,16 +303,28 @@ func _draw() -> void:
 	_button(_less, "−")
 	_button(_more, "+")
 	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)
-	_button(_return, tr("CLOSE"))
-	var note := size * 0.5 + Vector2(226, 0)
-	draw_line(note + Vector2(-219, -210), note + Vector2(-219, 220), Color("365969"))
-	_label(tr("JOURNAL"), note + Vector2(-95, -230), 19, Brass)
-	_label(times[page], note + Vector2(0, -144), 15, Silver)
-	_label(tr("TITLE_" + notes[page]), note + Vector2(0, -93), 25)
-	draw_line(note + Vector2(-28, -60), note + Vector2(28, -60), Brass, 1.4)
-	var lines := tr("TEXT_" + notes[page]).split("\n")
-	for j in lines.size():
-		_label(lines[j], note + Vector2(0, -26 + j * 25), 17)
-	_label("%d   /   %d" % [page + 1, notes.size()], note + Vector2(0, 155), 15, Silver)
-	_button(_left, tr("EARLIER"))
-	_button(_right, tr("NEXT_NOTE"))
+
+
+func _journal() -> void:
+	var note := size*.5
+	_label(tr("JOURNAL"),note+Vector2(0,-229),20,Brass)
+	_label(times[page],note+Vector2(0,-152),16,Silver)
+	var title := tr("TITLE_"+notes[page])
+	var px := 29
+	while px>14 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>640.: px -= 1
+	_label(title,note-Vector2(0,99),px)
+	draw_line(note+Vector2(-38,-61),note+Vector2(38,-61),Brass,1.4)
+	if notes[page]=="OWN_SHAPE" and not keepsake.is_empty():
+		for stroke: Array in keepsake:
+			var path := PackedVector2Array()
+			for point: Vector3 in stroke[0]:
+				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
+			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	var entry := tr("TEXT_"+notes[page])
+	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+	px = 21
+	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>187.: px -= 1
+	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
+	_label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
+	_button(_left,tr("EARLIER"))
+	_button(_right,tr("NEXT_NOTE"))

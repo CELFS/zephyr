@@ -451,6 +451,28 @@ func _float(k: Knot,dt: float,hour: float) -> bool:
 	return true
 
 
+# Stop to watch a passing creation only when there is a clear view and a free moment.
+func _watch_shape(hour: float) -> void:
+	for flow in days._wind.currents:
+		if flow.design.is_empty() or flow.releasing or flow.center.distance_squared_to(_ear)>625.: continue
+		for a in days.people:
+			if not a.body.visible or a.indoors or a.homeward or a.crossing or a.package or a.hook: continue
+			if a.action not in [Hobby.WALK,Hobby.GATHER,Hobby.REST] or a.pause>.0 or days._bedtime(a): continue
+			if hour-a.heart.last_line<.56 or a.social.quiet_until>hour: continue
+			var eye := a.body.position+Vector3.UP*1.42
+			if eye.distance_squared_to(flow.center)>42.25: continue
+			var sight := PhysicsRayQueryParameters3D.create(eye,flow.center,Mask.WORLD_MASK)
+			if not get_world_3d().direct_space_state.intersect_ray(sight).is_empty(): continue
+			a.glance = flow.center
+			a.pause = 1.47+1.8*a.rhythm.curiosity
+			a.heart.last_line = hour
+			a.heart.smile = .74
+			days._learn(a,days.stitches.portrait(flow.design),hour)
+			habits._hand(a,Habits.Gesture.WAVE,a.pause)
+			days._say(a,"SKETCH","SEEN_STITCH")
+			return
+
+
 func advance(dt: float,hour: float) -> void:
 	_step += dt
 	_delay -= dt
@@ -460,6 +482,7 @@ func advance(dt: float,hour: float) -> void:
 	if _delay<=.0:
 		var elapsed := .18-_delay
 		_delay = .18
+		if not days._wind.currents.is_empty(): _watch_shape(hour)
 		for r in days.hearths.rooms: _cool(r,hour)
 		for a in days.people: _quiet(a,elapsed,hour)
 	if _step>=.032:

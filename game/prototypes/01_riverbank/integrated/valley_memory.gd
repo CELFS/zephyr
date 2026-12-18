@@ -57,7 +57,7 @@ func _snapshot() -> Dictionary:
 	for flow: Interaction.Current in control._groups:
 		if flow.anchored:
 			slots[flow] = currents.size()
-			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &"",flow.seasons,flow.family,flow.breath.snapshot(),flow._pulse])
+			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &"",flow.seasons,flow.family,flow.breath.snapshot(),flow._pulse,flow.design])
 	for batch in plants.get_children():
 		if not batch is Parts:
 			continue
@@ -83,6 +83,8 @@ func save() -> bool:
 		return false
 	var snapshot := _snapshot()
 	snapshot["life"] = life.snapshot()
+	snapshot["patterns"] = control.patterns
+	snapshot["keepsake"] = book.keepsake
 	if chart: snapshot["visited"] = chart._visited.get_data()
 	var data := var_to_bytes(snapshot)
 	var temp := path+".new"
@@ -132,6 +134,8 @@ func restore() -> bool:
 	for item: Array in data.flowers:
 		plants._germinate(item[0],item[1],item[2])
 		plants.sprouts.back().age = 3.19
+	control.patterns = data.get("patterns",[])
+	book.keepsake = data.get("keepsake",[])
 	book.notes.assign(data.notes)
 	book.times.assign(data.times)
 	book.page = book.notes.size()-1
@@ -188,6 +192,7 @@ func _restore_objects(data: Dictionary) -> void:
 	for item: Array in data.currents:
 		var flow := Interaction.Current.new(item[0],item[1])
 		flow.anchored = true
+		if item.size()>16: flow.design = item[16]
 		if item.size()>=16:
 			flow.breath.restore(item[14])
 			flow._pulse = item[15]

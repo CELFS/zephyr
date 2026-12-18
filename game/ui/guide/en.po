@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "Strength  %.2f     ·     Radius  %.2f m"
 
 msgid "FIRST"
-msgstr "Face the boat and click to blow."
+msgstr "You are the wind. Hold the left button to scatter the petals."
 
 msgid "FLY"
 msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
@@ -298,7 +298,7 @@ msgid "LOGGED"
 msgstr "%s   ·   C to read"
 
 msgid "CLOCK_HELP"
-msgstr "C    Clock and journal    ·    ← / →    Adjust time"
+msgstr "C   Journal    ·    Y   Time    ·    1   Shape the wind"
 
 msgid "BEACON_HINT"
 msgstr "Blow across the copper shutter to uncover the landing light."
@@ -307,7 +307,7 @@ msgid "MAIL_HINT"
 msgstr "There is a letter on the parcel. Try lifting the flap with a breath."
 
 msgid "WAIT_HINT"
-msgstr "The mail boat runs after sunset. Press C to look at the clock."
+msgstr "The mail boat runs after sunset. Press Y to check the time."
 
 msgid "POST_HINT"
 msgstr "Look downstream, toward the bridge. A lamp is moving on the water."
@@ -415,7 +415,7 @@ msgid "RING"
 msgstr "A white feather is etched into the stone. Look for the heron by the cottage."
 
 msgid "RING_WAIT"
-msgstr "The rings are turning. Come back after dark, or press C to wait."
+msgstr "The rings are turning. Come back after dark, or press Y to wait."
 
 msgid "COLLECT_LIGHT"
 msgstr "Q   Gather starlight     ·     E   Carry it     ·     B   Scatter it over the grass"
@@ -697,7 +697,7 @@ msgid "CONTEXT_KEY"
 msgstr "Right click"
 
 msgid "CONTEXT"
-msgstr "Lift, reclaim or let go"
+msgstr "Gather and carry, reclaim or release"
 
 msgid "ROSE_TAB"
 msgstr "Tab   Tools    G   Wind    Z   Drift    I   Story    P   Map"
@@ -775,7 +775,7 @@ msgid "ROSE_NEED"
 msgstr "Gather something first"
 
 msgid "ROSE_EMPTY"
-msgstr "No object in reach"
+msgstr "Aim at a leaf or petal within five metres"
 
 msgid "ROSE_SCALE"
 msgstr "Scroll   %d%%"
@@ -2248,10 +2248,10 @@ msgid "VALLEY_YEAR"
 msgstr "Year %d"
 
 msgid "SEASON_AHEAD"
-msgstr "Y   Same hour next season"
+msgstr "Shift + Y   Next season"
 
 msgid "STAY_HERE"
-msgstr "Y   Stay in this season"
+msgstr "Shift + Y   This season"
 
 msgid "SAY_OUT_BASKET"
 msgstr "The red ones grow by the bend."
@@ -2996,3 +2996,126 @@ msgstr "Balanced"
 
 msgid "FRONT_HIGH"
 msgstr "High"
+
+msgid "HOUR_BADGE"
+msgstr "Y   %s"
+
+msgid "OPEN_TIME"
+msgstr "Y   Time"
+
+msgid "OPEN_BOOK"
+msgstr "C   Journal"
+
+msgid "SH_TITLE"
+msgstr "Shape the wind"
+
+msgid "SH_HELP"
+msgstr "Draw on the canvas. Drag a line to move it. Scroll to resize."
+
+msgid "SH_START"
+msgstr "Start with"
+
+msgid "SH_FISH"
+msgstr "Stream fish"
+
+msgid "SH_WINGS"
+msgstr "Butterfly"
+
+msgid "SH_CAT"
+msgstr "Cat with a tail"
+
+msgid "SH_CLEAR"
+msgstr "Blank canvas"
+
+msgid "SH_UNDO"
+msgstr "Undo"
+
+msgid "SH_PART"
+msgstr "Line %d of %d"
+
+msgid "SH_NEXT"
+msgstr "Next line"
+
+msgid "SH_STILL"
+msgstr "Motion · Still"
+
+msgid "SH_SWAY"
+msgstr "Motion · Sway"
+
+msgid "SH_BEAT"
+msgstr "Motion · Flutter"
+
+msgid "SH_BLOOM"
+msgstr "Motion · Breathe"
+
+msgid "SH_MIX"
+msgstr "All materials"
+
+msgid "SH_REMOVE"
+msgstr "Remove line"
+
+msgid "SH_FLIP"
+msgstr "Mirror line"
+
+msgid "SH_SAVE"
+msgstr "Keep pattern"
+
+msgid "SH_SAVED"
+msgstr "Pattern kept. Save your journey from H to keep it after leaving."
+
+msgid "SH_EMPTY"
+msgstr "Draw a line or choose a shape first."
+
+msgid "SH_TIP"
+msgstr "Select a line to change its motion or material. Try drawing ears on a fish."
+
+msgid "SH_LIMIT"
+msgstr "Twelve lines already. Remove one to draw another."
+
+msgid "SH_COLLECT"
+msgstr "Right-click a flower to carry petals, then press 1 to use them here."
+
+msgid "SH_APPLY"
+msgstr "Carry in front"
+
+msgid "SH_SEND"
+msgstr "Let it roam"
+
+msgid "SH_FLY"
+msgstr "Fly as this shape"
+
+msgid "SH_INVITE"
+msgstr "Press 1 to make a creature from what you gathered. Right-click to let go."
+
+msgid "SH_PICK"
+msgstr "Right-click to gather the petals. Press 1 to give the wind a shape."
+
+msgid "SH_FIND"
+msgstr "Fly closer with W, or press 1 to draw a body for the wind."
+
+msgid "SH_IN_FLIGHT"
+msgstr "WASD to fly   ·   Space to rise   ·   1 to reshape   ·   N to let it roam"
+
+msgid "SH_HELD"
+msgstr "1 to reshape   ·   F to leave it here   ·   N to let it roam"
+
+msgid "SH_CENTER"
+msgstr "Click here to draw a shape"
+
+msgid "SHAPED"
+msgstr "A shape of your own"
+
+msgid "NO_CURRENT"
+msgstr "Move within five metres of a resting current"
+
+msgid "ALREADY_HELD"
+msgstr "Already carrying. Right-click to let go."
+
+msgid "TITLE_OWN_SHAPE"
+msgstr "The shape I chose"
+
+msgid "TEXT_OWN_SHAPE"
+msgstr "For a moment I had edges. I turned, and the air turned with me."
+
+msgid "NO_MORE"
+msgstr "No more pieces nearby. Move closer to another flower."

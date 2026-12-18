@@ -31,6 +31,9 @@ func advance(position: Vector3, delta: float) -> void:
 # Store the stroke relative to its leading end so it can be carried or parked.
 const MAX_SAMPLES := 80
 enum Form { FREE, WREATH, FISH, SPIRAL, WHALE, BLOSSOM, SWALLOW, RAY, DRAGONFLY, FEATHER, LANTERN, HELIX, WAVE, MAPLE }
+# Each line keeps its own local coordinates, motion and preferred material.
+enum Motion { STILL, SWAY, BEAT, BLOOM }
+var design: Array = []
 var form := Form.FREE
 var drawing := false
 var _orientation := Basis.IDENTITY
@@ -52,6 +55,7 @@ func change_form(view: Basis) -> void:
 func choose(index: int,view: Basis) -> void:
 	_snapshot()
 	layers.clear()
+	design = []
 	breath.folded = false
 	form = index as Form
 	_orientation = view.orthonormalized()
@@ -148,6 +152,7 @@ func add_layer() -> void:
 
 func trace() -> void:
 	if not drawing:
+		design = []
 		if form!=Form.FREE or _stroke.size()>1:
 			_snapshot()
 		form = Form.FREE
@@ -178,6 +183,20 @@ func _along(path: PackedVector3Array, phase: float) -> Vector3:
 	return path[i].lerp(path[i + 1], index - i)
 
 
+static func animate(point: Vector3,motion: int,u: float,t: float) -> Vector3:
+	match motion:
+		Motion.SWAY:
+			point.y += .18*u*sin(t*3.6-u*3.)
+			point.z += .31*u*sin(t*3.6-u*2.)
+		Motion.BEAT:
+			var flex := sin(t*4.6-absf(point.x)*.63)
+			point.y += absf(point.x)*.27*flex
+			point.z += absf(point.x)*.33*flex
+		Motion.BLOOM:
+			point *= .93+.16*sin(t*2.6)
+	return point
+
+
 func spine(phase: float) -> Vector3:
 	var offset := _along(_stroke, phase) - _tip if _stroke.size() > 1 else Vector3.ZERO
 	if form!=Form.FREE:
@@ -190,6 +209,13 @@ func spine(phase: float) -> Vector3:
 		var slot := clampi(floori(phase/TAU*tracks),0,tracks-1)
 		var u := clampf(phase*tracks-slot*TAU,0.,TAU)
 		offset = _along(layers[slot],u) if slot<layers.size() else _along(_stroke,u)-_tip
+	if not design.is_empty():
+		var cursor := clampf(phase/TAU*design.size(),.0,design.size()-.00001)
+		var line: Array = design[floori(cursor)]
+		var u := cursor-floorf(cursor)
+		offset = animate(_along(line[0],u*TAU),line[1],u,_pulse)
+		offset.x *= 1.-.73*breath.squeeze
+		offset = _orientation*offset.rotated(Vector3.BACK,breath.tilt)
 	if breath.folded and not layers.is_empty():
 		var reach := absf(offset.x)
 		offset.y += reach*.44*sin(_pulse*3.6-reach*1.7)
@@ -197,7 +223,7 @@ func spine(phase: float) -> Vector3:
 		offset.x *= 1.-.73*breath.squeeze
 		offset = _orientation*offset.rotated(Vector3.BACK,breath.tilt)
 	if breath.weave>0:
-		var empty := form==Form.FREE and layers.is_empty() and _stroke.size()<2
+		var empty := design.is_empty() and form==Form.FREE and layers.is_empty() and _stroke.size()<2
 		var axis := _orientation
 		var t := phase+_pulse*.29
 		if empty:
@@ -225,7 +251,7 @@ func spine(phase: float) -> Vector3:
 
 
 func trail_samples() -> int:
-	if breath.weave>0 or form!=Form.FREE or not layers.is_empty():
+	if breath.weave>0 or form!=Form.FREE or not layers.is_empty() or not design.is_empty():
 		return 5
 	return mini(6, floori(_stroke.size() / 12.0))
 
@@ -235,7 +261,7 @@ func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	var angle := phase + (breath.angle if breath.alive else elapsed * SPIN)
 	var ring := radius * breath.extent() * (0.71 + 0.28 * sin(phase * 3.0))
 	var offset := Vector3(cos(angle) * ring, 0.10 * breath.extent() * sin(angle + phase), sin(angle) * ring)
-	if form!=Form.FREE:
+	if form!=Form.FREE or not design.is_empty():
 		offset *= .16
 	elif _stroke.size() > 1 or not layers.is_empty():
 		offset *= 0.34

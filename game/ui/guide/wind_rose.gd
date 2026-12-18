@@ -3,6 +3,7 @@ extends Control
 const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const Wind := preload("res://player/wind_input.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
+signal edit
 const INK := Color("102d30ed")
 const FOAM := Color("fff7df")
 const JADE := Color("8de7c8")
@@ -140,6 +141,7 @@ func _available(i: int) -> bool:
 func _apply() -> void:
 	if index<0:
 		close()
+		if not second and not forms: edit.emit()
 		return
 	if not _available(index):
 		notice("SELF_FIRST" if second else ("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED"))
@@ -316,6 +318,7 @@ func _draw() -> void:
 			_icon(center-Vector2.DOWN*28.,index,AMBER,forms,1.6)
 		_text(center+Vector2.DOWN*10.,tr("ROSE_"+title),20,FOAM)
 		var info := tr("ROSE_CHOOSE" if _sticky else "ROSE_MOVE")
+		if index<0 and not second and not forms: info = tr("SH_CENTER")
 		if index>=0 and not _available(index):
 			info = tr("SELF_FIRST" if second else ("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED"))
 		_text(center+Vector2.DOWN*44.,info,13,JADE)

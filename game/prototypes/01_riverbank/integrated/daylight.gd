@@ -19,6 +19,9 @@ var hour := 0.0
 var day := 1
 var _skipped := 0.0
 var solar_axis := Vector3.UP
+var lunar_axis := Vector3.DOWN
+var stars := Basis.IDENTITY
+var phase := .0
 var _breeze: Vector3
 var _sun_angle: Vector3
 var _crowns: Dictionary[Node3D, Vector3] = {}
@@ -68,6 +71,12 @@ func _update_time() -> void:
 	hour = fposmod(absolute, 24.0)
 	var angle := Year.sun_angle(absolute)
 	solar_axis = Vector3(-cos(angle), sin(angle) * 0.84, -0.54 * sin(angle)).rotated(Vector3.UP, _sun_angle.y - PI * 0.5).normalized()
+	# The moon rises later on successive nights. Keep the sky continuous across midnight.
+	var spin := absolute*TAU/24.
+	phase = fposmod((absolute-24.)*TAU/(Year.YEAR*2.),TAU)
+	var orbit := spin-phase
+	lunar_axis = Vector3(sin(orbit),.89*cos(orbit),.43+.14*sin(phase)).rotated(Vector3.UP,_sun_angle.y-PI*.5).normalized()
+	stars = Basis(Vector3(.17,.75,-.64).normalized(),spin+absolute*TAU/Year.YEAR)
 	night = 1.0 - smoothstep(-0.33, 0.025, solar_axis.y)
 	twilight = 1.0 - smoothstep(0.0, 0.41, absf(solar_axis.y))
 	dusk = maxf(night, twilight)
@@ -117,11 +126,11 @@ func _process(delta: float) -> void:
 	var time := field.elapsed
 	var shade := smoothstep(-.33,.92,sin(time*.041)*cos(time*.024))
 	var above := smoothstep(0.0, 0.31, solar_axis.y)
-	var moon := smoothstep(0.0, 0.32, -solar_axis.y)
+	var moon := night*smoothstep(.0,.32,lunar_axis.y)*(.58+.42*cos(phase))
 	sun.light_energy = (1.63 - shade * .39) * above * (1.-field.climate.cover*.41) + moon * 0.235
 	sun.shadow_opacity = lerpf(.86,.64,shade) * smoothstep(0.10, 0.41, solar_axis.y)
 	sun.light_color = Color("ffe5b2").lerp(Color("ff9b59"), twilight).lerp(Color("a6bee1"), night)
 	# Keep low sunlight warm without projecting the far ridge across the valley.
-	var key := solar_axis if solar_axis.y >= 0.0 else -solar_axis
+	var key := solar_axis if solar_axis.y >= 0.0 else lunar_axis
 	key.y = maxf(0.46, key.y)
 	sun.basis = Basis.looking_at(-key.normalized(), Vector3.UP)

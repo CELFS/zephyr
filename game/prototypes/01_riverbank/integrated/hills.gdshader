@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
+uniform vec2 advection;
 
 uniform vec4 seasons;
 uniform bool simple_ground = false;
@@ -108,5 +109,15 @@ void fragment() {
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
 	turf *= 1.-wetness*(.12+.17*worn+.063*low+.31*tread);
 	ROUGHNESS = .94-wetness*(.17+.32*low);
+	if (!simple_ground && far_bank<.6) {
+		vec2 gravel = p*vec2(17.,21.)+vec2(p.y*.6,sin(p.x*4.)*.12);
+		vec2 chips = fract(gravel)-.5;
+		float pebble = seed(floor(gravel));
+		float lip = (1.-smoothstep(.19,.37,length(chips)))*smoothstep(.48,.87,pebble);
+		float exposed = max(max(beach,worn),max(bank,rock));
+		turf += vec3(.136,.101,.073)*lip*(.51-chips.y)*exposed*(1.-dusting)*(1.-smoothstep(3.,16.,length(VERTEX)));
+	}
+	float passing = texture(grain,(p-advection+sun_ray.xz*47.)*.0037).r;
+	turf *= 1.-.18*smoothstep(.46,.72,passing)*smoothstep(.08,.41,sun_ray.y);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

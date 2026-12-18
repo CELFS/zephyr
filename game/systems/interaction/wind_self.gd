@@ -343,6 +343,7 @@ func _divide(flow: Interaction.Current) -> void:
 	branch.breath.strength = flow.breath.strength*.79
 	flow.breath.strength = branch.breath.strength
 	branch.form = flow.form
+	branch.design = flow.design.duplicate(true)
 	branch._orientation = flow._orientation
 	branch._pulse = flow._pulse
 	branch._stroke = flow._stroke.duplicate()
@@ -411,7 +412,7 @@ func _reunite(flow: Interaction.Current) -> void:
 		for j in 65:
 			var t := TAU*j/64.
 			var point := current.spine(t)-current.center
-			if current.breath.weave==0 and current.form==Flow.Form.FREE and current.layers.is_empty() and current._stroke.size()<2:
+			if current.design.is_empty() and current.breath.weave==0 and current.form==Flow.Form.FREE and current.layers.is_empty() and current._stroke.size()<2:
 				point = Vector3(cos(t),.36*sin(2.*t),sin(t))*.56*current.breath.extent()
 			outline.append(point*.84+player.camera.global_basis.x*(.42 if current==peer else -.42))
 		contours.append(outline)
@@ -571,6 +572,8 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	var eye := player.camera.global_basis.orthonormalized()
 	flow._orientation = flow._orientation.slerp(eye,1.-exp(-dt*7.))
 	var winged := flow.breath.folded or flow.form in [Flow.Form.SWALLOW,Flow.Form.RAY,Flow.Form.DRAGONFLY,Flow.Form.FEATHER]
+	for line: Array in flow.design:
+		if line[1]==Flow.Motion.BEAT: winged = true
 	player.scale_air = flow.breath.extent()
 	var width := player.scale_air*flow.magnification*(1.56 if winged or flow.form==Flow.Form.WHALE else .86)
 	if check:

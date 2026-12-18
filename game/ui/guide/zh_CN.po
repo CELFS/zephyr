@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "风力  %.2f     ·     半径  %.2f 米"
 
 msgid "FIRST"
-msgstr "面朝纸船，按左键吹风。"
+msgstr "你就是风。按住鼠标左键，吹散眼前的花瓣。"
 
 msgid "FLY"
 msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
@@ -298,7 +298,7 @@ msgid "LOGGED"
 msgstr "%s   ·   按 C 阅读"
 
 msgid "CLOCK_HELP"
-msgstr "C    时钟与手记    ·    ← / →    调整时间"
+msgstr "C   河岸手记    ·    Y   时间    ·    1   化形"
 
 msgid "BEACON_HINT"
 msgstr "朝铜灯罩吹一阵风，让渡口的灯露出来。"
@@ -307,7 +307,7 @@ msgid "MAIL_HINT"
 msgstr "包裹上压着一封信。轻轻吹一下封口。"
 
 msgid "WAIT_HINT"
-msgstr "邮船入夜才来。按 C 看看时间。"
+msgstr "邮船入夜才来。按 Y 看看时间。"
 
 msgid "POST_HINT"
 msgstr "望向下游那座桥。水上有一盏灯在动。"
@@ -415,7 +415,7 @@ msgid "RING"
 msgstr "石上刻着一片白羽。回到小屋前的浅滩，找找那只白鹭。"
 
 msgid "RING_WAIT"
-msgstr "铜环转起来了。入夜后再来，或按 C 等到夜里。"
+msgstr "铜环转起来了。入夜后再来，或按 Y 等到夜里。"
 
 msgid "COLLECT_LIGHT"
 msgstr "Q   收拢星光     ·     E   携带     ·     B   撒在草地上"
@@ -697,7 +697,7 @@ msgid "CONTEXT_KEY"
 msgstr "右键"
 
 msgid "CONTEXT"
-msgstr "托起、接回或轻放"
+msgstr "卷起并携带、接回或轻放"
 
 msgid "ROSE_TAB"
 msgstr "Tab   工具    G   化风    Z   随风    I   来历    P   地图"
@@ -775,7 +775,7 @@ msgid "ROSE_NEED"
 msgstr "先汇聚一些物质"
 
 msgid "ROSE_EMPTY"
-msgstr "附近没有可选物"
+msgstr "对准五米内的树叶或花瓣"
 
 msgid "ROSE_SCALE"
 msgstr "滚动缩放   %d%%"
@@ -2248,10 +2248,10 @@ msgid "VALLEY_YEAR"
 msgstr "第 %d 年"
 
 msgid "SEASON_AHEAD"
-msgstr "Y   去下一季的此刻"
+msgstr "Shift + Y   去下一季"
 
 msgid "STAY_HERE"
-msgstr "Y   留在这一季"
+msgstr "Shift + Y   留在这一季"
 
 msgid "SAY_OUT_BASKET"
 msgstr "拐弯那几株，果子红了。"
@@ -2996,3 +2996,126 @@ msgstr "均衡"
 
 msgid "FRONT_HIGH"
 msgstr "高画质"
+
+msgid "HOUR_BADGE"
+msgstr "Y   %s"
+
+msgid "OPEN_TIME"
+msgstr "Y   时间"
+
+msgid "OPEN_BOOK"
+msgstr "C   河岸手记"
+
+msgid "SH_TITLE"
+msgstr "风的形状"
+
+msgid "SH_HELP"
+msgstr "在空白处画一笔，拖动线条改变位置，滚轮调整大小。"
+
+msgid "SH_START"
+msgstr "从这里开始"
+
+msgid "SH_FISH"
+msgstr "溪里的鱼"
+
+msgid "SH_WINGS"
+msgstr "蝴蝶"
+
+msgid "SH_CAT"
+msgstr "长尾猫"
+
+msgid "SH_CLEAR"
+msgstr "从空白开始"
+
+msgid "SH_UNDO"
+msgstr "撤销"
+
+msgid "SH_PART"
+msgstr "第 %d 笔，共 %d 笔"
+
+msgid "SH_NEXT"
+msgstr "选下一笔"
+
+msgid "SH_STILL"
+msgstr "动作 · 静止"
+
+msgid "SH_SWAY"
+msgstr "动作 · 摇摆"
+
+msgid "SH_BEAT"
+msgstr "动作 · 扇动"
+
+msgid "SH_BLOOM"
+msgstr "动作 · 呼吸"
+
+msgid "SH_MIX"
+msgstr "混合材料"
+
+msgid "SH_REMOVE"
+msgstr "移除这一笔"
+
+msgid "SH_FLIP"
+msgstr "左右翻转"
+
+msgid "SH_SAVE"
+msgstr "记住形状"
+
+msgid "SH_SAVED"
+msgstr "形状已记住。离开前按 H 保存旅程，下次还能用。"
+
+msgid "SH_EMPTY"
+msgstr "先画一笔，或从左侧选一个形状。"
+
+msgid "SH_TIP"
+msgstr "选中一笔，改变它的动作或材料。试试给小鱼添一对耳朵。"
+
+msgid "SH_LIMIT"
+msgstr "已有十二笔。移除一笔就能接着画。"
+
+msgid "SH_COLLECT"
+msgstr "右键卷起花瓣，再按 1 回来，就能把花瓣用在这一笔上。"
+
+msgid "SH_APPLY"
+msgstr "托在眼前"
+
+msgid "SH_SEND"
+msgstr "放它远行"
+
+msgid "SH_FLY"
+msgstr "化身飞行"
+
+msgid "SH_INVITE"
+msgstr "按 1 把收集到的东西变成一只小动物。右键轻放。"
+
+msgid "SH_PICK"
+msgstr "右键卷起眼前的东西，按 1 给风一个形状。"
+
+msgid "SH_FIND"
+msgstr "按 W 靠近花草，或按 1 给风画一副身体。"
+
+msgid "SH_IN_FLIGHT"
+msgstr "WASD 飞行   ·   空格升高   ·   1 重新塑形   ·   N 放它远行"
+
+msgid "SH_HELD"
+msgstr "1 重新塑形   ·   F 留在这里   ·   N 放它远行"
+
+msgid "SH_CENTER"
+msgstr "点这里给风塑形"
+
+msgid "SHAPED"
+msgstr "风有了你的形状"
+
+msgid "NO_CURRENT"
+msgstr "靠近留驻的风，五米内可接回"
+
+msgid "ALREADY_HELD"
+msgstr "正在携带，右键可以轻放"
+
+msgid "TITLE_OWN_SHAPE"
+msgstr "我给自己画的身体"
+
+msgid "TEXT_OWN_SHAPE"
+msgstr "有那么一会儿，我也有了轮廓。我转过身，那几道弧线跟着我一起转了过来。"
+
+msgid "NO_MORE"
+msgstr "周围没有更多了，带着风靠近另一朵花。"

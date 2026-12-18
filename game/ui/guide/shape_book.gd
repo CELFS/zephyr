@@ -1,0 +1,299 @@
+extends Control
+
+const Interaction := preload("res://systems/interaction/interaction_system.gd")
+const Flow := preload("res://systems/wind/holding_current.gd")
+const INK := Color("103335")
+const PAPER := Color("fffaea")
+const MINT := Color("95e5c3")
+const SUN := Color("ffcf80")
+const FOG := Color("afd1c7")
+const PAD := Rect2(199,83,558,331)
+const CENTER := Vector2(478,249)
+const SCALE := 172.
+const LIMIT := 12
+const MOVES := ["SH_STILL","SH_SWAY","SH_BEAT","SH_BLOOM"]
+const FINISH := [&"shape",&"fly_shape",&"send_shape"]
+signal closed
+var control: Interaction
+var font: Font
+var lines: Array = []
+var selected := -1
+var slot := 0
+var _stock: Array[StringName] = []
+var _buttons: Dictionary[String,Rect2] = {}
+var _path := PackedVector3Array()
+var _drag := -1
+var _drag_started := false
+var _from := Vector2.ZERO
+var _clock := .0
+var _notice := ""
+var _history: Array = []
+
+
+func open(system: Interaction,face: Font) -> void:
+	control = system
+	font = face
+	position = (get_parent() as Control).size*.5-Vector2(480,280)
+	size = Vector2(960,560)
+	_stock = [&""]
+	for kind: StringName in control.materials(): _stock.append(kind)
+	lines = system.active.design.duplicate(true) if system.active else []
+	_history.clear()
+	_path.clear()
+	_drag = -1
+	_notice = ""
+	slot = mini(2,control.patterns.size())
+	if lines.is_empty():
+		if system.active and system.active.form!=Flow.Form.FREE:
+			var points := PackedVector3Array()
+			for i in 65: points.append(system.active._figure(TAU*i/64.)*.82)
+			_stroke(points,Flow.Motion.STILL)
+		else: _preset(0)
+	selected = 0
+	show()
+	queue_redraw()
+
+
+func _keep() -> void:
+	if _history.size()>=18: _history.pop_front()
+	_history.append([lines.duplicate(true),selected])
+
+
+func _stroke(points: PackedVector3Array,motion: int) -> void:
+	var path := Curve2D.new()
+	path.bake_interval = .018
+	for p in points: path.add_point(Vector2(p.x,p.y))
+	var shape := PackedVector3Array()
+	var length := path.get_baked_length()
+	if length<.024: return
+	for i in 48:
+		var p := path.sample_baked(length*i/47.)
+		shape.append(Vector3(p.x,p.y,0.))
+	lines.append([shape,motion,&""])
+	selected = lines.size()-1
+
+
+func _preset(index: int) -> void:
+	lines = []
+	var body := PackedVector3Array()
+	for i in 65:
+		var a := TAU*i/64.
+		match index:
+			0: body.append(Vector3(-.23+.87*cos(a),.42*sin(a)*(.91-.31*cos(a)),.0))
+			1: body.append(Vector3(.22*cos(a),.56*sin(a),.0))
+			2: body.append(Vector3(.62*cos(a),.54*sin(a)-.11,0))
+	_stroke(body,Flow.Motion.STILL)
+	if index==0:
+		_stroke([Vector3(.54,0,0),Vector3(1.16,.46,0),Vector3(1.,0,0),Vector3(1.16,-.46,0),Vector3(.54,0,0)],Flow.Motion.SWAY)
+		_stroke([Vector3(-.33,.02,0),Vector3(.02,-.21,.17),Vector3(-.02,.06,0)],Flow.Motion.BEAT)
+		_stroke([Vector3(-.81,.09,0),Vector3(-.73,.09,0)],Flow.Motion.STILL)
+	elif index==1:
+		for side: float in [-1.,1.]:
+			var wing := PackedVector3Array()
+			for i in 65:
+				var a := TAU*i/64.
+				var reach := .59+.46*cos(a)+.14*sin(2.*a)-.22*pow(maxf(.0,cos(a)),8.)
+				wing.append(Vector3(side*reach,.7*sin(a)*(.74+.42*cos(a)),0.))
+			_stroke(wing,Flow.Motion.BEAT)
+	else:
+		for side: float in [-1.,1.]:
+			_stroke([Vector3(.49*side,.21,0),Vector3(.54*side,.73,0),Vector3(.14*side,.41,0)],Flow.Motion.STILL)
+			_stroke([Vector3(.33*side,.02,0),Vector3(.21*side,.02,0)],Flow.Motion.STILL)
+		_stroke([Vector3(.49,-.42,0),Vector3(.91,-.54,0),Vector3(1.12,-.28,0),Vector3(1.09,.14,0),Vector3(.92,.16,0)],Flow.Motion.SWAY)
+	selected = 0
+
+
+func _point(p: Vector2) -> Vector3:
+	return Vector3((p.x-CENTER.x)/SCALE,(CENTER.y-p.y)/SCALE,0.)
+
+
+func _transform(factor: float,delta: Vector3) -> void:
+	var points: PackedVector3Array = lines[selected][0]
+	var center := Vector3.ZERO
+	for point in points: center += point
+	center /= points.size()
+	for j in points.size():
+		var q := center+(points[j]-center)*factor+delta
+		if absf(q.x)>1.58 or absf(q.y)>.91: return
+	for j in points.size(): points[j] = center+(points[j]-center)*factor+delta
+
+
+func handle(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		closed.emit()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+		_click("SH_APPLY")
+		return
+	if not event is InputEventMouse: return
+	var p := get_global_transform_with_canvas().affine_inverse()*(event as InputEventMouse).position
+	if event is InputEventMouseMotion:
+		if not _path.is_empty():
+			var next := _point(p)
+			if PAD.grow(-10.).has_point(p) and _path.size()<320 and next.distance_to(_path[-1])>.022: _path.append(next)
+		elif _drag>=0:
+			if not _drag_started:
+				_keep()
+				_drag_started = true
+			_transform(1.,_point(p)-_point(_from))
+			_from = p
+	elif event is InputEventMouseButton:
+		if not event.pressed:
+			if event.button_index==MOUSE_BUTTON_LEFT:
+				if _path.size()>1:
+					_keep()
+					_stroke(_path,Flow.Motion.STILL)
+				_path.clear()
+				_drag = -1
+			return
+		_notice = ""
+		if event.button_index==MOUSE_BUTTON_LEFT:
+			for key in _buttons:
+				if _buttons[key].has_point(p):
+					if key.begins_with("slot") and event.shift_pressed:
+						slot = int(key.right(1))
+						return
+					_click(key)
+					return
+			if not PAD.grow(-10.).has_point(p): return
+			var best := 15.
+			for j in lines.size():
+				for q in _screen(lines[j]):
+					if q.distance_to(p)<best:
+						best = q.distance_to(p)
+						_drag = j
+			if _drag>=0:
+				selected = _drag
+				_drag_started = false
+				_from = p
+			elif lines.size()<LIMIT: _path.append(_point(p))
+			else: _notice = "SH_LIMIT"
+		elif event.button_index==MOUSE_BUTTON_RIGHT: _click("SH_UNDO")
+		elif selected>=0 and PAD.has_point(p) and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			_keep()
+			_transform(1.09 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.09,Vector3.ZERO)
+
+
+func _click(key: String) -> void:
+	if key=="CLOSE":
+		closed.emit()
+	elif key in ["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"]:
+		_keep()
+		if key=="SH_CLEAR":
+			lines = []
+			selected = -1
+		else: _preset(["SH_FISH","SH_WINGS","SH_CAT"].find(key))
+	elif key=="SH_UNDO":
+		if not _history.is_empty():
+			var previous: Array = _history.pop_back()
+			lines = previous[0]
+			selected = previous[1]
+	elif key=="SH_SAVE":
+		if lines.is_empty(): return
+		while control.patterns.size()<=slot: control.patterns.append([])
+		control.patterns[slot] = lines.duplicate(true)
+		_notice = "SH_SAVED"
+	elif key.begins_with("slot"):
+		slot = int(key.right(1))
+		if slot<control.patterns.size() and not control.patterns[slot].is_empty():
+			_keep()
+			lines = control.patterns[slot].duplicate(true)
+			selected = 0
+	elif key in ["SH_APPLY","SH_FLY","SH_SEND"]:
+		if lines.is_empty():
+			_notice = "SH_EMPTY"
+			return
+		control.draft = lines.duplicate(true)
+		control.queue_action(FINISH[["SH_APPLY","SH_FLY","SH_SEND"].find(key)])
+		closed.emit()
+	elif selected>=0:
+		_keep()
+		match key:
+			"SH_NEXT": selected = (selected+1)%lines.size()
+			"SH_REMOVE":
+				lines.remove_at(selected)
+				selected = mini(selected,lines.size()-1)
+			"SH_MOVE": lines[selected][1] = (int(lines[selected][1])+1)%MOVES.size()
+			"SH_MAT":
+				if _stock.size()==1: _notice = "SH_COLLECT"
+				lines[selected][2] = _stock[(_stock.find(lines[selected][2])+1)%_stock.size()]
+			"SH_FLIP":
+				var points: PackedVector3Array = lines[selected][0]
+				for j in points.size(): points[j].x *= -1.
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_clock += delta
+		queue_redraw()
+
+
+func _screen(line: Array) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	var points: PackedVector3Array = line[0]
+	for i in points.size():
+		var p := Flow.animate(points[i],line[1],float(i)/(points.size()-1),_clock)
+		p.y = clampf(p.y,-.94,.94)
+		p.x = clampf(p.x,-1.59,1.59)
+		result.append(CENTER+Vector2(p.x,-p.y)*SCALE)
+	return result
+
+
+func _box(rect: Rect2,color: Color,radius := 12) -> void:
+	var skin := StyleBoxFlat.new()
+	skin.bg_color = color
+	skin.set_corner_radius_all(radius)
+	draw_style_box(skin,rect)
+
+
+func _text(at: Vector2,label: String,width: float,px: int,tint: Color) -> void:
+	while px>11 and font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width: px -= 1
+	draw_string(font,at+Vector2(0,px*.35),label,HORIZONTAL_ALIGNMENT_CENTER,width,px,tint)
+
+
+func _button(key: String,x: int,y: int,w: int,label := "",active := false) -> void:
+	var rect := Rect2(x,y,w,40)
+	_buttons[key] = rect
+	var hover := rect.has_point(get_local_mouse_position())
+	_box(rect,SUN if active else MINT if hover else Color("265052"))
+	_text(Vector2(x+5,y+20),label if label!="" else tr(key),w-10,16,INK if active or hover else PAPER)
+
+
+func _draw() -> void:
+	_buttons.clear()
+	draw_rect(Rect2(-position,(get_parent() as Control).size),Color("051e25a6"))
+	_box(Rect2(Vector2.ZERO,size),INK,26)
+	_text(Vector2(26,41),tr("SH_TITLE"),163,23,PAPER)
+	_text(Vector2(200,41),tr("SH_HELP"),556,15,FOG)
+	_button("CLOSE",787,22,146)
+	_box(PAD,Color("09272e"))
+	for x in range(222,750,32):
+		for y in range(106,404,32): draw_circle(Vector2(x,y),1.1,Color("375457"))
+	for j in lines.size():
+		var points := _screen(lines[j])
+		var tint := SUN if j==selected else MINT
+		draw_polyline(points,Color(tint,.1),10.,true)
+		draw_polyline(points,tint,2.,true)
+		for k in range(0,points.size(),4): draw_circle(points[k],2.75,PAPER,true,-1.,true)
+	for j in range(1,_path.size()):
+		draw_line(CENTER+Vector2(_path[j-1].x,-_path[j-1].y)*SCALE,CENTER+Vector2(_path[j].x,-_path[j].y)*SCALE,SUN,2.,true)
+	_text(Vector2(26,102),tr("SH_START"),148,15,FOG)
+	for j in 4: _button(["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"][j],26,130+j*53,148)
+	_button("SH_UNDO",26,372,148)
+	_text(Vector2(780,102),tr("SH_PART")%[selected+1,lines.size()],153,15,FOG)
+	_button("SH_NEXT",780,130,153)
+	if selected>=0:
+		_button("SH_MOVE",780,183,153,tr(MOVES[lines[selected][1]]))
+		var material: StringName = lines[selected][2]
+		if not _stock.has(material): material = &""
+		_button("SH_MAT",780,236,153,tr("SH_MIX") if material==&"" else tr("MAT_"+String(material)))
+		_button("SH_FLIP",780,289,153)
+		_button("SH_REMOVE",780,372,153)
+	_text(Vector2(36,446),tr(_notice if _notice!="" else "SH_TIP"),888,16,SUN if _notice!="" else FOG)
+	for j in 3:
+		var filled: bool = j<control.patterns.size() and not control.patterns[j].is_empty()
+		_button("slot"+str(j),26+j*52,485,44,str(j+1)+(" •" if filled else ""),slot==j)
+	_button("SH_SAVE",190,485,157)
+	_button("SH_APPLY",394,485,167)
+	_button("SH_SEND",573,485,163)
+	_button("SH_FLY",748,485,185,"",true)

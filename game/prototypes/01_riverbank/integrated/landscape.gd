@@ -27,6 +27,8 @@ var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
 var dusk := 0.0
 var _sky := ShaderMaterial.new()
+var _cloud_travel := Vector2.ZERO
+var _sky_time := -1.
 @onready var environment: Environment = (valley.get_node("WorldEnvironment") as WorldEnvironment).environment
 @onready var daylight: Daylight = $"../Daylight"
 var rng := RandomNumberGenerator.new()
@@ -69,7 +71,21 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
+	var time := (daylight.day-1)*24.+daylight.hour
+	var wind := field.climate.flow(field.player.position)+field.breeze
+	if _sky_time>=.0 and time>=_sky_time:
+		_cloud_travel += Vector2(wind.x,wind.z)*(time-_sky_time)*.31
+	else:
+		_cloud_travel = Vector2.ZERO
+	_sky_time = time
+	var eye := field.player.position
+	var drift := Vector2(eye.x,eye.z)-_cloud_travel*32.
+	_sky.set_shader_parameter("travel",drift)
+	_sky.set_shader_parameter("altitude",eye.y-field.climate.terrain[field.climate.slot(eye)].x)
+	_sky.set_shader_parameter("stars_frame",daylight.stars)
+	_sky.set_shader_parameter("moon_axis",daylight.lunar_axis)
+	_sky.set_shader_parameter("phase",daylight.phase)
+	hills.set_shader_parameter("advection",_cloud_travel*32.)
 	dusk = daylight.dusk
 	var night := daylight.night
 	var sky := field.climate

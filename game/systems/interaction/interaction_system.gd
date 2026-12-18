@@ -24,9 +24,13 @@ signal wind_step(delta: float)
 signal dispersing(flow: Current,drop: bool)
 signal whale_fell
 signal form_changed(index: int)
+signal artwork(flow: Current)
+signal feedback(key: String)
 signal nothing_in_reach
 signal scattered(part: Parts.Part)
 
+var patterns: Array = []
+var draft: Array = []
 var direct := false
 var drawing_tool := false
 var sowing := false
@@ -48,6 +52,8 @@ var cursor: Vector2
 
 
 func reset_simulation() -> void:
+	patterns = []
+	draft = []
 	if active != null:
 		_let_go()
 	_actions.clear()
@@ -85,24 +91,36 @@ func _physics_process(delta: float) -> void:
 						break
 	# Selection uses the physics space only during a physics tick.
 	for action in _actions:
+		if action==&"shape" or action==&"fly_shape" or action==&"send_shape":
+			_make(action)
+			continue
 		if action==&"context":
 			if active:
 				action = &"release_parts" if carrying else &"wrap"
 			else:
-				action = &"anchor" if nearby_current() else &"wrap"
+				if nearby_current(): action = &"anchor"
+				else:
+					_select(camera.get_viewport().get_visible_rect().size*.5,false)
+					if active:
+						_gather()
+						_begin_carry()
+					continue
 		match action:
 			&"pick_part":
 				_select(cursor, true)
 			&"gather":
+				var before := held_count()
 				if active == null:
 					_select(camera.get_viewport().get_visible_rect().size * 0.5, false)
 				if active != null:
 					_gather()
+					if before==held_count(): feedback.emit("SELF_ROOM" if before>=capacity else "NO_MORE")
 			&"wrap":
 				if active == null:
 					_select(camera.get_viewport().get_visible_rect().size * 0.5, false)
 				if active != null and not carrying:
 					_begin_carry()
+				elif active: feedback.emit("ALREADY_HELD")
 			&"anchor":
 				if active != null:
 					active.seasons = 0
@@ -112,6 +130,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_reclaim()
 			&"release_parts", &"drop":
+				if active==null: feedback.emit("ROSE_NEED")
 				if active != null:
 					dispersing.emit(active,action==&"drop")
 					active.releasing = true
@@ -168,7 +187,7 @@ func _physics_process(delta: float) -> void:
 			var part: Parts.Part = members[i]
 			if part.current != current:
 				members.remove_at(i)
-			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.breath.settle>0. or current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification*current.breath.extent()-1.)*2.):
+			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.breath.settle>0. or not current.design.is_empty() or current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification*current.breath.extent()-1.)*2.):
 				part.current = null
 				members.remove_at(i)
 		if members.is_empty() and (not current.breath.alive or current.support<=0.):
@@ -212,6 +231,7 @@ func _let_go() -> void:
 
 func _reclaim() -> void:
 	active = nearby_current()
+	if not active: feedback.emit("NO_CURRENT")
 	if active != null:
 		active.anchored = false
 		active.breath.roaming = false
@@ -269,23 +289,24 @@ func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 func _select(screen: Vector2, single: bool) -> void:
 	var selected := _target(screen, single)
 	if selected == null:
-		if not single:
-			nothing_in_reach.emit()
+		nothing_in_reach.emit()
 		return
 	if active != null:
 		selected.current = null
 		return
 	# Leave at least one field slot for passing gusts.
-	if field.currents.size() < WindSystem.CAPACITY - 1:
-		_origin = selected.pose.origin + Vector3.UP * 0.48
-		active = Current.new(_origin, orbit_radius)
-		for batch in plants.get_children():
-			if batch is Parts and (single or batch.gather_separately) and batch.parts.has(selected):
-				active.material = batch
-				break
-		field.currents.append(active)
-		_groups[active] = []
-		_lift(selected)
+	if field.currents.size()>=WindSystem.CAPACITY-1:
+		feedback.emit("SELF_FULL")
+		return
+	_origin = selected.pose.origin + Vector3.UP * 0.48
+	active = Current.new(_origin, orbit_radius)
+	for batch in plants.get_children():
+		if batch is Parts and (single or batch.gather_separately) and batch.parts.has(selected):
+			active.material = batch
+			break
+	field.currents.append(active)
+	_groups[active] = []
+	_lift(selected)
 
 
 func _gather() -> void:
@@ -313,3 +334,60 @@ func _nearer(a: Parts.Part, b: Parts.Part) -> bool:
 func _lift(part: Parts.Part) -> void:
 	part.lift(active)
 	_groups[active].append(part)
+
+
+func materials() -> Dictionary:
+	var stock := {}
+	if not active: return stock
+	for batch in plants.get_children():
+		if not batch is Parts: continue
+		for piece: Parts.Part in _groups[active]:
+			if batch.parts.has(piece):
+				if not stock.has(batch.name): stock[batch.name] = []
+				stock[batch.name].append(piece)
+	return stock
+
+
+func _make(action: StringName) -> void:
+	if draft.is_empty(): return
+	if not active: wind_choice.emit(&"awaken")
+	if not active: return
+	if not carrying: _begin_carry()
+	wind_choice.emit(&"awaken_form")
+	active.choose(Current.Form.FREE,camera.global_basis)
+	active.design = draft.duplicate(true)
+	active.breath.weave = 0
+	active.breath.mirror = false
+	active.breath.settle = 1.2
+	active.turn = 0.
+	active.drift = false
+	active.material = null
+	drawing_tool = false
+	sowing = false
+	_trace_time = 0.
+	var stock := materials()
+	var count := draft.size()
+	for kind: StringName in stock:
+		var slots: Array[int] = []
+		var mixed: Array[int] = []
+		for j in count:
+			if draft[j][2]==kind: slots.append(j)
+			elif draft[j][2]==&"": mixed.append(j)
+		if slots.is_empty(): slots = mixed
+		if slots.is_empty():
+			for j in count: slots.append(j)
+		var group: Array = stock[kind]
+		for i in group.size():
+			var t := (i+.5)*slots.size()/group.size()
+			group[i].phase = (slots[floori(t)]+fposmod(t,1.))*TAU/count
+	artwork.emit(active)
+	draft = []
+	if embodied:
+		embodied = false
+		(field.player as FlightPlayer).leave_body()
+	if action==&"fly_shape":
+		wind_choice.emit(&"inhabit")
+		wind_choice.emit(&"inhabit")
+	elif action==&"send_shape":
+		wind_choice.emit(&"send")
+	else: feedback.emit("SHAPED")

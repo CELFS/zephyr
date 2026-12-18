@@ -4,6 +4,23 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-19
+
+### Added
+
+- Draw a body for the wind, move and resize its lines, give each one a motion and assign gathered materials. Fly with it, carry it or let it follow the weather.
+- Keep three patterns in each journey. The latest creation leaves a sketch in the journal. Walkers who see it can learn its outline and carry it home.
+- Turn the stars and the Milky Way with the valley clock. Give the moon its own orbit and phases, move two layers of cloud at different depths and cast passing shade on the hills.
+
+### Changed
+
+- Begin among flowers overlooking the stream. A right-click gathers and carries nearby material in one motion. Contextual hints are on by default.
+- Open the journal with C and the clock with Y. Shift + Y previews the same hour next season. Divide the field guide into two chapters.
+
+### Fixed
+
+- Wrap journal entries and long field guide labels within the page. Give feedback when a piece is out of reach, a current is full or there is nothing to reclaim.
+
 ## [0.42.0] - 2026-12-19
 
 ### Added

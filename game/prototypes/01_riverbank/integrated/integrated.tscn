@@ -178,8 +178,8 @@ capacity = 96
 gather_radius = 1.6
 
 [node name="BankStart" type="Marker3D" parent="World" index="11"]
-position = Vector3(-4.68, 1.59, 2.74)
-rotation_degrees = Vector3(-9.5, -30, 0)
+position = Vector3(-15, 2.02, -9)
+rotation_degrees = Vector3(-8, -104.47, 0)
 
 [node name="Daylight" type="Node" parent="World" index="12" node_paths=PackedStringArray("field", "sun", "tree")]
 process_physics_priority = -2

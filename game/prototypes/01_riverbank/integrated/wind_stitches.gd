@@ -234,7 +234,18 @@ func _sample() -> void:
 
 
 # Project onto the two widest axes and preserve gaps between separate strokes.
-func _pattern(line: Stroke) -> PackedByteArray:
+func portrait(design: Array) -> PackedByteArray:
+	var line := Stroke.new()
+	line.tint = Art.LINEN
+	var breaks := PackedInt32Array()
+	for layer: Array in design:
+		breaks.append(line.points.size())
+		line.points.append_array(layer[0])
+		for j in layer[0].size(): line.colors.append(Art.TONES[int(layer[1])%Art.TONES.size()])
+	return _pattern(line,breaks)
+
+
+func _pattern(line: Stroke,breaks := PackedInt32Array()) -> PackedByteArray:
 	var cloth := Image.create(160,96,false,Image.FORMAT_RGB8)
 	cloth.fill(Color("213f52"))
 	var box := AABB(line.points[0],Vector3.ZERO)
@@ -252,7 +263,7 @@ func _pattern(line: Stroke) -> PackedByteArray:
 	for i in line.points.size():
 		var delta := line.points[i]-box.get_center()
 		var dot := Vector2(80,48)+Vector2(delta[x],-delta[y] if y==1 else delta[y])*scale_at
-		if i==0: prev = dot
+		if i==0 or breaks.has(i): prev = dot
 		var n := maxi(1,ceili(dot.distance_to(prev)))
 		for j in n:
 			var p := Vector2i(prev.lerp(dot,(j+1.)/n))

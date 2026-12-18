@@ -64,6 +64,26 @@ func _mark(point: Vector3,axis: Vector3,width: float,tint: Color) -> void:
 	_cursor += 1
 
 
+# Follow each pencil stroke separately. A dark edge keeps pale petals readable against water.
+func _outline(flow: Flow,near: bool,base: Color) -> void:
+	var scale_m := flow.breath.extent()*flow.magnification
+	var n := flow.design.size()
+	var samples := clampi((136 if near else 48)/n,6,32)
+	var edge := Color("114944")
+	var fade := flow.support
+	for j in n:
+		var part: Array = flow.design[j]
+		var tint := base.lerp([PALE,ROSE,BLUE,PEARL][int(part[1])],.62)
+		var p := flow.spine(TAU*j/n)
+		for k in range(1,samples+1):
+			var q := flow.spine(TAU*(j+minf(.9999,float(k)/samples))/n)
+			var axis := q-p
+			var center := (p+q)*.5
+			if near: _mark(center,axis*1.27,.051*scale_m,Color(edge,fade*.78))
+			_mark(center,axis*1.21,.027*scale_m,Color(tint,fade*.96))
+			p = q
+
+
 func _stream(flow: Flow,t: float,near: bool) -> void:
 	var air := flow.breath
 	var base := PEARL.lerp(ROSE,air.warmth)
@@ -85,6 +105,9 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 	var count := 76 if near else 27
 	if _wind.currents.size()>10:
 		count = 32 if near else 14
+	if not flow.design.is_empty():
+		_outline(flow,near,base)
+		count = 0
 	if air.folded:
 		base = base.lerp(air.tint,.63)
 	var scale_m := air.extent()

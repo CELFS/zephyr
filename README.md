@@ -2,11 +2,11 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.37.0 · Signs of the seasons** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.37.1 · A leaf on the wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
-Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). Choose **New journey** and a slot. Click or press Space or Enter after the opening line. A second line appears before the riverbank comes into view. Only a new journey shows this introduction. **Continue** opens the most recent save. **Load journey** shows all three slots by day and save date. The first slot uses your existing riverbank save.
+Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). The leaf and brushstroke drift into the title screen. Press a key or left-click to skip the transition. Choose **New journey** and a slot. Click or press Space or Enter after the opening line. A second line appears before the riverbank comes into view. Only a new journey shows this introduction. **Continue** opens the most recent save. **Load journey** shows all three slots by day and save date. The first slot uses your existing riverbank save.
 
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 

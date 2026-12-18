@@ -3,6 +3,9 @@ extends Control
 const Guide := preload("../guide/field_guide.gd")
 const Memory := preload("../../prototypes/01_riverbank/integrated/valley_memory.gd")
 const Art := preload("estuary.gd")
+const BRAND := preload("../brand/zephyr.png")
+const LETTERING := preload("../brand/lettering.png")
+const ARRIVAL := 1.36
 const GAME := "res://main.tscn"
 const PREFS := "user://zephyr.cfg"
 const LANG := ["","en","zh_CN"]
@@ -17,6 +20,7 @@ var _art := Art.new()
 var _face := SystemFont.new()
 var _type := SystemFont.new()
 var _clock := 0.
+var _arrival := .0
 var _slot := 0
 var _paths: Array[String] = ["user://riverbank-v1.save","user://riverbank-2.save","user://riverbank-3.save"]
 var _latest := -1
@@ -252,6 +256,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_clock += delta
+	_arrival = minf(ARRIVAL,_arrival+minf(delta,.05))
 	if _page==Page.INTRO:
 		var step := minf(delta,.08)
 		_intro_time += step
@@ -285,6 +290,9 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var click := event as InputEventMouseButton
 	var pressed := click and click.pressed and click.button_index==MOUSE_BUTTON_LEFT
+	if _arrival<ARRIVAL and (pressed or (key and key.pressed)):
+		_arrival = ARRIVAL
+		return
 	if _page==Page.INTRO:
 		if _reply<.0 and (pressed or (key and key.pressed and not key.echo and key.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE])):
 			_reply = .0
@@ -355,7 +363,8 @@ func _draw() -> void:
 		Page.REPLACE: title = "REPLACE"
 		Page.RETURN: title = "RETURN"
 	var small := _page in [Page.REPLACE,Page.RETURN]
-	_text(tr("FRONT_"+title),Vector2(127,219),27 if small else (87 if _page==Page.HOME else 48),Art.PAPER,_type)
+	if _page!=Page.HOME:
+		_text(tr("FRONT_"+title),Vector2(127,219),27 if small else 48,Art.PAPER,_type)
 	draw_line(Vector2(130,246),Vector2(330,246),Color(Art.LIGHT,.63),1.5,true)
 	draw_circle(Vector2(338,246),2.6,Art.LIGHT)
 	for i in _items.size():
@@ -382,3 +391,22 @@ func _draw() -> void:
 	_text(tr("FRONT_HINT"),Vector2(131,654),15,Color(Art.PAPER,.79),_face)
 	if _page==Page.HOME:
 		_text(_credits,Vector2(131,686),14,Color(Art.PAPER,.73),_face)
+		_draw_brand(z,width)
+
+
+func _draw_brand(z: float,width: float) -> void:
+	var drift := smoothstep(.25,ARRIVAL,_arrival)
+	var fade := smoothstep(.46,1.27,_arrival)
+	var extent := minf(544./z,width*.84)
+	var span := lerpf(extent,392.,drift)
+	var pos := Vector2(width*.5,360.).lerp(Vector2(317.,146.),drift)
+	pos.y -= 22.*sin(PI*drift)
+	var scale_m := span/BRAND.get_width()
+	var box := Rect2(pos-BRAND.get_size()*scale_m*.5,BRAND.get_size()*scale_m)
+	if fade<1.:
+		var paper: Color = ProjectSettings.get_setting("application/boot_splash/bg_color")
+		draw_rect(Rect2(-size/z,size*3./z),Color(paper,1.-fade))
+	draw_texture_rect(BRAND,box,false)
+	if fade>.0:
+		var ink := Rect2(box.position+Vector2.RIGHT*648.*scale_m,LETTERING.get_size()*scale_m)
+		draw_texture_rect(LETTERING,ink,false,Color(Art.PAPER,fade))

@@ -4,6 +4,13 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-18
+
+### Changed
+
+- A green leaf, a golden leaf and a sweep of wind now identify Zephyr in the macOS app, Windows executable and game window.
+- The bilingual title moves from a warm paper background into the estuary at launch. Press a key or left-click to skip the transition. The opening lines still play only on a new journey.
+
 ## [0.37.0] - 2026-12-18
 
 ### Added

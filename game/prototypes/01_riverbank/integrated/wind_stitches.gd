@@ -20,11 +20,17 @@ class Stroke:
 	var watered := false
 	var silt := .0
 	var spores := .0
+	var perfume := Vector4.ZERO
+	var delivered := false
+
+	func looped() -> bool:
+		return points.size()>7 and points[0].distance_squared_to(points[-1])<1.44 and bounds.size.length()>1.54
 	var fertile := false
 	var sprouted := 0
 	var print_data := PackedByteArray()
 	var bounds := AABB()
 
+var steep: Callable
 var brush: Callable
 var pigment: Callable
 var indoors: Callable
@@ -116,6 +122,7 @@ func _dab(p: Vector3) -> void:
 			draft.silt -= take.y
 			draft.spores -= take.z
 			if draft.silt>.95 and draft.spores>.95: break
+	if steep.is_valid(): steep.call(p,draft)
 	var ink := draft.tint if draft.colors.is_empty() else draft.colors[draft.colors.size()-1]
 	if pigment.is_valid():
 		var shade: Color = pigment.call(p)
@@ -135,6 +142,9 @@ func _dab(p: Vector3) -> void:
 				best = d
 		if k<0: continue
 		ink = ink.lerp(other.tone(k),.37)
+		var aroma := (other.perfume-draft.perfume)*.26
+		other.perfume -= aroma
+		draft.perfume += aroma
 		draft.watered = draft.watered or other.watered
 		draft.fertile = draft.fertile or other.fertile
 		var share := minf(other.spores*.22,1.-draft.spores)
@@ -147,6 +157,8 @@ func _dab(p: Vector3) -> void:
 		break
 	if draft.spores>.03: ink = ink.lerp(Color("fac761"),.17*draft.spores)
 	if draft.silt>.03: ink = ink.lerp(Color("b76841"),.14*draft.silt)
+	if draft.perfume.length_squared()>.0004:
+		ink = ink.lerp(preload("res://systems/wind/fragrance.gd").tint(draft.perfume),.35)
 	draft.points.append(p)
 	draft.colors.append(ink)
 
@@ -323,7 +335,7 @@ func advance(dt: float) -> void:
 func snapshot() -> Array:
 	var rows: Array = []
 	for line in lines:
-		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors,line.silt,line.spores])
+		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors,line.silt,line.spores,line.perfume,line.delivered])
 	return rows
 
 
@@ -341,5 +353,7 @@ func restore(rows: Array) -> void:
 		if row.size()>8:
 			line.silt = row[7]
 			line.spores = row[8]
+		if row.size()>9: line.perfume = row[9]
+		if row.size()>10: line.delivered = row[10]
 		line.print_data = _pattern(line)
 		lines.append(line)

@@ -3,6 +3,7 @@ extends MultiMeshInstance3D
 const Flow := preload("res://systems/wind/holding_current.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
 const Art := preload("garden_craft.gd")
+const Scent := preload("res://systems/wind/fragrance.gd")
 const COUNT := 1040
 const PEARL := Color("fff3c5")
 const BLUE := Color("82d9ee")
@@ -66,6 +67,8 @@ func _mark(point: Vector3,axis: Vector3,width: float,tint: Color) -> void:
 func _stream(flow: Flow,t: float,near: bool) -> void:
 	var air := flow.breath
 	var base := PEARL.lerp(ROSE,air.warmth)
+	if air.scent.length_squared()>.0004:
+		base = base.lerp(Scent.tint(air.scent),minf(.85,Scent.amount(air.scent)*1.47))
 	if air.pollen>=0:
 		base = base.lerp(Art.TONES[air.pollen],.62)
 	base = base.lerp(BLUE,air.water*.81)

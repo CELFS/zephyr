@@ -137,6 +137,11 @@ class Local:
 	var companion := -1
 	var utensil := MeshInstance3D.new()
 
+var flower_affinity: Callable
+signal passing(person: Local,previous: float,hour: float)
+signal flower_visit(person: Local,room: Hearths.Room,hour: float)
+signal encounter(a: Local,b: Local,hour: float)
+
 var gardens := Gardens.new()
 var mobiles := Pairs.new()
 var visiting_rooms: Dictionary[Hearths.Room,int] = {}
@@ -583,6 +588,7 @@ func _talk(a: Local,b: Local) -> void:
 		if friend.action<4:
 			person.recall[friend.action] = minf(1.,person.recall[friend.action]+.06*mini(5,person.trust[friend.id]))
 	if a.social.quiet_until>_clock or b.social.quiet_until>_clock: return
+	encounter.emit(a,b,_clock)
 	if not meal and not under_roof: _walk_together(a,b)
 	var giver := a if a.seed>=0 else b
 	var taker := b if giver==a else a
@@ -1024,6 +1030,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		_enter(a)
 		return
 	if not night and not visiting and (gathering or sewing or a.action==Hobby.WALK):
+		if not sewing and not a.homeward and not a.returning and not a.package:
+			passing.emit(a,old,_clock)
 		_basket(a,near)
 		if a.pause<=0. and _clock>=a.work and not a.package: _tend_garden(a,near)
 	if not night and (gathering or (a.seed>=0 and a.action==Hobby.WALK)) and _clock-a.picked>.17:
@@ -1416,6 +1424,7 @@ func _enter(a: Local) -> void:
 
 
 func _keep_house(a: Local,r: Hearths.Room) -> void:
+	flower_visit.emit(a,r,_clock)
 	var public_table := tables.places[r.route]
 	if a.source_bed>=0 and (r.seed>=0 or r.drying<.34 or a.social.visit>=0):
 		r.drying = minf(1.,r.drying+a.rain_jar.x)
@@ -1619,6 +1628,7 @@ func _call_on(a: Local) -> bool:
 		var score := a.social.feeling(id,_clock)+a.lonely*.41-distance*.006
 		if a.host==id: score += .91
 		if a.thank==id: score += .56
+		if flower_affinity.is_valid(): score += float(flower_affinity.call(a,host))
 		if a.seed>=0 and host.room.seed<0: score += .29
 		if a.source_bed>=0 and host.room.seed>=0: score += .47
 		if host.social.feeling(a.id,_clock)<.06 and a.host!=id: continue

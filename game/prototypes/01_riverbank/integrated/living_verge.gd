@@ -40,6 +40,7 @@ class Visitor:
 	var source := -1
 	var phase := .0
 
+var nectar: Callable
 var patches: Array[Patch] = []
 var insects: Array[Visitor] = []
 var drops: Array[Drop] = []
@@ -270,6 +271,7 @@ func _seek(b: Visitor) -> void:
 		var distance := b.body.position.distance_to(h.petal)
 		var score := distance*(1.08+.36*cos(b.phase+j*2.4))+.46*h.visits-3.2*h.bloom
 		if j==b.source: score += 3.2
+		if nectar.is_valid(): score -= float(nectar.call(h.petal))*3.7
 		if score<best:
 			best = score
 			next = j

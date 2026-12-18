@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Each person remembers their own side of an encounter.
-enum Moment { ROAD, MEAL, WALK, SHELTER, GIFT, GUEST, DRAWING, REUNION, PARTING, CARE, BREEZE }
+enum Moment { ROAD, MEAL, WALK, SHELTER, GIFT, GUEST, DRAWING, REUNION, PARTING, CARE, BREEZE, FLOWERS }
 const LIMIT := 12
 var warmth: Dictionary[int,float] = {}
 var last: Dictionary[int,float] = {}

@@ -46,6 +46,9 @@ func _meet(a: Flow,b: Flow) -> void:
 	var left := a.breath
 	var right := b.breath
 	var rate := .18*(1.-gap/9.)
+	var aroma := (left.scent-right.scent)*rate
+	left.scent -= aroma
+	right.scent += aroma
 	var exchange := (left.water-right.water)*rate
 	left.water -= exchange
 	right.water += exchange

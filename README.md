@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.30.0 · A fresh look at life** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.31.0 · A scent at the window** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## A scent at the window
+
+**Carry a little of the meadow.** Follow the path west from the starting bank to the first wicker basket by a rain pool. Aim just above the flowers and press **G → 1**. Linger until the wind takes on a little gold. Fly up the path and brush a second basket. Mint opens early, tea flowers in the afternoon and the violet flowers after dark.
+
+**Send it on.** Press **G → 1** again to send a fan of scented air towards an open window. Watch the reader’s face. A familiar scent can bring a pause and a deep breath. If you leave the flowers alone, someone may pick a few on the way home, share them with a friend or take them along on a visit.
+
+**Draw with two scents.** Hold **U** and draw through the flowers. Cross another scented stroke or finish beside a loose silk band. Check the tiny flowers on its card with **I**. Close a generous loop to make a garland that follows your line. Try it beside a curtain, then come back after the scent on the line has faded. The little wreath at the window keeps its own time.
 
 ## One afternoon on the riverbank
 

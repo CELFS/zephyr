@@ -15,6 +15,9 @@ func _touch(a: Parts.Part,b: Parts.Part,hour: float) -> bool:
 	if not donor or not to or a.pose.origin.distance_squared_to(b.pose.origin)>.49:
 		return false
 	var contact := minf(donor.uptake,to.uptake)
+	var perfume := (donor.scent-to.scent)*contact*.24
+	donor.scent -= perfume
+	to.scent += perfume
 	var exchange := (donor.moisture-to.moisture)*.13*contact
 	var water := clampf(exchange,-maxf(.0,to.moisture-to.ice),maxf(.0,donor.moisture-donor.ice))
 	var film := clampf(donor.moisture+to.moisture-donor.ice-to.ice,.0,1.)

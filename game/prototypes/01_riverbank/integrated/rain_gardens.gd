@@ -261,6 +261,9 @@ func pass_time(hour: float) -> void:
 			if not peer.anchored or peer.releasing or peer.breath.identity!=air.twin or peer.breath.twin!=air.identity: continue
 			var other := peer.breath
 			var rate := .24/(1.+flow.center.distance_to(peer.center)*.015)
+			var scent := (air.scent-other.scent)*rate
+			air.scent -= scent
+			other.scent += scent
 			var parcel := Vector3(air.water-other.water,air.silt-other.silt,air.spores-other.spores)*rate
 			air.water -= parcel.x
 			other.water += parcel.x

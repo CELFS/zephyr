@@ -54,6 +54,8 @@ class Sail:
 	var docked := true
 	var track: Curve3D
 
+signal unloaded(item: Trade.Belonging,stop: Stop,hour: float)
+
 var stops: Array[Stop] = []
 var sails: Array[Sail] = []
 var _days: Days
@@ -332,6 +334,7 @@ func _arrive(a: Sail,hour: float) -> void:
 		var dust := minf(p.matter.spores,1.-pool.spores)*.44
 		pool.spores += dust
 		p.matter.spores -= dust
+	unloaded.emit(a.cargo,s,hour)
 	a.deliveries += 1
 	a.cargo = null
 

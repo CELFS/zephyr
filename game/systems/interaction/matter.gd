@@ -35,6 +35,7 @@ var warmth := .38
 var salt := .0
 var stain := -1
 var fibre := .0
+var scent := Vector4.ZERO
 var pollen := -1
 var region := -1
 var state := &""
@@ -131,7 +132,7 @@ func visit(event: StringName,point: Vector3,hour: float) -> void:
 
 
 func snapshot() -> Array:
-	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr,provision,packed_at,packed_by,shared_at,silt,spores]
+	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr,provision,packed_at,packed_by,shared_at,silt,spores,scent]
 
 
 func restore(row: Array) -> void:
@@ -154,6 +155,7 @@ func restore(row: Array) -> void:
 	shared_at = row[16] if row.size()>16 else -10.
 	silt = row[17] if row.size()>18 else .0
 	spores = row[18] if row.size()>18 else .0
+	scent = row[19] if row.size()>19 else Vector4.ZERO
 
 
 # Only the liquid fraction can wick through a contact. Dry dust favours rough fibres.

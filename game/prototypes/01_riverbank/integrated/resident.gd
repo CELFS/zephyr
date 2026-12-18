@@ -65,6 +65,19 @@ func feel(air: Vector3,delta: float) -> bool:
 	return noticed
 
 
+func inhale(remaining: float,holding: bool) -> void:
+	var ease := smoothstep(.0,.53,minf(remaining,2.14-remaining))
+	head.rotation.x = lerpf(head.rotation.x,.21,ease)
+	chest.scale.z = maxf(chest.scale.z,1.+.026*ease)
+	if holding:
+		arms[0].rotation.x = lerpf(arms[0].rotation.x,.88,ease)
+		forearms[0].rotation.x = lerpf(forearms[0].rotation.x,1.39,ease)
+	for lid in _lids:
+		if ease>.12:
+			lid.visible = true
+			lid.scale.y = ease
+
+
 func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")

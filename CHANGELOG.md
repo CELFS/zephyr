@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-18
+
+### Added
+
+- Four scents with different flowering hours, 26 wicker flower baskets beside rain pools and 26 loose belongings across 13 routes.
+- Living winds can pick up, blend, divide and reunite scents. Press G then 1 again to send a scented gust. The inspection card shows the mixture clinging to a piece.
+- Wind drawings carry fragrance across intersections. Open strokes can scent objects at the far end. Closed strokes bloom along the drawn curve and can leave a wreath beside a curtain.
+- Residents gather flowers, offer them to friends and bring them indoors. Familiar scents influence visits and quiet moments together. Spent bouquets enrich household soil.
+
+### Changed
+
+- Butterflies follow scented air near the meadow. Frost, water and salt affect the baskets. Fertile strokes and pollen-bearing deliveries can change what grows there.
+- Contact transfers scent between materials. Moisture and heat affect how long it lasts. Parked twins continue to exchange scents across the valley.
+- Journeys now retain mixtures, flower beds, garlands, bouquets and residents’ scent memories. Earlier saves start with the new baskets in place.
+
 ## [0.30.0] - 2026-12-18
 
 ### Added

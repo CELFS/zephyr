@@ -308,6 +308,8 @@ func _divide(flow: Interaction.Current) -> void:
 	branch.breath.mirror = not flow.breath.mirror
 	branch.breath.pollen = flow.breath.pollen
 	branch.breath.warmth = flow.breath.warmth
+	flow.breath.scent *= .5
+	branch.breath.scent = flow.breath.scent
 	flow.breath.water *= .5
 	branch.breath.water = flow.breath.water
 	flow.breath.spores *= .5
@@ -411,6 +413,8 @@ func _reunite(flow: Interaction.Current) -> void:
 	control._groups.erase(peer)
 	flow.breath.strength = clampf((flow.breath.strength+peer.breath.strength)*(.81 if same else .34),.52,1.92)
 	flow.breath.wake = 1.
+	var united := flow.breath.scent+peer.breath.scent
+	flow.breath.scent = united/maxf(1.,preload("../wind/fragrance.gd").amount(united))
 	flow.breath.water = minf(1.,flow.breath.water+peer.breath.water)
 	flow.breath.silt = minf(1.,flow.breath.silt+peer.breath.silt)
 	flow.breath.spores = minf(1.,flow.breath.spores+peer.breath.spores)

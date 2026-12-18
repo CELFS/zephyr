@@ -3,6 +3,7 @@ extends Control
 const Trade := preload("res://prototypes/01_riverbank/integrated/river_trade.gd")
 const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const Clock := preload("res://prototypes/01_riverbank/integrated/daylight.gd")
+const Scent := preload("res://systems/wind/fragrance.gd")
 var _control: Interaction
 var _trade: Trade
 var _font: Font
@@ -94,3 +95,10 @@ func _draw() -> void:
 			line += " · "+_who(event[3])
 		_line(line,148+i*25,14,jade if i==0 else milk)
 	_line(tr("HAND_NEXT"),309,13,gold)
+	for j in 4:
+		if m.scent[j]<.012: continue
+		var at := Vector2(23+j*14,286)
+		var r := 1.5+3.6*sqrt(m.scent[j])
+		for k in 5:
+			draw_circle(at+Vector2.UP.rotated(TAU*k/5.)*r,.63*r,Scent.TONES[j])
+		draw_circle(at,.53*r,milk)

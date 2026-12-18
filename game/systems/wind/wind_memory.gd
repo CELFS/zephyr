@@ -45,6 +45,7 @@ var twin := 0
 var water := .0
 var spores := .0
 var silt := .0
+var nursery := preload("nursery.gd").new()
 var scent := Vector4.ZERO
 var pollen := -1
 var warmth := .0
@@ -116,7 +117,7 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
+	return {"nursery":nursery.snapshot(),"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
@@ -131,6 +132,7 @@ func restore(data: Dictionary) -> void:
 	alive = data.alive
 	identity = data.id
 	twin = data.twin
+	nursery.restore(data.get("nursery",[]))
 	scent = data.get("scent",Vector4.ZERO)
 	water = data.water
 	spores = data.get("spores",.0)

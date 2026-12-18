@@ -39,6 +39,7 @@ class Colony:
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
+var spring := preload("flying_garden.gd").new()
 var perfume := preload("flower_air.gd").new()
 var verge := preload("living_verge.gd").new()
 var highlands := preload("highland_post.gd").new()
@@ -113,6 +114,12 @@ func setup(journal: Callable) -> void:
 	highlands.setup(outings,_note,_colonise)
 	add_child(perfume)
 	perfume.setup(outings,verge,highlands,stitches,system)
+	add_child(spring)
+	spring.setup(perfume,_colonise)
+	senses.spring = spring
+	spring.birds = birds
+	birds.forage = spring.forage
+	birds.landed.connect(spring.perch)
 	weather._silk.road = highlands.paint
 	add_child(senses)
 	senses.post = highlands
@@ -187,6 +194,7 @@ func reset_simulation() -> void:
 	highlands.reset(_now())
 	verge.reset()
 	perfume.reset(_now())
+	spring.reset()
 	clock = _now()
 
 
@@ -205,7 +213,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -246,6 +254,7 @@ func restore(data: Dictionary) -> void:
 	verge.restore(data.get("verge",[]))
 	highlands.restore(data.get("highlands",{}),_now()-hours)
 	perfume.restore(data.get("perfume",{}),_now()-hours)
+	spring.restore(data.get("spring",{}))
 	self_wind.serial = data.get("air_serial",0)
 	_pending = true
 
@@ -286,6 +295,7 @@ func _physics_process(delta: float) -> void:
 	verge.advance(delta)
 	perfume.advance(delta,now)
 	weather.advance(delta,now)
+	spring.advance(delta,now)
 	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)
 	wings.advance(system.field,delta)
@@ -325,6 +335,7 @@ func _change() -> void:
 	highlands.pass_time(clock)
 	verge.season(clock)
 	perfume.pass_time(clock)
+	spring.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
 	for i in range(_spots.size()-1,-1,-1):

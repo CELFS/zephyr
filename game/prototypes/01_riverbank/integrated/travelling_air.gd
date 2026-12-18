@@ -46,6 +46,13 @@ func _meet(a: Flow,b: Flow) -> void:
 	var left := a.breath
 	var right := b.breath
 	var rate := .18*(1.-gap/9.)
+	if left.nursery.growth>.36 and right.nursery.growth>.36:
+		var petals := (left.nursery.petals-right.nursery.petals)*rate
+		left.nursery.petals -= petals
+		right.nursery.petals += petals
+		var dew := (left.nursery.damp-right.nursery.damp)*rate
+		left.nursery.damp -= dew
+		right.nursery.damp += dew
 	var aroma := (left.scent-right.scent)*rate
 	left.scent -= aroma
 	right.scent += aroma

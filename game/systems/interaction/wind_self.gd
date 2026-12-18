@@ -1,5 +1,7 @@
 extends Node
 
+const Nursery := preload("../wind/nursery.gd")
+
 const Interaction := preload("interaction_system.gd")
 const Parts := preload("part_batch.gd")
 const Path := preload("carry_path.gd")
@@ -277,6 +279,27 @@ func _join() -> void:
 		observed.emit("MIXED_AIR")
 
 
+func _transfer_garden(dst: Nursery,src: Nursery,fraction: float) -> void:
+	var take := minf(1.-dst.stock,src.stock*fraction)
+	if take>.0:
+		var ratio := take/(dst.stock+take)
+		if take>dst.stock: dst.lineage = src.lineage.duplicate()
+		dst.petals = dst.petals.lerp(src.petals,ratio)
+		dst.growth = lerpf(dst.growth,src.growth,ratio)
+		dst.shelter = lerpf(dst.shelter,src.shelter,ratio)
+		dst.stock += take
+		src.stock -= take
+	var resources := Vector3(src.damp,src.humus,src.fungus)*fraction
+	resources = resources.min(Vector3(1.-dst.damp,1.-dst.humus,1.-dst.fungus))
+	dst.damp += resources.x
+	dst.humus += resources.y
+	dst.fungus += resources.z
+	src.damp -= resources.x
+	src.humus -= resources.y
+	src.fungus -= resources.z
+	dst.last_shed = maxf(dst.last_shed,src.last_shed)
+
+
 func _divide(flow: Interaction.Current) -> void:
 	if not _room():
 		return
@@ -308,6 +331,7 @@ func _divide(flow: Interaction.Current) -> void:
 	branch.breath.mirror = not flow.breath.mirror
 	branch.breath.pollen = flow.breath.pollen
 	branch.breath.warmth = flow.breath.warmth
+	_transfer_garden(branch.breath.nursery,flow.breath.nursery,.5)
 	flow.breath.scent *= .5
 	branch.breath.scent = flow.breath.scent
 	flow.breath.water *= .5
@@ -413,6 +437,7 @@ func _reunite(flow: Interaction.Current) -> void:
 	control._groups.erase(peer)
 	flow.breath.strength = clampf((flow.breath.strength+peer.breath.strength)*(.81 if same else .34),.52,1.92)
 	flow.breath.wake = 1.
+	_transfer_garden(flow.breath.nursery,peer.breath.nursery,1.)
 	var united := flow.breath.scent+peer.breath.scent
 	flow.breath.scent = united/maxf(1.,preload("../wind/fragrance.gd").amount(united))
 	flow.breath.water = minf(1.,flow.breath.water+peer.breath.water)

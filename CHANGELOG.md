@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-18
+
+### Added
+
+- Gardens that grow inside a wind. Seeds, silt, decaying fibres, spores and water support shoots, flowers and mushrooms. Shelter and warmth help them grow in frost.
+- Draw a seed trail with U, unfold a shape over a slope with R or drop its seeds together with Shift + R. Hold O to follow a falling seed and click to change its course.
+- Wild patches along 13 routes. Finches forage and carry seeds between perches. Walkers gather from ripe patches, and residents can take seeds from a garden drifting by their window.
+- Dew, hanging roots, folded leaves, flowers, russet caps, windborne seeds and saplings that bend in the breeze.
+
+### Changed
+
+- Dividing a wind shares its garden. Nearby flowering winds exchange moisture and colour. Reuniting them combines their remaining stores.
+- Seed packets retain their lineage on journeys through households, belongings and highland deliveries. Growing patches interact with nearby rain pools, return nutrients to soil and can take root as woodland.
+- Parked gardens, seeds in flight and new growth on the ground persist between journeys. Older saves start with wild patches along existing paths.
+
 ## [0.31.0] - 2026-12-18
 
 ### Added

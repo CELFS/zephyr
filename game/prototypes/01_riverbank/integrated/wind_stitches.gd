@@ -30,6 +30,7 @@ class Stroke:
 	var print_data := PackedByteArray()
 	var bounds := AABB()
 
+signal completed(line: Stroke)
 var steep: Callable
 var brush: Callable
 var pigment: Callable
@@ -186,6 +187,7 @@ func _sample() -> void:
 		draft.print_data = _pattern(draft)
 		if lines.size()==LIMIT: lines.pop_front()
 		lines.append(draft)
+		completed.emit(draft)
 		_note.call("WIND_STITCH")
 		if _control.active:
 			for part: Trade.Parts.Part in _control._groups.get(_control.active,[]):

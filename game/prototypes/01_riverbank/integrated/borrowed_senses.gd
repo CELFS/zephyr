@@ -13,6 +13,9 @@ var player: Flight
 var birds: Birds
 const Post := preload("highland_post.gd")
 const Verge := preload("living_verge.gd")
+const Spring := preload("flying_garden.gd")
+var spring: Spring
+var _drifter: Spring.Fall
 var verge: Verge
 var ear := AudioListener3D.new()
 var post: Post
@@ -65,6 +68,7 @@ func turn(change: Vector2) -> void:
 func release_view(carry := true) -> void:
 	_pending = false
 	_piece = null
+	_drifter = null
 	_puff = false
 	if not player or not player.listening: return
 	if carry:
@@ -102,7 +106,7 @@ func _offer(node: Node3D,point: Vector3,label: String,angle: float) -> void:
 
 
 func puff() -> void:
-	if _piece and _pulse<=.0: _puff = true
+	if (_piece or _drifter) and _pulse<=.0: _puff = true
 
 
 func _follow_piece() -> void:
@@ -124,13 +128,26 @@ func _follow_piece() -> void:
 			selected = part
 			owner = batch
 			best = cost
-	if not selected: return
-	var ray := PhysicsRayQueryParameters3D.create(eye,selected.pose.origin,Path.WORLD_MASK,[player.get_rid()])
+	var seed: Spring.Fall
+	for f in spring.falling:
+		if f.delay>.0: continue
+		var gap := f.p-eye
+		var span := gap.length_squared()
+		if span>16. or span<.004: continue
+		var off := 1.+gap.normalized().dot(aim.z)
+		var cost := off*86.+span*.016
+		if off>.0036 or cost>=best: continue
+		seed = f
+		best = cost
+	if not seed and not selected: return
+	var point := seed.p if seed else selected.pose.origin
+	var ray := PhysicsRayQueryParameters3D.create(eye,point,Path.WORLD_MASK,[player.get_rid()])
 	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): return
-	_piece = selected
+	_drifter = seed
+	_piece = null if seed else selected
 	_chase = aim.orthonormalized()
-	host = owner
-	_offset = owner.to_local(selected.pose.origin)
+	host = spring if seed else owner
+	_offset = host.to_local(point)
 	kind = "EYE_SEED"
 	fov = 59.
 
@@ -184,7 +201,10 @@ func _physics_process(dt: float) -> void:
 	if _piece and (_piece.dormant or _piece.current or _piece.state==Parts.State.REGROWING):
 		release_view()
 		return
-	var eye := _piece.pose.origin if _piece else host.to_global(_offset)
+	if _drifter and not spring.falling.has(_drifter):
+		release_view()
+		return
+	var eye := _drifter.p if _drifter else (_piece.pose.origin if _piece else host.to_global(_offset))
 	if eye.distance_squared_to(_last)>16. or (kind!="EYE_SAIL" and eye.distance_squared_to(player.position)>1600.):
 		release_view()
 		return
@@ -199,7 +219,7 @@ func _physics_process(dt: float) -> void:
 	match kind:
 		"EYE_SEED":
 			frame = _chase
-			_breath += _piece.velocity.limit_length(2.)*.25
+			_breath += (_drifter.v if _drifter else _piece.velocity).limit_length(2.)*.25
 			roll = .036*clampf(air.dot(frame.x),-1.,1.)
 		"EYE_BUTTERFLY":
 			roll = .018*sin(t*8.)+.048*clampf(air.dot(frame.x),-1.,1.)
@@ -230,15 +250,16 @@ func _physics_process(dt: float) -> void:
 		if _phrase.size()==Memory.BEATS: _phrase.remove_at(0)
 		_phrase.append((_motion*.58+_breath).limit_length(4.))
 	_pulse -= dt
-	if not _piece and _pulse<=.0:
+	if not _piece and not _drifter and _pulse<=.0:
 		_pulse = 1.65
 		control.field.emit_gust(eye,-frame.z+_breath*.4,.82,.56)
 	frame = frame*Basis(Vector3.UP,_look.x)*Basis(Vector3.RIGHT,_look.y)*Basis(Vector3.BACK,roll)
-	if _piece:
+	if _piece or _drifter:
 		if _puff:
 			_puff = false
 			_pulse = .36
 			var axis := (-frame.z+Vector3.UP*.26).normalized()
+			if _drifter: _drifter.v = (_drifter.v+axis*2.36).limit_length(6.)
 			control.field.emit_gust(eye-axis*.16,axis,3.24,.38)
 		var target := eye+frame.z*.38+Vector3.UP*.118
 		var ray := PhysicsRayQueryParameters3D.create(eye,target,Path.WORLD_MASK,[player.get_rid()])

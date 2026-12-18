@@ -21,6 +21,7 @@ class Current extends "res://systems/wind/holding_current.gd":
 
 signal wind_choice(action: StringName)
 signal wind_step(delta: float)
+signal dispersing(flow: Current,drop: bool)
 signal whale_fell
 signal form_changed(index: int)
 signal nothing_in_reach
@@ -112,6 +113,7 @@ func _physics_process(delta: float) -> void:
 					_reclaim()
 			&"release_parts", &"drop":
 				if active != null:
+					dispersing.emit(active,action==&"drop")
 					active.releasing = true
 					if action==&"release_parts" and active.form==Current.Form.WHALE:
 						whale_fell.emit()

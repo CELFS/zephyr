@@ -28,12 +28,15 @@ class Finch:
 	var rest := 0.0
 	var beside := 0.
 	var perch := 0
+	var feeding_stop := false
 
 var heron := Node3D.new()
 var _neck: MeshInstance3D
 var _legs: MeshInstance3D
 var _wings: Array[MeshInstance3D] = []
 var _ducks: Array[Node3D] = []
+signal landed(index: int,point: Vector3,feeding_stop: bool)
+var forage: Callable
 var _finches: Array[Finch] = []
 var saplings: Array[Marker3D] = []
 var _calls := 0
@@ -172,6 +175,7 @@ func reset_simulation() -> void:
 		f.beside = 0.
 		f.rest = 1.4 + i * 0.81
 		f.perch = i
+		f.feeding_stop = false
 		f.bird.position = habitat.perches[i].global_position
 		f.bird.rotation = Vector3(0,i*2.4,0)
 	_alarm.fill(0.0)
@@ -238,7 +242,7 @@ func _branch(index: int) -> Vector3:
 func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 	f.rest -= delta
 	if f.phase <= 0.0:
-		f.bird.position = _branch(f.perch)
+		f.bird.position = f.dest if f.feeding_stop else _branch(f.perch)
 		var startled := river.field.disturbance(f.bird.position).length_squared() > 3.24
 		if startled or (f.rest <= 0.0 and habitat.land.dusk < 0.7):
 			f.beside = 0.
@@ -251,11 +255,19 @@ func _hop(f: Finch, i: int, t: float, delta: float) -> void:
 				if gap>1. and gap<37. and (i%2==0 or _calls%3==0):
 					f.perch = habitat.perches.size()+target
 			f.dest = _branch(f.perch)
+			var search := not startled and not f.feeding_stop and forage.is_valid()
+			f.feeding_stop = false
+			if search:
+				var tip: Vector3 = forage.call(i,f.source)
+				if tip.is_finite():
+					f.dest = tip
+					f.feeding_stop = true
 			f.phase = 1.0
 		else:
 			f.bird.rotation.x = 0.21 * sin(i + 4.8 * t)
 	if f.phase > 0.0:
 		f.phase = maxf(0.0, f.phase - delta / (1.25 + f.dest.distance_to(f.source) * 0.094))
+		if f.phase<=.0: landed.emit(i,f.dest,f.feeding_stop)
 		var u := 1.0 - f.phase
 		var player := river.field.player
 		var along := f.source.direction_to(f.dest)

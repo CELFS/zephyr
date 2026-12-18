@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.31.0 · A scent at the window** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.32.0 · Spring inside you** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## Spring inside you
+
+**Take a garden into the sky.** Follow the path west from the first bend to a wicker basket. Aim just over the flowers, press **G → 1** and linger for a few seconds. Look for little roots with beads of dew between them. Skim the rain pool beside the basket, then carry the wind out into the light. Where the water holds spores, tiny russet caps can open among the leaves.
+
+**Two springs.** Divide the wind with **G → 2**. Leave one half near the water and take the other past a warm window. Once both gardens have begun to bloom, bring them close and watch their colours mingle. Reunite them with **G → 3** or park one with **F**. A garden left near a curtain can give someone indoors a seed to keep.
+
+**Where the whale came down.** Take a flowering wind a little way above a clear slope. Hold **U** to trail seeds along a curve. With some seeds still in the wind, tap **T** to choose a shape and press **R**. Its outline opens out across the slope as the seeds fall. **Shift + R** drops them together. Try **O** on a falling seed within four metres and click to blow it sideways.
+
+**Come back after the rain.** A finch may carry a seed to another perch. A walker may bring one home or pass it to a friend. Look for young trees among the flowers after a day or two. The clock (**C**) lets you wait, and a parked wind keeps its garden when you save.
 
 ## A scent at the window
 

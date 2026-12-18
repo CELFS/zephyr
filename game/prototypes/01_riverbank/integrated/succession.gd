@@ -82,7 +82,7 @@ func setup(journal: Callable) -> void:
 	traffic.setup(porch,_colonise)
 	add_child(neighbours)
 	neighbours.setup(traffic,_soil,_colonise)
-	traffic.sheltered = neighbours.covered
+	traffic.sheltered = _covered
 	add_child(self_wind)
 	self_wind.setup(system)
 	self_wind.slipstream = _slipstream
@@ -94,7 +94,7 @@ func setup(journal: Callable) -> void:
 	add_child(stitches)
 	outings.setup(neighbours,land,_note,stitches)
 	stitches.setup(system,outings.paths,traffic,_note,_colonise)
-	weather.hearth = outings.walks.hearth
+	weather.hearth = outings.hearths.warm
 	add_child(rain_threads)
 	rain_threads.setup(system.field)
 	plants.planted.connect(_new_seed)
@@ -283,6 +283,7 @@ func _change() -> void:
 	outings.grove.pass_time(clock)
 	outings.looms.pass_time(clock)
 	outings.villages.pass_time(clock)
+	outings.hearths.pass_time(clock)
 	outings.tables.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
@@ -530,4 +531,8 @@ func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 			var motion := -skipper.hull.global_basis.z*skipper.speed
 			return wind.lerp(motion+(stern-point)*.79,1.-smoothstep(1.,10.,gap))
 	var local := outings.tables.currents.drift(point,wind,passenger)
-	return stitches.drift(point,local,passenger)
+	return stitches.drift(point,outings.hearths.drift(point,local),passenger)
+
+
+func _covered(point: Vector3) -> bool:
+	return neighbours.covered(point) or outings.hearths.inside(point)

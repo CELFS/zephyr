@@ -232,7 +232,7 @@ func accept(route: int,item: Trade.Belonging,hour: float,sender := -1) -> void:
 	_show(y)
 
 
-func advance(dt: float,hour: float,lit: int) -> void:
+func advance(dt: float,hour: float) -> void:
 	var field := _trade._wind
 	var sky := field.climate
 	var eye := field.player.position
@@ -244,9 +244,6 @@ func advance(dt: float,hour: float,lit: int) -> void:
 		var hub := y.rotor.global_position
 		var gap := eye.distance_squared_to(hub)
 		if tick:
-			for j in y.windows.size():
-				var evening := fposmod(hour+j*.37,24.)
-				y.windows[j].visible = (lit & (1<<(16+i*5+j)))!=0 and (evening<1.4 or evening>17.6)
 			if gap<1444.: _note.call(y.key)
 			var line := _brush.nearest(hub,3.7 if y.kind==Craft.MILL else 2.36)
 			if line and line.born>y.print_wheel.date:

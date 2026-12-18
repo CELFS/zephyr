@@ -24,6 +24,7 @@ class Stroke:
 	var bounds := AABB()
 
 var pigment: Callable
+var indoors: Callable
 var lines: Array[Stroke] = []
 var draft: Stroke
 var _control: ControlWind
@@ -126,7 +127,7 @@ func _sample() -> void:
 	var point := _control.active.center if _control.active else _control.camera.global_position-_control.camera.global_basis.z*2.27
 	var ground := _paths.ground(Vector2(point.x,point.z))
 	if _paths.land.water_distance(point)<0.: ground.y = _paths.land.waterline(point.z)
-	if point.y-ground.y<2.5: point.y = ground.y+.34
+	if point.y-ground.y<2.5 and not (indoors.is_valid() and indoors.call(point)): point.y = ground.y+.34
 	var count := draft.points.size()
 	if count==0:
 		_dab(point)
@@ -221,6 +222,9 @@ func pass_time(hour: float) -> void:
 		if hour<=line.born or line.sprouted>=4 or season.w>.54: continue
 		var j := floori((line.sprouted+.5)*line.points.size()/4.)
 		var p := line.points[j]
+		if indoors.is_valid() and indoors.call(p):
+			line.sprouted += 1
+			continue
 		var soil := _control.field.climate.sample(p)
 		if not line.fertile and not line.watered and soil.w<.46: continue
 		if p.y-_paths.ground(Vector2(p.x,p.z)).y>2.6: continue

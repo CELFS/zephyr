@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.24.0 · Room for one more** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.25.0 · House to house** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**House to house.** Follow the lane west past the first striped canopy. Take the short path south to a house with a blue-green roof. Fly in through the door or either window. Come close to the open book and blow across the spine from right to left. Try the other direction. On the sunny side of the room a cat may be asleep.
+
+**Leave a drawing indoors.** Hold **U** and draw towards the middle of the back wall. For a different colour, start at the curtain. Leave the room through a rear window. Come back to see who has taken up the pattern, or set a blank silk band on the desk and carry it away yourself.
+
+**Something for the windowsill.** Look on the chest by the side wall for a loose belonging. Carry it over the desk to pick up provisions when there is enough to share. Set a parcel down on another desk. A seed clinging to cloth can start in an empty pot. Bring a damp living wind to the pot or let the weather take its course.
+
+**Coming home.** Watch for matching flower pins along the lane. The 68 walkers share 34 homes. Some live alone. Others may wait up for someone on the way back, share a taste for tea or bring food home from the common table. Visit after dark with **C**, or stay by the window and watch the light move.
 
 **Room for one more.** Follow the lane west from the starting bank. Look for the striped canopy and watch the benches. Follow a diner when they leave. Come back after a few meals to look for wings among the flowers.
 

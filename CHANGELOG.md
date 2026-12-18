@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-18
+
+### Added
+
+- Thirty-four furnished homes with open doors and windows, steps following the slope, family colours, craft shelves, quilts and a loose belonging on each chest.
+- Twelve more walkers. Households share meals, look after tired relatives, wait for company and tend seedlings. Residents can bring designs home and learn them from a wall hanging.
+- Curtains, reversible book pages, drifting dust, moving patches of sunlight, lamps and cats. Living winds exchange moisture at curtains and pots and pick up pollen from flowering windows.
+- Window gardens retain seed ancestry. Cloth can carry a young planting away, and kitchen scraps feed the roadside soil.
+
+### Changed
+
+- Residents follow the path indoors and back out. Hunger, weather, fatigue and company influence daytime returns.
+- Indoor strokes keep their height. Desks share wrapping, spoilage and print transfer with the valley’s existing goods.
+- Earlier saves retain resident and object indices. New saves include room stores, occupants, plantings, page angles and shared patterns.
+
 ## [0.24.0] - 2026-12-18
 
 ### Added

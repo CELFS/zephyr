@@ -28,21 +28,19 @@ static func dwelling(parent: Node3D,paths: Paths,lane: Curve3D,j: int,tint: Colo
 	var trim := Shape.new()
 	var detail := Shape.new()
 	var light := Shape.new()
-	var base := Vector3(0,.19,-2.62)
+	var level := paths.floor_height(root,w)
+	root.set_meta(&"floor",Vector2(w,level))
+	var base := Vector3(0,level,-2.62)
 	var dye := tint.lerp(SLATE,.17*(j%3))
-	House._house(wall,trim,base,dye,w,h)
+	House._house(wall,trim,base,dye,w,h,true)
 	wall.box(base-Vector3.UP*1.54,Vector3(w*2.,3.09,4.31),ROCK)
+	light.oval(base+Vector3(.73,1.92,2.32),Vector3(.115,.19,.115),LIGHT)
 	for side: int in [-1,1]:
-		for col: int in [-1,1]:
-			for row in 3:
-				light.box(base+Vector3(.61*w*side+.232*col,h*.51+(row-1)*.427,2.3),Vector3(.403,.36,.016),LIGHT)
 		var post := Vector3(side*(w+.43),.0,.24)
 		trim.rod(post-Vector3.UP*1.4,post+Vector3.UP*2.54,.064,Art.OAK)
 		for k in 4:
 			var stone := post+Vector3.BACK*(.43*k)
 			detail.clump(stone,Vector3(.29,.22,.28),ROCK.lightened(.044*k),k+side)
-	for k in 3:
-		trim.box(Vector3(0,.135-.077*k,-.34+.24*k),Vector3(1.63,.115,.287),Art.REED)
 	var line := Vector3(-w-.43,2.34,.24)
 	trim.rod(line,line+Vector3.RIGHT*(2.*w+.86),.019,Art.REED)
 	for k in 4:

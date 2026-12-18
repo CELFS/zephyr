@@ -5,6 +5,7 @@ const Valley := preload("../flight/valley.gd")
 const Country := preload("../flight/hill_country.gd")
 const Villages := preload("village_lanes.gd")
 const EXTENT := Vector2(800,800)
+const SIDE_HOMES := {0:0,4:1}
 var hamlets := PackedVector3Array()
 var footbridge := -1
 const SCALE := 2
@@ -87,6 +88,10 @@ func setup(valley: Valley) -> void:
 			var p := gate.origin
 			var q := p+gate.basis.z*6.4
 			_trace([Vector2(p.x,p.z),Vector2(q.x,q.z)])
+	for route: int in SIDE_HOMES:
+		var turn := doorstep(tracks[route],SIDE_HOMES[route])
+		var tip := turn.origin+turn.basis.z*6.4
+		_trace([Vector2(turn.origin.x,turn.origin.z),Vector2(tip.x,tip.z)])
 	mask.generate_mipmaps()
 	land.paths_mask = mask
 	var paint := land.terrain.material_override as ShaderMaterial
@@ -169,3 +174,13 @@ func _trace(knots: Array,bridge := false) -> Curve3D:
 						mask.set_pixelv(pixel,Color(maxf(ink,mask.get_pixelv(pixel).r),0,0))
 	curve.add_point(ground(knots.back()))
 	return curve
+
+
+# Keep the back of the room above the bank even on a rising lane.
+func floor_height(root: Node3D,width: float) -> float:
+	var level := .14
+	for col in 5:
+		for row in 5:
+			var p := root.transform*Vector3((col-2)*width*.5,0,-.47-row*1.075)
+			level = maxf(level,ground(Vector2(p.x,p.z)).y-root.position.y+.07)
+	return level

@@ -27,8 +27,11 @@ func build(parent: Node3D) -> void:
 	_lake(parent)
 
 
-static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float) -> void:
-	walls.box(p+Vector3.UP*(h*.5-.23),Vector3(w*2,h+.44,4.3),SNOW)
+static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float,open := false) -> void:
+	if open:
+		preload("room_art.gd").shell(walls,wood,p,tint,w,h)
+	else:
+		walls.box(p+Vector3.UP*(h*.5-.23),Vector3(w*2,h+.44,4.3),SNOW)
 	for side: int in [-1,1]:
 		var x := side*w
 		walls.triangle(p+Vector3(x,h,-2.15),p+Vector3(x,h+1.68,0),p+Vector3(x,h,2.15),SNOW)
@@ -37,6 +40,7 @@ static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h:
 		for k in 19:
 			wood.box(p+Vector3((k-9)*w*.115,h+.88,side*1.2),Vector3(.074,.095,3.16),tint.lightened(.053*(k%3)),pose)
 		wood.box(p+Vector3(0,h-.14,side*2.33),Vector3(w*2.+.67,.18,.21),OAK)
+		if open: continue
 		for j: int in [-1,1]:
 			var at := p+Vector3(w*.61*j,h*.51,side*2.174)
 			wood.box(at,Vector3(1.16,1.53,.109),tint)
@@ -45,10 +49,11 @@ static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h:
 				wood.box(at+Vector3(0,k*.218,side*.133),Vector3(1.,.055,.045),SNOW)
 				wood.box(at+Vector3(.83*k,0,side*.051),Vector3(.41,1.47,.092),tint)
 			wood.box(at+Vector3.BACK*side*.133,Vector3(.047,1.31,.048),SNOW)
-	wood.box(p+Vector3(0,1.16,2.19),Vector3(1.31,2.32,.12),OAK)
-	for k in 8:
-		wood.box(p+Vector3((k-3.5)*.14,1.11,2.26),Vector3(.133,2.19,.06),tint)
-	wood.oval(p+Vector3(.42,1.16,2.36),Vector3.ONE*.086,BRASS)
+	if not open:
+		wood.box(p+Vector3(0,1.16,2.19),Vector3(1.31,2.32,.12),OAK)
+		for k in 8:
+			wood.box(p+Vector3((k-3.5)*.14,1.11,2.26),Vector3(.133,2.19,.06),tint)
+		wood.oval(p+Vector3(.42,1.16,2.36),Vector3.ONE*.086,BRASS)
 	wood.box(p+Vector3(-w*.62,h+1.72,-.47),Vector3(.57,1.93,.62),STONE)
 	wood.box(p+Vector3(-w*.62,h+2.71,-.47),Vector3(.76,.16,.81),RUST)
 

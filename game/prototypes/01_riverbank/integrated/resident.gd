@@ -50,7 +50,7 @@ func feel(air: Vector3,delta: float) -> bool:
 	return noticed
 
 
-func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT) -> void:
+func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
 	if mender:
@@ -73,6 +73,13 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT) -> void:
 		for j in 7:
 			var tip := Vector3(-.151+.014*j,.38,-.129)
 			vest.rod(tip,tip+Vector3(.05,-.19,.093),.009,SHIRT,.43)
+	if thread.a>0.:
+		var brooch := Vector3(.108,.37,-.144)
+		for petal in 5:
+			var offset := Vector3.UP.rotated(Vector3.BACK,petal*TAU/5.)
+			vest.oval(brooch+offset*.029,Vector3(.018,.018,.011),thread,0,5)
+		vest.oval(brooch-Vector3.BACK*.014,Vector3.ONE*.017,SHIRT,0,5)
+		vest.box(Vector3(-.087,.074,-.158),Vector3(.127,.043,.023),thread)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
 	if mender:

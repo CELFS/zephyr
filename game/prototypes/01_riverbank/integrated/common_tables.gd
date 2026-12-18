@@ -19,6 +19,7 @@ class Supper:
 	var at: float
 	var local: int
 	var depth := 1.
+	var hook := Vector3(1.04,.879,.31)
 	var pantry := Vector4.ZERO
 	var dishes: Array[MeshInstance3D] = []
 	var seats := PackedInt32Array([-1,-1,-1,-1])
@@ -98,7 +99,7 @@ func setup(paths: Paths,trade: Trade,hills: Hills,grove: Grove,note: Callable) -
 			t.flowers.append(tuft)
 	add_child(currents)
 	currents.setup(hills,note)
-	_stock()
+	stock(places,2412)
 	var bead := Shape.new()
 	bead.oval(Vector3.ZERO,Vector3.ONE,Color.WHITE,0,5)
 	var wing := Shape.new()
@@ -164,16 +165,16 @@ func _batch(batch: MultiMesh,mesh: Mesh,count: int) -> void:
 	add_child(node)
 
 
-func _stock() -> void:
+func stock(sites: Array[Supper],seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 2412
+	rng.seed = seed_value
 	for k in 4:
 		var batch := _trade._river.plants.get_node(NodePath(WRAPS[k])) as Trade.Parts
-		for t in places:
+		for t in sites:
 			if t.local!=k: continue
 			var hook := Marker3D.new()
 			t.root.add_child(hook)
-			hook.position = Vector3(1.04,.879,.31)
+			hook.position = t.hook
 			batch.attach(hook,Transform3D.IDENTITY,Color.WHITE,rng)
 			_trade._register(batch,batch.parts.size()-1,_trade.registry[batch.parts[0]].use,-1,[0,1,4,4,4,0,0,2,3,0,4,1,3][t.route])
 		batch.prepare(batch.multimesh.mesh,_trade._wind.player)
@@ -245,8 +246,14 @@ func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
 	var m := item.piece.matter
 	if m.provision>=0 or hour-m.shared_at<.47: return false
 	var t := places[route]
+	return wrap_parcel(t,item,hour,id,route>=FIRST and _hills.draw_stock(route,.54))
+
+
+func wrap_parcel(t: Supper,item: Trade.Belonging,hour: float,id: int,from_yard := false) -> bool:
+	var m := item.piece.matter
+	if m.provision>=0 or hour-m.shared_at<.47: return false
 	var k := t.local
-	if route<FIRST or not _hills.draw_stock(route,.54):
+	if not from_yard:
 		if t.pantry[k]<1.45: return false
 		t.pantry[k] -= .74
 		_show(t)
@@ -258,10 +265,13 @@ func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
 
 
 func unpack(route: int,item: Trade.Belonging,hour: float,carrier := -1) -> bool:
+	return open_parcel(places[route],item,hour,carrier)
+
+
+func open_parcel(t: Supper,item: Trade.Belonging,hour: float,carrier := -1) -> bool:
 	var m := item.piece.matter
 	var k := m.provision
 	if k<0: return false
-	var t := places[route]
 	if t.pantry[k]>2.9: return false
 	var age := hour-m.packed_at
 	var preserved := m.salt>.12 or k in [CRAFT.CLAY,CRAFT.SALT]

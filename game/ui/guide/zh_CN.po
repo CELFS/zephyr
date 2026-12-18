@@ -2924,3 +2924,42 @@ msgstr "另一边的风也快到了"
 
 msgid "AIR_LEARNED"
 msgstr "风记住了刚才的节奏"
+
+msgid "TITLE_ECHO_GATE"
+msgstr "回声隘"
+
+msgid "TEXT_ECHO_GATE"
+msgstr "石拱旁晾着陶罐。\n其中一只沾着另一座山的土。"
+
+msgid "TITLE_CLOUD_COMB"
+msgstr "云梯坪"
+
+msgid "TEXT_CLOUD_COMB"
+msgstr "层坡上方，风帆转了个弯。\n一粒种子比我先到了山顶。"
+
+msgid "TITLE_MIST_PAPER"
+msgstr "雾纸坞"
+
+msgid "TEXT_MIST_PAPER"
+msgstr "竹梢拢住雾气。\n一排晾着的纸朝向山口。"
+
+msgid "TITLE_SAIL_ROAD"
+msgstr "空中的路"
+
+msgid "TEXT_SAIL_ROAD"
+msgstr "帆后空出一小块地方。\n也许能在这儿一直待到家。"
+
+msgid "EYE_SAIL"
+msgstr "风帆前方 · 松开 O 返回"
+
+msgid "TITLE_INK_PASS"
+msgstr "笔画没有停下"
+
+msgid "TEXT_INK_PASS"
+msgstr "那一笔停在了货架上。\n它的颜色还在翻山。"
+
+msgid "SAIL_HINT"
+msgstr "船头按住 O 借视，帆后按 Z 随行"
+
+msgid "HIGHLAND_RACK_HINT"
+msgstr "在货架旁按 U 画一笔，按 Z 跟着颜色飞"

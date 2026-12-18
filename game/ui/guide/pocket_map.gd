@@ -133,13 +133,18 @@ func _draw() -> void:
 	draw_string(_font,Vector2(91,19),tr("MAP_NORTH"),HORIZONTAL_ALIGNMENT_CENTER,18,13,INK)
 	var places: Array[Vector3] = [Country.LIGHT,Country.PORT,Country.LOOM,Country.RIDGE,_paths.land.porch(),_paths.land.quay()]
 	for village in _paths.hamlets: places.append(village)
+	var passes: Dictionary[Vector3,String] = {}
+	for spec: Dictionary in Country.FOLDS:
+		var p := _paths.ground(spec.at)
+		passes[p] = spec.key
+		places.append(p)
 	for place in places:
 		var at := _spot(place)
 		var uv := Vector2i(Vector2(place.x,place.z)/5.+Vector2(80,80))
 		if at.distance_to(MID)<83. and _visited.get_pixelv(uv).r>.32:
 			var village := _paths.hamlets.find(place)
-			if village>=0 and at.distance_to(MID)<57. and radius<195.:
-				var label := tr("TITLE_"+str(Paths.Villages.PLACES[village].key))
+			if (village>=0 or passes.has(place)) and at.distance_to(MID)<57. and radius<195.:
+				var label := tr("TITLE_"+(str(Paths.Villages.PLACES[village].key) if village>=0 else passes[place]))
 				var pad := _font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
 				var left := clampf(at.x-pad*.5,28.,172.-pad)
 				draw_string(_font,Vector2(left+1,at.y-8),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,PAPER)

@@ -92,6 +92,27 @@ func setup(valley: Valley) -> void:
 		var turn := doorstep(tracks[route],SIDE_HOMES[route])
 		var tip := turn.origin+turn.basis.z*6.4
 		_trace([Vector2(turn.origin.x,turn.origin.z),Vector2(tip.x,tip.z)])
+	for fold: Dictionary in Country.FOLDS:
+		var at: Vector2 = fold.at
+		var road := tracks[fold.get("trail",fold.route)]
+		var start := road.sample_baked(road.get_baked_length()*.55)
+		var ends := Vector2(start.x,start.z)
+		var path: Array = [ends]
+		for k in range(1,8):
+			var u := k/8.
+			var point := ends.lerp(at,u)
+			var across := (at-ends).normalized().orthogonal()
+			var best := INF
+			var turn_at := point
+			for j in range(-3,4):
+				var trial := point+across*(j*4.+6.*sin(k*2.4))
+				var slope := absf(ground(trial).y-ground(path.back()).y)+absf(ground(trial).y-ground(point.lerp(at,.24)).y)*.42
+				if slope+absf(j)*.76<best:
+					best = slope+absf(j)*.76
+					turn_at = trial
+			path.append(turn_at)
+		path.append(at)
+		_trace(path)
 	mask.generate_mipmaps()
 	land.paths_mask = mask
 	var paint := land.terrain.material_override as ShaderMaterial

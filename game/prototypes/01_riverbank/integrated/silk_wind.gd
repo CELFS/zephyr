@@ -8,6 +8,7 @@ const PEARL := Color("fff3c5")
 const BLUE := Color("82d9ee")
 const ROSE := Color("fba274")
 const PALE := Color("a4f1cf")
+var road: Callable
 var _wind: Wind
 var _cursor := 0
 var _edges := PackedVector3Array()
@@ -158,6 +159,7 @@ func advance(delta: float) -> void:
 		return
 	var t := _wind.elapsed
 	_cursor = 0
+	if road.is_valid(): road.call(self,t)
 	_slip(t)
 	var viewer := get_viewport().get_camera_3d()
 	if viewer and viewer.is_in_group(&"borrowed_view"):

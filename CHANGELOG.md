@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-18
+
+### Added
+
+- Three upland settlements with a stone arch, stepped hillsides, a bamboo basin, twelve open workshops and three winding approaches.
+- Seven landings and three crewed sailing baskets. Ride a wake, borrow the view from a bow, help a sail set off or lift a parcel in flight.
+- Twelve local residents tend plants, work, gather and return home. Twenty-eight extra belongings bring the circulating stock to 212.
+- A drawing at a rack can guide a current over the ridge. Its pattern can follow a shipment and appear on a distant banner.
+- Hanging pottery, wind wheels and drying sheets react to local air. Damp parcels can carry spores between the uplands and the valley.
+
+### Changed
+
+- The pocket map recognises the new settlements. Both languages include local hints and journal entries.
+- Saved journeys retain vessel positions, cargo, prints, local pantries, relationships and growing conditions. Earlier journeys keep their original item indices.
+
 ## [0.28.0] - 2026-12-18
 
 ### Added

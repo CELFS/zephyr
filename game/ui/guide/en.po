@@ -2924,3 +2924,42 @@ msgstr "Another breath is on its way"
 
 msgid "AIR_LEARNED"
 msgstr "The wind remembers the rhythm"
+
+msgid "TITLE_ECHO_GATE"
+msgstr "Echo Gate"
+
+msgid "TEXT_ECHO_GATE"
+msgstr "Clay jars dry beside the arch.\nOne carries a trace of another hillside."
+
+msgid "TITLE_CLOUD_COMB"
+msgstr "Cloud Comb"
+
+msgid "TEXT_CLOUD_COMB"
+msgstr "Above the terraces the sails turn.\nA seed has beaten me to the top."
+
+msgid "TITLE_MIST_PAPER"
+msgstr "Mist Hollow"
+
+msgid "TEXT_MIST_PAPER"
+msgstr "Bamboo gathers the mist.\nThe drying paper faces the pass."
+
+msgid "TITLE_SAIL_ROAD"
+msgstr "A road in the air"
+
+msgid "TEXT_SAIL_ROAD"
+msgstr "A little space behind the sail.\nI could stay here all the way home."
+
+msgid "EYE_SAIL"
+msgstr "Above the bow · release O to return"
+
+msgid "TITLE_INK_PASS"
+msgstr "Beyond the ink"
+
+msgid "TEXT_INK_PASS"
+msgstr "The line ends at a rack of parcels.\nIts colour carries on over the ridge."
+
+msgid "SAIL_HINT"
+msgstr "Hold O near the bow or try Z behind the sail"
+
+msgid "HIGHLAND_RACK_HINT"
+msgstr "Draw with U by the rack and ride the colour with Z"

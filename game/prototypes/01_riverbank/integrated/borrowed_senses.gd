@@ -10,6 +10,8 @@ const Path := preload("res://systems/interaction/carry_path.gd")
 var control: ControlWind
 var player: Flight
 var birds: Birds
+const Post := preload("highland_post.gd")
+var post: Post
 var days: Days
 var notice: Callable
 var host: Node3D
@@ -96,6 +98,11 @@ func _find() -> void:
 		_offer(f.bird,Vector3(0,.192,-.16),"EYE_FINCH",88.)
 	for duck in birds._ducks:
 		_offer(duck,Vector3(0,.393,-.33),"EYE_DUCK",72.)
+	for a in post.sails:
+		_offer(a.hull,Vector3(0,1.53,-.83),"EYE_SAIL",74.)
+	for s in post.stops:
+		for person in s.locals:
+			_offer(person.head,Vector3(0,.66,-.235),"EYE_FRIEND",64.)
 	for a in days.people:
 		_offer(a.body.head,Vector3(0,.66,-.235),"EYE_FRIEND",64.)
 	for room in days.hearths.rooms:
@@ -126,7 +133,7 @@ func _physics_process(dt: float) -> void:
 		release_view(false)
 		return
 	var eye := host.to_global(_offset)
-	if eye.distance_squared_to(_last)>16. or eye.distance_squared_to(player.position)>1600.:
+	if eye.distance_squared_to(_last)>16. or (kind!="EYE_SAIL" and eye.distance_squared_to(player.position)>1600.):
 		release_view()
 		return
 	var frame := host.global_basis.orthonormalized()
@@ -138,6 +145,9 @@ func _physics_process(dt: float) -> void:
 	var roll := .0
 	_breath = air*.33
 	match kind:
+		"EYE_SAIL":
+			_breath -= frame.z*1.62
+			roll = .025*sin(t*1.7)
 		"EYE_CAT":
 			frame = frame.rotated(frame.y,PI)
 			roll = .043*air.dot(frame.x)

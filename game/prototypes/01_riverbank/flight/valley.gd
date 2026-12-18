@@ -255,6 +255,9 @@ func quay() -> Vector3:
 func cultivated(point: Vector3, margin := .0) -> bool:
 	if not braided:
 		return false
+	if point.z< -225.:
+		for fold: Dictionary in Country.FOLDS:
+			if Vector2(point.x,point.z).distance_to(fold.at)<18.+margin: return true
 	if point.distance_to(Country.PORT)<13. or point.distance_to(Country.LIGHT)<6. or Vector2(point.x-Country.RIDGE.x,point.z-Country.RIDGE.z).length()<19.:
 		return true
 	if absf(point.x-13.)<10. and absf(point.z+13.)<10.:

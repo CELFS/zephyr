@@ -38,6 +38,7 @@ class Colony:
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
+var highlands := preload("highland_post.gd").new()
 var senses := preload("borrowed_senses.gd").new()
 var stitches := preload("wind_stitches.gd").new()
 var outings := preload("days_out.gd").new()
@@ -97,7 +98,12 @@ func setup(journal: Callable) -> void:
 	add_child(stitches)
 	outings.setup(neighbours,land,_note,stitches,_colonise)
 	stitches.setup(system,outings.paths,traffic,_note,_colonise)
+	add_child(highlands)
+	highlands._seconds = ferry.village.sky.day_seconds/24.
+	highlands.setup(outings,_note,_colonise)
+	weather._silk.road = highlands.paint
 	add_child(senses)
+	senses.post = highlands
 	senses.setup(system,birds,outings,self_wind.message.emit)
 	weather.hearth = outings.hearths.warm
 	weather.deposition = outings.gardens.shower
@@ -166,6 +172,7 @@ func reset_simulation() -> void:
 	fronts.reset(_now())
 	stitches.reset()
 	outings.reset(_now())
+	highlands.reset(_now())
 	clock = _now()
 
 
@@ -184,7 +191,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -222,6 +229,7 @@ func restore(data: Dictionary) -> void:
 	system.field.climate.restore(data.get("climate",{}))
 	stitches.restore(data.get("stitches",[]))
 	outings.restore(data.get("outings",{}))
+	highlands.restore(data.get("highlands",{}),_now()-hours)
 	self_wind.serial = data.get("air_serial",0)
 	_pending = true
 
@@ -258,6 +266,7 @@ func _physics_process(delta: float) -> void:
 	neighbours.advance(delta,now)
 	stitches.advance(delta)
 	outings.advance(delta,now)
+	highlands.advance(delta,now)
 	weather.advance(delta,now)
 	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)
@@ -295,6 +304,7 @@ func _change() -> void:
 	outings.villages.pass_time(clock)
 	outings.hearths.pass_time(clock)
 	outings.tables.pass_time(clock)
+	highlands.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
 	for i in range(_spots.size()-1,-1,-1):
@@ -524,6 +534,8 @@ func _note(key: String) -> void:
 
 func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 	# Moving bodies lend momentum only while the traveller stays in their wake.
+	var lift := highlands.drift(point,wind,passenger)
+	if not lift.is_equal_approx(wind): return lift
 	var flock := outings.grove.flock
 	if flock.wake.length_squared()>.04:
 		var trail := flock.lead-flock.wake.normalized()*1.54

@@ -327,6 +327,8 @@ func _context() -> String:
 	var eye := player.global_position
 	if _until > wind.field.elapsed and not control.active and not hours.dial:
 		return _notice
+	var post := memory.life.highlands.hint(eye)
+	if not post.is_empty(): return tr(post)
 	if encounters.kite.celebration > 0.0:
 		return tr("GIFT")
 	var starlight := hours.watch.guidance(eye)

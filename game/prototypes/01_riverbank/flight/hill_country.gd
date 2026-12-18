@@ -3,6 +3,12 @@ extends RefCounted
 
 # Each ridge has a centre, two half spans, a bearing and a rise in metres.
 # The low gap between the two western spurs frames the kite hill.
+# Centre, floor, bearing and craft of the northern clearings.
+const FOLDS := [
+	{"key":"ECHO_GATE","at":Vector2(-272,-257),"floor":31.,"bearing":.53,"local":2,"route":9,"dye":Color("bd633c")},
+	{"key":"CLOUD_COMB","at":Vector2(-112,-340),"floor":43.,"bearing":-.37,"local":0,"route":6,"trail":5,"dye":Color("d39239")},
+	{"key":"MIST_PAPER","at":Vector2(239,-309),"floor":34.,"bearing":-.85,"local":3,"route":11,"dye":Color("378686")}
+]
 const SEA := -1.12
 const PORT := Vector3(51.,1.24,233.)
 const LIGHT := Vector3(-73.,9.5,353.)
@@ -87,6 +93,23 @@ static func upland(x: float,z: float) -> float:
 		var d := uv.length_squared()
 		if d<4.:
 			y += float(ridge[3])*exp(-1.48*d)*(1.-smoothstep(3.,4.,d))
+	if z< -175.:
+		for j in FOLDS.size():
+			var spec: Dictionary = FOLDS[j]
+			var q: Vector2 = point-spec.at
+			if q.length_squared()>6400.: continue
+			q = q.rotated(spec.bearing)
+			var u := q.x+6.*sin(.094*q.y)
+			var d := q.length()
+			var rim := .0
+			match j:
+				0: rim = 27.*exp(-pow((absf(u)-32.)/10.,2.))*(.81+.19*cos(q.y*.34))
+				1: rim = 4.7*floorf(maxf(.0,-q.y+.22*q.x+3.*sin(q.x*.17))/8.)-smoothstep(4.,52.,q.y)*12.
+				2: rim = 23.*exp(-pow((d-44.)/13.,2.))*smoothstep(-28.,8.,q.x+q.y*.34)
+			var floor_y: float = spec.floor
+			var relief := rim+1.8*sin(q.x*.18)*cos(q.y*.14)
+			var weight := 1.-smoothstep(46.,79.,d)
+			y = lerpf(y,floor_y+relief*smoothstep(15.,26.,d),weight)
 	return y
 
 

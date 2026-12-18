@@ -3,7 +3,7 @@ extends Node3D
 
 const Country := preload("hill_country.gd")
 const TREE := preload("res://prototypes/01_riverbank/tree.tscn")
-const HALF_WIDTH := 250.0
+const HALF_WIDTH := 400.0
 const HALF_LENGTH := 400.0
 const RECOVERY_DELAY := 2.0
 const RECOVERY_FLOOR := -2.0
@@ -67,7 +67,7 @@ func _profile() -> Array:
 		offsets.append(i * 0.5)
 	for i in range(36,81,2):
 		offsets.append(float(i))
-	for i in range(85,226,5):
+	for i in range(85,376,5):
 		offsets.append(float(i))
 	return offsets
 
@@ -214,7 +214,7 @@ func _build_bank(surface: SurfaceTool, side: int, first: int) -> void:
 	var ordinates := _rows()
 	for row in ordinates.size():
 		var z := ordinates[row]
-		var edge := HALF_WIDTH - side * stream_x(z) - STREAM_HALF_WIDTH
+		var edge := (HALF_WIDTH if braided else 250.) - side * stream_x(z) - STREAM_HALF_WIDTH
 		for column in range(columns):
 			var offset: float = offsets[column] if column < columns - 1 else edge
 			var point := _bank_point(offset, z, side)
@@ -244,7 +244,7 @@ func perimeter() -> PackedVector3Array:
 			edge.append(_bank_point(offset,z,side))
 		for ordinate in _rows():
 			var along := -side*ordinate
-			edge.append(_bank_point(HALF_WIDTH-side*stream_x(along)-STREAM_HALF_WIDTH,along,side))
+			edge.append(_bank_point((HALF_WIDTH if braided else 250.)-side*stream_x(along)-STREAM_HALF_WIDTH,along,side))
 	return edge
 
 
@@ -277,6 +277,7 @@ func plantable(point: Vector3) -> bool:
 	return not braided or (point.y>waterline(point.z)+.065 and not cultivated(point,.23) and water_distance(point)>.08 and not stone_at(point,.14))
 
 
+var paths_mask: Image
 var ledges: Array[Vector4] = []
 
 

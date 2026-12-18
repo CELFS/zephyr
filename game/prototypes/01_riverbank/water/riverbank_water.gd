@@ -51,7 +51,7 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 	# A single cross-section spans the two channels. Dry islands occlude the middle.
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const CUTS := 112
+	const CUTS := 156
 	var row := 0
 	var z := -half_length
 	while z<=2600.:
@@ -65,8 +65,8 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 		right = maxf(right,arm.x+arm.y+.87)
 		var base := valley.waterline(z)
 		if z>=176.:
-			left = -288.
-			right = 288.
+			left = -Valley.HALF_WIDTH-38.
+			right = Valley.HALF_WIDTH+38.
 		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
 		for col in CUTS+1:
 			var x := lerpf(left,right,float(col)/CUTS)
@@ -287,7 +287,7 @@ func _horizon(water: Node3D) -> void:
 	# Continue the sea behind the headlands without drawing a second surface in the river.
 	var sea := SurfaceTool.new()
 	sea.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for bounds: Rect2 in [Rect2(-3200,-3200,6400,2800),Rect2(-3200,-400,2950,576),Rect2(250,-400,2950,576)]:
+	for bounds: Rect2 in [Rect2(-3200,-3200,6400,2800),Rect2(-3200,-400,2800,576),Rect2(400,-400,2800,576)]:
 		for uv: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
 			var p := bounds.position+bounds.size*uv
 			sea.set_normal(Vector3.UP)

@@ -282,6 +282,7 @@ func _change() -> void:
 	if _now()-clock<48.: outings.catch_up(clock)
 	outings.grove.pass_time(clock)
 	outings.looms.pass_time(clock)
+	outings.villages.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
 	for spot in _spots:

@@ -90,6 +90,12 @@ func advance(dt: float,temp: float,sun: float,breeze: float,water: bool,rain: fl
 
 
 static func zone(p: Vector3) -> int:
+	if absf(p.x)>205.:
+		var q := Vector2(p.x,p.z)
+		if q.distance_squared_to(Vector2(-297,-94))<76.*76.: return 8
+		if q.distance_squared_to(Vector2(-315,229))<73.*73.: return 9
+		if q.distance_squared_to(Vector2(283,-66))<80.*80.: return 10
+		if q.distance_squared_to(Vector2(304,105))<73.*73.: return 11
 	if p.z>318.: return 6
 	if p.z>208.: return 5
 	if p.x< -95.: return 7

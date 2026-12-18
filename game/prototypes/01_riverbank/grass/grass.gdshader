@@ -18,9 +18,9 @@ varying vec3 blade_color;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float height = UV.y;
-	float depth_snow = textureLod(powder,(root.xz/25.+vec2(10.5,16.5))/vec2(21.,33.),0.).r;
+	float depth_snow = textureLod(powder,(root.xz/25.+vec2(16.5))/vec2(33.),0.).r;
 	VERTEX = mix(VERTEX,root,.51*seasons.w+.23*depth_snow);
-	float worn = textureLod(footpaths,root.xz/vec2(500.,800.)+.5,0.).r;
+	float worn = textureLod(footpaths,root.xz/vec2(800.)+.5,0.).r;
 	VERTEX = mix(VERTEX,root,smoothstep(.12,.82,worn)*.99);
 	float phase = elapsed * 1.7 + root.x * 0.42 + root.z * 0.31;
 	vec2 wind = breeze.xz * (0.75 + 0.25 * sin(phase));

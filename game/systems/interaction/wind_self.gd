@@ -498,7 +498,7 @@ func _ride(p: Vector3,source: Flow = null) -> Vector3:
 	if v.length()<.88:
 		v += Vector3(.39,.12,1.04)
 	# The edge of the valley turns the prevailing wind back towards the basin.
-	v.x = lerpf(v.x,-signf(p.x)*3.7,smoothstep(204.,238.,absf(p.x)))
+	v.x = lerpf(v.x,-signf(p.x)*3.7,smoothstep(354.,388.,absf(p.x)))
 	v.z = lerpf(v.z,-signf(p.z)*3.7,smoothstep(351.,392.,absf(p.z)))
 	for other in field.currents:
 		if other==source or not other.anchored or other.releasing:

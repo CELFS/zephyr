@@ -3,7 +3,10 @@ extends RefCounted
 const Meadow := preload("../grass/meadow.gd")
 const Valley := preload("../flight/valley.gd")
 const Country := preload("../flight/hill_country.gd")
-const EXTENT := Vector2(500,800)
+const Villages := preload("village_lanes.gd")
+const EXTENT := Vector2(800,800)
+var hamlets := PackedVector3Array()
+var footbridge := -1
 const SCALE := 2
 var land: Valley
 var tracks: Array[Curve3D] = []
@@ -34,7 +37,7 @@ func setup(valley: Valley) -> void:
 	_rows = land._rows()
 	_offsets = PackedFloat32Array(land._profile())
 	_vertices = land.terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	mask = Image.create(1000,1600,false,Image.FORMAT_R8)
+	mask = Image.create(1600,1600,false,Image.FORMAT_R8)
 	# Both river walks start on a bank, then bend away from the marshes.
 	_walk([Vector2(-4.87,0),Vector2(-8,2),Vector2(-15,5),Vector2(-24,3),Vector2(-34,6),Vector2(-43,14),Vector2(-58,20),Vector2(-73,28),Vector2(-91,22),Vector2(-111,12)],Vector2(-1,0))
 	_walk([Vector2(land.stream_x(14.)+4.85,14),Vector2(19,13),Vector2(27,11),Vector2(35,14),Vector2(49,18),Vector2(65,16),Vector2(78,7),Vector2(96,5),Vector2(110,-7)],Vector2(land.stream_x(14.),14))
@@ -61,7 +64,31 @@ func setup(valley: Valley) -> void:
 	_join(1,.59,6,.54,[Vector2(72,-6),Vector2(68,-29),Vector2(55,-49),Vector2(59,-72),Vector2(78,-93),Vector2(84,-116),Vector2(73,-135),Vector2(71,-155),Vector2(88,-180),Vector2(95,-208)])
 	_join(1,.33,8,.49,[Vector2(45,31),Vector2(54,47),Vector2(52,69),Vector2(41,88),Vector2(39,115)])
 	_join(8,.77,4,.22,[Vector2(86,168),Vector2(106,183),Vector2(111,201),Vector2(123,223),Vector2(124,242),Vector2(117,251)])
+	for place: Dictionary in Villages.PLACES:
+		var knots: Array = place.lane.duplicate()
+		var cast := Vector2.INF
+		if place.craft==Villages.Craft.SALT:
+			var shore_x := -274.
+			knots[0] = Vector2(shore_x,Country.shore(shore_x)-3.8)
+			knots[1] = Vector2(-282,minf(Country.shore(-282.)-7.,knots[0].y-10.))
+			cast = Vector2(shore_x,Country.shore(shore_x)+2.)
+		_walk(knots,cast)
+		var track := tracks[tracks.size()-1]
+		hamlets.append(track.sample_baked(track.get_baked_length()*.46))
+	for row: Array in Villages.CONNECTIONS:
+		_join(row[0],row[1],row[2],row[3],row[4].duplicate())
+	footbridge = passes.size()
+	var x := land.stream_x(Valley.BRIDGE_Z)
+	_join(0,.08,1,.17,[Vector2(-12,9),Vector2(-8,17),Vector2(x-10,24),Vector2(x-7,24),Vector2(x-5,24),Vector2(x+5,24),Vector2(x+7,24),Vector2(x+10,24),Vector2(25,20)])
+	for i in hamlets.size():
+		var lane := tracks[Villages.FIRST+i]
+		for j in 5:
+			var gate := doorstep(lane,j)
+			var p := gate.origin
+			var q := p+gate.basis.z*6.4
+			_trace([Vector2(p.x,p.z),Vector2(q.x,q.z)])
 	mask.generate_mipmaps()
+	land.paths_mask = mask
 	var paint := land.terrain.material_override as ShaderMaterial
 	map_paths = ImageTexture.create_from_image(mask)
 	paint.set_shader_parameter("footpaths",map_paths)
@@ -84,6 +111,25 @@ func ground(p: Vector2) -> Vector3:
 	return Vector3(p.x,y,p.y)
 
 
+func gate_at(lane: Curve3D,j: int) -> float:
+	return lane.get_baked_length()*[.193,.315,.515,.726,.865][j]
+
+
+func doorstep(lane: Curve3D,j: int) -> Transform3D:
+	var d := gate_at(lane,j)
+	var p := lane.sample_baked(d)
+	var forward := (lane.sample_baked(d+1.)-p).slide(Vector3.UP).normalized()
+	var basis := Basis(forward,Vector3.UP,forward.cross(Vector3.UP))
+	if j in [0,2,3]: basis = basis.rotated(Vector3.UP,PI)
+	return Transform3D(basis,p)
+
+
+func deck(p: Vector2) -> Vector3:
+	var dx := p.x-land.stream_x(Valley.BRIDGE_Z)
+	if absf(p.y-Valley.BRIDGE_Z)>.91 or absf(dx)>7.: return ground(p)
+	return Vector3(p.x,.989+1.38*cos(dx*PI/13.6),p.y)
+
+
 func _join(a: int,u: float,b: int,v: float,bends: Array) -> void:
 	var link := Pass.new()
 	link.a = a
@@ -94,16 +140,16 @@ func _join(a: int,u: float,b: int,v: float,bends: Array) -> void:
 	var q := tracks[b].sample_baked(link.end)
 	bends.push_front(Vector2(p.x,p.z))
 	bends.append(Vector2(q.x,q.z))
-	link.lane = _trace(bends)
+	link.lane = _trace(bends,passes.size()==footbridge)
 	passes.append(link)
 
 
 func _walk(knots: Array,cast: Vector2) -> void:
 	tracks.append(_trace(knots))
-	water.append(Vector3(cast.x,land.waterline(cast.y),cast.y))
+	water.append(Vector3(cast.x,land.waterline(cast.y),cast.y) if cast.is_finite() else Vector3.INF)
 
 
-func _trace(knots: Array) -> Curve3D:
+func _trace(knots: Array,bridge := false) -> Curve3D:
 	var curve := Curve3D.new()
 	curve.bake_interval = .26
 	for j in knots.size()-1:
@@ -112,7 +158,7 @@ func _trace(knots: Array) -> Curve3D:
 		var count := ceili(a.distance_to(b)*2.5)
 		for k in count:
 			var p := a.cubic_interpolate(b,knots[maxi(0,j-1)],knots[mini(j+2,knots.size()-1)],float(k)/count)
-			curve.add_point(ground(p))
+			curve.add_point(deck(p) if bridge else ground(p))
 			var center := (p+EXTENT*.5)*SCALE
 			var width := 1.52+.24*cos(p.x*.75)+.22*sin(p.y*1.4)
 			for x in range(-2,4):

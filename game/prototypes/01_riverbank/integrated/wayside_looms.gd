@@ -54,7 +54,7 @@ func setup(paths: Paths,trade: Trade,stitches: Stitches,note: Callable) -> void:
 		root.transform = Transform3D(Basis(-along,Vector3.UP,-side),site.center)
 		_build(root,i,site)
 	for j in paths.passes.size():
-		_lay_by(paths,paths.passes[j].lane,j)
+		if j!=paths.footbridge: _lay_by(paths,paths.passes[j].lane,j)
 
 
 func _build(root: Node3D,index: int,site: Porch) -> void:
@@ -138,7 +138,7 @@ func _lay_by(paths: Paths,lane: Curve3D,j: int) -> void:
 				detail.rod(leg-Vector3.UP*.58,leg+Vector3.UP*.47,.14,Art.OAK)
 				detail.rod(leg+side*.28-Vector3.UP*.53,leg+side*.28+Vector3.UP*1.07,.054,Art.OAK)
 			detail.box(p+Vector3.UP*.48,Vector3(2.44,.134,.62),Art.REED,face)
-			detail.box(p+side*.28+Vector3.UP*.92,Vector3(2.28,.22,.067),Art.TONES[j],face)
+			detail.box(p+side*.28+Vector3.UP*.92,Vector3(2.28,.22,.067),Art.TONES[j%Art.TONES.size()],face)
 			Craft.basket(detail,p+along*.66+Vector3.UP*.55,.16)
 		elif k%4==0:
 			detail.rod(p-Vector3.UP*.41,p+Vector3.UP*1.53,.072,Art.OAK)

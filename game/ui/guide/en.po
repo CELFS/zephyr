@@ -2441,3 +2441,105 @@ msgstr "Back along the line"
 
 msgid "TEXT_RIDE_STITCH"
 msgstr "I made a bend in the air. Later it carried me round the corner."
+
+msgid "SAY_OUT_YARD"
+msgstr "Another pair of hands would help."
+
+msgid "SAY_OUT_PARCEL"
+msgstr "I'm going that way anyway."
+
+msgid "SAY_OUT_ARRIVED"
+msgstr "I left it on the shelf for you."
+
+msgid "SAY_OUT_SLIP"
+msgstr "Oh! There it goes."
+
+msgid "TRACE_WORKED"
+msgstr "Passed through a workshop"
+
+msgid "TRACE_ON_FOOT"
+msgstr "Picked up for the walk"
+
+msgid "TRACE_BY_GATE"
+msgstr "Set down at the next stop"
+
+msgid "TITLE_WINDMILL"
+msgstr "Westmill"
+
+msgid "TEXT_WINDMILL"
+msgstr "The sails appeared above the ridge first. Then came the smell of straw."
+
+msgid "TITLE_SALT_COVE"
+msgstr "Salt Cove"
+
+msgid "TEXT_SALT_COVE"
+msgstr "A piece of the sky in every shallow pan. A white rim where the water was."
+
+msgid "TITLE_POTTERS"
+msgstr "Redkiln"
+
+msgid "TEXT_POTTERS"
+msgstr "Even after sunset, the clay held the warmth of the day."
+
+msgid "TITLE_TEA_HILL"
+msgstr "Tea Fold"
+
+msgid "TEXT_TEA_HILL"
+msgstr "The leaves on the drying racks turned over. On the hill, a whole row turned with them."
+
+msgid "TITLE_TURN_SAIL"
+msgstr "One more turn"
+
+msgid "TEXT_TURN_SAIL"
+msgstr "I drew a curve across the sails and left a little wind at work."
+
+msgid "TITLE_YARD_TOUCH"
+msgstr "On the long table"
+
+msgid "TEXT_YARD_TOUCH"
+msgstr "A piece of the place went with the thing I carried away."
+
+msgid "TITLE_ROAD_PARCEL"
+msgstr "Going my way"
+
+msgid "TEXT_ROAD_PARCEL"
+msgstr "A hand reached out before the fork in the road. Something else was making the journey too."
+
+msgid "TITLE_OTHER_DOOR"
+msgstr "At the other end"
+
+msgid "TEXT_OTHER_DOOR"
+msgstr "A traveller set something down and let go. Someone else might pick it up tomorrow."
+
+msgid "TITLE_SLIPPED_AWAY"
+msgstr "A sudden detour"
+
+msgid "TEXT_SLIPPED_AWAY"
+msgstr "The road went one way. The little parcel went another."
+
+msgid "ZONE_8"
+msgstr "Westmill"
+
+msgid "ZONE_9"
+msgstr "Salt Cove"
+
+msgid "ZONE_10"
+msgstr "Redkiln"
+
+msgid "ZONE_11"
+msgstr "Tea Fold"
+
+msgid "TITLE_WHEEL_FLOWER"
+msgstr "Fourfold"
+
+msgid "TEXT_WHEEL_FLOWER"
+msgstr "One stroke came round again and again. A flower opened on the turning sails."
+
+msgid "SAY_OUT_ROAD_MEET"
+msgstr "So it was you who left it there!"
+
+msgid "TITLE_AT_LAST"
+msgstr "At last"
+
+msgid "TEXT_AT_LAST"
+msgstr "They had carried the same thing over two different hills. Today they met."

@@ -5,11 +5,11 @@ extends RefCounted
 const Year := preload("almanac.gd")
 const CLOUD_BASE := 48.
 const CLOUD_TOP := 69.
-const WIDTH := 21
+const WIDTH := 33
 const ROWS := 33
 const SIZE := WIDTH*ROWS
 const CELL := 25.
-const HALF := Vector2(10.,16.)
+const HALF := Vector2(16.,16.)
 var terrain := PackedVector4Array()
 var slope := PackedVector2Array()
 var state := PackedVector4Array()
@@ -91,7 +91,7 @@ func evolve(hour: float,dt: float) -> void:
 		velocity[i] = Vector3(direction.x,lift-.24*a.z,direction.y)
 		var prev := p-velocity[i]*dt
 		var incoming := sample(prev)
-		if absf(prev.x)>250. or absf(prev.z)>400.:
+		if absf(prev.x)>HALF.x*CELL or absf(prev.z)>400.:
 			incoming.y = .44+.41*front
 			incoming.z = .24*front
 		var temp := lerpf(incoming.x,heat,1.-exp(-dt*.079))
@@ -167,4 +167,14 @@ func restore(data: Dictionary) -> void:
 		state = data.state
 		if data.has("snow") and data.snow.size()==SIZE:
 			snow = data.snow
+		evolve(data.clock,.001)
+	elif data.has("state") and data.state.size()==21*ROWS:
+		# The earlier weather strip spans the same world coordinates.
+		reset(data.clock)
+		for row in ROWS:
+			for col in 21:
+				var old := row*21+col
+				var at := row*WIDTH+col+6
+				state[at] = data.state[old]
+				if data.has("snow") and data.snow.size()==21*ROWS: snow[at] = data.snow[old]
 		evolve(data.clock,.001)

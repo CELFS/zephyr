@@ -4,6 +4,7 @@ const Shapes := preload("shapes.gd")
 const Valley := preload("../flight/valley.gd")
 const Landscape := preload("landscape.gd")
 const Surfaces := preload("surfaces.gd")
+const Villages := preload("village_lanes.gd")
 const GROVE := 10
 const GROVE_END := GROVE+4
 const BERRY := Color("c74732")
@@ -37,7 +38,7 @@ func _ready() -> void:
 	_hazels()
 	_irises()
 	_highlands()
-	_batch()
+	_batch.call_deferred()
 	for node: Node3D in valley.get_node("Vegetation").get_children():
 		_shade(node.position, 4.3 * node.scale.x)
 	_shade(Vector3(-4.8,0,5.55),4.2)
@@ -318,9 +319,13 @@ func _hazels() -> void:
 
 
 func _batch() -> void:
+	var paths := valley.paths_mask
 	for i in _meshes.size():
 		var cells: Dictionary[Vector2i, Array] = {}
 		for pose: Transform3D in _placements[i]:
+			if paths and absf(pose.origin.x)<399. and absf(pose.origin.z)<399.:
+				var uv := Vector2i(Vector2(pose.origin.x,pose.origin.z)*2.+Vector2(800,800))
+				if paths.get_pixelv(uv).r>.05: continue
 			var width := 79.0 if i>=GROVE_END+1 or i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
 			var cell := Vector2i(floori(pose.origin.x / width), floori(pose.origin.z / width))
 			if not cells.has(cell):
@@ -415,6 +420,7 @@ func _highlands() -> void:
 				var ridge := sin(.041*p.x+.063*p.z)+.7*cos(.105*p.x-.023*p.z)+sin(p.y*.29)
 				if p.y<.94 or valley.cultivated(p,1.) or valley.stone_at(p,1.8) or p.y>113. or p.z>305.:
 					continue
+				if Villages.inside(Vector2(p.x,p.z),1.): continue
 				var cell := Vector2i(floori(p.x/5.),floori(p.z/5.))
 				if used.has(cell):
 					continue

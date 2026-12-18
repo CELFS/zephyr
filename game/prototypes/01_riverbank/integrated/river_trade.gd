@@ -197,7 +197,7 @@ func stock_walks(hooks: Array[Node3D]) -> void:
 	rng.seed = 2084
 	var cloth := _river.plants.get_node("SilkBands") as Parts
 	var raft := _river.plants.get_node("SeedRafts") as Parts
-	var stops := [0,1,3,4,4,0,0,2,3]
+	var stops := [0,1,3,4,4,0,0,2,3,0,4,1,3]
 	for i in hooks.size():
 		var batch := cloth if i%2==1 else raft
 		batch.attach(hooks[i],Transform3D(Basis(Vector3.UP,.27*i),Vector3.ZERO),Color.WHITE,rng)

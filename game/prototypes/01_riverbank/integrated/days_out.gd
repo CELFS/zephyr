@@ -10,7 +10,8 @@ const Art := preload("garden_craft.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
 const Year := preload("res://systems/wind/almanac.gd")
 const Looms := preload("wayside_looms.gd")
-enum Hobby { FISH, RIDE, KITE, WALK, REST, GATHER, VISIT, SEW }
+const Hills := preload("village_days.gd")
+enum Hobby { FISH, RIDE, KITE, WALK, REST, GATHER, VISIT, SEW, TEND, DELIVER }
 # Trail, favourite pastime, starting fraction and scarf colour.
 const LOCALS := [
 	[0,Hobby.FISH,.0,1],[0,Hobby.RIDE,.084,0],[0,Hobby.KITE,.216,2],
@@ -23,8 +24,13 @@ const LOCALS := [
 	[7,Hobby.GATHER,.12,0],[7,Hobby.KITE,.33,4],[7,Hobby.WALK,.51,2],
 	[8,Hobby.RIDE,.71,0],[8,Hobby.GATHER,.56,3],
 	[0,Hobby.SEW,.09,4],[5,Hobby.VISIT,.26,2],[1,Hobby.VISIT,.38,3],
-	[2,Hobby.SEW,.12,1],[6,Hobby.VISIT,.52,0],[8,Hobby.SEW,.13,5]]
-const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM"]
+	[2,Hobby.SEW,.12,1],[6,Hobby.VISIT,.52,0],[8,Hobby.SEW,.13,5],
+	[9,Hobby.TEND,.41,2],[9,Hobby.VISIT,.44,4],[9,Hobby.RIDE,.68,0],[9,Hobby.GATHER,.13,3],
+	[10,Hobby.FISH,.0,1],[10,Hobby.TEND,.39,5],[10,Hobby.KITE,.55,2],[10,Hobby.VISIT,.67,0],
+	[11,Hobby.TEND,.42,0],[11,Hobby.VISIT,.46,3],[11,Hobby.SEW,.19,2],[11,Hobby.RIDE,.86,4],
+	[12,Hobby.GATHER,.38,5],[12,Hobby.TEND,.43,4],[12,Hobby.WALK,.56,0],[12,Hobby.VISIT,.39,1],
+	[9,Hobby.WALK,.83,5],[10,Hobby.SEW,.18,4],[11,Hobby.KITE,.57,1],[12,Hobby.RIDE,.63,2]]
+const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM","YARD","PARCEL"]
 
 class Local:
 	var body := Body.new()
@@ -83,7 +89,15 @@ class Local:
 	var visits := 0
 	var thank := -1
 	var last_box := -5.
+	var package: Trade.Belonging
+	var pickup := -1.
+	var trips_by_hand := 0
+	var pen_pal := -1
+	var door := -1
+	var doorstep := .0
 
+var villages := Hills.new()
+var senders: Dictionary[int,int] = {}
 var people: Array[Local] = []
 var grove := preload("year_grove.gd").new()
 var paths := Paths.new()
@@ -112,11 +126,17 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 	homes._trade.stock_walks(walks.hooks)
 	add_child(looms)
 	looms.setup(paths,homes._trade,brush,note)
+	add_child(villages)
+	villages.setup(paths,homes._trade,brush,note)
 	for row: Array in LOCALS:
 		var a := Local.new()
 		a.id = people.size()
 		a.route = row[0]
 		a.home = a.route
+		if a.home>=Hills.FIRST:
+			a.door = 0
+			for other in people:
+				if other.home==a.home: a.door += 1
 		a.favourite = row[1]
 		add_child(a.body)
 		a.body.dress(a.id%3!=2,a.id%5==4,Art.TONES[row[3]])
@@ -132,6 +152,8 @@ func reset(hour: float) -> void:
 	_clock = hour
 	grove.reset()
 	looms.reset()
+	villages.reset()
+	senders.clear()
 	_meet = 0.
 	_quiet = 0.
 	for a in people:
@@ -148,6 +170,11 @@ func reset(hour: float) -> void:
 		a.visits = 0
 		a.thank = -1
 		a.last_box = -5.
+		a.package = null
+		a.pickup = -1.
+		a.trips_by_hand = 0
+		a.pen_pal = -1
+		a.doorstep = .0
 		a.patch.hide()
 		a.thread.hide()
 		a.at = paths.tracks[a.route].get_baked_length()*float(LOCALS[a.id][2])
@@ -192,6 +219,10 @@ func _position(a: Local) -> Vector3:
 	var knot := lane.sample_baked(a.at)
 	var axis := lane.sample_baked(minf(a.at+.4,lane.get_baked_length()))-lane.sample_baked(maxf(.0,a.at-.4))
 	var p := knot+axis.cross(Vector3.UP).normalized()*(.31 if a.id%2 else -.31)
+	if a.doorstep>0.:
+		var turn := paths.doorstep(lane,a.door)
+		p = turn.origin+turn.basis.z*a.doorstep
+	if a.crossing and a.link==paths.footbridge: return paths.deck(Vector2(p.x,p.z))
 	return paths.ground(Vector2(p.x,p.z))
 
 
@@ -214,6 +245,8 @@ func _way(a: Local) -> int:
 		if a.route!=link.a and a.route!=link.b: continue
 		var dest := link.other(a.route)
 		var score := cos(a.trips*.67+j*3.7+a.id)*.32-link.lane.get_baked_length()*.003
+		score += villages.need(dest)*.61
+		if a.pen_pal>=0 and people[a.pen_pal].home==dest: score += .51
 		if a.thank>=0 and people[a.thank].home==dest: score += 1.4
 		if a.learned>looms.stalls[dest].date: score += .35
 		for id in a.friends:
@@ -228,6 +261,10 @@ func _begin(a: Local,choice: int) -> void:
 	if choice==Hobby.VISIT:
 		a.link = _way(a)
 		if a.link<0: choice = Hobby.WALK
+		elif not _bedtime(a):
+			var item := _parcel_at(a)
+			if item:
+				a.pickup = _counter_at(a.route)
 	a.thread.visible = not a.print_data.is_empty() and choice in [Hobby.SEW,Hobby.VISIT]
 	a.gear.clear()
 	a.action = choice as Hobby
@@ -262,6 +299,9 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 	var best := -100.
 	var action := Hobby.WALK
 	for k in Hobby.size():
+		if k==Hobby.DELIVER: continue
+		if k==Hobby.TEND and a.route<Hills.FIRST: continue
+		if k==Hobby.FISH and not paths.water[a.route].is_finite(): continue
 		if a.route==3 and k==Hobby.RIDE: continue
 		if k==Hobby.VISIT and (a.route!=a.home or day>16.8 or _clock-a.last_trip<3. or _way(a)<0): continue
 		if k==Hobby.KITE and rain>.59: continue
@@ -285,6 +325,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				var porch := looms.stalls[a.route]
 				score += .24+rain*.59-absf(a.at-porch.at)*.009
 				if porch.date!=a.learned: score += .64
+			Hobby.TEND: score += .35+villages.need(a.route)-a.tired*.47-rain*.29
 			Hobby.REST: score += .25*_season.w+a.tired*1.43+rain*.85-.18
 		if score>best:
 			best = score
@@ -307,6 +348,10 @@ func _talk(a: Local,b: Local) -> void:
 		var friend: Local = b if person==a else a
 		var gap: float = _clock-person.met.get(friend.id,_clock)
 		person.friends[friend.id] = minf(1.,person.friends.get(friend.id,.0)*exp(-gap/96.)+.21)
+		if person.pen_pal==friend.id:
+			person.pen_pal = -1
+			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.27)
+			if person.body.visible: _say(person,"ROAD_MEET","AT_LAST")
 		if person.thank==friend.id:
 			person.thank = -1
 			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.36)
@@ -473,6 +518,106 @@ func _basket(a: Local,near: bool) -> void:
 	porch.parcel.visible = not porch.packet.is_empty()
 
 
+func _counter_at(route: int) -> float:
+	if route>=Hills.FIRST: return villages.yards[route-Hills.FIRST].at
+	return paths.tracks[route].get_closest_offset(walks.rests[route])
+
+
+func _counter(route: int) -> Vector3:
+	if route>=Hills.FIRST: return villages.yards[route-Hills.FIRST].root.to_global(Vector3(0,.841,3.46))
+	return walks.hooks[route].global_position
+
+
+func _parcel_at(a: Local) -> Trade.Belonging:
+	var center := _counter(a.route)
+	var best := .0
+	var choice: Trade.Belonging
+	for item in _homes._trade.goods:
+		var p := item.piece
+		if p.dormant or p.current or not p.placed or p.state!=Trade.Parts.State.RESTING or item.holder>=0: continue
+		if p.pose.origin.distance_squared_to(center)>1.38: continue
+		if _clock-item.since<.61 and p.pose.origin.distance_squared_to(item.start.origin)>.01: continue
+		var weight := 1.+(.41 if not item.design.is_empty() else .0)+(.62 if not p.matter.burr.is_empty() else .0)
+		if item.wet>.54: weight -= .38
+		if weight>best:
+			best = weight
+			choice = item
+	return choice
+
+
+func _carry(a: Local,item: Trade.Belonging) -> void:
+	a.package = item
+	var p := item.piece
+	p.state = Trade.Parts.State.ATTACHED
+	p.carrier = a.body.forearms[0]
+	p.attachment = Transform3D(Basis.IDENTITY,Vector3(.0,-.34,-.085))
+	p.pose = p.carrier.global_transform*p.attachment
+	p.placed = false
+	p.velocity = Vector3.ZERO
+
+
+func _collect(a: Local,near: bool) -> void:
+	a.pickup = -1.
+	var item := _parcel_at(a)
+	if not item: return
+	var index := _homes._trade.goods.find(item)
+	var from: int = senders.get(index,-1)
+	if from>=0 and from!=a.id:
+		a.pen_pal = from
+		a.friends[from] = minf(1.,a.friends.get(from,.0)+.17)
+	if a.route>=Hills.FIRST and item.inset and item.design.is_empty():
+		_homes._trade.print_on(item,villages.yards[a.route-Hills.FIRST].print_wheel.cloth,_clock)
+	if not item.design.is_empty() and a.print_data.is_empty(): _learn(a,item.design,_clock)
+	item.piece.matter.add(&"ON_FOOT",item.piece.pose.origin,_clock)
+	item.since = _clock
+	_carry(a,item)
+	a.pause = 1.1
+	a.glance = _counter(a.route)
+	if near: _say(a,"PARCEL","ROAD_PARCEL")
+
+
+func _deliver(a: Local,near: bool) -> void:
+	var item := a.package
+	if item:
+		var p := item.piece
+		var center := _counter(a.route)
+		var side := walks.seats[a.route].basis.x if a.route<Hills.FIRST else villages.yards[a.route-Hills.FIRST].root.basis.x
+		var point := center
+		var free := false
+		for k: int in [0,-1,1,-2,2]:
+			var trial := center+side*.39*k if a.route>=Hills.FIRST else center-side*.365*absf(k)
+			var clear := true
+			for other in _homes._trade.goods:
+				if other!=item and not other.piece.dormant and other.piece.pose.origin.distance_squared_to(trial)<.112:
+					clear = false
+					break
+			if clear:
+				point = trial
+				free = true
+				break
+		if free:
+			p.pose = Transform3D(Basis(Vector3.UP,p.phase),point)
+			p.velocity = Vector3.ZERO
+			p.state = Trade.Parts.State.RESTING
+			p.placed = true
+		else:
+			p.lift(null)
+			p.pose.origin = a.body.position+Vector3.UP*.76
+			p.velocity = Vector3.DOWN*.43
+			point = p.pose.origin
+		item.since = _clock
+		p.matter.add(&"BY_GATE",point,_clock)
+		if free and a.route>=Hills.FIRST: villages.accept(a.route,item,_clock,a.id)
+		senders[_homes._trade.goods.find(item)] = a.id
+		a.package = null
+		a.trips_by_hand += 1
+		a.glance = point
+		a.pause = 1.66
+		if near: _say(a,"ARRIVED","OTHER_DOOR")
+	a.leave = _clock+1.15
+	_begin(a,Hobby.REST if _bedtime(a) and a.route==a.home else Hobby.WALK)
+
+
 func _turn(a: Local,near: bool) -> void:
 	var link := paths.passes[a.link]
 	if not a.crossing:
@@ -488,7 +633,10 @@ func _turn(a: Local,near: bool) -> void:
 		a.leave = _clock+1.36+.29*(a.id%4)
 		a.visits += 1
 		a.friend_place = -1.
-		if a.route==a.home:
+		if a.package:
+			if a.route==a.home: a.link = -1
+			_begin(a,Hobby.DELIVER)
+		elif a.route==a.home:
 			a.link = -1
 			_begin(a,Hobby.REST if _bedtime(a) else Hobby.WALK)
 		else:
@@ -515,15 +663,29 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not night and a.indoors:
 		a.indoors = false
 		a.stop = _clock
-	if a.action!=Hobby.VISIT and not a.hook and (_clock>=a.stop or (night and a.action!=Hobby.REST) or (rain>.59 and a.action==Hobby.KITE)):
+	if a.doorstep>0. and not night:
+		a.doorstep = maxf(0.,a.doorstep-1.17*dt)
+		var back := _position(a)
+		a.body.work(back,track.sample_baked(a.at),_wind.elapsed,dt,false,false)
+		a.body.position = back
+		return
+	if a.package and (a.package.piece.current or a.package.piece.state!=Trade.Parts.State.ATTACHED or a.package.piece.carrier!=a.body.forearms[0]):
+		a.package = null
+		if near: _say(a,"SLIP","SLIPPED_AWAY")
+	if a.package:
+		a.package.piece.pose = a.package.piece.carrier.global_transform*a.package.piece.attachment
+	if a.action not in [Hobby.VISIT,Hobby.DELIVER] and not a.hook and (_clock>=a.stop or (night and a.action!=Hobby.REST) or (rain>.59 and a.action==Hobby.KITE)):
 		_choose(a,rain,flow.length())
+	var tending := a.action==Hobby.TEND
+	var delivery := a.action==Hobby.DELIVER
 	var visiting := a.action==Hobby.VISIT
 	var sewing := a.action==Hobby.SEW
 	var riding := a.action==Hobby.RIDE
 	var gathering := a.action==Hobby.GATHER
 	var travelling := riding or a.action==Hobby.WALK or gathering
 	var destination := len_m if a.direction>0. else 0.
-	if a.action==Hobby.REST: destination = len_m if night else a.spot
+	var home_gate := paths.gate_at(track,a.door) if a.door>=0 and a.route==a.home and not a.crossing else len_m
+	if a.action==Hobby.REST: destination = home_gate if night else a.spot
 	if not night and a.returning:
 		destination = a.friend_place
 	if a.action==Hobby.FISH: destination = .49*(a.id%3)
@@ -531,6 +693,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if visiting:
 		var link := paths.passes[a.link]
 		destination = (len_m if link.a==a.route else .0) if a.crossing else link.gate(a.route)
+		if a.pickup>=0. and not a.crossing: destination = a.pickup
+	if tending or delivery: destination = _counter_at(a.route)
 	if sewing: destination = looms.stalls[a.route].at+.46*(a.id%3-1)
 	var distance := destination-a.at
 	var walking := absf(distance)>.05
@@ -546,7 +710,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.at = move_toward(a.at,destination,rate*dt)
 	a.pace = absf(a.at-old)/maxf(dt,.001)
 	if visiting and absf(a.at-destination)<.051:
-		_turn(a,near)
+		if not a.crossing and a.pickup>=0.: _collect(a,near)
+		else: _turn(a,near)
+		return
+	if delivery and not walking:
+		_deliver(a,near)
 		return
 	if travelling and absf(a.at-destination)<.051:
 		if a.returning:
@@ -560,7 +728,13 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if walking and absf(a.at-destination)<.05 and a.action==Hobby.FISH:
 		a.catch_at = _clock+.072+.016*a.id
 	var point := _position(a)
-	if night and not visiting and a.route==a.home and a.at>=len_m-.12:
+	if night and not visiting and not delivery and a.route==a.home and absf(a.at-home_gate)<.12:
+		if a.door>=0 and a.doorstep<6.4:
+			a.doorstep = minf(6.4,a.doorstep+1.17*dt)
+			point = _position(a)
+			a.body.work(point,point,_wind.elapsed,dt,false,false)
+			a.body.position = point
+			return
 		a.indoors = true
 		a.body.position = point
 		a.body.hide()
@@ -579,6 +753,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if a.hook: _reel(a,dt)
 	var focus := ahead if walking else point+Vector3.UP+Vector3.FORWARD
 	if a.action==Hobby.FISH and not walking: focus = paths.water[a.route]
+	if tending and not walking:
+		var yard := villages.yards[a.route-Hills.FIRST]
+		focus = _counter(a.route)
+		point = position_now.move_toward(yard.worker+yard.root.basis.x*.53*(a.id%3-1),dt*1.17)
+		if point.distance_squared_to(yard.worker)<1.2: villages.assist(a.route,dt)
 	if sewing and not walking:
 		var porch := looms.stalls[a.route]
 		point = position_now.move_toward(porch.seat+porch.along*(a.id%3-1)*.69,dt*1.16)
@@ -609,7 +788,17 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.arms[1].rotation.x = -swing
 		a.body.chest.rotation.z = swing*.1
 	a.gear.basket.visible = gathering
-	if sewing and not walking:
+	if a.package:
+		a.body.forearms[0].rotation.x = 1.28
+		a.body.arms[0].rotation.x = .37
+	elif tending and not walking:
+		var rhythm := sin(_wind.elapsed*3.42+a.id)
+		a.body.chest.rotation.x = -.24-.09*rhythm
+		a.body.head.rotation.x = -.32
+		for j in 2:
+			a.body.arms[j].rotation.x = .59+.26*rhythm
+			a.body.forearms[j].rotation.x = .66+(.28 if j else -.28)*rhythm
+	elif sewing and not walking:
 		a.body.chest.rotation.x = -.16
 		a.body.head.rotation.x = -.37+.07*sin(_wind.elapsed*2.7)
 		for j in 2:
@@ -670,11 +859,14 @@ func advance(dt: float,hour: float) -> void:
 	walks.advance(_wind,dt)
 	var lit := 0
 	for a in people:
-		if a.indoors: lit |= 1<<a.route
+		if a.indoors:
+			if a.door>=0: lit |= 1<<(16+(a.home-Hills.FIRST)*5+a.door)
+			else: lit |= 1<<a.route
 		a.wait += dt
 		if a.body.position.distance_squared_to(_wind.player.position)>85.*85. and a.wait<.29: continue
 		_advance(a,a.wait,false)
 		a.wait = 0.
+	villages.advance(dt,hour,lit)
 	for route in walks.windows:
 		walks.windows[route].visible = (lit & (1<<route))!=0
 	_meet -= dt
@@ -701,13 +893,16 @@ func snapshot() -> Dictionary:
 	var rows: Array = []
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
-			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box])
-	return {"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album}
+			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep])
+	return {"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"villages":villages.snapshot(),"senders":senders}
 
 
 func restore(data: Dictionary) -> void:
 	if data.is_empty(): return
 	_clock = data.hour
+	villages.restore(data.get("villages",{}))
+	senders.assign(data.get("senders",{}))
 	grove.restore(data.get("grove",{}))
 	var album: Array = data.get("album",[])
 	looms.restore(data.get("looms",[]),album)
@@ -753,5 +948,13 @@ func restore(data: Dictionary) -> void:
 			if row.size()>36:
 				a.thank = row[35]
 				a.last_box = row[36]
+			if row.size()>40:
+				a.pickup = row[38]
+				a.trips_by_hand = row[39]
+				a.pen_pal = row[40]
+				if row.size()>41: a.doorstep = row[41]
+				if row[37]>=0:
+					a.body.position = _position(a)
+					_carry(a,_homes._trade.goods[row[37]])
 			a.spot = paths.tracks[a.route].get_closest_offset(walks.rests[a.route])
 		a.body.position = _position(a)

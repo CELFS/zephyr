@@ -2441,3 +2441,105 @@ msgstr "再飞一遍"
 
 msgid "TEXT_RIDE_STITCH"
 msgstr "我在空中画了一道弯。后来，是那道弯带着我转了过去。"
+
+msgid "SAY_OUT_YARD"
+msgstr "再来双手就好了。"
+
+msgid "SAY_OUT_PARCEL"
+msgstr "顺路，帮你捎过去吧。"
+
+msgid "SAY_OUT_ARRIVED"
+msgstr "东西搁在架上了。"
+
+msgid "SAY_OUT_SLIP"
+msgstr "哎呀，飞走了。"
+
+msgid "TRACE_WORKED"
+msgstr "在作坊里停过"
+
+msgid "TRACE_ON_FOOT"
+msgstr "有人顺路捎走"
+
+msgid "TRACE_BY_GATE"
+msgstr "送到了另一头"
+
+msgid "TITLE_WINDMILL"
+msgstr "西磨村"
+
+msgid "TEXT_WINDMILL"
+msgstr "先是山脊上露出了半截风帆。再往前，是麦秆晒暖了的味道。"
+
+msgid "TITLE_SALT_COVE"
+msgstr "白滩"
+
+msgid "TEXT_SALT_COVE"
+msgstr "浅池里各盛着一小片天。水退过的地方，留下一圈白边。"
+
+msgid "TITLE_POTTERS"
+msgstr "红窑村"
+
+msgid "TEXT_POTTERS"
+msgstr "太阳落下去了。陶罐肚子里还留着白天的暖意。"
+
+msgid "TITLE_TEA_HILL"
+msgstr "青坡"
+
+msgid "TEXT_TEA_HILL"
+msgstr "竹架上的叶子翻了个面。坡上整整一行也跟着翻了过来。"
+
+msgid "TITLE_TURN_SAIL"
+msgstr "多转了一圈"
+
+msgid "TEXT_TURN_SAIL"
+msgstr "从叶轮前画了一道弯。一小缕风留在这儿帮忙。"
+
+msgid "TITLE_YARD_TOUCH"
+msgstr "长桌上"
+
+msgid "TEXT_YARD_TOUCH"
+msgstr "捎走的东西上，也沾了一点这里的气息。"
+
+msgid "TITLE_ROAD_PARCEL"
+msgstr "顺路"
+
+msgid "TEXT_ROAD_PARCEL"
+msgstr "有人在岔路前伸出手。这趟路，多了一件同行的东西。"
+
+msgid "TITLE_OTHER_DOOR"
+msgstr "路的另一头"
+
+msgid "TEXT_OTHER_DOOR"
+msgstr "赶路的人把东西搁下，松了手。明天，也许还会有别人来拿。"
+
+msgid "TITLE_SLIPPED_AWAY"
+msgstr "半路拐了弯"
+
+msgid "TEXT_SLIPPED_AWAY"
+msgstr "路通向那边，手里的东西却往这边来了。"
+
+msgid "ZONE_8"
+msgstr "西磨村"
+
+msgid "ZONE_9"
+msgstr "白滩"
+
+msgid "ZONE_10"
+msgstr "红窑村"
+
+msgid "ZONE_11"
+msgstr "青坡"
+
+msgid "TITLE_WHEEL_FLOWER"
+msgstr "风轮上的花"
+
+msgid "TEXT_WHEEL_FLOWER"
+msgstr "画了一笔，转过来，又转过去。风轮上开了一朵花。"
+
+msgid "SAY_OUT_ROAD_MEET"
+msgstr "原来上次是你捎来的！"
+
+msgid "TITLE_AT_LAST"
+msgstr "总算碰上了"
+
+msgid "TEXT_AT_LAST"
+msgstr "两个人捎过同一件东西，翻过不同的山。今天他们碰面了。"

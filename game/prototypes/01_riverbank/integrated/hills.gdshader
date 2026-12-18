@@ -76,10 +76,10 @@ void fragment() {
 	float washline = beach*(1.-smoothstep(.02,.97,terrain.y-level));
 	turf = mix(turf,vec3(.32,.244,.146)*(.96+.13*ripple),washline*.84);
 	turf += beach*vec3(.065,.054,.037)*smoothstep(.39,1.,ripple)*herbs;
-	float worn = texture(footpaths,p/vec2(500.,800.)+.5).r;
+	float worn = texture(footpaths,p/vec2(800.)+.5).r;
 	vec3 clay = mix(vec3(.37,.239,.119),vec3(.73,.59,.343),beach);
 	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
-	vec2 cell_uv = (p/25.+vec2(10.5,16.5))/vec2(21.,33.);
+	vec2 cell_uv = (p/25.+vec2(16.5))/vec2(33.);
 	float depth_snow = texture(powder,cell_uv).r;
 	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn);
 	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));

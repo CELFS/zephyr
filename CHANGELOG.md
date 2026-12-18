@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-18
+
+### Added
+
+- Westmill, Salt Cove, Redkiln and Tea Fold extend the riverbank to 800 × 800 metres. Four village lanes and eleven connections add about 3.02 km of paths, including a crossing on the old bridge.
+- Twenty more outdoor residents work, visit and walk home to different doors. Travellers can collect a belonging, lose it to a gust or put it down for another visitor. Their meetings and deliveries can influence future journeys.
+- Wind-driven sails, salt pans, a kiln, tea racks, planted slopes and working yards. Weather, labour, wind and arrivals change supplies and doorstep planting.
+- Draw across a rotor to make a turning print from up to three strokes. Blank cloth can take the design. Workshop visits leave material traces on travelling objects.
+
+### Changed
+
+- Extended the weather grid, snow, coastal mesh, path mask and pocket map. Old exploration and weather samples keep their world coordinates. Discovered villages gain labels at close range.
+- Saved journeys retain village activity, rotor patterns, deliveries, travelling goods and the walk between a lane and a front door.
+
 ## [0.22.0] - 2026-12-18
 
 ### Added

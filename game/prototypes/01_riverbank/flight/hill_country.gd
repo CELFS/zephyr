@@ -27,6 +27,15 @@ static func coast(p: Vector2,h: float) -> float:
 	var d := shore(p.x)-p.y
 	var beach := SEA+clampf(d*.14,-5.,3.2)
 	var level := lerpf(beach,h,smoothstep(4.,65.,d))
+	# The old river mouth keeps its cut. Beyond it, low maritime terraces
+	# descend inland of the coves, independently of every turn in the beach.
+	if absf(p.x)>117. and p.y>105. and d>0.:
+		var west := p.x<0.
+		var end := 226. if west else 236.
+		var low := SEA+2.8+.96*sin(p.x*.083+p.y*.029)
+		var terrace := lerpf(h,low,smoothstep(133.,end,p.y))
+		terrace = lerpf(beach,terrace,smoothstep(3.,19.,d))
+		level = lerpf(level,terrace,smoothstep(117.,210.,absf(p.x)))
 	var head := island(p)
 	if head>-.23:
 		level = maxf(level,SEA+clampf(14.*head,-4.,10.62))
@@ -61,13 +70,18 @@ const FOREST := [
 	Vector4(-127,37,82,33),Vector4(-73,126,32,67),Vector4(-178,240,72,114),
 	Vector4(-49,324,34,84),Vector4(133,-329,78,86),Vector4(58,-178,30,102),
 	Vector4(159,-98,69,69),Vector4(72,-40,55,31),Vector4(67,58,41,74),
-	Vector4(166,154,71,105),Vector4(91,251,68,74),Vector4(173,347,68,112)
+	Vector4(166,154,71,105),Vector4(91,251,68,74),Vector4(173,347,68,112),
+	Vector4(-334,-193,39,98),Vector4(-268,35,37,76),Vector4(-361,103,32,82),
+	Vector4(311,-296,52,92),Vector4(249,-113,44,65),Vector4(354,14,32,86),Vector4(268,165,45,78)
 ]
 
 
 static func upland(x: float,z: float) -> float:
 	var point := Vector2(x,z)
 	var y := 4.+28.*smoothstep(24.,217.,absf(x))
+	var outer := smoothstep(217.,310.,absf(x))
+	y += outer*(6.7*sin(x*.029+z*.018)+4.1*cos(z*.036-x*.014)+2.6*sin(z*.067+x*.041))
+	y += 22.*smoothstep(343.,417.,absf(x))
 	for ridge: Array in (WEST if x<0. else EAST):
 		var uv := (point-Vector2(ridge[0])).rotated(ridge[2])/Vector2(ridge[1])
 		var d := uv.length_squared()
@@ -104,7 +118,7 @@ static func horizon(parent: Node3D, rim: PackedVector3Array, material: Material)
 			var rise := 35.+roll*exp(-pow((distance-187.)/104.,2.))
 			rise += smoothstep(231.,440.,distance)*(84.+31.*sin(v.x*.016+v.y*.011))
 			var y := lerpf(point.y,rise,smoothstep(0.,105.,distance))
-			var edge := 525.+46.*sin(dir.angle()*7.)+33.*cos(dir.angle()*11.)
+			var edge := 644.+46.*sin(dir.angle()*7.)+33.*cos(dir.angle()*11.)
 			y = lerpf(y,SEA-9.,smoothstep(edge,edge+93.,v.length()))
 			if v.y>126.:
 				y = lerpf(y,coast(v,y),smoothstep(0.,16.,distance))

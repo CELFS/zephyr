@@ -7,7 +7,7 @@ const Country := preload("res://prototypes/01_riverbank/flight/hill_country.gd")
 const INK := Color("153c40")
 const PAPER := Color("ffedc5")
 const MID := Vector2(100,100)
-const SIZE := Vector2i(250,400)
+const SIZE := Vector2i(400,400)
 var _sheet := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
 var _paper := TextureRect.new()
 var _ink := ShaderMaterial.new()
@@ -16,7 +16,7 @@ var _wind: Wind
 var _pilot: Flight
 var _font: Font
 var _row := 0
-var _visited := Image.create(100,160,false,Image.FORMAT_R8)
+var _visited := Image.create(160,160,false,Image.FORMAT_R8)
 var _veil := ImageTexture.new()
 var _last := Vector2i(-99,-99)
 var _tick := .0
@@ -44,8 +44,12 @@ func setup(paths: Paths,wind: Wind,font: Font) -> void:
 
 
 func restore(bytes: PackedByteArray) -> void:
-	if bytes.size()==16000:
-		_visited.set_data(100,160,false,Image.FORMAT_R8,bytes)
+	if bytes.size()==25600:
+		_visited.set_data(160,160,false,Image.FORMAT_R8,bytes)
+	elif bytes.size()==16000:
+		_visited.fill(Color.BLACK)
+		var old := Image.create_from_data(100,160,false,Image.FORMAT_R8,bytes)
+		_visited.blit_rect(old,Rect2i(0,0,100,160),Vector2i(30,0))
 	else:
 		_visited.fill(Color.BLACK)
 	_veil.update(_visited)
@@ -54,13 +58,13 @@ func restore(bytes: PackedByteArray) -> void:
 
 func _mark() -> void:
 	var p := _pilot.position
-	var cell := Vector2i(Vector2(p.x,p.z)/5.+Vector2(50,80))
+	var cell := Vector2i(Vector2(p.x,p.z)/5.+Vector2(80,80))
 	if _last==cell: return
 	_last = cell
 	for x in range(-9,10):
 		for y in range(-9,10):
 			var at := cell+Vector2i(x,y)
-			if at.x<0 or at.y<0 or at.x>=100 or at.y>=160: continue
+			if at.x<0 or at.y<0 or at.x>=160 or at.y>=160: continue
 			var weight := 1.-smoothstep(4.,9.,Vector2(x,y).length())
 			if weight>_visited.get_pixelv(at).r:
 				_visited.set_pixelv(at,Color(weight,0,0))
@@ -73,7 +77,7 @@ func _paint() -> void:
 	for y in range(_row,stop):
 		var z := y*2.-399.
 		for x in SIZE.x:
-			var p := Vector3(x*2.-249.,0,z)
+			var p := Vector3(x*2.-399.,0,z)
 			var d := land.water_distance(p)
 			var sky := _wind.climate
 			var grid := Vector2(p.x,p.z)/sky.CELL+sky.HALF
@@ -82,7 +86,7 @@ func _paint() -> void:
 			var t := sky.terrain[i].lerp(sky.terrain[i+1],u).lerp(sky.terrain[i+sky.WIDTH].lerp(sky.terrain[i+sky.WIDTH+1],u),grid.y-floorf(grid.y))
 			var h := t.x
 			var wood := t.z
-			if z>156. and absf(p.x-land.stream_x(z))>4. and absf(p.x)<214.:
+			if z>156. and absf(p.x-land.stream_x(z))>4. and absf(p.x)<374.:
 				d = (_paths.ground(Vector2(p.x,z)).y-land.waterline(z))*4.
 			var tone := Color("a7ba78").lerp(Color("63865e"),wood).lerp(Color("b59369"),smoothstep(13.,66.,h))
 			if d<0.:
@@ -127,10 +131,19 @@ func _draw() -> void:
 	draw_arc(MID,93.,0,TAU,96,INK,6.,true)
 	draw_arc(MID,92.,0,TAU,96,PAPER,2.,true)
 	draw_string(_font,Vector2(91,19),tr("MAP_NORTH"),HORIZONTAL_ALIGNMENT_CENTER,18,13,INK)
-	for place: Vector3 in [Country.LIGHT,Country.PORT,Country.LOOM,Country.RIDGE,_paths.land.porch(),_paths.land.quay()]:
+	var places: Array[Vector3] = [Country.LIGHT,Country.PORT,Country.LOOM,Country.RIDGE,_paths.land.porch(),_paths.land.quay()]
+	for village in _paths.hamlets: places.append(village)
+	for place in places:
 		var at := _spot(place)
-		var uv := Vector2i(Vector2(place.x,place.z)/5.+Vector2(50,80))
+		var uv := Vector2i(Vector2(place.x,place.z)/5.+Vector2(80,80))
 		if at.distance_to(MID)<83. and _visited.get_pixelv(uv).r>.32:
+			var village := _paths.hamlets.find(place)
+			if village>=0 and at.distance_to(MID)<57. and radius<195.:
+				var label := tr("TITLE_"+str(Paths.Villages.PLACES[village].key))
+				var pad := _font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+				var left := clampf(at.x-pad*.5,28.,172.-pad)
+				draw_string(_font,Vector2(left+1,at.y-8),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,PAPER)
+				draw_string(_font,Vector2(left,at.y-9),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,INK)
 			draw_rect(Rect2(at-Vector2(3,2),Vector2(6,5)),PAPER)
 			draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-1),at+Vector2(0,-6),at+Vector2(5,-1)]),Color("9b452e"))
 	for flow in _wind.currents:

@@ -18,6 +18,36 @@ extends CharacterBody3D
 var free_flight := false
 var lift_flow := Vector3.ZERO
 var wing := 0.
+var body_load := 0.
+var body_glide := 0.
+var body_draft := Vector3.ZERO
+var body_span := 0.
+var trailing := false
+var _boom := 0.
+
+
+func leave_body() -> void:
+	body_load = 0.
+	body_glide = 0.
+	body_draft = Vector3.ZERO
+	body_span = 0.
+	trailing = false
+	_boom = 0.
+	camera.position = Vector3.ZERO
+
+
+func _follow(delta: float) -> void:
+	var distance := (3.35+body_span*1.38) if trailing else .0
+	_boom = lerpf(_boom,distance,1.-exp(-6.4*delta))
+	if _boom<.015:
+		camera.position = Vector3.ZERO
+		return
+	var axis := (camera.global_basis.z+Vector3.UP*.19).normalized()
+	var ray := PhysicsRayQueryParameters3D.create(global_position,global_position+axis*(_boom+.22),5)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		_boom = maxf(0.,global_position.distance_to(hit.position)-.22)
+	camera.global_position = global_position+axis*_boom
 var heading: Basis
 var heading_locked: bool = false
 var looking: bool = false
@@ -27,6 +57,7 @@ var glide_rate: float = 0.0
 
 
 func start_at(marker: Marker3D) -> void:
+	leave_body()
 	_look_latched = free_flight
 	lift_flow = Vector3.ZERO
 	wing = 0.
@@ -83,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed
 		var desired := direction.normalized()*speed
 		if free_flight:
-			desired += lift_flow
+			desired += lift_flow+body_draft
 		_steer(desired.normalized(),desired.length(),delta)
 	elif glide_seconds > 0.0 and glide_rate > 0.0:
 		velocity = velocity.move_toward(Vector3.ZERO, glide_rate * delta)
@@ -95,6 +126,8 @@ func _physics_process(delta: float) -> void:
 		wing = lerpf(wing,-planar.x*cruise*.047,1.-exp(-4.8*delta))
 		camera.rotation.z = wing
 	move_and_slide()
+	if free_flight:
+		_follow(delta)
 	var rush := smoothstep(cruise_speed, fast_speed, get_real_velocity().length())
 	camera.fov = lerpf(camera.fov, 65.0 + rush * 9.0, 1.0 - exp(-4.5 * delta))
 	# A blocked input must not leave momentum pointing into the surface.
@@ -107,6 +140,7 @@ func _physics_process(delta: float) -> void:
 		glide_rate = glide_deceleration
 		if glide_seconds > 0.0:
 			glide_rate = maxf(glide_rate, velocity.length() / glide_seconds)
+		glide_rate *= 1.+body_load*.36-body_glide*.36
 
 
 func _steer(direction: Vector3, speed: float, delta: float) -> void:
@@ -115,7 +149,7 @@ func _steer(direction: Vector3, speed: float, delta: float) -> void:
 	var off_course := velocity - direction * along
 	var rate := cruise_deceleration if along > speed else acceleration
 	rate += off_course.length() * steering_response
-	velocity = velocity.move_toward(direction * speed, rate * delta)
+	velocity = velocity.move_toward(direction * speed, rate * delta / (1.+body_load*.62+body_glide*.21))
 
 
 func _notification(what: int) -> void:

@@ -8,8 +8,8 @@ const Country := preload("../flight/hill_country.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
 const START := Trade.CHILD+1
-enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN }
-const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME"]
+enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR }
+const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR"]
 
 class Local:
 	var id: int
@@ -34,6 +34,11 @@ class Local:
 	var taking := false
 	var elapsed := 0.
 	var seen: WeakRef
+	var drying: WeakRef
+	var familiar: Dictionary[int,int] = {}
+	var passing := 0
+	var greeting := 0.
+	var away := 0.
 	var preferred := 0
 	var visits := 0
 	var print: MeshInstance3D
@@ -116,6 +121,10 @@ func reset() -> void:
 		a.next = _now+.032+a.id*.027
 		a.available = -99
 		a.seen = null
+		a.familiar.clear()
+		a.passing = 0
+		a.greeting = 0.
+		a.away = 0.
 		a.visits = 0
 		a.shade = 0.
 		a.design = PackedByteArray()
@@ -125,6 +134,7 @@ func reset() -> void:
 
 func _clear(a: Local) -> void:
 	a.item = null
+	a.drying = null
 	a.action = Action.IDLE
 	a.taking = false
 	a.elapsed = 0.
@@ -235,11 +245,60 @@ func _space(stand: Node3D,item: Trade.Belonging) -> Vector3:
 	return Vector3.INF
 
 
+func _recognise(a: Local,seconds: float) -> void:
+	a.greeting = maxf(0.,a.greeting-seconds)
+	var nearest := 23.
+	var visitor: Flow
+	for flow in _trade._wind.currents:
+		if not flow.breath.alive or flow.releasing:
+			continue
+		var gap := flow.center.distance_squared_to(a.body.global_position+Vector3.UP)
+		if gap<nearest:
+			nearest = gap
+			visitor = flow
+	if not visitor:
+		a.away += seconds
+		if a.away>4.:
+			a.passing = 0
+		return
+	a.away = 0.
+	var id := visitor.breath.identity
+	if a.passing==id:
+		return
+	a.passing = id
+	var related := a.familiar.has(visitor.breath.twin)
+	if a.familiar.has(id) or related:
+		a.greeting = 2.66
+		a.fatigue *= .64
+		if a.action==Action.IDLE:
+			a.aim = visitor.center
+			_talk(a,"KIN" if not a.familiar.has(id) else "FAMILIAR","REMEMBER_AIR")
+	if not a.familiar.has(id) and a.familiar.size()>=12:
+		a.familiar.erase(a.familiar.keys()[0])
+	a.familiar[id] = mini(12,a.familiar.get(id,0)+1)
+
+
+func _drying_wind(a: Local) -> Flow:
+	var best := .0
+	var choice: Flow
+	for flow in _trade._wind.currents:
+		var air := flow.breath
+		if not air.alive or flow.releasing or air.water>.33 or not a.familiar.has(air.identity):
+			continue
+		var gap := flow.center.distance_to(a.body.global_position+Vector3.UP*1.25)
+		var score := (air.warmth+air.strength*.43-air.water)*(1.-gap/2.9)
+		if gap<2.9 and score>best:
+			choice = flow
+			best = score
+	return choice
+
+
 func _decide(a: Local) -> void:
 	var bed := a.bed
 	var best := .38
 	var action := Action.IDLE
 	var pick: Trade.Belonging
+	var breeze := _drying_wind(a) if not _away else null
 	var to := -1
 	a.aim = bed.crown.global_position
 	if a.fatigue>.74:
@@ -279,6 +338,9 @@ func _decide(a: Local) -> void:
 		elif item.use==Trade.Use.SOW and not bed.bloom and bed.mother<0:
 			act = Action.PLANT
 			score += .66
+		elif breeze and item.wet>.19 and item.batch.name==&"Kerchiefs" and bed.water>.33:
+			act = Action.AIR
+			score += .78+breeze.breath.warmth*.32
 		elif item.wet>.31:
 			act = Action.DRY
 			score += .44
@@ -303,6 +365,8 @@ func _decide(a: Local) -> void:
 		return
 	a.item = pick
 	a.action = action
+	if action==Action.AIR:
+		a.drying = weakref(breeze)
 	a.target = to
 	if pick:
 		a.aim = pick.piece.pose.origin
@@ -364,7 +428,7 @@ func _end(a: Local) -> void:
 		a.next = _now+.13
 		return
 	a.visits += 1
-	if gift:
+	if gift and a.action!=Action.AIR:
 		a.wish[gift.use] = .06
 	match a.action:
 		Action.TEND:
@@ -410,7 +474,14 @@ func _end(a: Local) -> void:
 func _occupy(delta: float,a: Local) -> bool:
 	a.available = Engine.get_physics_frames()
 	if a.action==Action.IDLE:
-		return false
+		if a.greeting<=0.:
+			return false
+		var focus := (a.body.get_parent() as Node3D).to_local(a.aim)
+		a.body.work(a.body.position,focus,_trade._wind.elapsed,delta,true,false)
+		var wave := sin(a.greeting*PI/2.66)
+		a.body.forearms[1].rotation.x = wave*(1.85+.31*sin(a.greeting*11.))
+		a.body.arms[1].rotation.z = -.71*wave
+		return true
 	if not _valid(a):
 		_clear(a)
 		return false
@@ -439,6 +510,16 @@ func _occupy(delta: float,a: Local) -> bool:
 		person.forearms[1].rotation.x = 1.13+.26*sin(u*TAU*3.)
 	if a.taking:
 		var hand := person.to_global(Vector3(.06,1.03,-.39))
+		if a.action==Action.AIR and a.drying:
+			var air := a.drying.get_ref() as Flow
+			if air and not air.releasing and air.center.distance_squared_to(hand)<9.:
+				hand += (air.center-hand).limit_length(.36)*ease+Vector3.UP*.22*ease
+				person.forearms[1].rotation.x = 1.32*ease
+				var taken := minf(a.item.wet,minf(.82-air.breath.water,delta*ease*(.13+.19*air.breath.warmth)))
+				if taken>0.:
+					air.breath.water += taken
+					a.item.wet -= taken
+					air.breath.wake = .72
 		if a.action==Action.DRINK:
 			hand = person.to_global(Vector3(.03,1.36,-.24))
 			person.forearms[1].rotation.x = 1.84
@@ -480,11 +561,16 @@ func _tick(seconds: float,hour: float,away: bool) -> void:
 		var open := sun>=6. and sun<20. and (away or Engine.get_physics_frames()-a.available<=2)
 		if a.body==_trade._porch._story._pilot and _trade._porch._story._departed:
 			open = false
+		if open and not away:
+			_recognise(a,seconds)
+		elif away:
+			a.greeting = 0.
+			a.passing = 0
 		if a.action!=Action.IDLE and (not open or not _valid(a)):
 			if a.taking and _valid(a):
 				_put(a)
 			_clear(a)
-		if not open or a.next>hour:
+		if not open or a.next>hour or (a.greeting>0. and a.action==Action.IDLE):
 			continue
 		if a.action==Action.IDLE:
 			_decide(a)
@@ -543,7 +629,7 @@ func snapshot() -> Dictionary:
 		var held: Array = []
 		if a.taking and _valid(a):
 			held = [a.item.batch.name,a.item.index,a.original]
-		rows.append([a.wish,a.fatigue,a.trust,a.last_from,a.last_to,a.next,a.visits,a.design,held,a.shade,a.letters])
+		rows.append([a.wish,a.fatigue,a.trust,a.last_from,a.last_to,a.next,a.visits,a.design,held,a.shade,a.letters,a.familiar])
 	return {"homes":rows,"garden":exchange.snapshot(),"birds":loft.snapshot(),"child":_child_rest,"docks":_riverside,"requests":_requests}
 
 
@@ -573,6 +659,8 @@ func restore(data: Dictionary) -> void:
 		_trade._porch._story._home._show(a.print,a.design)
 		a.shade = row[9]
 		a.letters.assign(row[10])
+		if row.size()>11:
+			a.familiar.assign(row[11])
 		var held: Array = row[8]
 		if not held.is_empty():
 			for item in _trade.goods:

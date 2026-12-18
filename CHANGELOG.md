@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-18
+
+### Added
+
+- Press G to gather empty air, divide a wind, cross between halves, merge outlines or leave a wind travelling a route. Try seven new shapes, mirror a drawing and reverse a current.
+- Fly within a shape or follow from behind. Wings bank and fold, fish and mantas skim water, and a wet or heavily laden wind takes more effort to steer.
+- Carry warmth, moisture and pollen. Bring rain to a garden, exchange heat between currents or sow light under a wet lantern at dusk.
+- Six neighbours recognise returning winds and their twins. They can hold damp kerchiefs up to a familiar dry current. Look for new gestures, dialogue and journal entries.
+
+### Changed
+
+- Parked winds keep their identity, spin, moisture, pollen and routes in existing journey slots. Earlier saves remain readable.
+- Coloured filaments trace the wind, falling rain and the space between twins. Sunlit leaf edges and shifting flecks break up the canopy.
+
 ## [0.16.0] - 2026-12-18
 
 ### Added

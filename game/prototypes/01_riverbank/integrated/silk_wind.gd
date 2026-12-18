@@ -1,0 +1,138 @@
+extends MultiMeshInstance3D
+
+const Flow := preload("res://systems/wind/holding_current.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+const Art := preload("garden_craft.gd")
+const COUNT := 1040
+const PEARL := Color("fff3c5")
+const BLUE := Color("82d9ee")
+const ROSE := Color("fba274")
+const PALE := Color("a4f1cf")
+var _wind: Wind
+var _cursor := 0
+var _rain: Array[Vector3] = []
+var _ground: Array[Vector3] = []
+var _ages := PackedFloat32Array()
+var _step := 0.
+
+
+func setup(field: Wind) -> void:
+	_wind = field
+	var quill := Art.Shapes.new()
+	for axis: Vector3 in [Vector3.UP,Vector3.RIGHT]:
+		quill.quad(Vector3.FORWARD*.53,axis*.5,Vector3.BACK*.47,-axis*.5,Color.WHITE)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = quill.finish(mat)
+	batch.instance_count = COUNT
+	batch.visible_instance_count = 0
+	multimesh = batch
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func reset() -> void:
+	_rain.clear()
+	_ground.clear()
+	_ages.clear()
+	multimesh.visible_instance_count = 0
+	_cursor = 0
+
+
+func rain(a: Vector3,b: Vector3) -> void:
+	if _rain.size()<12 and a.distance_squared_to(_wind.player.position)<900.:
+		_rain.append(a)
+		_ground.append(b)
+		_ages.append(0.)
+
+
+func _mark(point: Vector3,axis: Vector3,width: float,tint: Color) -> void:
+	if _cursor>=COUNT or axis.length_squared()<.000001 or width<.0004:
+		return
+	var rotation := Basis(Quaternion(Vector3.FORWARD,axis.normalized()))
+	multimesh.set_instance_transform(_cursor,Transform3D(rotation.scaled_local(Vector3(width,width,axis.length())),point))
+	multimesh.set_instance_color(_cursor,tint)
+	_cursor += 1
+
+
+func _stream(flow: Flow,t: float,near: bool) -> void:
+	var air := flow.breath
+	var base := PEARL.lerp(ROSE,air.warmth)
+	if air.pollen>=0:
+		base = base.lerp(Art.TONES[air.pollen],.62)
+	base = base.lerp(BLUE,air.water*.81)
+	if air.spin<0.:
+		base = base.lerp(PALE,.36)
+	var free := flow.form==Flow.Form.FREE and flow.layers.is_empty() and flow._stroke.size()<2
+	var count := 76 if near else 27
+	if _wind.currents.size()>10:
+		count = 32 if near else 14
+	var orbit := flow.radius*(1.29+.36*air.wake)
+	var fade := flow.support*(.6+.25*air.wake)
+	var eye := _wind.player.position
+	for i in count:
+		var u := float(i)/count
+		var phase := fposmod(u*TAU+air.angle*(.66 if free else .114),TAU)
+		var tip := flow.spine(phase)
+		var next := flow.spine(minf(phase+TAU/count,TAU))
+		var tangent := next-tip
+		if free:
+			var width := orbit*(1.+.19*cos(phase*3.+t))
+			tip += Vector3(cos(phase)*width,.21*sin(phase*2.+t),sin(phase)*width)
+			tangent = Vector3(-sin(phase),.24*cos(phase*2.+t),cos(phase))*.14
+		elif tangent.length_squared()>1.21:
+			continue
+		var thread := Vector3(sin(t+phase*7.),cos(phase*5.+t),sin(phase*11.+t*.73))
+		tip += thread*(.013 if i%3 else .053)
+		var alpha := fade*(.62+.34*cos(phase*4.-air.angle))*smoothstep(.09,.39,tip.distance_to(eye))
+		_mark(tip+tangent*.5,tangent.limit_length(.27)*1.24,.017+.014*alpha,Color(base,alpha))
+	if not near:
+		return
+	if air.recording:
+		for j in range(1,air.path.size(),2):
+			var a := air.path[j-1]
+			var b := air.path[j]
+			_mark(a.lerp(b,.5),b-a,.024,Color(PALE,.67))
+	if air.twin>0:
+		for b in _wind.currents:
+			if b.breath.identity!=air.twin or b.breath.identity<air.identity or b.releasing:
+				continue
+			var distance := b.center.distance_to(flow.center)
+			if distance<.7 or distance>12.:
+				continue
+			var axis := flow.center.direction_to(b.center)
+			for j in 21:
+				var u := fposmod(j/21.+t*.32,1.)
+				var p := flow.center.lerp(b.center,u)+Vector3.UP*sin(PI*u)*(.46+.14*cos(t+u*TAU))
+				_mark(p,axis*.12,.024,Color(PALE,.58*sin(PI*u)))
+
+
+func advance(delta: float) -> void:
+	_step += delta
+	if _step<.031:
+		return
+	var t := _wind.elapsed
+	_cursor = 0
+	for j in range(_rain.size()-1,-1,-1):
+		_ages[j] += _step
+		for k in 16:
+			var u := clampf(_ages[j]*1.24-k*.032,.0,1.)
+			var d := Vector3.RIGHT.rotated(Vector3.UP,k*2.4)*.087*sqrt(k)
+			_mark(_rain[j].lerp(_ground[j],u*u)+d,Vector3.DOWN*(.046+.125*u),.017,Color(BLUE,.87*sin(u*PI)))
+		if _ages[j]>1.26:
+			_rain.remove_at(j)
+			_ground.remove_at(j)
+			_ages.remove_at(j)
+	_step = 0.
+	for flow in _wind.currents:
+		if not flow.breath.alive:
+			continue
+		var distance := flow.center.distance_squared_to(_wind.player.position)
+		if distance<8100.:
+			_stream(flow,t,distance<784.)
+	multimesh.visible_instance_count = _cursor

@@ -2,6 +2,7 @@ extends RefCounted
 
 const SPIN := 2.7
 
+var breath := preload("wind_memory.gd").new()
 var center: Vector3
 var velocity := Vector3.ZERO
 var radius: float
@@ -29,7 +30,7 @@ func advance(position: Vector3, delta: float) -> void:
 
 # Store the stroke relative to its leading end so it can be carried or parked.
 const MAX_SAMPLES := 80
-enum Form { FREE, WREATH, FISH, SPIRAL, WHALE, BLOSSOM, SWALLOW }
+enum Form { FREE, WREATH, FISH, SPIRAL, WHALE, BLOSSOM, SWALLOW, RAY, DRAGONFLY, FEATHER, LANTERN, HELIX, WAVE, MAPLE }
 var form := Form.FREE
 var drawing := false
 var _orientation := Basis.IDENTITY
@@ -96,6 +97,31 @@ func _figure(phase: float) -> Vector3:
 		Form.SPIRAL:
 			var r := .18+.84*phase/TAU
 			return Vector3(r*cos(phase*2.64+_pulse),r*sin(phase*2.64+_pulse),.54-phase/TAU)
+		Form.RAY:
+			var span := sin(phase)
+			var edge := absf(span)
+			return Vector3(1.71*span,.45*edge*edge*sin(3.6*_pulse-edge*2.),.65*cos(phase)+.83*edge*edge+1.1*pow(maxf(0.,cos(phase)),22.))
+		Form.DRAGONFLY:
+			var wing := sin(phase*2.)
+			var beat := sin(_pulse*9.1)
+			return Vector3(1.34*wing,.45*absf(wing)*beat,.29*sin(phase*4.)+.62*cos(phase)+.65*pow(maxf(0.,cos(phase)),14.))
+		Form.FEATHER:
+			var u := cos(phase)
+			var vane := sin(phase)*(.32+.07*cos(phase*24.))
+			return Vector3(u*1.46,vane+.21*u*u,.18*sin(phase+_pulse*1.36))
+		Form.LANTERN:
+			var h := cos(phase)
+			var ring := .71*absf(sin(phase))+.09
+			return Vector3(ring*cos(phase*9.),h+.09*sin(_pulse*1.61),ring*sin(phase*9.))
+		Form.HELIX:
+			var rise := phase/PI if phase<PI else 2.-phase/PI
+			var twist := rise*TAU*1.75+_pulse+(.0 if phase<PI else PI)
+			return Vector3(.61*cos(twist),2.64*(rise-.5),.61*sin(twist))
+		Form.WAVE:
+			return Vector3(1.53*(phase/PI-1.),.44*sin(phase*2.-_pulse*2.6),.16*cos(phase*2.-_pulse*2.6))
+		Form.MAPLE:
+			var blade := .52+.58*pow(absf(cos(phase*2.5)),3.)+.049*sin(phase*35.)
+			return Vector3(sin(phase)*blade,cos(phase)*blade+.11-.77*pow(maxf(0.,-cos(phase)),64.),.14*sin(phase*3.+_pulse))
 	return Vector3.ZERO
 
 
@@ -135,9 +161,10 @@ func trace() -> void:
 
 
 func reshape(delta: float) -> void:
-	_pulse += delta
+	_pulse += delta*breath.spin*breath.strength
+	breath.angle = fposmod(breath.angle+delta*SPIN*breath.spin*breath.strength,TAU)
 	if drift:
-		turn = fposmod(turn+delta*.54,TAU)
+		turn = fposmod(turn+delta*.54*breath.spin,TAU)
 	if _blend < 1.0:
 		_blend = minf(1.0, _blend + delta)
 		if _blend == 1.0:
@@ -153,12 +180,17 @@ func _along(path: PackedVector3Array, phase: float) -> Vector3:
 func spine(phase: float) -> Vector3:
 	var offset := _along(_stroke, phase) - _tip if _stroke.size() > 1 else Vector3.ZERO
 	if form!=Form.FREE:
-		offset = _orientation*_figure(phase)
+		var figure := _figure(phase)
+		figure.x *= (-1. if breath.mirror else 1.)*(1.-.69*breath.squeeze)
+		figure.y *= 1.-.21*breath.squeeze
+		offset = _orientation*figure.rotated(Vector3.BACK,breath.tilt)
 	elif not layers.is_empty():
 		var tracks := layers.size()+int(_stroke.size()>1)
 		var slot := clampi(floori(phase/TAU*tracks),0,tracks-1)
 		var u := clampf(phase*tracks-slot*TAU,0.,TAU)
 		offset = _along(layers[slot],u) if slot<layers.size() else _along(_stroke,u)-_tip
+	if form==Form.FREE and breath.mirror:
+		offset.x *= -1.
 	offset = offset.rotated(Vector3.UP,turn)*magnification
 	if _blend < 1.0:
 		offset = _along(_previous, phase).lerp(offset, _blend)
@@ -173,12 +205,12 @@ func trail_samples() -> int:
 
 func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	# Each streamline has a slightly different radius and vertical phase.
-	var angle := phase + elapsed * SPIN
+	var angle := phase + (breath.angle if breath.alive else elapsed * SPIN)
 	var ring := radius * (0.71 + 0.28 * sin(phase * 3.0))
 	var offset := Vector3(cos(angle) * ring, 0.10 * sin(angle + phase), sin(angle) * ring)
 	if form!=Form.FREE:
 		offset *= .16
 	elif _stroke.size() > 1 or not layers.is_empty():
 		offset *= 0.34
-	var tangent := Vector3(-offset.z, 0.0, offset.x) * SPIN
+	var tangent := Vector3(-offset.z, 0.0, offset.x) * SPIN * breath.spin * breath.strength
 	return velocity + tangent + (spine(phase) + offset - point).limit_length(1.8) * 7.0

@@ -700,10 +700,10 @@ msgid "CONTEXT"
 msgstr "Lift, reclaim or let go"
 
 msgid "ROSE_TAB"
-msgstr "Tab   Wind wheel"
+msgstr "Tab   Tools    G   Become wind"
 
 msgid "ROSE_SHORT"
-msgstr "Tab"
+msgstr "Tab · G"
 
 msgid "ROSE_BLOW"
 msgstr "Blow"
@@ -1475,3 +1475,258 @@ msgstr "One turn farther"
 
 msgid "TEXT_SECOND_SPIN"
 msgstr "I had already stopped blowing.\nThe first wheel slowed, then the one\na little farther on caught the wind."
+
+msgid "AIR_WHEEL_KEY"
+msgstr "G"
+
+msgid "AIR_WHEEL"
+msgstr "Body, shape and path"
+
+msgid "ROSE_SELF"
+msgstr "Become wind"
+
+msgid "SELF_FULL"
+msgstr "Let one wind go first"
+
+msgid "SELF_BORN"
+msgstr "No leaves needed"
+
+msgid "SELF_INSIDE"
+msgstr "Within the wind"
+
+msgid "SELF_BEHIND"
+msgstr "Following the wind"
+
+msgid "SELF_AHEAD"
+msgstr "Wind out in front"
+
+msgid "SELF_SHORT"
+msgstr "Fly a little farther first"
+
+msgid "SELF_TRAVELS"
+msgstr "The wind retraces your flight"
+
+msgid "SELF_TRACK"
+msgstr "Fly a path, then choose G · 6 again"
+
+msgid "SELF_RECORD"
+msgstr "Tracing   G · 6 to send"
+
+msgid "SELF_LEFT"
+msgstr "Turning the other way"
+
+msgid "SELF_RIGHT"
+msgstr "Turning with the sun"
+
+msgid "SELF_SURGE"
+msgstr "A stronger pulse"
+
+msgid "SELF_SPACE"
+msgstr "Find a little more room"
+
+msgid "SELF_TWO"
+msgstr "G · 5   Cross to the other wind"
+
+msgid "SELF_CLOSE"
+msgstr "Come closer to a resting wind"
+
+msgid "SELF_ROOM"
+msgstr "Scatter a few things first"
+
+msgid "SELF_FAST"
+msgstr "One faster current"
+
+msgid "SELF_RISE"
+msgstr "A rising current"
+
+msgid "SELF_PAIR"
+msgstr "Divide first, with G · 2"
+
+msgid "SELF_ARRIVED"
+msgstr "Here, too"
+
+msgid "SELF_FIRST"
+msgstr "G · 1   Stir the air first"
+
+msgid "SAY_NEIGHBOUR_KIN"
+msgstr "You feel like the breeze on the other bank."
+
+msgid "SAY_NEIGHBOUR_FAMILIAR"
+msgstr "Oh, I know that breeze."
+
+msgid "ROSE_AWAKEN"
+msgstr "Awaken"
+
+msgid "TIP_AWAKEN"
+msgstr "Give empty air a shape."
+
+msgid "ROSE_SURGE"
+msgstr "Pulse"
+
+msgid "TIP_SURGE"
+msgstr "Give this wind a burst of strength."
+
+msgid "ROSE_DIVIDE"
+msgstr "Divide"
+
+msgid "TIP_DIVIDE"
+msgstr "Leave a twin beside you. Mixed materials part first."
+
+msgid "ROSE_REUNITE"
+msgstr "Merge"
+
+msgid "TIP_REUNITE"
+msgstr "Join a nearby wind. Opposite turns lift the air."
+
+msgid "ROSE_INHABIT"
+msgstr "Enter"
+
+msgid "TIP_INHABIT"
+msgstr "Fly inside the shape and feel its weight."
+
+msgid "ROSE_FOLLOW"
+msgstr "Follow"
+
+msgid "TIP_FOLLOW"
+msgstr "Watch your own wings from behind."
+
+msgid "ROSE_OUTSIDE"
+msgstr "Ahead"
+
+msgid "TIP_OUTSIDE"
+msgstr "Carry the shape in front again."
+
+msgid "ROSE_CROSS"
+msgstr "Cross"
+
+msgid "TIP_CROSS"
+msgstr "Leave this wind here and fly as its twin."
+
+msgid "ROSE_WANDER"
+msgstr "Trace"
+
+msgid "TIP_WANDER"
+msgstr "Remember the next stretch of flight."
+
+msgid "ROSE_SEND"
+msgstr "Send"
+
+msgid "TIP_SEND"
+msgstr "Let this wind travel back and forth."
+
+msgid "ROSE_COUNTER"
+msgstr "Reverse"
+
+msgid "TIP_COUNTER"
+msgstr "Reverse the spin without changing the outline."
+
+msgid "ROSE_MORE"
+msgstr "Shapes"
+
+msgid "TIP_MORE"
+msgstr "Try seven more shapes or reflect your own."
+
+msgid "ROSE_RAY"
+msgstr "Manta"
+
+msgid "TIP_RAY"
+msgstr "Spread wide to skim above the river."
+
+msgid "ROSE_DRAGONFLY"
+msgstr "Dragonfly"
+
+msgid "TIP_DRAGONFLY"
+msgstr "Glide on two pairs of beating wings."
+
+msgid "ROSE_FEATHER"
+msgstr "Feather"
+
+msgid "TIP_FEATHER"
+msgstr "Ride the air on a single feather."
+
+msgid "ROSE_LANTERN"
+msgstr "Lantern"
+
+msgid "TIP_LANTERN"
+msgstr "Leave it wet over soil at dusk to sow light."
+
+msgid "ROSE_HELIX"
+msgstr "Helix"
+
+msgid "TIP_HELIX"
+msgstr "Twist two strands around one another."
+
+msgid "ROSE_WAVE"
+msgstr "Wave"
+
+msgid "TIP_WAVE"
+msgstr "Carry river water inland as rain."
+
+msgid "ROSE_MAPLE"
+msgstr "Maple"
+
+msgid "TIP_MAPLE"
+msgstr "Let a wet leaf sprinkle the ground below."
+
+msgid "ROSE_MIRROR"
+msgstr "Mirror"
+
+msgid "TIP_MIRROR"
+msgstr "Reflect your shape from side to side."
+
+msgid "TITLE_TWO_BANKS"
+msgstr "Two banks"
+
+msgid "TEXT_TWO_BANKS"
+msgstr "I left a little of myself behind.\nIt turned the other way."
+
+msgid "TITLE_ONE_AGAIN"
+msgstr "One again"
+
+msgid "TEXT_ONE_AGAIN"
+msgstr "For a moment I could see\nboth our outlines."
+
+msgid "TITLE_SAME_HOUR"
+msgstr "The same hour"
+
+msgid "TEXT_SAME_HOUR"
+msgstr "I was over there.\nI was here too."
+
+msgid "TITLE_OLD_FOOTPATH"
+msgstr "A familiar path"
+
+msgid "TEXT_OLD_FOOTPATH"
+msgstr "I stopped.\nThe path kept walking."
+
+msgid "TITLE_UP_BETWEEN"
+msgstr "Between us"
+
+msgid "TEXT_UP_BETWEEN"
+msgstr "We turned in opposite directions.\nSomething rose between us."
+
+msgid "TITLE_WATER_SKIN"
+msgstr "A skin of water"
+
+msgid "TEXT_WATER_SKIN"
+msgstr "The river clung to me.\nI felt its weight."
+
+msgid "TITLE_GUEST_COLOUR"
+msgstr "A visiting colour"
+
+msgid "TEXT_GUEST_COLOUR"
+msgstr "I came away from one flower\nand touched another."
+
+msgid "TITLE_FIRST_SHOWER"
+msgstr "A small shower"
+
+msgid "TEXT_FIRST_SHOWER"
+msgstr "I gave the river back,\na few drops at a time."
+
+msgid "TITLE_REMEMBER_AIR"
+msgstr "Recognised"
+
+msgid "TEXT_REMEMBER_AIR"
+msgstr "I had no face to show.\nSomeone recognised me all the same."
+
+msgid "SAY_NEIGHBOUR_AIR"
+msgstr "Hold still a moment. This corner is still damp."

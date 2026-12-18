@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 	# Persistent currents take the first slots so a gust cannot evict them.
 	count = 0
 	for current in currents:
-		_swirl(current.center, current.radius * 3.0, current.support * current.SPIN)
+		_swirl(current.center, current.radius * 3.0, current.support * current.SPIN * current.breath.spin * current.breath.strength)
 	# Let a drawn curve brush grass and water while keeping room for live strokes.
 	for current in currents:
 		if count >= CAPACITY - 8:
@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		var steps := mini(current.trail_samples(), CAPACITY - 8 - count)
 		for i in steps:
 			var point := current.spine(TAU * i / steps)
-			_swirl(point, current.radius * 3.65, current.support * current.SPIN * 0.82)
+			_swirl(point, current.radius * 3.65, current.support * current.SPIN * current.breath.spin * current.breath.strength * 0.82)
 	swirl_count = count
 	for i in range(_sources.size() - 1, -1, -1):
 		var source := _sources[i]

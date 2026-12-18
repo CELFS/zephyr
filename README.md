@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.16.0 · A little river sand** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.17.0 · Two banks** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Become wind.** Tap **G**, then **1**. Even without a leaf, you can take shape. Choose **G → 8 → 1** for a manta. Choose **G → 4** to fly inside it, again to follow behind and once more to carry it ahead. Try turning under the bridge and skimming the river. Wing tips fold near walls. Water and belongings add weight.
+
+**Two banks.** Choose **G → 2** to divide. Fly to the other bank and choose **G → 5** to return as the half you left behind. Approach a resting wind and choose **G → 3** to join both outlines. Opposite spins lift the air. Reverse one with **G → 7** before joining to build speed instead.
+
+**A path for the rain.** Choose **G → 6**, fly low from the stream over open soil and choose it again. The wind retraces the path while you explore. Let it brush a flowerpot in bloom. Watch where the next drops fall. Use **F** nearby to reclaim it. Park both halves before saving if you want to return to both. Only parked winds keep their routes between visits.
 
 **Time and notes.** Press **C**. Exact time appears inside the dial. The valley pauses while you read. Use **← / →** or click the dial to choose how many whole hours to wait, then press **Enter** to confirm. **Esc** cancels. **↑ / ↓** turn the journal pages. Light, garden growth and the cloth-sailed boat advance when you wait. The five skippers and floating belongings advance too. The original paper boats resume where you left them.
 
@@ -70,7 +76,7 @@ For a different crossing, face a white dandelion head. Press **Q**, then **E**. 
 
 **Where the whale came apart.** Gather seeds, carry them over the meadow and tap **T** four times from a loose swirl. Press **R** to let the nose dissolve before the tail. Follow the seeds to the ground and bring spray from the river to water the patch.
 
-**Shapes in flight.** Gather loose material with **Q** and carry it with **E**. Tap **T** to cycle through a wreath, a fish, a spiral, a whale, a blossom, a swallow and a loose swirl. Hold **T** and move to trace a shape of your own. Park it with **F** or carry it along the river.
+**Shapes in flight.** Gather loose material with **Q** and carry it with **E**. Tap **T** to cycle through a wreath, a fish, a spiral, a whale, a blossom, a swallow, a manta, a dragonfly, a feather, a lantern, a double helix, a wave, a maple leaf and a loose swirl. Hold **T** and move to trace a shape of your own. Park it with **F** or carry it along the river.
 
 **Small encounters.** Fly beside a finch for the last stretch to its perch. Blow from a flower through an open sash to lift the curtains. Use **C** to wait until early morning and skim the grass while the tips still catch the light.
 
@@ -146,7 +152,7 @@ The integrated scene uses synthesized wind, flowing water, rustling vegetation a
 | Middle click | Lift one piece at the centre of the view. Press Q afterward to gather more of its kind. With a current active, click a circling piece to let just that one go. |
 | E | Wrap the gathered pieces in a current that follows the view. Tap once to keep carrying. With nothing gathered, pick up a single piece ahead. |
 | Hold B while carrying | Scatter one piece at a time along your path. Hover to stop scattering. |
-| Tap T while carrying | Cycle through wreath, fish, spiral, whale, blossom, swallow and free swirl. |
+| Tap T while carrying | Cycle through wreath, fish, spiral, whale, blossom, swallow, manta, dragonfly, feather, lantern, helix, wave, maple and free swirl. |
 | Hold T while carrying | Draw with the last eight meters of the current’s path. Release to keep the shape. Start another stroke to reshape it. |
 | Alt / Option + wheel | Raise or lower the active current without changing wind strength. |
 | F | Leave a current spinning in place. With no active current, reclaim the nearest unobstructed one within five meters. It remembers its lift setting and any material you picked. |
@@ -180,6 +186,7 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | Space / Ctrl | Ascend or descend. |
 | Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
 | Hold X | Brake to a hover. |
+| G | Awaken or pulse, divide, merge, change viewpoint, cross, trace a route, reverse or select another shape. |
 | Tab | Open the wind wheel. Choose Shape for the second ring. |
 | Right click | Take, reclaim or release a current. |
 | Alt / Option while moving | Keep the old course while turning. Release movement keys to unlock. |

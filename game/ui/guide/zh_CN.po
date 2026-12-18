@@ -700,10 +700,10 @@ msgid "CONTEXT"
 msgstr "托起、接回或轻放"
 
 msgid "ROSE_TAB"
-msgstr "Tab   风轮盘"
+msgstr "Tab   工具    G   化风"
 
 msgid "ROSE_SHORT"
-msgstr "Tab"
+msgstr "Tab · G"
 
 msgid "ROSE_BLOW"
 msgstr "吹拂"
@@ -1475,3 +1475,258 @@ msgstr "远一点的那一只"
 
 msgid "TEXT_SECOND_SPIN"
 msgstr "我已经停下来了。\n第一只风车慢下来，\n远一点的那只才刚接到风。"
+
+msgid "AIR_WHEEL_KEY"
+msgstr "G"
+
+msgid "AIR_WHEEL"
+msgstr "化风、形态与往返"
+
+msgid "ROSE_SELF"
+msgstr "化作风"
+
+msgid "SELF_FULL"
+msgstr "先散去一缕风"
+
+msgid "SELF_BORN"
+msgstr "空手也能起风"
+
+msgid "SELF_INSIDE"
+msgstr "从风里看"
+
+msgid "SELF_BEHIND"
+msgstr "跟在风后"
+
+msgid "SELF_AHEAD"
+msgstr "风在身前"
+
+msgid "SELF_SHORT"
+msgstr "再飞远一点，才有路可循"
+
+msgid "SELF_TRAVELS"
+msgstr "风会沿这条路往返"
+
+msgid "SELF_TRACK"
+msgstr "飞一段路，再选 G · 6"
+
+msgid "SELF_RECORD"
+msgstr "记路中   G · 6 放飞"
+
+msgid "SELF_LEFT"
+msgstr "逆旋"
+
+msgid "SELF_RIGHT"
+msgstr "顺旋"
+
+msgid "SELF_SURGE"
+msgstr "风势渐强"
+
+msgid "SELF_SPACE"
+msgstr "这里太挤了"
+
+msgid "SELF_TWO"
+msgstr "G · 5 换到另一缕风"
+
+msgid "SELF_CLOSE"
+msgstr "靠近一缕看得见的留风"
+
+msgid "SELF_ROOM"
+msgstr "先撒下一些东西"
+
+msgid "SELF_FAST"
+msgstr "同向的风汇成急流"
+
+msgid "SELF_RISE"
+msgstr "相向的风托起了彼此"
+
+msgid "SELF_PAIR"
+msgstr "先用 G · 2 分出另一缕风"
+
+msgid "SELF_ARRIVED"
+msgstr "我也在这里"
+
+msgid "SELF_FIRST"
+msgstr "先用 G · 1 起风"
+
+msgid "SAY_NEIGHBOUR_KIN"
+msgstr "和那阵风好像啊。"
+
+msgid "SAY_NEIGHBOUR_FAMILIAR"
+msgstr "是那天来过的风呀。"
+
+msgid "ROSE_AWAKEN"
+msgstr "起风"
+
+msgid "TIP_AWAKEN"
+msgstr "什么都不拿，也能聚起一缕风。"
+
+msgid "ROSE_SURGE"
+msgstr "鼓风"
+
+msgid "TIP_SURGE"
+msgstr "让这缕风短暂地加速。"
+
+msgid "ROSE_DIVIDE"
+msgstr "分风"
+
+msgid "TIP_DIVIDE"
+msgstr "在身边留下一缕反旋的风，优先分开不同材料。"
+
+msgid "ROSE_REUNITE"
+msgstr "合流"
+
+msgid "TIP_REUNITE"
+msgstr "与附近的留风合为一体。同旋加速，反旋上扬。"
+
+msgid "ROSE_INHABIT"
+msgstr "入风"
+
+msgid "TIP_INHABIT"
+msgstr "从形体里飞，感受负重与升力。"
+
+msgid "ROSE_FOLLOW"
+msgstr "随行"
+
+msgid "TIP_FOLLOW"
+msgstr "从身后看自己舒展双翼。"
+
+msgid "ROSE_OUTSIDE"
+msgstr "身前"
+
+msgid "TIP_OUTSIDE"
+msgstr "把形体送回身前。"
+
+msgid "ROSE_CROSS"
+msgstr "换身"
+
+msgid "TIP_CROSS"
+msgstr "留在此地，换到另一缕风里。"
+
+msgid "ROSE_WANDER"
+msgstr "记路"
+
+msgid "TIP_WANDER"
+msgstr "记住接下来的一段航迹。"
+
+msgid "ROSE_SEND"
+msgstr "放飞"
+
+msgid "TIP_SEND"
+msgstr "让这缕风沿来路往返。"
+
+msgid "ROSE_COUNTER"
+msgstr "反旋"
+
+msgid "TIP_COUNTER"
+msgstr "让风沿轮廓反向旋转。"
+
+msgid "ROSE_MORE"
+msgstr "万象"
+
+msgid "TIP_MORE"
+msgstr "试试七种新形态，或翻转自己的画。"
+
+msgid "ROSE_RAY"
+msgstr "蝠鲼"
+
+msgid "TIP_RAY"
+msgstr "展翼，贴着水面滑翔。"
+
+msgid "ROSE_DRAGONFLY"
+msgstr "蜻蜓"
+
+msgid "TIP_DRAGONFLY"
+msgstr "两对薄翼一同振动。"
+
+msgid "ROSE_FEATHER"
+msgstr "飞羽"
+
+msgid "TIP_FEATHER"
+msgstr "借一根羽毛乘风。"
+
+msgid "ROSE_LANTERN"
+msgstr "风灯"
+
+msgid "TIP_LANTERN"
+msgstr "入夜后把沾水的风灯留在泥土上方。"
+
+msgid "ROSE_HELIX"
+msgstr "双螺旋"
+
+msgid "TIP_HELIX"
+msgstr "让两股风彼此缠绕。"
+
+msgid "ROSE_WAVE"
+msgstr "浪花"
+
+msgid "TIP_WAVE"
+msgstr "把河水带到岸上，落成雨。"
+
+msgid "ROSE_MAPLE"
+msgstr "枫叶"
+
+msgid "TIP_MAPLE"
+msgstr "让沾水的叶片洒下雨点。"
+
+msgid "ROSE_MIRROR"
+msgstr "镜映"
+
+msgid "TIP_MIRROR"
+msgstr "左右翻转当下的形体。"
+
+msgid "TITLE_TWO_BANKS"
+msgstr "两岸"
+
+msgid "TEXT_TWO_BANKS"
+msgstr "我留下了一小半自己。\n它偏爱往另一边转。"
+
+msgid "TITLE_ONE_AGAIN"
+msgstr "再相逢"
+
+msgid "TEXT_ONE_AGAIN"
+msgstr "合在一起的时候，\n还看得出彼此的轮廓。"
+
+msgid "TITLE_SAME_HOUR"
+msgstr "同一刻"
+
+msgid "TEXT_SAME_HOUR"
+msgstr "刚才我在那边。\n刚才我也在这里。"
+
+msgid "TITLE_OLD_FOOTPATH"
+msgstr "熟路"
+
+msgid "TEXT_OLD_FOOTPATH"
+msgstr "我停下了。\n那条路还在走。"
+
+msgid "TITLE_UP_BETWEEN"
+msgstr "之间"
+
+msgid "TEXT_UP_BETWEEN"
+msgstr "我们朝不同的方向转。\n中间的空气升了起来。"
+
+msgid "TITLE_WATER_SKIN"
+msgstr "一层水"
+
+msgid "TEXT_WATER_SKIN"
+msgstr "河流贴上我的身体。\n原来水有这么沉。"
+
+msgid "TITLE_GUEST_COLOUR"
+msgstr "借来的颜色"
+
+msgid "TEXT_GUEST_COLOUR"
+msgstr "我刚离开一朵花，\n就碰到了另一朵。"
+
+msgid "TITLE_FIRST_SHOWER"
+msgstr "一小阵雨"
+
+msgid "TEXT_FIRST_SHOWER"
+msgstr "我把河水还给了土地。\n一次几滴。"
+
+msgid "TITLE_REMEMBER_AIR"
+msgstr "认得"
+
+msgid "TEXT_REMEMBER_AIR"
+msgstr "我没有脸。\n还是有人认出了我。"
+
+msgid "SAY_NEIGHBOUR_AIR"
+msgstr "等一等，这个角还没干呢。"

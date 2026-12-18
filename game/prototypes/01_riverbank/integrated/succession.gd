@@ -34,6 +34,8 @@ class Colony:
 @onready var birds: Birds = $"../Birds"
 @onready var pools: Pools = $"../Shallows"
 @onready var ferry: Garden = $"../FerryGarden"
+var self_wind := preload("res://systems/interaction/wind_self.gd").new()
+var weather := preload("travelling_air.gd").new()
 var relay := preload("relay.gd").new()
 var neighbours := preload("neighbours.gd").new()
 var traffic := preload("river_trade.gd").new()
@@ -75,6 +77,11 @@ func setup(journal: Callable) -> void:
 	traffic.setup(porch,_colonise)
 	add_child(neighbours)
 	neighbours.setup(traffic,_soil,_colonise)
+	add_child(self_wind)
+	self_wind.setup(system)
+	self_wind.observed.connect(_note)
+	add_child(weather)
+	weather.setup(neighbours,_soil,_note)
 	plants.planted.connect(_new_seed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4171
@@ -126,6 +133,8 @@ func reset_simulation() -> void:
 	porch.reset_simulation()
 	traffic.reset()
 	neighbours.reset()
+	self_wind.reset()
+	weather.reset()
 	clock = _now()
 
 
@@ -144,7 +153,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot()}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"air_serial":self_wind.serial}
 
 
 func restore(data: Dictionary) -> void:
@@ -177,6 +186,7 @@ func restore(data: Dictionary) -> void:
 	porch.restore(data.get("porch",{}))
 	traffic.restore(data.get("traffic",{}))
 	neighbours.restore(data.get("neighbours",{}))
+	self_wind.serial = data.get("air_serial",0)
 	_pending = true
 
 
@@ -207,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		home.catch_up(now)
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
+	weather.advance(delta,now)
 	relay.advance(delta)
 	wings.advance(system.field,delta)
 	home.advance(delta)
@@ -261,6 +272,9 @@ func _change() -> void:
 		flow.seasons += 1
 		flow.family = _family(flow)
 	for flow in anchors:
+		if flow.breath.alive and system._groups.get(flow,[]).is_empty():
+			weather.grow(flow,clock)
+			continue
 		var age := flow.seasons
 		var p := flow.center
 		var water := land.water_distance(p)<-.14 and p.y-land.waterline(p.z)<7.

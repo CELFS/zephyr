@@ -186,7 +186,7 @@ func _process(delta: float) -> void:
 	for current in light.field.currents:
 		for i in 22:
 			var ratio := i / 22.0
-			var angle := time * current.SPIN + TAU * ratio
+			var angle := (current.breath.angle if current.breath.alive else time * current.SPIN) + TAU * ratio
 			var point := current.spine(ratio * TAU)
 			var shift := Vector3(cos(angle), sin(angle * 1.5) * 0.47, sin(angle)) * current.radius
 			_spark(point + shift, 0.084 * current.support, ICE)

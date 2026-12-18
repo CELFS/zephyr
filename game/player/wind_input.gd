@@ -205,7 +205,7 @@ func _finish_stroke() -> void:
 
 
 func _send(direction: Vector3) -> void:
-	_last_gust = field.emit_gust(camera.global_position, direction, _force * strength, radius)
+	_last_gust = field.emit_gust(_player.global_position if _player.trailing else camera.global_position, direction, _force * strength, radius)
 	if _force >= 0.85:
 		wind_sent.emit()
 

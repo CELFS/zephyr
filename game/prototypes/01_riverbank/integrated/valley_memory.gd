@@ -55,7 +55,7 @@ func _snapshot() -> Dictionary:
 	for flow: Interaction.Current in control._groups:
 		if flow.anchored:
 			slots[flow] = currents.size()
-			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &"",flow.seasons,flow.family])
+			currents.append([flow.center,flow.radius,flow.form,flow._orientation,flow._stroke,flow._tip,flow.layers,flow.turn,flow.magnification,flow.drift,flow.height,flow.material.name if flow.material else &"",flow.seasons,flow.family,flow.breath.snapshot(),flow._pulse])
 	for batch in plants.get_children():
 		if not batch is Parts:
 			continue
@@ -184,6 +184,9 @@ func _restore_objects(data: Dictionary) -> void:
 	for item: Array in data.currents:
 		var flow := Interaction.Current.new(item[0],item[1])
 		flow.anchored = true
+		if item.size()>=16:
+			flow.breath.restore(item[14])
+			flow._pulse = item[15]
 		if item.size()>=14:
 			flow.seasons = item[12]
 			flow.family = item[13]

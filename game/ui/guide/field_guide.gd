@@ -18,7 +18,7 @@ const Ink := Color("173c39")
 const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
-const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN"]
+const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL"]
 const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
@@ -71,6 +71,7 @@ func _ready() -> void:
 	memory.setup(hours,control)
 	add_child(rose)
 	rose.setup(control,wind,_font)
+	memory.life.self_wind.message.connect(rose.notice)
 	rose.press = hours.village.can_print
 	rose.impress = hours.village.imprint
 	wind.wind_sent.connect(_on_stroke)
@@ -119,7 +120,7 @@ var _figure_label := ""
 
 
 func _changed_shape(index: int) -> void:
-	_figure_label = tr(["FREE_FORM","WREATH","FISH_FORM","SPIRAL","WHALE_FORM","BLOOM_FORM","SWALLOW_FORM"][index])
+	_figure_label = tr(["FREE_FORM","WREATH","FISH_FORM","SPIRAL","WHALE_FORM","BLOOM_FORM","SWALLOW_FORM","ROSE_RAY","ROSE_DRAGONFLY","ROSE_FEATHER","ROSE_LANTERN","ROSE_HELIX","ROSE_WAVE","ROSE_MAPLE"][index])
 	_figure_until = wind.field.elapsed+2.6
 
 

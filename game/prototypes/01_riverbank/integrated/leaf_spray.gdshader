@@ -16,7 +16,9 @@ void vertex() {
 	VERTEX += flex*(.045*air/(.45+length(air))+vec3(.016*sin(phase+elapsed*2.8),.029*sin(phase+elapsed*3.7),.01*cos(phase)));
 	float cluster = sin(p.x*1.89+p.y*.46+cos(p.z*1.21))+sin(p.z*1.54-p.x*.37);
 	float light = smoothstep(-.77,1.62,cluster+NORMAL.y*.46);
-	tint = COLOR.rgb*mix(vec3(.77,.85,.89),vec3(1.32,1.16,.86),light);
+	float fleck = smoothstep(.48,.98,sin(phase*2.18+elapsed*.41)*cos(p.y*4.8-p.z*1.3+flex));
+	tint = COLOR.rgb*mix(vec3(.69,.83,.92),vec3(1.35,1.18,.82),light);
+	tint += vec3(.16,.115,.035)*fleck*light*flex*(1.-dusk);
 }
 
 void fragment() {
@@ -24,7 +26,8 @@ void fragment() {
 	float close = smoothstep(.28,.93,length(VERTEX));
 	if (leaf.a*close < mix(.43,.16,smoothstep(10.,48.,length(VERTEX)))) discard;
 	vec3 tone = tint*(.35+.82*leaf.r);
-	ALBEDO = tone;
+	float rim = (1.-smoothstep(.46,.93,leaf.a))*(1.-dusk);
+	ALBEDO = tone+vec3(.12,.083,.022)*rim;
 	BACKLIGHT = tone*vec3(.51,.44,.21)*(1.-dusk*.68);
 	ROUGHNESS = .91;
 }

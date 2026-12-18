@@ -19,6 +19,8 @@ class Current extends "res://systems/wind/holding_current.gd":
 @export_range(0.1, 1.0) var pickup_seconds := 0.55
 @export_range(0.2, 3.0) var release_seconds := 1.1
 
+signal wind_choice(action: StringName)
+signal wind_step(delta: float)
 signal whale_fell
 signal form_changed(index: int)
 signal nothing_in_reach
@@ -32,6 +34,7 @@ var focus_kind := ""
 var _scan := 0.
 var active: Current
 var carrying := false
+var embodied := false
 var _origin: Vector3
 var _path := CarryPath.new()
 var _groups: Dictionary[Current, Array] = {}
@@ -102,6 +105,7 @@ func _physics_process(delta: float) -> void:
 			&"anchor":
 				if active != null:
 					active.seasons = 0
+					active.breath.finish(active.center)
 					active.anchored = true
 					_let_go()
 				else:
@@ -114,7 +118,10 @@ func _physics_process(delta: float) -> void:
 					if action == &"drop":
 						active.support = 0.0
 					_let_go()
+			_:
+				wind_choice.emit(action)
 	_actions.clear()
+	wind_step.emit(delta)
 	_gather_delay -= delta
 	if carrying and Input.is_action_pressed(&"gather") and _gather_delay <= 0.0:
 		if _groups[active].size() < capacity:
@@ -133,12 +140,16 @@ func _physics_process(delta: float) -> void:
 			current.support = maxf(0.0, current.support - delta / release_seconds)
 		if current == active:
 			var destination := _origin + Vector3.UP * current.height
-			if carrying:
+			if carrying and not embodied:
 				destination = _path.follow(camera, carry_distance, current.height, delta)
+			elif carrying:
+				destination = field.player.global_position
 			var next: Vector3 = current.next_center(destination, delta)
 			var space := camera.get_world_3d().direct_space_state
 			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
 		if current == active and carrying:
+			if current.breath.recording:
+				current.breath.mark(current.center)
 			if drawing_tool or Input.is_action_pressed(&"trace_current"):
 				_trace_time += delta
 				if _trace_time>=.20:
@@ -155,10 +166,10 @@ func _physics_process(delta: float) -> void:
 			var part: Parts.Part = members[i]
 			if part.current != current:
 				members.remove_at(i)
-			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification-1.)*2.):
+			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.breath.settle>0. or current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification-1.)*2.):
 				part.current = null
 				members.remove_at(i)
-		if members.is_empty():
+		if members.is_empty() and (not current.breath.alive or current.support<=0.):
 			field.currents.erase(current)
 			_groups.erase(current)
 			if current == active:
@@ -187,6 +198,7 @@ func _begin_carry() -> void:
 
 
 func _let_go() -> void:
+	embodied = false
 	drawing_tool = false
 	sowing = false
 	_trace_time = 0.

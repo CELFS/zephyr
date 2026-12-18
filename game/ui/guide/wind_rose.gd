@@ -9,6 +9,18 @@ const JADE := Color("8de7c8")
 const AMBER := Color("ffda88")
 const TOOLS := ["BLOW","GATHER","LIFT","FORM","DRAW","PARK","SCATTER","RELEASE"]
 const FORMS := ["LOOSE","WREATH","FISH","SPIRAL","WHALE","FLOWER","SWALLOW","SPIN"]
+const SELF := ["AWAKEN","DIVIDE","REUNITE","INHABIT","CROSS","WANDER","COUNTER","MORE"]
+const EXTRA := ["RAY","DRAGONFLY","FEATHER","LANTERN","HELIX","WAVE","MAPLE","MIRROR"]
+const SIGNS := [
+	[[-15,5,-10,-3,0,-7,9,-5,14,2,9,8,1,9,-4,4,0,0,5,2]],
+	[[-14,0,-6,0,7,-10,14,-10],[-6,0,7,10,14,10],[9,-14,14,-10,9,-6],[9,6,14,10,9,14]],
+	[[-14,-11,-6,-8,2,0,14,0],[-14,11,-6,8,2,0],[9,-5,14,0,9,5]],
+	[[-16,0,-7,-8,6,-8,16,0,6,8,-7,8,-16,0],[0,-4,4,0,0,4,-4,0,0,-4]],
+	[[-14,-6,13,-6,8,-11],[14,6,-13,6,-8,11]],
+	[[-14,9,-8,12,4,7,2,-2,-4,-4,-6,1,-1,6,9,4,14,-9],[7,-8,14,-9,15,-2]],
+	[[-14,0,-9,-9,1,-13,10,-9,14,0,9,9,0,12,-8,9],[-15,-8,-14,0,-6,-2]],
+	[[0,-13,13,0,0,13,-13,0,0,-13],[-6,0,6,0],[0,-6,0,6]]
+]
 const SYMBOLS := [
 	[[-14,-6,5,-6,10,-10,8,-14,4,-14],[-16,0,13,0],[-9,6,5,6,9,10,6,14,2,14]],
 	[[-13,-12,-4,-3,-10,-3],[-4,-3,-4,-9],[13,-12,4,-3,10,-3],[4,-3,4,-9],[0,14,0,3,-5,8],[0,3,5,8]],
@@ -26,6 +38,7 @@ var wind: Wind
 var face: Font
 var opened := false
 var forms := false
+var second := false
 var pointer := Vector2.ZERO
 var index := -1
 var _sticky := false
@@ -65,11 +78,13 @@ func close() -> void:
 
 
 func handle(event: InputEvent) -> bool:
-	var tab: bool = event is InputEventKey and event.keycode==KEY_TAB
+	var other := event.is_action(&"wind_self")
+	var tab: bool = (event is InputEventKey and event.keycode==KEY_TAB) or other
 	if not opened:
 		if not tab or not event.is_pressed() or event.is_echo():
 			return false
 		opened = true
+		second = other
 		_seen = true
 		forms = false
 		_sticky = false
@@ -110,6 +125,8 @@ func handle(event: InputEvent) -> bool:
 
 
 func _available(i: int) -> bool:
+	if second:
+		return control.active!=null or (not forms and i==0)
 	if forms:
 		return control.active!=null
 	match i:
@@ -125,17 +142,24 @@ func _apply() -> void:
 		close()
 		return
 	if not _available(index):
-		notice("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED")
+		notice("SELF_FIRST" if second else ("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED"))
 		close()
 		return
 	if forms:
 		control.drawing_tool = false
-		if index==7:
+		if index==7 and second:
+			control.queue_action(&"mirror")
+		elif index==7:
 			control.active.drift = not control.active.drift
 		else:
-			control.active.choose(index,control.camera.global_basis)
-			control.form_changed.emit(index)
-	elif index==3:
+			if second:
+				control.queue_action(&"awaken_form")
+			var chosen := index+(Flow.Form.RAY if second else 0)
+			control.active.choose(chosen,control.camera.global_basis)
+			control.form_changed.emit(chosen)
+	elif second and index!=7:
+		control.queue_action(StringName(SELF[index].to_lower()))
+	elif index==3 or second:
 		forms = true
 		index = -1
 		pointer = Vector2.ZERO
@@ -213,7 +237,13 @@ func _text(at: Vector2, label: String, px: int, color: Color) -> void:
 
 func _icon(at: Vector2,i: int,color: Color,shape: bool,zoom := 1.) -> void:
 	if shape:
-		if i==0 or i==7:
+		if second and i==7:
+			draw_line(at+Vector2.UP*14.*zoom,at+Vector2.DOWN*14.*zoom,color,1.5)
+			for side: int in [-1,1]:
+				var edge := at+Vector2.RIGHT*side*4.*zoom
+				draw_polyline(PackedVector2Array([edge+Vector2.UP*10.*zoom,edge+Vector2.DOWN*10.*zoom,edge+Vector2.RIGHT*side*9.*zoom,edge+Vector2.UP*10.*zoom]),color,1.6,true)
+			return
+		if (i==0 and not second) or i==7:
 			for j in 3:
 				var a := j*TAU/3.+_time
 				draw_arc(at,zoom*13.,a,a+1.44,12,color,2.,true)
@@ -221,7 +251,7 @@ func _icon(at: Vector2,i: int,color: Color,shape: bool,zoom := 1.) -> void:
 			if i==7:
 				draw_circle(at,4.,color)
 			return
-		_sample.form = i as Flow.Form
+		_sample.form = (i+(Flow.Form.RAY if second else 0)) as Flow.Form
 		_sample._pulse = _time
 		var outline := PackedVector2Array()
 		for k in 55:
@@ -229,7 +259,7 @@ func _icon(at: Vector2,i: int,color: Color,shape: bool,zoom := 1.) -> void:
 			outline.append(at+Vector2(p.x,-p.y+p.z*.61)*zoom*(11. if i==4 else 14.))
 		draw_polyline(outline,color,2.,true)
 	else:
-		for line: Array in SYMBOLS[i]:
+		for line: Array in (SIGNS[i] if second and opened else SYMBOLS[i]):
 			var points := PackedVector2Array()
 			for j in range(0,line.size(),2):
 				points.append(at+Vector2(line[j],line[j+1])*zoom)
@@ -237,6 +267,17 @@ func _icon(at: Vector2,i: int,color: Color,shape: bool,zoom := 1.) -> void:
 
 
 func _label(i: int) -> String:
+	if second:
+		if forms:
+			return EXTRA[i]
+		if control.active:
+			if i==0:
+				return "SURGE"
+			if i==3 and control.embodied:
+				return "OUTSIDE" if (control.field.player as FlightPlayer).trailing else "FOLLOW"
+			if i==5 and control.active.breath.recording:
+				return "SEND"
+		return SELF[i]
 	if not forms:
 		if i==2 and control.carrying and press.call():
 			return "PRINT"
@@ -265,20 +306,20 @@ func _draw() -> void:
 				_icon(at,i,tint,forms)
 			_text(center+_axis(i)*165.+Vector2.DOWN*20.,tr("ROSE_"+_label(i)),15,tint)
 		draw_circle(center,107.,INK)
-		var title := "SHAPES" if forms else "TOOLS"
+		var title := "SHAPES" if forms else ("SELF" if second else "TOOLS")
 		if index>=0:
 			title = _label(index)
 			_icon(center-Vector2.DOWN*28.,index,AMBER,forms,1.6)
 		_text(center+Vector2.DOWN*10.,tr("ROSE_"+title),20,FOAM)
 		var info := tr("ROSE_CHOOSE" if _sticky else "ROSE_MOVE")
 		if index>=0 and not _available(index):
-			info = tr("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED")
+			info = tr("SELF_FIRST" if second else ("ROSE_EMPTY" if index in [1,2,5] else "ROSE_NEED"))
 		_text(center+Vector2.DOWN*44.,info,13,JADE)
 		if control.active:
 			_text(center+Vector2.DOWN*72.,tr("ROSE_SCALE")%roundi(control.active.magnification*100.),13,FOAM)
 		if index>=0:
 			draw_circle(center+_axis(index)*219.,5.,AMBER)
-			if not forms:
+			if not forms or second:
 				var line := tr("TIP_"+_label(index))
 				var span := face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
 				var base := center+Vector2.DOWN*267.
@@ -336,6 +377,10 @@ func _draw() -> void:
 		label = tr("ROSE_RECALL")
 	elif control.focus:
 		label = tr("MAT_"+control.focus_kind)
+	if control.active and control.active.breath.recording:
+		label = tr("SELF_RECORD")
+	elif control.active and control.active.breath.alive and control.held_count()==0:
+		label = tr("ROSE_SELF")
 	if _motion>0.:
 		label = tr(_message)%[wind.strength,wind.radius] if _message=="POWER" else tr(_message)
 	if Input.is_action_pressed(&"toggle_look"):

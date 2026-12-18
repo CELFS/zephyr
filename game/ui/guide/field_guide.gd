@@ -18,8 +18,8 @@ const Ink := Color("173c39")
 const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
-const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL"]
-const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE"]
+const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL", "CRAFT_KEYS"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE", "PIECE_KEYS"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
 @onready var player: FlightPlayer = $"../../Player"
@@ -29,6 +29,7 @@ const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "
 @onready var plants: Plants = $"../../World/Plants"
 @onready var boat: RigidBody3D = $"../../World/PaperBoat"
 
+var card := preload("piece_card.gd").new()
 var rose := preload("wind_rose.gd").new()
 var _save := Rect2()
 var _title := Rect2()
@@ -71,6 +72,8 @@ func _ready() -> void:
 	memory.setup(hours,control)
 	add_child(rose)
 	rose.setup(control,wind,_font)
+	add_child(card)
+	card.setup(control,memory.life.traffic,_font)
 	memory.life.self_wind.message.connect(rose.notice)
 	rose.press = hours.village.can_print
 	rose.impress = hours.village.imprint
@@ -89,6 +92,7 @@ func _resize() -> void:
 	size = window / factor
 	hours.resize_book(size)
 	rose.size = size
+	card.position = Vector2(size.x-410.,82.)
 	_title = Rect2(size*.5+Vector2(305,-278),Vector2(165,45))
 	_save = Rect2(size*.5+Vector2(58,-278),Vector2(235,45))
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
@@ -101,6 +105,7 @@ func reset_simulation() -> void:
 	if hours.sky:
 		hours.reset_book()
 		memory.life.reset_simulation()
+		card.hide()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
 	_moved = false
@@ -142,6 +147,7 @@ func _notification(what: int) -> void:
 func _set_open(value: bool, clock := false) -> void:
 	_open = value
 	rose.visible = not value
+	card.hide()
 	_saved = ""
 	hours.visible = not value or clock
 	hours.expand(value and clock)
@@ -157,7 +163,21 @@ func _set_open(value: bool, clock := false) -> void:
 func _input(event: InputEvent) -> void:
 	if entering:
 		return
+	if not _open and not rose.opened:
+		if event.is_action_pressed(&"read_piece"):
+			if not card.inspect():
+				rose.notice("NO_TRACE")
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed(&"join_piece") or event.is_action_pressed(&"weave_parts"):
+			var action := &"weave_parts" if event.is_action_pressed(&"weave_parts") else &"join_piece"
+			if action==&"join_piece" and event is InputEventKey and event.shift_pressed:
+				action = &"unthread"
+			control.queue_action(action)
+			get_viewport().set_input_as_handled()
+			return
 	if not _open and rose.handle(event):
+		card.hide()
 		get_viewport().set_input_as_handled()
 		return
 	if not _open and (event.is_action_pressed(&"ride_wind") or event.is_action_pressed(&"send_wind")):
@@ -425,7 +445,7 @@ func _book() -> void:
 		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)
 		var rows: Array = LEFT if column == 0 else RIGHT
 		for i in rows.size():
-			var pos := offset + Vector2(0, 133 + i * 31)
+			var pos := offset + Vector2(0, 130 + i * 29)
 			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
 			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
 			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)

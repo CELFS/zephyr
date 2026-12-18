@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "托起、接回或轻放"
 
 msgid "ROSE_TAB"
-msgstr "Tab   工具    G   化风    Z   随风"
+msgstr "Tab   工具    G   化风    Z   随风    I   来历"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -1829,3 +1829,297 @@ msgstr "轻轻推一下"
 
 msgid "TEXT_FEATHER_FRONT"
 msgstr "一小角云从我的羽尖溜了过去。"
+
+msgid "MAT_BarkFans"
+msgstr "树皮扇"
+
+msgid "MAT_SeedRafts"
+msgstr "种子筏"
+
+msgid "MAT_ClayBottles"
+msgstr "陶壶"
+
+msgid "MAT_SilkBands"
+msgstr "绸带"
+
+msgid "CRAFT_KEYS_KEY"
+msgstr "K / Shift + K"
+
+msgid "CRAFT_KEYS"
+msgstr "添一件 / 拆出最后一件"
+
+msgid "PIECE_KEYS_KEY"
+msgstr "L / I"
+
+msgid "PIECE_KEYS"
+msgstr "编织 / 查看物件来历"
+
+msgid "NO_TRACE"
+msgstr "先看向或带上一件生活物品"
+
+msgid "UNTHREAD"
+msgstr "松开了一件"
+
+msgid "THREAD_ADDED"
+msgstr "K 继续添入  ·  L 编织"
+
+msgid "PLAIN_AIR"
+msgstr "原来的轮廓"
+
+msgid "BRAID_AIR"
+msgstr "绞辫"
+
+msgid "BURST_AIR"
+msgstr "团花"
+
+msgid "SAIL_AIR"
+msgstr "流绸"
+
+msgid "SHELL_AIR"
+msgstr "旋贝"
+
+msgid "ROOT_HAND"
+msgstr "最初属于 %s    ·    现在属于 %s"
+
+msgid "ROOT_PLACE"
+msgstr "来自 %s    ·    此刻在 %s"
+
+msgid "HAND_DAY"
+msgstr "第 %d 天"
+
+msgid "HAND_NEXT"
+msgstr "I   下一件或收起"
+
+msgid "HAND_NONE"
+msgstr "未知"
+
+msgid "WET_TOUCH"
+msgstr "湿透"
+
+msgid "DAMP_TOUCH"
+msgstr "微湿"
+
+msgid "DRY_TOUCH"
+msgstr "干爽"
+
+msgid "WARM_TOUCH"
+msgstr "温热"
+
+msgid "COOL_TOUCH"
+msgstr "微凉"
+
+msgid "SALT_TOUCH"
+msgstr "盐霜"
+
+msgid "DYE_TOUCH"
+msgstr "染色"
+
+msgid "GOLD_TOUCH"
+msgstr "花粉"
+
+msgid "MEND_TOUCH"
+msgstr "补过"
+
+msgid "SAY_NEIGHBOUR_MEND"
+msgstr "补几针，还能再用。"
+
+msgid "SAY_NEIGHBOUR_RINSE"
+msgstr "褶子里都是盐呢。"
+
+msgid "ZONE_0"
+msgstr "上游湖区"
+
+msgid "ZONE_1"
+msgstr "近岸"
+
+msgid "ZONE_2"
+msgstr "渡口"
+
+msgid "ZONE_3"
+msgstr "苇荡"
+
+msgid "ZONE_4"
+msgstr "下游"
+
+msgid "ZONE_5"
+msgstr "港口"
+
+msgid "ZONE_6"
+msgstr "海岛"
+
+msgid "ZONE_7"
+msgstr "山脊"
+
+msgid "HAND_0"
+msgstr "一号船夫"
+
+msgid "HAND_1"
+msgstr "二号船夫"
+
+msgid "HAND_2"
+msgstr "三号船夫"
+
+msgid "HAND_3"
+msgstr "四号船夫"
+
+msgid "HAND_4"
+msgstr "五号船夫"
+
+msgid "HAND_5"
+msgstr "孩子"
+
+msgid "HAND_6"
+msgstr "缝补人"
+
+msgid "HAND_7"
+msgstr "染布人"
+
+msgid "HAND_8"
+msgstr "分拣员"
+
+msgid "HAND_9"
+msgstr "磨坊匠"
+
+msgid "HAND_10"
+msgstr "领航员"
+
+msgid "HAND_11"
+msgstr "守灯人"
+
+msgid "STOCK_PAPER"
+msgstr "纸"
+
+msgid "STOCK_SILK"
+msgstr "丝"
+
+msgid "STOCK_LINEN"
+msgstr "麻布"
+
+msgid "STOCK_CANE"
+msgstr "竹篾"
+
+msgid "STOCK_CLAY"
+msgstr "陶土"
+
+msgid "STOCK_BARK"
+msgstr "树皮"
+
+msgid "STOCK_STRAW"
+msgstr "稻草"
+
+msgid "STOCK_PETAL"
+msgstr "花叶"
+
+msgid "STOCK_WOOD"
+msgstr "木"
+
+msgid "STOCK_SEED"
+msgstr "种实"
+
+msgid "TRACE_ORIGIN"
+msgstr "初见"
+
+msgid "TRACE_TAKEN"
+msgstr "拾起"
+
+msgid "TRACE_LANDED"
+msgstr "放上岸"
+
+msgid "TRACE_KEPT"
+msgstr "收下"
+
+msgid "TRACE_USED"
+msgstr "用过"
+
+msgid "TRACE_PRINT"
+msgstr "拓印"
+
+msgid "TRACE_CARRIED"
+msgstr "在风里"
+
+msgid "TRACE_RIVER"
+msgstr "漂流"
+
+msgid "TRACE_WIND"
+msgstr "吹起"
+
+msgid "TRACE_BOAT"
+msgstr "上船"
+
+msgid "TRACE_REST"
+msgstr "落下"
+
+msgid "TRACE_SOAKED"
+msgstr "湿透"
+
+msgid "TRACE_DRIED"
+msgstr "晾干"
+
+msgid "TRACE_COVER"
+msgstr "收起避雨"
+
+msgid "TRACE_OUT"
+msgstr "重新摆出"
+
+msgid "TRACE_BIRD"
+msgstr "飞鸟携行"
+
+msgid "TRACE_ARRIVE"
+msgstr "送达"
+
+msgid "TRACE_MENDED"
+msgstr "修补"
+
+msgid "TRACE_RINSED"
+msgstr "洗盐"
+
+msgid "TRACE_POLLEN"
+msgstr "沾上花粉"
+
+msgid "TRACE_TRANSFER"
+msgstr "染上颜色"
+
+msgid "TRACE_ROOT"
+msgstr "落种"
+
+msgid "TITLE_MIXED_AIR"
+msgstr "一把零碎"
+
+msgid "TEXT_MIXED_AIR"
+msgstr "它们从不同的地方来，搭了一阵相同的风。"
+
+msgid "TITLE_WIND_WEAVING"
+msgstr "风结"
+
+msgid "TEXT_WIND_WEAVING"
+msgstr "我把风拧了个弯，叶子也跟着转。"
+
+msgid "TITLE_SALT_INLAND"
+msgstr "海离这里很远"
+
+msgid "TEXT_SALT_INLAND"
+msgstr "河里捎回来的东西上，结着一层盐。"
+
+msgid "TITLE_PETAL_DYE"
+msgstr "花汁"
+
+msgid "TEXT_PETAL_DYE"
+msgstr "有一角还湿着，留下了花的颜色。"
+
+msgid "TITLE_COLOUR_BLEED"
+msgstr "借色"
+
+msgid "TEXT_COLOUR_BLEED"
+msgstr "只轻轻挨了一下，颜色就跟着两边走了。"
+
+msgid "TITLE_SECOND_STITCH"
+msgstr "又一针"
+
+msgid "TEXT_SECOND_STITCH"
+msgstr "有人把边缘缝了起来，旧折痕还在。"
+
+msgid "TITLE_WET_BANK"
+msgstr "上岸"
+
+msgid "TEXT_WET_BANK"
+msgstr "比筏子更小的乘客，在岸上找到了生长的地方。"

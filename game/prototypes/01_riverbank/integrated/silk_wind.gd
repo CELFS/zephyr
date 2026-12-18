@@ -68,7 +68,7 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 	base = base.lerp(BLUE,air.water*.81)
 	if air.spin<0.:
 		base = base.lerp(PALE,.36)
-	var free := flow.form==Flow.Form.FREE and flow.layers.is_empty() and flow._stroke.size()<2
+	var free := flow.breath.weave==0 and flow.form==Flow.Form.FREE and flow.layers.is_empty() and flow._stroke.size()<2
 	var count := 76 if near else 27
 	if _wind.currents.size()>10:
 		count = 32 if near else 14

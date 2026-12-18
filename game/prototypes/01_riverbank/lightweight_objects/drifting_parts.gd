@@ -15,6 +15,8 @@ var _ray := PhysicsRayQueryParameters3D.new()
 
 func attach(carrier: Node3D, local_pose: Transform3D, color: Color, rng: RandomNumberGenerator) -> void:
 	var part := Part.new()
+	if Matter.CATALOG.has(name):
+		part.matter = Matter.new(Matter.CATALOG[name])
 	part.carrier = carrier
 	part.attachment = local_pose
 	part.pose = carrier.global_transform * local_pose
@@ -69,10 +71,16 @@ func advance(field: WindSystem, delta: float) -> void:
 				if part.age >= 1.4:
 					part.state = State.ATTACHED
 		var wind := field.sample_at(part.pose.origin)
+		if part.matter and not part.lasting and field.climate.ready and (part.current or part.state==State.AIRBORNE or part.state==State.RESTING):
+			var air := field.climate
+			var cell := air.slot(part.pose.origin)
+			part.matter.advance(delta,air.state[cell].x,air.sun,wind.length(),false,air.rain[cell],false)
 		var phase := field.elapsed * 5.0 + part.phase
 		match part.state:
 			State.ATTACHED, State.RESTING:
 				var threshold := response.release_speed * part.sensitivity
+				if part.matter and not part.lasting:
+					threshold *= 1.+part.matter.moisture*part.matter.uptake*.66
 				if part.state == State.ATTACHED:
 					var tremor := minf(wind.length() / threshold, 1.0)
 					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)
@@ -101,6 +109,12 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 	var target := air + flutter * (1.0 + air.length() * 0.22) - Vector3.UP * response.fall_speed * part.sensitivity
 	target.y += minf(air.length() * 0.23, 1.6)
 	var drag := response.drag
+	if part.matter:
+		var fabric := part.matter
+		drag *= clampf(fabric.area/(.84+fabric.load_mass()),.55,1.45)
+		target += flutter*fabric.flex*(.42-fabric.moisture)
+		if not part.lasting:
+			target.y -= fabric.moisture*fabric.uptake*.83
 	if not part.draft.is_zero_approx() and part.current==null:
 		target = part.draft+air*.16
 		drag += 9.

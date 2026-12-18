@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-18
+
+### Added
+
+- Find 32 silk sashes, bark fans, seed rafts and clay bottles across five landings and six homes. Inspect the origins, owners, surface traces and recent journeys of 73 belongings with I.
+- Add individual pieces to a mixed current with K, slip one free with Shift + K and weave four moving patterns over shapes or drawings with L.
+- Bring materials together to exchange warmth, water, pollen and colour. Carry salt inland or let a wet, pollen-bearing object seed a bank. Look for beads of water, salt crystals and stitches.
+- Households can rinse or mend belongings. Sashes and seed rafts can travel by bird. Boat crews and households continue to share, use and return the same objects.
+
+### Changed
+
+- Material properties now affect lift, drying, load, flutter and flotation. Weather and wetting cycles leave lasting traces on registered belongings.
+- Saves include recent events, wear, repairs, colour and the weave of parked winds. Earlier slots retain their old belongings and gain the new stock.
+
 ## [0.18.0] - 2026-12-18
 
 ### Added

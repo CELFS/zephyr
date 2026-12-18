@@ -53,6 +53,7 @@ func launch(sender: int,to: int,item: Trade.Belonging,destination: Vector3,hour:
 	f.item = item
 	f.recipient = to
 	f.start = item.piece.pose.origin
+	item.piece.matter.add(&"BIRD",f.start,hour)
 	f.end = destination
 	f.departure = hour
 	f.drift = Vector3.ZERO
@@ -135,6 +136,7 @@ func advance(dt: float,hour: float,away: bool) -> void:
 			p.placed = true
 			p.age = 0.
 			f.item.since = hour
+			p.matter.add(&"ARRIVE",f.end,hour,Trade.CHILD+1+f.recipient if f.recipient<flights.size()-_trade._stalls.size() else -1)
 			delivered.emit(f.sender,f.recipient,f.item)
 			_finish(f,away)
 

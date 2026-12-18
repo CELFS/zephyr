@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "Lift, reclaim or let go"
 
 msgid "ROSE_TAB"
-msgstr "Tab   Tools    G   Wind    Z   Drift"
+msgstr "Tab   Tools    G   Wind    Z   Drift    I   Story"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -1829,3 +1829,297 @@ msgstr "A feather in the clouds"
 
 msgid "TEXT_FEATHER_FRONT"
 msgstr "A corner of cloud slipped past my feather."
+
+msgid "MAT_BarkFans"
+msgstr "Bark fan"
+
+msgid "MAT_SeedRafts"
+msgstr "Seed raft"
+
+msgid "MAT_ClayBottles"
+msgstr "Clay bottle"
+
+msgid "MAT_SilkBands"
+msgstr "Silk sash"
+
+msgid "CRAFT_KEYS_KEY"
+msgstr "K / Shift + K"
+
+msgid "CRAFT_KEYS"
+msgstr "Add one / Slip the last one out"
+
+msgid "PIECE_KEYS_KEY"
+msgstr "L / I"
+
+msgid "PIECE_KEYS"
+msgstr "Weave / Read a keepsake"
+
+msgid "NO_TRACE"
+msgstr "Aim at a belonging or carry it first"
+
+msgid "UNTHREAD"
+msgstr "One piece slips free"
+
+msgid "THREAD_ADDED"
+msgstr "K to add another  ·  L to weave"
+
+msgid "PLAIN_AIR"
+msgstr "Original outline"
+
+msgid "BRAID_AIR"
+msgstr "Twisted braid"
+
+msgid "BURST_AIR"
+msgstr "Rosette"
+
+msgid "SAIL_AIR"
+msgstr "Undulating silk"
+
+msgid "SHELL_AIR"
+msgstr "Turning shell"
+
+msgid "ROOT_HAND"
+msgstr "First owner   %s    ·    Now   %s"
+
+msgid "ROOT_PLACE"
+msgstr "From %s    ·    Here in %s"
+
+msgid "HAND_DAY"
+msgstr "Day %d"
+
+msgid "HAND_NEXT"
+msgstr "I   Next piece or close"
+
+msgid "HAND_NONE"
+msgstr "Unknown"
+
+msgid "WET_TOUCH"
+msgstr "Soaked"
+
+msgid "DAMP_TOUCH"
+msgstr "Damp"
+
+msgid "DRY_TOUCH"
+msgstr "Dry"
+
+msgid "WARM_TOUCH"
+msgstr "Warm"
+
+msgid "COOL_TOUCH"
+msgstr "Cool"
+
+msgid "SALT_TOUCH"
+msgstr "Salt"
+
+msgid "DYE_TOUCH"
+msgstr "Dyed"
+
+msgid "GOLD_TOUCH"
+msgstr "Pollen"
+
+msgid "MEND_TOUCH"
+msgstr "Mended"
+
+msgid "SAY_NEIGHBOUR_MEND"
+msgstr "A few stitches will hold it."
+
+msgid "SAY_NEIGHBOUR_RINSE"
+msgstr "There’s salt in every fold."
+
+msgid "ZONE_0"
+msgstr "upper lake"
+
+msgid "ZONE_1"
+msgstr "near bank"
+
+msgid "ZONE_2"
+msgstr "ferry"
+
+msgid "ZONE_3"
+msgstr "reed beds"
+
+msgid "ZONE_4"
+msgstr "lower river"
+
+msgid "ZONE_5"
+msgstr "harbour"
+
+msgid "ZONE_6"
+msgstr "island"
+
+msgid "ZONE_7"
+msgstr "ridge"
+
+msgid "HAND_0"
+msgstr "skipper 1"
+
+msgid "HAND_1"
+msgstr "skipper 2"
+
+msgid "HAND_2"
+msgstr "skipper 3"
+
+msgid "HAND_3"
+msgstr "skipper 4"
+
+msgid "HAND_4"
+msgstr "skipper 5"
+
+msgid "HAND_5"
+msgstr "the child"
+
+msgid "HAND_6"
+msgstr "the mender"
+
+msgid "HAND_7"
+msgstr "the dyer"
+
+msgid "HAND_8"
+msgstr "the sorter"
+
+msgid "HAND_9"
+msgstr "the millwright"
+
+msgid "HAND_10"
+msgstr "the pilot"
+
+msgid "HAND_11"
+msgstr "the keeper"
+
+msgid "STOCK_PAPER"
+msgstr "paper"
+
+msgid "STOCK_SILK"
+msgstr "silk"
+
+msgid "STOCK_LINEN"
+msgstr "linen"
+
+msgid "STOCK_CANE"
+msgstr "cane"
+
+msgid "STOCK_CLAY"
+msgstr "clay"
+
+msgid "STOCK_BARK"
+msgstr "bark"
+
+msgid "STOCK_STRAW"
+msgstr "straw"
+
+msgid "STOCK_PETAL"
+msgstr "petals"
+
+msgid "STOCK_WOOD"
+msgstr "wood"
+
+msgid "STOCK_SEED"
+msgstr "seed"
+
+msgid "TRACE_ORIGIN"
+msgstr "first seen"
+
+msgid "TRACE_TAKEN"
+msgstr "picked up"
+
+msgid "TRACE_LANDED"
+msgstr "put ashore"
+
+msgid "TRACE_KEPT"
+msgstr "adopted"
+
+msgid "TRACE_USED"
+msgstr "used"
+
+msgid "TRACE_PRINT"
+msgstr "printed"
+
+msgid "TRACE_CARRIED"
+msgstr "in a swirl"
+
+msgid "TRACE_RIVER"
+msgstr "afloat"
+
+msgid "TRACE_WIND"
+msgstr "lifted"
+
+msgid "TRACE_BOAT"
+msgstr "aboard"
+
+msgid "TRACE_REST"
+msgstr "set down"
+
+msgid "TRACE_SOAKED"
+msgstr "soaked"
+
+msgid "TRACE_DRIED"
+msgstr "dried"
+
+msgid "TRACE_COVER"
+msgstr "sheltered"
+
+msgid "TRACE_OUT"
+msgstr "out again"
+
+msgid "TRACE_BIRD"
+msgstr "by bird"
+
+msgid "TRACE_ARRIVE"
+msgstr "delivered"
+
+msgid "TRACE_MENDED"
+msgstr "mended"
+
+msgid "TRACE_RINSED"
+msgstr "rinsed"
+
+msgid "TRACE_POLLEN"
+msgstr "pollen caught"
+
+msgid "TRACE_TRANSFER"
+msgstr "colour shared"
+
+msgid "TRACE_ROOT"
+msgstr "seeds landed"
+
+msgid "TITLE_MIXED_AIR"
+msgstr "A handful of things"
+
+msgid "TEXT_MIXED_AIR"
+msgstr "Each came from somewhere else. For a moment they travelled together."
+
+msgid "TITLE_WIND_WEAVING"
+msgstr "A knot of air"
+
+msgid "TEXT_WIND_WEAVING"
+msgstr "I twisted the air. The leaves followed the turn."
+
+msgid "TITLE_SALT_INLAND"
+msgstr "A long way from the sea"
+
+msgid "TEXT_SALT_INLAND"
+msgstr "There was salt on something the river brought back."
+
+msgid "TITLE_PETAL_DYE"
+msgstr "A little colour"
+
+msgid "TEXT_PETAL_DYE"
+msgstr "A wet corner kept the colour of a flower."
+
+msgid "TITLE_COLOUR_BLEED"
+msgstr "A borrowed shade"
+
+msgid "TEXT_COLOUR_BLEED"
+msgstr "They barely touched. The colour went with both."
+
+msgid "TITLE_SECOND_STITCH"
+msgstr "Another stitch"
+
+msgid "TEXT_SECOND_STITCH"
+msgstr "Someone drew the edges together. The old fold stayed."
+
+msgid "TITLE_WET_BANK"
+msgstr "A passenger ashore"
+
+msgid "TEXT_WET_BANK"
+msgstr "Something smaller than the raft found a place to grow."

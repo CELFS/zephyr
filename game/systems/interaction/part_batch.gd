@@ -1,5 +1,6 @@
 extends MultiMeshInstance3D
 
+const Matter := preload("matter.gd")
 const Current := preload("res://systems/wind/holding_current.gd")
 
 @export var gather_separately := false
@@ -9,6 +10,7 @@ enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
 signal settled(part: Part, support: CollisionObject3D)
 
 class Part:
+	var matter: Matter
 	var lasting := false
 	var current: Current
 	var dormant := false
@@ -36,6 +38,8 @@ class Part:
 		outside_seconds = 0.0
 
 	func regrow() -> void:
+		if matter and not lasting:
+			matter = Matter.new(matter.kind)
 		placed = false
 		draft = Vector3.ZERO
 		travelled = false

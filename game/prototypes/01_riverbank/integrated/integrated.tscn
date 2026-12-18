@@ -60,6 +60,26 @@ script = ExtResource("12_demo")
 response = ExtResource("13_demo")
 gather_separately = true
 
+[node name="SilkBands" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+gather_separately = true
+
+[node name="BarkFans" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+gather_separately = true
+
+[node name="SeedRafts" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+gather_separately = true
+
+[node name="ClayBottles" type="MultiMeshInstance3D" parent="World/Plants"]
+script = ExtResource("12_demo")
+response = ExtResource("13_demo")
+gather_separately = true
+
 [node name="Pinwheels" type="MultiMeshInstance3D" parent="World/Plants"]
 script = ExtResource("12_demo")
 response = ExtResource("13_demo")

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.18.0 · Where the wind comes from** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.19.0 · Where things come from** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Read a belonging.** Look towards a silk sash, a seed raft, a bark fan or a clay bottle on the narrow shelf beside a river landing. Tap **I**. The card shows the original and current owner, region, surface traces and up to six recent events. Try it again after a trip by water. Some things have no known owner.
+
+**Weave a wind.** Aim at one piece within five metres and press **K**. Aim at something different and repeat. **Shift + K** slips the last piece out. **L** cycles through a braid, rosette, billowing sail, shell and the original outline. Try it over a drawing or with empty hands. Press **I** to step through the belongings in your wind and close the card. Use **F** to park the work before saving.
+
+**A colour that travels.** Wet a seed raft, bring it close to a coloured sash in the same wind and let the two brush together. Try different shapes and scales. Some materials keep pollen, some take up more water and some carry salt inland. Leave a worn kerchief or a salt-stiff sash on a household shelf and come back later.
 
 **Let the valley carry you.** Release the movement keys and tap **Z**. Turn to watch the landscape without steering. Try the rising air over the kite hill, the wake just behind a moving punt or the space behind a heron in flight. Tap **Z** again to coast out, use **X** to brake or move to take over. Try the same stretch of coast in the afternoon and after midnight.
 
@@ -192,6 +198,9 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | Space / Ctrl | Ascend or descend. |
 | Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
 | Hold X | Brake to a hover. |
+| K / Shift + K | Add one piece under the cursor / release the last piece. |
+| L | Cycle weave effects over the current outline. |
+| I | Inspect a belonging, step to the next one or close the card. |
 | Z | Ride the wind or resume free flight. Movement and braking also leave the current. |
 | N | Send a wind drifting with the weather. This clears its recorded route. |
 | G | Awaken or pulse, divide, merge, change viewpoint, cross, trace a route, reverse or select another shape. |

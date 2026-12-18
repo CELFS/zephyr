@@ -241,8 +241,17 @@ func drift_piece(part: Parts.Part,delta: float,waiting := false) -> bool:
 			velocity = velocity.lerp(flood,smoothstep(184.,217.,point.z)*smoothstep(.16,.71,tide))
 		if not waiting:
 			velocity += field.disturbance(point)*Vector3(.19,0,.19)
+	if part.matter:
+		var fabric := part.matter
+		var lift := clampf(fabric.buoyancy-.38*fabric.load_mass(),.12,1.)
+		velocity *= .43+.61*lift
+		if not waiting:
+			var cross := field.climate.flow(point)
+			velocity += Vector3(cross.x,0,cross.z)*(.065*lift*fabric.area)
 	var target := point+velocity*delta
 	target.y = height_at(target)+.018
+	if part.matter:
+		target.y += clampf((part.matter.buoyancy-.74)*.057-part.matter.moisture*.024,-.046,.032)
 	_obstacle.from = point
 	_obstacle.to = target
 	if absf(across_at(target))>=1. or not get_world_3d().direct_space_state.intersect_ray(_obstacle).is_empty():

@@ -9,8 +9,8 @@ const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
 const DRY_SLOT := Vector3(.575,.443,.0)
 const START := Trade.CHILD+1
-enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR, SHELTER, SET_OUT }
-const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR","SHELTER","SET_OUT"]
+enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR, SHELTER, SET_OUT, MEND, RINSE }
+const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR","SHELTER","SET_OUT","MEND","RINSE"]
 
 class Local:
 	var id: int
@@ -59,6 +59,7 @@ var _child_interest := 0.
 var _last_tick := 0.
 var _next_round := 0.
 var _riverside := PackedFloat64Array()
+var _vacancies: Dictionary[Node3D,Vector3] = {}
 var _requests: Dictionary[int,Vector4] = {}
 
 
@@ -77,6 +78,10 @@ func setup(trade: Trade,soil: Callable,colonise: Callable) -> void:
 	_add(story._pilot,Country.PORT+Vector3(1.04,.02,4.97),Trade.Use.COOL)
 	_add(story._keeper,Country.LIGHT+Vector3(-.79,.02,6.27),Trade.Use.WARM)
 	exchange.stock()
+	var shelves: Array[Node3D] = []
+	for a in people:
+		shelves.append(a.bed.stand)
+	trade.stock_crafts(shelves,Exchange.POCKETS)
 	add_child(loft)
 	loft.setup(trade,people.size()+trade._stalls.size())
 	_riverside.resize(trade._stalls.size())
@@ -100,6 +105,7 @@ func _add(person: Resident,at: Vector3,preference: int) -> void:
 
 
 func reset() -> void:
+	_vacancies.clear()
 	_now = _trade._now
 	_last_tick = _now
 	_quiet = 0.
@@ -180,7 +186,7 @@ func _riverside_post() -> void:
 		return
 	_next_round = _now+.16
 	for item in _trade.goods:
-		if item.batch.name!=Exchange.PACKET and item.batch.name!=&"Kerchiefs":
+		if item.batch.name not in Trade.Matter.POST:
 			continue
 		var p := item.piece
 		if p.current or not p.placed or p.state!=Parts.State.RESTING or item.holder>=0 or _now-item.since<.53:
@@ -197,7 +203,7 @@ func _riverside_post() -> void:
 			var score := .61 if item.use==a.preferred else .29
 			if Exchange.POCKETS[a.id]==dock:
 				score += .46
-			if item.owner==a.id+START:
+			if item.owner==a.id+START and dock in item.known:
 				score += .88
 			if score<=best:
 				continue
@@ -208,6 +214,7 @@ func _riverside_post() -> void:
 				target = position_on_shelf
 		if recipient>=0:
 			loft.launch(people.size()+dock,recipient,item,target,_now)
+			_vacancies.clear()
 			_riverside[dock] = _now+3.4
 
 
@@ -221,6 +228,10 @@ func _address(a: Local,item: Trade.Belonging) -> int:
 			continue
 		# A distant neighbour only knows the last request that reached this shelf.
 		var weight := .42 if item.use==b.preferred else .23
+		if item.piece.matter.fibre>.24 and b.preferred==Trade.Use.WARM:
+			weight += .46
+		if item.piece.matter.pollen>=0 and b.preferred==Trade.Use.SOW:
+			weight += .41
 		if a.letters.has(b.id):
 			weight += a.letters[b.id][item.use]*.66
 		weight += .11*mini(4,a.trust.get(b.id,0))
@@ -239,11 +250,37 @@ func _address(a: Local,item: Trade.Belonging) -> int:
 
 
 func _space(stand: Node3D,item: Trade.Belonging) -> Vector3:
+	# A distant sender cannot occupy a destination slot. Reuse the first free
+	# place within this decision tick until a delivery changes the reservations.
+	var remote := item.piece.pose.origin.distance_squared_to(stand.global_position)>3.
+	if remote and _vacancies.has(stand):
+		return _vacancies[stand]
+	var spots := PackedVector3Array()
 	for offset: Vector3 in [Vector3(.749,.819,.174),Vector3(.286,.819,.174),Vector3(-.176,.819,.174),Vector3(.749,.819,-.174),Exchange.RAIL]:
-		var point := stand.to_global(offset)
-		if loft.available(point,item):
-			return point
-	return Vector3.INF
+		spots.append(stand.to_global(offset))
+	var taken := 0
+	for other in _trade.goods:
+		if other==item or other.piece.dormant:
+			continue
+		var p := other.piece.pose.origin
+		if p.distance_squared_to(stand.global_position)>3.:
+			continue
+		for j in spots.size():
+			if spots[j].distance_squared_to(p)<.112:
+				taken |= 1<<j
+	for flight in loft.flights:
+		if flight.item and flight.item!=item:
+			for j in spots.size():
+				if spots[j].distance_squared_to(flight.end)<.112:
+					taken |= 1<<j
+	var result := Vector3.INF
+	for j in spots.size():
+		if not (taken & (1<<j)):
+			result = spots[j]
+			break
+	if remote:
+		_vacancies[stand] = result
+	return result
 
 
 func _recognise(a: Local,seconds: float) -> void:
@@ -333,6 +370,8 @@ func _decide(a: Local) -> void:
 		var piece := item.piece
 		if piece.dormant or piece.current or piece.state!=Parts.State.RESTING or item.holder>=0 or item.afloat:
 			continue
+		if piece.pose.origin.distance_squared_to(bed.stand.global_position)>4.2:
+			continue
 		var local := bed.stand.to_local(piece.pose.origin)
 		if absf(local.x)>1.31 or absf(local.z)>.71 or local.y<-.08 or local.y>1.36:
 			continue
@@ -342,7 +381,7 @@ func _decide(a: Local) -> void:
 		var act := Action.IDLE
 		var target := -1
 		var personal := START+a.id in item.known and item.owner!=START+a.id and item.owner>=0
-		var sendable := item.batch.name==Exchange.PACKET or item.batch.name==&"Kerchiefs"
+		var sendable := item.batch.name in Trade.Matter.POST
 		if sendable and piece.pose.origin.distance_squared_to(refuge)<.039:
 			if rain>.035 or not _space(bed.stand,item).is_finite():
 				continue
@@ -353,6 +392,12 @@ func _decide(a: Local) -> void:
 				continue
 			act = Action.SHELTER
 			score += 1.19
+		elif piece.matter.salt>.27 and bed.water>.45 and item.wet<.32:
+			act = Action.RINSE
+			score += .73+piece.matter.salt*.29
+		elif piece.matter.fibre>.24 and item.wet<.19 and piece.matter.flex>.22:
+			act = Action.MEND
+			score += .45+piece.matter.fibre+(.37 if a.preferred==Trade.Use.WARM else .0)
 		elif personal and item.owner<Trade.CHILD and sendable and not loft.flights[a.id].item:
 			target = people.size()+item.origin
 			act = Action.RETURN
@@ -360,7 +405,7 @@ func _decide(a: Local) -> void:
 		elif item.use==Trade.Use.SOW and not bed.bloom and bed.mother<0:
 			act = Action.PLANT
 			score += .66
-		elif breeze and item.wet>.19 and item.batch.name==&"Kerchiefs" and bed.water>.33:
+		elif breeze and item.wet>.19 and item.use==Trade.Use.WARM and bed.water>.33:
 			act = Action.AIR
 			score += .78+breeze.breath.warmth*.32
 		elif item.wet>.31:
@@ -416,6 +461,7 @@ func _begin(a: Local) -> void:
 		p.placed = false
 		p.velocity = Vector3.ZERO
 		a.item.remember(START+a.id)
+		p.matter.add(&"TAKEN",p.pose.origin,_now,START+a.id)
 		if a.item.owner>=0 and START+a.id not in a.item.known:
 			if a.item.origin==Exchange.POCKETS[a.id] or a.item.owner==START+a.id:
 				a.item.known.append(START+a.id)
@@ -444,6 +490,7 @@ func _put(a: Local) -> void:
 
 
 func _end(a: Local) -> void:
+	_vacancies.clear()
 	var gift := a.item
 	var bed := a.bed
 	if a.target>=0 and a.target<people.size() and not loft.available(a.goal,gift):
@@ -454,14 +501,27 @@ func _end(a: Local) -> void:
 		a.next = _now+.13
 		return
 	a.visits += 1
-	if gift and a.action not in [Action.AIR,Action.SHELTER,Action.SET_OUT]:
+	if gift and a.action not in [Action.AIR,Action.SHELTER,Action.SET_OUT,Action.MEND,Action.RINSE]:
 		a.wish[gift.use] = .06
 	match a.action:
 		Action.SHELTER,Action.SET_OUT:
 			if loft.available(a.goal,gift):
 				a.original = a.goal
+				gift.piece.matter.add(&"COVER" if a.action==Action.SHELTER else &"OUT",a.goal,_now,START+a.id)
 				if a.action==Action.SHELTER and not _away and a.body.global_position.distance_squared_to(_trade._wind.player.position)<81.:
 					_trade._porch._story.remember("UNDER_SHELF")
+		Action.MEND:
+			var material := gift.piece.matter
+			material.fibre *= .19
+			material.repaired += 1
+			material.add(&"MENDED",a.original,_now,START+a.id)
+			if not _away and a.body.global_position.distance_squared_to(_trade._wind.player.position)<81.:
+				_trade._porch._story.remember("SECOND_STITCH")
+		Action.RINSE:
+			bed.water -= minf(bed.water,.16)
+			gift.wet = .72
+			gift.piece.matter.salt *= .06
+			gift.piece.matter.add(&"RINSED",a.original,_now,START+a.id)
 		Action.TEND:
 			bed.water = minf(1.,bed.water+.62)
 		Action.PLANT:
@@ -471,10 +531,10 @@ func _end(a: Local) -> void:
 		Action.SHARE,Action.RETURN:
 			if a.action==Action.SHARE and gift.batch.name==Exchange.PACKET and bed.age>=10.:
 				exchange.harvest(bed,gift)
-			if gift.batch.name==&"Kerchiefs" and gift.design.is_empty() and not a.design.is_empty():
+			if gift.use==Trade.Use.WARM and gift.design.is_empty() and not a.design.is_empty():
 				gift.design = a.design
 				_trade._porch._story._home._show(gift.inset,gift.design)
-			if gift.batch.name==&"Kerchiefs" and not gift.design.is_empty():
+			if gift.use==Trade.Use.WARM and not gift.design.is_empty():
 				a.design = gift.design
 				_trade._porch._story._home._show(a.print,a.design)
 			var request := a.wish
@@ -498,6 +558,7 @@ func _end(a: Local) -> void:
 			a.fatigue *= .54
 	if a.taking:
 		_put(a)
+	_vacancies.clear()
 	a.next = _now+.46+.061*((a.id+a.visits)%7)
 	_clear(a)
 
@@ -555,6 +616,12 @@ func _occupy(delta: float,a: Local) -> bool:
 					air.breath.water += taken
 					a.item.wet -= taken
 					air.breath.wake = .72
+		if a.action==Action.MEND:
+			hand += Vector3.UP*.12
+			person.forearms[1].rotation.x += .57*ease*cos(u*TAU*6.)
+			person.head.rotation.x = .31*ease
+		if a.action==Action.RINSE:
+			hand = hand.lerp(a.bed.crown.global_position+Vector3.UP*(.17+.08*sin(u*TAU*3.)),ease)
 		if a.action==Action.DRINK:
 			hand = person.to_global(Vector3(.03,1.36,-.24))
 			person.forearms[1].rotation.x = 1.84
@@ -575,6 +642,7 @@ func _occupy(delta: float,a: Local) -> bool:
 
 
 func _tick(seconds: float,hour: float,away: bool) -> void:
+	_vacancies.clear()
 	_away = away
 	_now = hour
 	var elapsed := maxf(0.,hour-_last_tick)

@@ -109,14 +109,23 @@ func _collect(flow: Flow) -> void:
 	for item in _homes._trade.goods:
 		if item.piece.dormant or item.piece.pose.origin.distance_squared_to(p)>2.4:
 			continue
-		if air.water>.78 and item.wet<.24 and item.piece.state!=Parts.State.ATTACHED and item.batch.name==&"Kerchiefs" and not item.afloat:
+		if air.water>.78 and item.wet<.24 and item.piece.state!=Parts.State.ATTACHED and item.piece.matter.uptake>.69 and not item.afloat:
 			item.wet += .39
 			air.water -= .21
 		elif item.wet>.21 and not item.afloat and air.water<.36 and item.piece.state!=Parts.State.ATTACHED:
 			item.wet -= .057
 			air.water += .044
-		if item.batch.name==&"Posies" and air.pollen<0:
+		var trace := item.piece.matter
+		if air.pollen<0 and trace.pollen>=0:
+			air.pollen = trace.pollen
+		elif air.pollen<0 and item.batch.name in Parts.Matter.FLOWERING:
 			air.pollen = item.index%Art.TONES.size()
+		elif air.pollen>=0 and trace.pollen!=air.pollen and trace.uptake>.34:
+			trace.pollen = air.pollen
+			trace.add(&"POLLEN",item.piece.pose.origin,_now)
+			if item.wet>.19:
+				trace.stain = air.pollen
+				_near(p,"PETAL_DYE")
 	var orchard := _homes._trade._porch.garden
 	for j in orchard._roots.size():
 		if p.distance_squared_to(orchard._roots[j]+Vector3.UP*1.3)>4.:

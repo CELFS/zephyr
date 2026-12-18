@@ -242,7 +242,7 @@ func can_gather() -> bool:
 	return _target(camera.get_viewport().get_visible_rect().size * 0.5, false) != null
 
 
-func _target(screen: Vector2, single: bool) -> Parts.Part:
+func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 	var direction := camera.project_ray_normal(screen)
 	var best := 0.998 if single else 0.85
 	var selected: Parts.Part
@@ -250,7 +250,7 @@ func _target(screen: Vector2, single: bool) -> Parts.Part:
 		if not batch is Parts:
 			continue
 		for part: Parts.Part in batch.parts:
-			if part.current != active or part.state == Parts.State.REGROWING or part.dormant:
+			if part.current != (null if loose else active) or part.state == Parts.State.REGROWING or part.dormant:
 				continue
 			var offset := part.pose.origin - camera.global_position
 			if offset.length_squared() > reach * reach:

@@ -85,6 +85,28 @@ func _create() -> void:
 
 func _choose(action: StringName) -> void:
 	var flow := control.active
+	if action==&"join_piece":
+		_join()
+		return
+	if action==&"unthread":
+		if flow and not control._groups[flow].is_empty():
+			var piece: Parts.Part = control._groups[flow].pop_back()
+			piece.current = null
+			piece.velocity = flow.velocity*.43+Vector3.DOWN*.62
+			message.emit("UNTHREAD")
+		return
+	if action==&"weave_parts":
+		if not flow:
+			_create()
+			flow = control.active
+		if flow:
+			_awaken(flow)
+			flow._snapshot()
+			flow.breath.weave = (flow.breath.weave+1)%5
+			message.emit(["PLAIN_AIR","BRAID_AIR","BURST_AIR","SAIL_AIR","SHELL_AIR"][flow.breath.weave])
+			if flow.breath.weave>0:
+				observed.emit("WIND_WEAVING")
+		return
 	if action==&"ride":
 		player.riding = not player.riding
 		_course = 0.
@@ -173,6 +195,31 @@ func _twin(flow: Interaction.Current) -> Interaction.Current:
 	return null
 
 
+func _join() -> void:
+	var camera := control.camera
+	var piece := control._target(camera.get_viewport().get_visible_rect().size*.5,true,true)
+	if not piece:
+		message.emit("ROSE_EMPTY")
+		return
+	if control.held_count()>=control.capacity:
+		message.emit("SELF_ROOM")
+		return
+	if not control.active:
+		_create()
+	if not control.active:
+		return
+	var flow := control.active
+	_awaken(flow)
+	if not control.carrying:
+		control._begin_carry()
+	flow.material = null
+	flow.breath.settle = .88
+	control._lift(piece)
+	message.emit("THREAD_ADDED")
+	if control.held_count()>1:
+		observed.emit("MIXED_AIR")
+
+
 func _divide(flow: Interaction.Current) -> void:
 	if not _room():
 		return
@@ -196,6 +243,7 @@ func _divide(flow: Interaction.Current) -> void:
 	flow.breath.twin = branch.breath.identity
 	branch.breath.angle = flow.breath.angle
 	branch.breath.spin = -flow.breath.spin
+	branch.breath.weave = flow.breath.weave
 	branch.breath.mirror = not flow.breath.mirror
 	branch.breath.pollen = flow.breath.pollen
 	branch.breath.warmth = flow.breath.warmth
@@ -272,7 +320,7 @@ func _reunite(flow: Interaction.Current) -> void:
 		for j in 65:
 			var t := TAU*j/64.
 			var point := current.spine(t)-current.center
-			if current.form==Flow.Form.FREE and current.layers.is_empty() and current._stroke.size()<2:
+			if current.breath.weave==0 and current.form==Flow.Form.FREE and current.layers.is_empty() and current._stroke.size()<2:
 				point = Vector3(cos(t),.36*sin(2.*t),sin(t))*.56
 			outline.append(point*.84+player.camera.global_basis.x*(.42 if current==peer else -.42))
 		contours.append(outline)
@@ -281,6 +329,7 @@ func _reunite(flow: Interaction.Current) -> void:
 	flow.turn = 0.
 	flow.magnification = 1.
 	flow.breath.mirror = false
+	flow.breath.weave = 0
 	flow.material = null
 	for part: Parts.Part in arrivals:
 		if part.current==peer:
@@ -406,7 +455,7 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	if check:
 		_resistance = 0.
 		for piece: Parts.Part in control._groups[flow]:
-			_resistance += _mass.get(piece,.012)
+			_resistance += piece.matter.load_mass() if piece.matter else _mass.get(piece,.012)
 		_clearance = 0.
 		for side: int in [-1,1]:
 			var start := player.global_position

@@ -35,6 +35,7 @@ class Colony:
 @onready var pools: Pools = $"../Shallows"
 @onready var ferry: Garden = $"../FerryGarden"
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
+var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
 var fronts := preload("valley_weather.gd").new()
 var weather := preload("travelling_air.gd").new()
@@ -142,6 +143,8 @@ func reset_simulation() -> void:
 	neighbours.reset()
 	self_wind.reset()
 	weather.reset()
+	contacts._until = 0.
+	contacts._step = 0
 	fronts.reset(_now())
 	clock = _now()
 
@@ -229,6 +232,7 @@ func _physics_process(delta: float) -> void:
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
 	weather.advance(delta,now)
+	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)
 	wings.advance(system.field,delta)
 	home.advance(delta)

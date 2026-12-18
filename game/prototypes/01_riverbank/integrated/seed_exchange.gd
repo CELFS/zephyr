@@ -208,6 +208,9 @@ func _scatter(piece: Parts.Part,_support: CollisionObject3D,key: String) -> void
 
 func plant(bed: Bed,item: Trade.Belonging) -> void:
 	var donor := kinds[item.index] if item.batch.name==PACKET else item.index%_flowers.size()
+	if item.piece.matter.pollen>=0:
+		donor = item.piece.matter.pollen
+		item.piece.matter.pollen = -1
 	bed.mother = donor
 	bed.water = minf(1.,bed.water+.29+item.wet)
 	if not bed.bloom:

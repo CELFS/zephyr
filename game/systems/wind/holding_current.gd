@@ -189,6 +189,24 @@ func spine(phase: float) -> Vector3:
 		var slot := clampi(floori(phase/TAU*tracks),0,tracks-1)
 		var u := clampf(phase*tracks-slot*TAU,0.,TAU)
 		offset = _along(layers[slot],u) if slot<layers.size() else _along(_stroke,u)-_tip
+	if breath.weave>0:
+		var empty := form==Form.FREE and layers.is_empty() and _stroke.size()<2
+		var axis := _orientation
+		var t := phase+_pulse*.29
+		if empty:
+			offset = axis*Vector3(cos(phase),sin(phase),0.)
+		match breath.weave:
+			1:
+				offset += axis*Vector3(.21*cos(phase*7.+_pulse),.21*sin(phase*7.+_pulse),.45*cos(t*6.))
+			2:
+				offset *= .81+.34*sin(phase*8.+_pulse)
+				offset += axis.z*.34*cos(phase*4.+_pulse)
+			3:
+				offset = offset.rotated(axis.y,.48*sin(t*2.))
+				offset += axis*Vector3(.0,.4*cos(t*3.),.69*sin(t))
+			4:
+				offset = offset.rotated(axis.x,phase*3.+_pulse*.4)
+				offset += axis.y*.21*cos(phase*5.)
 	if form==Form.FREE and breath.mirror:
 		offset.x *= -1.
 	offset = offset.rotated(Vector3.UP,turn)*magnification
@@ -198,7 +216,7 @@ func spine(phase: float) -> Vector3:
 
 
 func trail_samples() -> int:
-	if form!=Form.FREE or not layers.is_empty():
+	if breath.weave>0 or form!=Form.FREE or not layers.is_empty():
 		return 5
 	return mini(6, floori(_stroke.size() / 12.0))
 

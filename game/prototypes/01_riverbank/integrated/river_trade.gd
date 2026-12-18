@@ -1,5 +1,8 @@
 extends Node3D
 
+const Matter := preload("res://systems/interaction/matter.gd")
+const Keeps := preload("keepsakes.gd")
+const GardenArt := preload("garden_craft.gd")
 const Art := preload("river_craft.gd")
 const Pollen := preload("pollen.gd")
 const Porch := preload("porch_life.gd")
@@ -52,7 +55,9 @@ class Belonging:
 	var holder := -1
 	var landing := -1
 	var berth := Vector3.ZERO
-	var wet := 0.
+	var wet: float:
+		get: return piece.matter.moisture
+		set(value): piece.matter.moisture = clampf(value,0.,1.)
 	var history: Array[int] = []
 	var known: Array[int] = []
 	var since := 0.
@@ -71,6 +76,8 @@ class Belonging:
 		if history.size()>8:
 			history.pop_front()
 
+var registry: Dictionary[Parts.Part,Belonging] = {}
+var traces := preload("surface_traces.gd").new()
 var visitors := preload("flower_visitors.gd").new()
 var crew: Array[Skipper] = []
 var goods: Array[Belonging] = []
@@ -88,6 +95,7 @@ var _now := 0.
 var _scan := 0.
 var _quiet := 0.
 var _away := false
+var _slice := 0
 
 
 func setup(porch: Porch,sow: Callable) -> void:
@@ -137,6 +145,7 @@ func setup(porch: Porch,sow: Callable) -> void:
 			_register(batch,j,k,site if j<3 else -1,site)
 		batch.prepare(meshes[k],_wind.player)
 	_register(porch._hat,0,Use.COOL,CHILD,0)
+	add_child(traces)
 	add_child(visitors)
 	visitors.setup(porch.garden,_batches[Use.SOW])
 	var pollen := _river.get_node("../Pollen") as Pollen
@@ -144,6 +153,42 @@ func setup(porch: Porch,sow: Callable) -> void:
 	_batches[Use.WARM].settled.connect(_press)
 	for batch in _batches:
 		batch.recovered.connect(_recover)
+
+
+func stock_crafts(shelves: Array[Node3D],pockets: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1907
+	for i in _stalls.size():
+		Keeps.shelf(_stalls[i],Art.PAINT[i])
+	var stock := [
+		[&"BarkFans",Use.COOL,Keeps.bark(),2.51,1.64],
+		[&"SeedRafts",Use.SOW,Keeps.raft(),2.62,1.18],
+		[&"ClayBottles",Use.DRINK,Keeps.bottle(),3.34,2.37],
+		[&"SilkBands",Use.WARM,Keeps.sash(),1.94,.96]]
+	for k in stock.size():
+		var row: Array = stock[k]
+		var batch := _river.plants.get_node(NodePath(row[0])) as Parts
+		batch.response = batch.response.duplicate()
+		batch.response.release_speed = row[3]
+		batch.response.fall_speed = row[4]
+		batch.response.clearance = .024
+		var owners := PackedInt32Array()
+		var sites := PackedInt32Array()
+		for i in _stalls.size():
+			batch.attach(_stalls[i],Transform3D(Basis(Vector3.UP,.12*sin(i)),Vector3(-.931,.707,(k-1.5)*.468)),Color.WHITE,rng)
+			owners.append(i if i!=k else -1)
+			sites.append(i)
+		for j in shelves.size():
+			if (k+j)%2!=0:
+				continue
+			var spot := Vector3(.75 if k>=2 else .286,.819,.174)
+			batch.attach(shelves[j],Transform3D(Basis.IDENTITY,spot),Color.WHITE,rng)
+			owners.append(CHILD+1+j)
+			sites.append(pockets[j])
+		batch.prepare(row[2],_wind.player)
+		add_batch(batch,row[1],owners,sites)
+		if row[1]==Use.WARM:
+			batch.settled.connect(_press)
 
 
 func _recover(piece: Parts.Part) -> void:
@@ -164,6 +209,7 @@ func _press(piece: Parts.Part,_support: CollisionObject3D) -> void:
 			continue
 		if village.ink>0:
 			item.design = village._cloth.get_data()
+			piece.matter.add(&"PRINT",piece.pose.origin,_now)
 			_porch._story._home._show(item.inset,item.design)
 		elif not item.design.is_empty():
 			village.receive_print(item.design)
@@ -182,6 +228,7 @@ func _register(batch: Parts,index: int,kind: int,owner: int,site: int) -> void:
 	item.batch = batch
 	item.index = index
 	item.piece = batch.parts[index]
+	registry[item.piece] = item
 	item.piece.lasting = true
 	item.piece.sensitivity = 1.
 	item.use = kind
@@ -237,6 +284,10 @@ func reset() -> void:
 		item.owner = item.first_owner
 		item.known.clear()
 		item.history.clear()
+		item.piece.matter = Matter.new(Matter.CATALOG[item.batch.name])
+		item.piece.matter.add(&"ORIGIN",item.start.origin,_now,item.first_owner)
+		if item.piece.matter.kind==&"SILK":
+			item.piece.matter.stain = item.index%GardenArt.TONES.size()
 		item.wet = 0.
 		item.next_seed = 0.
 		item.since = _now
@@ -256,7 +307,7 @@ func reset() -> void:
 		item.piece.regrow()
 		item.piece.state = Parts.State.RESTING
 		item.piece.placed = true
-		if item.index==0 and item.origin!=1 and item.home in _stalls:
+		if item.index==0 and item.origin!=1 and item.home in _stalls and item.batch in _batches.slice(0,4):
 			_take(crew[item.origin],item,false)
 		_paint(item)
 	# A sprig already adrift follows the same water as a player release.
@@ -379,6 +430,7 @@ func _hold(c: Skipper,item: Belonging) -> void:
 			p.state = Parts.State.RESTING
 			p.placed = true
 			p.pose = Transform3D(Basis(Vector3.UP,p.phase),target)
+			p.matter.add(&"LANDED",target,_now,c.id)
 		return
 	var place := Vector3(-.19+.38*(item.index%2),.33,-.78)
 	var tilt := 0.
@@ -414,6 +466,7 @@ func _take(c: Skipper,item: Belonging,announce := true) -> void:
 	item.holder = c.id
 	item.since = _now
 	item.remember(c.id)
+	item.piece.matter.add(&"TAKEN",item.piece.pose.origin,_now,c.id)
 	var part := item.piece
 	part.state = Parts.State.ATTACHED
 	part.velocity = Vector3.ZERO
@@ -597,7 +650,10 @@ func _use(c: Skipper,item: Belonging) -> void:
 		item.borrowed += 1
 		if item.borrowed>=2 and item.history.count(c.id)>=2:
 			item.owner = c.id
+			item.piece.matter.add(&"KEPT",item.piece.pose.origin,_now,c.id)
+			item.known.clear()
 			item.known.append(c.id)
+	item.piece.matter.add(&"USED",item.piece.pose.origin,_now,c.id)
 	c.needs[item.use] = .04
 	c.using = item.use
 	c.gesture = 3.24
@@ -612,6 +668,12 @@ func _use(c: Skipper,item: Belonging) -> void:
 
 func _paint(item: Belonging) -> void:
 	var tint := item.piece.color
+	var cloth := item.piece.matter
+	if cloth.stain>=0:
+		tint = tint.lerp(GardenArt.TONES[cloth.stain],.47)
+	if cloth.pollen>=0:
+		tint = tint.lerp(GardenArt.TONES[cloth.pollen],.21)
+	tint = tint.lerp(Color("e2efe2"),cloth.salt*.54).darkened(cloth.fibre*.18)
 	if item.owner>=0 and item.owner<crew.size():
 		tint = tint.lerp(Art.PAINT[item.owner],.34)
 	item.batch.multimesh.set_instance_color(item.index,tint.darkened(item.wet*.41))
@@ -643,17 +705,27 @@ func _weather(item: Belonging,dt: float) -> void:
 	var rain := .0 if _away or p.state==Parts.State.ATTACHED else _wind.climate.rainfall(p.pose.origin)
 	if rain>.06 and sheltered.is_valid() and sheltered.call(p.pose.origin):
 		rain = .0
-	if item.afloat:
-		item.wet = minf(1.,item.wet+dt*.38)
-	elif rain>.06:
-		item.wet = minf(1.,item.wet+rain*dt*(.14 if item.batch.name==&"Kerchiefs" else .062))
-	elif item.wet>0.:
-		if item.wet>.3 and p.state==Parts.State.RESTING and not p.placed:
-			_porch.garden._water(p.pose.origin)
-			_porch._story._home.village.plants.water_soil(p.pose.origin)
-		var breeze := 0. if _away else _wind.sample_at(p.pose.origin).length()
-		item.wet = maxf(0.,item.wet-dt*(.012+.052*breeze))
-	p.sensitivity = 1.+item.wet*.41
+	var material := p.matter
+	var sky := _wind.climate
+	var cell := sky.slot(p.pose.origin)
+	var breeze := .0 if _away else _wind.sample_at(p.pose.origin).length()
+	var wet_before := item.wet
+	material.advance(dt,sky.state[cell].x,sky.sun,breeze,item.afloat,rain,p.pose.origin.z>209.)
+	if wet_before>.3 and item.wet<wet_before and p.state==Parts.State.RESTING and not p.placed:
+		_porch.garden._water(p.pose.origin)
+		_porch._story._home.village.plants.water_soil(p.pose.origin)
+	p.sensitivity = material.resistance()
+	if _away and _slice==0 and p.placed and p.state==Parts.State.RESTING and wet_before==0.:
+		material.warmth = clampf(sky.state[cell].x+.18*sky.sun,0.,1.)
+	var way := &"CARRIED" if p.current else (&"RIVER" if item.afloat else (&"WIND" if p.state==Parts.State.AIRBORNE else (&"BOAT" if item.holder>=0 else &"REST")))
+	if p.state!=Parts.State.ATTACHED or item.holder>=0:
+		material.visit(way,p.pose.origin,_now)
+	if wet_before<.6 and item.wet>=.6:
+		material.add(&"SOAKED",p.pose.origin,_now)
+	if wet_before>.19 and item.wet<=.19:
+		material.add(&"DRIED",p.pose.origin,_now)
+	if material.salt>.22 and not _away and p.pose.origin.z<180. and p.pose.origin.distance_squared_to(_wind.player.position)<64.:
+		_porch._story.remember("SALT_INLAND")
 	if item.use==Use.WARM:
 		if p.current and p.current.anchored and p.current!=item.stamped:
 			item.stamped = p.current
@@ -663,7 +735,7 @@ func _weather(item: Belonging,dt: float) -> void:
 				_porch._story.remember("CLOTH_WIND")
 		elif not p.current:
 			item.stamped = null
-	if item.batch==_batches[Use.SOW] and item.next_seed<=_now and not item.afloat and item.holder<0:
+	if item.batch.name in Matter.FLOWERING and item.next_seed<=_now and not item.afloat and item.holder<0:
 		if p.current and p.current.anchored:
 			var path := p.current
 			var root := path.spine(fposmod(_now*4.3+p.phase,TAU))
@@ -680,6 +752,11 @@ func _weather(item: Belonging,dt: float) -> void:
 func _tick(dt: float) -> void:
 	_river._tide_hour = _now
 	for item in goods:
+		# Dry, stationary shelf pieces have no motion or water exchange during catch-up.
+		# Sample their temperature at the end and resume immediately on any handoff.
+		var p := item.piece
+		if _away and _slice>0 and p.placed and not item.windborne and not item.afloat and item.holder<0 and p.state==Parts.State.RESTING and item.wet<=0. and p.matter.state==&"REST" and p.matter.region==Matter.zone(p.pose.origin):
+			continue
 		_weather(item,dt)
 	interval.emit(dt,_now,_away)
 	for c in crew:
@@ -697,6 +774,7 @@ func advance(delta: float,now: float) -> void:
 		var steps := mini(1536,ceili(seconds/1.5))
 		var hours := (now-_now)/steps
 		for j in steps:
+			_slice = steps-j-1
 			_now += hours
 			for c in crew:
 				_move(c,seconds/steps)
@@ -722,9 +800,13 @@ func advance(delta: float,now: float) -> void:
 			_hold(crew[item.holder],item)
 	for batch in _batches:
 		batch.advance(_wind,delta)
+	traces.begin()
 	for item in goods:
+		if not item.piece.dormant and item.piece.pose.origin.distance_squared_to(_wind.player.position)<100.:
+			traces.decorate(item.piece.pose,item.piece.matter)
 		if item.inset and item.inset.visible:
 			item.inset.transform = item.piece.pose*Transform3D(Basis.IDENTITY,Vector3.UP*.045)
+	traces.finish()
 	visitors.advance(delta)
 	for shade in _awnings:
 		if shade.global_position.distance_squared_to(_wind.player.global_position)<3600.:
@@ -743,7 +825,7 @@ func snapshot() -> Dictionary:
 			continue
 		var holder := item.holder if p.state==Parts.State.ATTACHED else -1
 		objects[str(item.batch.name,item.index)] = [holder,item.wet,item.history,item.known,item.since,item.next_seed,
-			p.pose,p.velocity,p.state,p.state==Parts.State.RESTING and p in _river.floating_parts(),p.placed,p.phase,item.landing,item.design,item.owner,item.borrowed,item.berth]
+			p.pose,p.velocity,p.state,p.state==Parts.State.RESTING and p in _river.floating_parts(),p.placed,p.phase,item.landing,item.design,item.owner,item.borrowed,item.berth,p.matter.snapshot()]
 	return {"people":people,"objects":objects,"clock":_now,"patterns":_patterns}
 
 
@@ -792,6 +874,9 @@ func restore(data: Dictionary) -> void:
 		item.owner = row[14]
 		item.borrowed = row[15]
 		item.berth = row[16]
+		if row.size()>17:
+			p.matter.restore(row[17])
+		p.sensitivity = p.matter.resistance()
 		if item.holder<0 and p.state==Parts.State.ATTACHED:
 			p.lift(null)
 		_river.floating_parts().erase(p)

@@ -120,6 +120,16 @@ func _build(root: Node3D,index: int,site: Porch) -> void:
 		site.additions.append(node)
 
 
+# A verge on one lane may be the middle of another at a junction.
+func _clear_verge(paths: Paths,edge: Vector3,along: Vector3,span: float) -> bool:
+	for offset: float in [-span,-span*.5,.0,span*.5,span]:
+		var q := edge+along*offset
+		var uv := Vector2i((Vector2(q.x,q.z)+Paths.EXTENT*.5)*Paths.SCALE)
+		if not Rect2i(Vector2i.ZERO,paths.mask.get_size()).has_point(uv): return false
+		if paths.mask.get_pixelv(uv).r>.09: return false
+	return true
+
+
 func _lay_by(paths: Paths,lane: Curve3D,j: int) -> void:
 	var detail := Shapes.new()
 	var length := lane.get_baked_length()
@@ -129,7 +139,12 @@ func _lay_by(paths: Paths,lane: Curve3D,j: int) -> void:
 		var mid := lane.sample_baked(d)
 		var along := (lane.sample_baked(d+.5)-mid).slide(Vector3.UP).normalized()
 		var side := along.cross(Vector3.UP)
-		var edge := mid+side*(1.58+.26*sin(k))*(1. if k%3 else -1.)
+		var span := 1.25 if k==floori(count*.5) else .71
+		var margin := side*(1.78+.26*sin(k))*(1. if k%3 else -1.)
+		var edge := mid+margin
+		if not _clear_verge(paths,edge,along,span):
+			edge = mid-margin
+			if not _clear_verge(paths,edge,along,span): continue
 		var p := paths.ground(Vector2(edge.x,edge.z))
 		if k==floori(count*.5):
 			var face := Basis(along,Vector3.UP,side)

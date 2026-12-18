@@ -11,6 +11,7 @@ uniform float rainfall;
 uniform float winter;
 uniform sampler2D bank_cover : filter_linear,repeat_disable;
 uniform float cover_span = 256.;
+uniform bool simple_water = false;
 uniform bool clear_stream = false;
 uniform int shoal_count;
 uniform vec3 mail_boat;
@@ -63,6 +64,7 @@ void vertex() {
 }
 
 void fragment() {
+	float far_wave = smoothstep(17.,88.,length(VERTEX));
 	float bank = clear_stream ? UV2.x : abs(UV.x);
 	float light = 1. - night*.76;
 	// Soften the running highlights behind the stone. Gusts and wakes stay visible.
@@ -72,6 +74,7 @@ void fragment() {
 	float drift = dot(water_xz,vec2(.73,.34))-elapsed*.17;
 	float wave = sin(downstream * 5.0 + sin(across)) + 0.42 * sin(downstream * 11.0 - across * 2.0);
 	wave += 0.33 * sin(downstream * 8.0 + across * 4.7 + sin(downstream * 14.0));
+	wave *= 1.-.72*far_wave;
 	float strength = length(gust);
 	float pressure = strength / (1.0 + strength);
 	// Keep the wave phases fixed in world space as overlapping gusts change direction.
@@ -116,7 +119,7 @@ void fragment() {
 	// Shallow gravel and the moving silhouettes below the reflected light.
 	float lace = sin(across * 4.2 + wave) * sin(downstream * 9.0 + wave);
 	ALBEDO += vec3(.114,.087,.034) * light * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
-	for (int i = 0; i < shoal_count; i++) {
+	if (!simple_water || length(VERTEX)<23.) for (int i = 0; i < shoal_count; i++) {
 		vec2 delta = water_xz - shoals[i].xy;
 		float ring = abs(length(delta) - (1. - shoals[i].z) * shoals[i].w);
 		ALBEDO += vec3(.56,.75,.73) * (1.-smoothstep(.0,.043,ring)) * shoals[i].z;
@@ -127,7 +130,7 @@ void fragment() {
 	float copper = mail_boat.z * exp(-bow * 1.7) + landing_light.z * exp(-shore * 1.35);
 	EMISSION = vec3(1.,0.42,0.09) * copper * (0.38 + 0.26 * crest);
 	ALBEDO += vec3(0.11,0.16,0.18) * mail_boat.z * (1. - smoothstep(0.02,0.16,abs(bow - 1.18))) * (0.6 + 0.4 * wave);
-	for (int i = 0; i < bird_count; i++) {
+	if (!simple_water || length(VERTEX)<23.) for (int i = 0; i < bird_count; i++) {
 		vec2 d = water_xz - fowl[i].xy;
 		if (dot(d,d) > 2.25) continue;
 		vec2 heading = vec2(sin(fowl[i].z),cos(fowl[i].z));
@@ -148,7 +151,10 @@ void fragment() {
 		float shallow = smoothstep(.09,.99,bank);
 		vec3 bay = mix(vec3(.014,.175,.199),vec3(.032,.102,.188),smoothstep(211.,410.,water_xz.y));
 		bay = mix(bay,vec3(.089,.413,.352),shallow);
-		float white = smoothstep(.79,1.,shallow)*smoothstep(-.47,.71,roll+.37*wave);
+		float comb = sin(dot(water_xz,vec2(.35,.86))+elapsed*1.74+roll*.86);
+		float white = smoothstep(.72,1.,shallow)*smoothstep(.12,.87,comb+.22*wave);
+		bay += vec3(.014,.053,.031)*shallow*roll;
+		bay *= 1.-far_wave*.16;
 		ALBEDO = mix(ALBEDO,bay*(.91+.14*roll)+light*(.53*white+.39*glint+.26*foam),tide);
 	}
 	if (rainfall > .015 && length(VERTEX)<48.) {
@@ -169,7 +175,10 @@ void fragment() {
 	float facet = dot(ray,sun_ray);
 	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
 	float reach = smoothstep(.29,.89,grazing)*(1.-smoothstep(.6,1.,bank));
-	ALBEDO = mix(ALBEDO,vec3(.29,.55,.65),.38*gap_light*reach);
+	vec3 reflected = mix(vec3(.47,.61,.62),vec3(.18,.39,.53),smoothstep(.04,.58,ray.y));
+	ALBEDO = mix(ALBEDO,reflected,.43*gap_light*reach);
+	float ribbon = smoothstep(.78,.99,sin(downstream*17.+wave*1.23+across*.21));
+	EMISSION += vec3(.33,.31,.19)*gap_light*reach*ribbon*smoothstep(.21,.84,crest)*(1.-far_wave);
 	float shards = smoothstep(.32,.97,crest)*smoothstep(-.25,.87,sin(12.*drift+wave*2.));
 	EMISSION += vec3(1.56,1.21,.63)*gap_light*glitter*(.17+.83*shards);
 	// A short broken reflection follows the paper hull at grazing angles.

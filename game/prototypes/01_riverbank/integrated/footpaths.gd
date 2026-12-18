@@ -33,12 +33,12 @@ var _offsets: PackedFloat32Array
 var _vertices: PackedVector3Array
 
 
-func setup(valley: Valley) -> void:
+func setup(valley: Valley,survey := false) -> void:
 	land = valley
 	_rows = land._rows()
 	_offsets = PackedFloat32Array(land._profile())
 	_vertices = land.terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	mask = Image.create(1600,1600,false,Image.FORMAT_R8)
+	if not survey: mask = Image.create(1600,1600,false,Image.FORMAT_R8)
 	# Both river walks start on a bank, then bend away from the marshes.
 	_walk([Vector2(-4.87,0),Vector2(-8,2),Vector2(-15,5),Vector2(-24,3),Vector2(-34,6),Vector2(-43,14),Vector2(-58,20),Vector2(-73,28),Vector2(-91,22),Vector2(-111,12)],Vector2(-1,0))
 	_walk([Vector2(land.stream_x(14.)+4.85,14),Vector2(19,13),Vector2(27,11),Vector2(35,14),Vector2(49,18),Vector2(65,16),Vector2(78,7),Vector2(96,5),Vector2(110,-7)],Vector2(land.stream_x(14.),14))
@@ -48,6 +48,7 @@ func setup(valley: Valley) -> void:
 	var edge := island
 	while ground(edge).y>Country.SEA+.51 and edge.distance_to(island)<42.:
 		edge += Vector2(-.31,.17)
+	if land.island_landing.is_finite(): edge = Vector2(land.island_landing.x,land.island_landing.z)
 	_walk([edge,edge.lerp(island,.19)+Vector2(-1,-3),island+Vector2(-16,4),island+Vector2(-12,9),island+Vector2(-6,11),island+Vector2(-3,6),island+Vector2(-6,-1),island+Vector2(-10,-8),island+Vector2(-3,-13),island+Vector2(9,-9)],edge+Vector2(-4,2))
 	_walk([Vector2(114,Country.shore(114.)-4.),Vector2(111,Country.shore(111.)-8.),Vector2(102,Country.shore(102.)-11.),Vector2(90,Country.shore(90.)-12.),Vector2(76,Country.shore(76.)-14.),Vector2(65,235),Vector2(57,235)],Vector2(114,Country.shore(114.)+3.))
 	var brook := land.stream_x(-13.)
@@ -81,6 +82,7 @@ func setup(valley: Valley) -> void:
 	footbridge = passes.size()
 	var x := land.stream_x(Valley.BRIDGE_Z)
 	_join(0,.08,1,.17,[Vector2(-12,9),Vector2(-8,17),Vector2(x-10,24),Vector2(x-7,24),Vector2(x-5,24),Vector2(x+5,24),Vector2(x+7,24),Vector2(x+10,24),Vector2(25,20)])
+	if survey: return
 	for i in hamlets.size():
 		var lane := tracks[Villages.FIRST+i]
 		for j in 5:
@@ -142,7 +144,11 @@ func refresh_mask() -> void:
 	map_paths.update(mask)
 
 
-func ground(p: Vector2) -> Vector3:
+class GroundGradient:
+	var weights: Dictionary[int,float] = {}
+
+
+func ground(p: Vector2,gradient: GroundGradient = null,sign_x := .0) -> Vector3:
 	var r := clampi(_rows.bsearch(p.y)-1,0,_rows.size()-2)
 	var v := inverse_lerp(_rows[r],_rows[r+1],p.y)
 	var dx := p.x-lerpf(land.stream_x(_rows[r]),land.stream_x(_rows[r+1]),v)
@@ -151,6 +157,13 @@ func ground(p: Vector2) -> Vector3:
 	var u := clampf(inverse_lerp(_offsets[col],_offsets[col+1],d),0.,1.)
 	var stride := _offsets.size()+1
 	var i := (r+(_rows.size() if dx>0. else 0))*stride+col
+	if gradient:
+		var weights := gradient.weights
+		weights[i] = weights.get(i,.0)+sign_x*(1.-maxf(u,v))
+		var corner := i+(1 if u>v else stride)
+		weights[corner] = weights.get(corner,.0)+sign_x*absf(u-v)
+		var opposite := i+stride+1
+		weights[opposite] = weights.get(opposite,.0)+sign_x*minf(u,v)
 	var y := _vertices[i].y*(1.-maxf(u,v))+_vertices[i+stride+1].y*minf(u,v)
 	y += _vertices[i+1].y*maxf(.0,u-v)+_vertices[i+stride].y*maxf(.0,v-u)
 	return Vector3(p.x,y,p.y)
@@ -204,6 +217,7 @@ func _trace(knots: Array,bridge := false) -> Curve3D:
 		for k in count:
 			var p := a.cubic_interpolate(b,knots[maxi(0,j-1)],knots[mini(j+2,knots.size()-1)],float(k)/count)
 			curve.add_point(deck(p) if bridge else ground(p))
+			if not mask: continue
 			var center := (p+EXTENT*.5)*SCALE
 			var width := 1.52+.24*cos(p.x*.75)+.22*sin(p.y*1.4)
 			for x in range(-2,4):

@@ -17,6 +17,9 @@ const COVER_SPAN := 256.0
 var _cover := Image.create(512,512,false,Image.FORMAT_R8)
 var perches: Array[Marker3D] = []
 var _rng := RandomNumberGenerator.new()
+var _forest_distance := 345.
+var _detail := 60.
+var _silhouettes: Dictionary[int,Mesh] = {}
 var _meshes: Array[Mesh] = []
 var _placements: Array = []
 
@@ -111,10 +114,16 @@ func _fern() -> Mesh:
 
 func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 	var shape := Shapes.new()
+	var bark := Shapes.new()
+	var distant := Shapes.new()
 	var lace := SurfaceTool.new()
 	lace.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lace.set_material(land.leaf_paint)
-	shape.rod(Vector3.DOWN*.55,Vector3.UP*4.21,.242,BRANCH,.33)
+	bark.bough([Vector3.DOWN*.62,Vector3(.12,1.46,-.07),Vector3(-.06,3.12,.12),Vector3.UP*4.21],[.36,.21,.154,.08],BRANCH.darkened(.23))
+	distant.rod(Vector3.DOWN*.62,Vector3.UP*3.8,.23,BRANCH.darkened(.37),.49,4)
+	for j in 5:
+		var foot := Vector3.RIGHT.rotated(Vector3.UP,j*2.4+habit)
+		bark.rod(Vector3.UP*.66,foot*.91-Vector3.UP*.21,.146,BRANCH.darkened(.3),.22,5)
 	var form := Vector3(1.81,2.31,1.72) if tall else Vector3(2.26,1.81,2.09)
 	var clusters := [4,5,3,5,4][habit] as int
 	var spread := [1.,1.29,.68,.91,1.14][habit] as float
@@ -127,15 +136,22 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 		if k==clusters-1:
 			center = Vector3.UP*(5.37 if tall else 4.96)*height+axis*.29*habit
 		var fork := Vector3.UP*(1.75+.26*k)
-		shape.rod(fork,center,.143,BRANCH,.25,4)
+		var elbow := fork.lerp(center,.54)+axis*.28
+		bark.bough([fork,elbow,center],[.17,.091,.031],BRANCH.darkened(.26))
 		var size := form*_rng.randf_range(.87,1.16)
 		size.y *= .81
-		var shade := tint.darkened(.061*(clusters-k))
+		var shade := tint.darkened(.09+.059*(clusters-k))
+		for n in 6:
+			var rim := Vector3.RIGHT.rotated(Vector3.UP,n*TAU/6.+k)
+			var left := center+rim*size*.91
+			var right := center+rim.rotated(Vector3.UP,TAU/6.)*size*.91
+			distant.triangle(center+Vector3.UP*size.y*.89,right,left,shade)
+			distant.triangle(center-Vector3.UP*size.y*.67,left,right,shade.darkened(.31))
 		for j in 8:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+k)
 			var next := dir.rotated(Vector3.UP,TAU/8.)
-			var a := dir*size*(.84+.11*cos(j*PI*.75))
-			var b := next*size*(.84+.11*cos((j+1)*PI*.75))
+			var a := dir*size*(.69+.11*cos(j*PI*.75))
+			var b := next*size*(.69+.11*cos((j+1)*PI*.75))
 			var high := center+Vector3.UP*size.y*.78+axis*.16
 			var low := center-Vector3.UP*size.y*.63
 			var mid := center+Vector3.UP*size.y*.53+axis*.12
@@ -150,11 +166,18 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 			if (k+j)%3==0:
 				shape.clump(crest,Vector3(.69,.51,.72)*(.87+.19*sin(k+j)),shade.lerp(Color("99ab4d"),.17),j+k)
 			var tuft := center+a+Vector3.UP*(.39*cos(k+j*3.1))
-			var wide := dir.cross(Vector3.UP)*.34
-			var tip := tuft+dir*.42-Vector3.UP*.19
+			var wide := dir.cross(Vector3.UP)*.43
+			var tip := tuft+dir*.49-Vector3.UP*.19
 			var sprig := tip-tuft+dir*.51+Vector3.UP*(.23+.6*sin(j+k))
+			var reach := dir*.54+Vector3.UP*(.36+.44*cos(k+j))
+			land.Arbor.card(lace,skirt,dir,reach+dir*.46,wide.rotated(dir,k*1.23+j)*1.91,shade.darkened(.13))
+			land.Arbor.card(lace,crest,dir,reach+Vector3.UP*.44,wide.rotated(dir,j*.67)*2.1,shade.lightened(.056))
 			land.Arbor.card(lace,tuft-dir*.37,dir,sprig,wide.rotated(dir,j*.83)*2.2,shade.lightened(.09))
+	_silhouettes[_meshes.size()] = distant.finish(Surfaces.paint(Surfaces.Kind.CANOPY))
 	var mesh := shape.finish(Surfaces.paint(Surfaces.Kind.CANOPY))
+	bark.surface.generate_normals()
+	bark.surface.set_material(Surfaces.paint(Surfaces.Kind.BARK))
+	bark.surface.commit(mesh)
 	lace.commit(mesh)
 	return mesh
 
@@ -320,6 +343,26 @@ func _hazels() -> void:
 			perches.append(marker)
 
 
+func set_distance(forest: float,detail: float) -> void:
+	_forest_distance = forest
+	_detail = detail
+	for child in get_children():
+		if child.has_meta(&"belt"):
+			_range(child as MultiMeshInstance3D,child.get_meta(&"belt"))
+
+
+func _range(group: MultiMeshInstance3D,kind: int) -> void:
+	var split := _detail+54.
+	if _silhouettes.has(kind):
+		var far := group.multimesh.mesh==_silhouettes[kind]
+		group.visibility_range_begin = split if far else .0
+		group.visibility_range_end = _forest_distance if far else split
+	elif kind==7 or kind>GROVE_END:
+		group.visibility_range_end = _forest_distance*1.47
+	else:
+		group.visibility_range_end = _detail+15.
+
+
 func _batch() -> void:
 	var paths := valley.paths_mask
 	for i in _meshes.size():
@@ -328,6 +371,8 @@ func _batch() -> void:
 			if paths and absf(pose.origin.x)<399. and absf(pose.origin.z)<399.:
 				var uv := Vector2i(Vector2(pose.origin.x,pose.origin.z)*2.+Vector2(800,800))
 				if paths.get_pixelv(uv).r>.05: continue
+				if _silhouettes.has(i) and uv.x>4 and uv.y>4 and uv.x<1596 and uv.y<1596:
+					if paths.get_pixelv(uv+Vector2i(3,0)).r>.12 or paths.get_pixelv(uv-Vector2i(3,0)).r>.12 or paths.get_pixelv(uv+Vector2i(0,3)).r>.12 or paths.get_pixelv(uv-Vector2i(0,3)).r>.12: continue
 			var width := 79.0 if i>=GROVE_END+1 or i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
 			var cell := Vector2i(floori(pose.origin.x / width), floori(pose.origin.z / width))
 			if not cells.has(cell):
@@ -342,13 +387,23 @@ func _batch() -> void:
 				batch.set_instance_transform(j, cells[cell][j])
 			var group := MultiMeshInstance3D.new()
 			group.multimesh = batch
-			if i not in [5, 6, 7] and (i<GROVE or i==GROVE_END):
-				group.visibility_range_end = 65
-				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			else:
-				group.visibility_range_end = 560 if i>GROVE_END else 345
-				group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			group.set_meta(&"belt",i)
+			_range(group,i)
+			group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(group)
+			if _silhouettes.has(i):
+				var far := MultiMeshInstance3D.new()
+				far.multimesh = MultiMesh.new()
+				far.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+				far.multimesh.instance_count = batch.instance_count
+				for j in batch.instance_count:
+					far.multimesh.set_instance_transform(j,cells[cell][j])
+				far.multimesh.mesh = _silhouettes[i]
+				far.multimesh.custom_aabb = batch.get_aabb()
+				far.set_meta(&"belt",i)
+				far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_range(far,i)
+				add_child(far)
 	_placements.clear()
 
 

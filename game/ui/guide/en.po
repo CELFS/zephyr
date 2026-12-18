@@ -2978,3 +2978,21 @@ msgstr "There was a flower here yesterday.\nToday I count two."
 
 msgid "EYE_SEED"
 msgstr "Ride a seed or leaf · click to blow"
+
+msgid "FRONT_WINDOW_SIZE"
+msgstr "Window size"
+
+msgid "FRONT_QUALITY"
+msgstr "Quality"
+
+msgid "FRONT_RENDER"
+msgstr "3D resolution"
+
+msgid "FRONT_ECONOMY"
+msgstr "Performance"
+
+msgid "FRONT_BALANCED"
+msgstr "Balanced"
+
+msgid "FRONT_HIGH"
+msgstr "High"

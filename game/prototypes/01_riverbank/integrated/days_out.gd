@@ -1351,7 +1351,10 @@ func advance(dt: float,hour: float) -> void:
 	walks.advance(_wind,dt)
 	for a in people:
 		a.wait += dt
-		if a.body.position.distance_squared_to(_wind.player.position)>85.*85. and a.wait<.29: continue
+		var range_sq := a.body.position.distance_squared_to(_wind.player.position)
+		# Stagger distant walkers without changing their elapsed time or schedules.
+		if range_sq>85.*85. and a.wait<.33 and Engine.get_physics_frames()%17!=a.id%17: continue
+		if range_sq>31.*31. and range_sq<=85.*85. and a.wait<.082 and Engine.get_physics_frames()%3!=a.id%3: continue
 		_advance(a,a.wait,false)
 		a.wait = 0.
 	villages.advance(dt,hour)
@@ -1386,7 +1389,7 @@ func snapshot() -> Dictionary:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
 			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed,a.rhythm.snapshot(),a.heart.snapshot()])
-	return {"gardens":gardens.snapshot(),"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
+	return {"graded":true,"gardens":gardens.snapshot(),"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
 func restore(data: Dictionary) -> void:
@@ -1482,6 +1485,9 @@ func restore(data: Dictionary) -> void:
 					a.body.position = _position(a)
 					_carry(a,_homes._trade.goods[row[37]])
 			a.spot = paths.tracks[a.route].get_closest_offset(walks.rests[a.route])
+		if not data.get("graded",false) and not paths.land.original_lengths.is_empty():
+			var road := paths.tracks.size()+a.link if a.crossing else a.route
+			a.at = clampf(a.at/paths.land.original_lengths[road],.0,1.)*_lane(a).get_baked_length()
 		a.body.position = _position(a)
 		a.homeward = a.indoors or a.doorstep>0.
 		a.heading_out = false
@@ -1491,7 +1497,11 @@ func restore(data: Dictionary) -> void:
 			a.arrived = row[53]
 			a.rested = row[54]
 			a.returns = row[55]
-			if a.indoors: a.body.position = row[56]
+			if a.indoors:
+				a.body.position = row[56]
+				if not data.get("graded",false):
+					a.at = _gate(a)
+					a.body.position = _residence(a).root.to_global(Vector3(0,.03,1.46))
 			if a.social.partner>=0 and a.social.shared_line==a.learned and a.learned>=.0: a.thread.show()
 		elif a.indoors:
 			a.arrived = _clock

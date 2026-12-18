@@ -77,7 +77,7 @@ func _make_tuft() -> ArrayMesh:
 		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
 		var height := .61+.33*absf(sin(i*3.93))
 		var reach := .19+.26*absf(cos(i*2.26))
-		var width := .015+.012*absf(sin(i*5.1))
+		var width := .011+.009*absf(sin(i*5.1))
 		var tip := root+Vector3.UP*height+outward*reach
 		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
 		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54
@@ -132,6 +132,36 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 	chunk.extra_cull_margin = 1.0
 	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(chunk)
+
+
+func border(points: PackedVector3Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3821
+	var cells: Dictionary[Vector2i,PackedVector3Array] = {}
+	for p in points:
+		var key := Vector2i(floori(p.x/22.),floori(p.z/22.))
+		if not cells.has(key): cells[key] = PackedVector3Array()
+		cells[key].append(p)
+	var tuft := _make_tuft()
+	for key in cells:
+		# Keep both shoulders planted when a profile draws only a prefix.
+		var roots := cells[key]
+		for i in range(roots.size()-1,0,-1):
+			var j := rng.randi_range(0,i)
+			var point := roots[i]
+			roots[i] = roots[j]
+			roots[j] = point
+		_add_chunk(tuft,roots,rng)
+
+
+func set_density(fraction: float,reach: float) -> void:
+	for child in get_children():
+		var chunk := child as MultiMeshInstance3D
+		if not chunk: continue
+		var batch := chunk.multimesh
+		batch.visible_instance_count = ceili(batch.instance_count*fraction)
+		chunk.visibility_range_end = reach
+		chunk.visibility_range_end_margin = 2.
 
 
 func morning(amount: float) -> void:

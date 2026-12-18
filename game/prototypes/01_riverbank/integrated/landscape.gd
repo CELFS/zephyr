@@ -51,6 +51,7 @@ func _ready() -> void:
 	hills.set_shader_parameter("powder",_cover)
 	valley.terrain.material_override = hills
 	_shadow_relief()
+	_river_slopes()
 	daylight.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	daylight.sun.directional_shadow_split_1 = .26
 	daylight.sun.directional_shadow_max_distance = 64.
@@ -99,16 +100,16 @@ func _process(_delta: float) -> void:
 	meadow.morning(dew)
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
-	var haze := .00042+.00039*low+.00062*dew*low
+	var haze := .00054+.00054*low+.00062*dew*low
 	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
-	environment.fog_light_color = Color("9dbfd2").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
+	environment.fog_light_color = Color("92b7ca").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = .282-night*.069+sky.cover*.049
+	environment.ambient_light_energy = .249-night*.043+sky.cover*.069
 	environment.tonemap_exposure = 1.065+.04*daylight.twilight-.051*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
@@ -151,6 +152,42 @@ func _shadow_relief() -> void:
 	relief.material_override = mat
 	valley.terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(relief)
+
+
+# Keep one continuous surface for planting and collision. Draw adjoining strips
+# with identical boundary vertices and normals so the camera can cull each bank.
+func _river_slopes() -> void:
+	if not valley.braided: return
+	var rows := valley._rows().size()
+	var cols := valley._profile().size()+1
+	var source := valley.terrain.mesh.surface_get_arrays(0)
+	var triangles: PackedInt32Array = source[Mesh.ARRAY_INDEX]
+	var per_row := (cols-1)*6
+	var patterns: Dictionary[Vector2i,PackedInt32Array] = {}
+	for bank in 2:
+		for row in range(0,rows-1,56):
+			var count := mini(rows-1-row,56)
+			var first := (row+bank*rows)*cols
+			var end := first+(count+1)*cols
+			var block := []
+			block.resize(Mesh.ARRAY_MAX)
+			for key: int in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV2]:
+				block[key] = source[key].slice(first,end)
+			var pattern := Vector2i(bank,count)
+			if not patterns.has(pattern):
+				var from := (bank*(rows-1)+row)*per_row
+				var indices := triangles.slice(from,from+count*per_row)
+				for j in indices.size(): indices[j] -= first
+				patterns[pattern] = indices
+			block[Mesh.ARRAY_INDEX] = patterns[pattern]
+			var section := ArrayMesh.new()
+			section.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,block)
+			var strip := MeshInstance3D.new()
+			strip.mesh = section
+			strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			strip.material_override = hills
+			add_child(strip)
+	valley.terrain.hide()
 
 
 func _canopies() -> void:
@@ -210,6 +247,7 @@ func _canopies() -> void:
 		(tree.get_node("Trunk") as MeshInstance3D).hide()
 		(tree.get_node("Branch") as MeshInstance3D).hide()
 		var branches := MeshInstance3D.new()
+		branches.visibility_range_end = 142.
 		branches.mesh = frame
 		tree.add_child(branches)
 		var autumn := rng.randf() < 0.14
@@ -217,6 +255,7 @@ func _canopies() -> void:
 		for name_part: String in ["LowerCrown", "Crown", "UpperCrown"]:
 			var crown := tree.get_node(name_part) as MeshInstance3D
 			crown.material_override = null
+			crown.visibility_range_end = 275.
 			var tint := 3 if autumn and level > 0 else level
 			crown.mesh = crowns[tint]
 			if tree != daylight.tree:

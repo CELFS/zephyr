@@ -34,7 +34,10 @@ void fragment() {
 		tint = mix(tint,copper,seasons.z*(.61+.28*veins));
 		tint *= vec3(1.,1.,1.) + seasons.x*vec3(.21,.18,.0) + seasons.y*vec3(-.09,.0,.12);
 		tint = mix(tint,mix(vec3(.085,.115,.109),vec3(.73,.81,.79),smoothstep(.13,.86,direction.y)),seasons.w*.84);
-		float rim = pow(1.-abs(dot(NORMAL,VIEW)),3.);
+		float rim = pow(max(0.,1.-abs(dot(NORMAL,VIEW))),3.);
+		float filtered = smoothstep(.17,.69,veins*.6+.4*dapple);
+		tone *= mix(.71,1.04,filtered);
+		tint *= mix(vec3(.76,.91,.93),vec3(1.04,1.03,.86),filtered);
 		tint *= mix(vec3(.83,.94,.96),vec3(1.18,1.11,.87),veins);
 		BACKLIGHT = tint*(.32+.33*rim+.12*seasons.x);
 		EMISSION = tint*rim*crown_light*.094;

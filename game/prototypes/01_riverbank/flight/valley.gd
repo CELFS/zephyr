@@ -26,18 +26,28 @@ const BANK_OFFSETS := [0.0, 0.6, 1.5, 3.0, 5.0, 8.0, 12.0, 16.0, 22.0, 30.0, 40.
 @onready var collision: CollisionShape3D = $Terrain/Collision
 
 
+var fitted_ground: Callable
+var island_landing := Vector3.INF
+var original_lengths := PackedFloat32Array()
+
+
 func _ready() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_build_bank(surface, -1, 0)
 	_build_bank(surface, 1, _rows().size() * (_profile().size() + 1))
-	surface.generate_normals()
+	if not braided or Engine.is_editor_hint(): surface.generate_normals()
 	terrain.mesh = surface.commit()
+	if braided and not Engine.is_editor_hint():
+		# The survey reads the original surface before grass, houses and physics use it.
+		var survey: RefCounted = load("res://prototypes/01_riverbank/integrated/trail_grading.gd").new()
+		original_lengths = survey.call("fit",self)
 	collision.shape = terrain.mesh.create_trimesh_shape()
 	if braided:
 		for site: Vector3 in [Vector3(-54,-53,2.),Vector3(-83,-27,2.6),Vector3(-71,79,3.),Vector3(54,31,1.54),Vector3(78,-94,3.),Vector3(49,88,2.14),Vector3(-93,184,3.3),Vector3(124,206,3.6),Vector3(-48,-173,2.8),Vector3(101,-265,3.2)]:
 			var side := signi(int(site.x))
 			var point := _bank_point(absf(site.x-stream_x(site.y))-STREAM_HALF_WIDTH,site.y,side)
+			if fitted_ground.is_valid(): point = fitted_ground.call(Vector2(point.x,point.z))
 			ledges.append(Vector4(point.x,point.y,point.z,site.z*2.5))
 	_plant_groves()
 
@@ -310,6 +320,7 @@ func _plant_groves() -> void:
 				if braided and (point.y < waterline(z)+.2 or water_distance(point) < 1.1):
 					continue
 				var tree := TREE.instantiate() as Node3D
+				if fitted_ground.is_valid(): point = fitted_ground.call(Vector2(point.x,point.z))
 				tree.position = point - Vector3.UP * 0.35
 				tree.scale = Vector3.ONE * rng.randf_range(0.68, 1.5)
 				tree.rotation.y = rng.randf_range(-PI, PI)

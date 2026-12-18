@@ -34,6 +34,49 @@ func setup(routes: Paths) -> void:
 		_shore(j)
 	_net()
 	_doorsteps()
+	_banks()
+
+
+# Thin seams of stone where the lane cuts into a slope. Leave gaps at gates.
+func _banks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3803
+	var roots := PackedVector3Array()
+	for lane in paths.tracks:
+		var rock := Shapes.new()
+		var stones := 0
+		for j in range(3,floori(lane.get_baked_length())-2):
+			var p := lane.sample_baked(j)
+			if p.length_squared()<324.: continue
+			var along := (lane.sample_baked(j+.5)-p).slide(Vector3.UP).normalized()
+			var normal := along.cross(Vector3.UP)
+			for side: float in [-1.,1.]:
+				var edge := normal*side
+				var probe := p+edge*5.7
+				var bank := paths.ground(Vector2(probe.x,probe.z)).y-p.y
+				var patch := sin(p.z*.49+p.x*.26)+.63*cos(p.x*.67-p.z*.18)
+				if absf(bank)>.67 and patch>-.84:
+					var base := p+edge*(1.43+.13*patch)
+					var soil := paths.ground(Vector2(base.x,base.z))
+					var height := minf(.54,.16+absf(bank)*.13)
+					var hue := Color("575950").lerp(Color("b0a486"),rng.randf())
+					for k in 2:
+						var site := soil+along*(k*.49-.26)
+						rock.clump(site,Vector3(.42,height*rng.randf_range(.68,1.12),.41),hue,j+k)
+						if bank>.0 and k==1:
+							rock.clump(site+Vector3.UP*height*.69,Vector3(.34,.088,.32),Color("71813d"),j)
+					stones += 1
+				var density := clampi(int(15.+patch*9.+bank*2.),2,31)
+				for k in density:
+					var q := p+edge*rng.randf_range(.87,3.9+.83*patch)+along*rng.randf_range(-.56,.56)
+					var root := paths.ground(Vector2(q.x,q.z))
+					if root.y>paths.land.waterline(q.z)+.14: roots.append(root)
+		if stones>0:
+			var ledge := rock.place(self)
+			ledge.visibility_range_end = 87.
+			ledge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var grass := paths.land.get_node("../Meadow") as Paths.Meadow
+	grass.border(roots)
 
 
 func _wayside(i: int) -> void:

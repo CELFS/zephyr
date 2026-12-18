@@ -6,6 +6,7 @@ const Art := preload("estuary.gd")
 const BRAND := preload("../brand/zephyr.png")
 const LETTERING := preload("../brand/lettering.png")
 const ARRIVAL := 1.36
+const Graphics := preload("graphics.gd")
 const GAME := "res://main.tscn"
 const PREFS := "user://zephyr.cfg"
 const LANG := ["","en","zh_CN"]
@@ -36,6 +37,9 @@ var _language := 0
 var _volume := 100
 var _speed := 100
 var _base_speed := 0.
+var _quality := 1
+var _resolution := 2
+var _window := 1
 var _full := false
 var _selected := StyleBoxFlat.new()
 var _credits := "© 2026 CELFS   ·   v%s   ·   celfs@qq.com" % ProjectSettings.get_setting("application/config/version")
@@ -51,13 +55,17 @@ func _ready() -> void:
 	_language = clampi(int(_config.get_value("play","language",0)),0,2)
 	_volume = clampi(int(_config.get_value("play","volume",100)),0,100)
 	_speed = clampi(int(_config.get_value("play","look",100)),30,250)
+	var light := OS.get_name()=="Windows"
+	_quality = clampi(int(_config.get_value("play","quality",0 if light else 1)),0,Graphics.PROFILES.size()-1)
+	_resolution = clampi(int(_config.get_value("play","render",1 if light else 2)),0,Graphics.SCALES.size()-1)
+	_window = clampi(int(_config.get_value("play","window",1)),0,Graphics.SIZES.size()-1)
 	_full = bool(_config.get_value("play","fullscreen",false))
-	_apply()
+	_apply(true)
 	_show(Page.HOME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _apply() -> void:
+func _apply(resize := false) -> void:
 	var locale := OS.get_locale() if _language==0 else String(LANG[_language])
 	TranslationServer.set_locale("zh_CN" if locale.begins_with("zh") else "en")
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.0001,_volume*.01)))
@@ -65,8 +73,19 @@ func _apply() -> void:
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if _full else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.get_name()!="headless" and _full!=(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN):
 		DisplayServer.window_set_mode(mode)
+	if resize and not _full and DisplayServer.get_name()!="headless":
+		_fit_window.call_deferred()
 	if _guide:
 		_guide.player.degrees_per_pixel = _base_speed*_speed*.01
+
+
+func _fit_window() -> void:
+	var screen := DisplayServer.screen_get_usable_rect(get_window().current_screen)
+	var target: Vector2i = Graphics.SIZES[_window]
+	if target.x>screen.size.x or target.y>screen.size.y-32:
+		target = Vector2i(Vector2(target)*minf(float(screen.size.x)/target.x,float(screen.size.y-32)/target.y))
+	get_window().size = target
+	get_window().position = screen.position+(screen.size-target)/2
 
 
 func _scan() -> void:
@@ -111,7 +130,7 @@ func _show(next: Page) -> void:
 			if next==Page.LOAD and _latest<0:
 				_cursor = 3
 		Page.OPTIONS:
-			_items.assign(["LANGUAGE","VOLUME","LOOK","DISPLAY","BACK"])
+			_items.assign(["LANGUAGE","VOLUME","LOOK","DISPLAY","WINDOW_SIZE","QUALITY","RENDER","BACK"])
 		Page.REPLACE:
 			_items.assign(["BACK","START"])
 		Page.RETURN:
@@ -127,8 +146,17 @@ func _change(key: String,step: int) -> void:
 		"VOLUME": _volume = clampi(_volume+step*5,0,100)
 		"LOOK": _speed = clampi(_speed+step*10,30,250)
 		"DISPLAY": _full = not _full
+		"WINDOW_SIZE":
+			_window = posmod(_window+step,Graphics.SIZES.size())
+			_full = false
+		"QUALITY": _quality = posmod(_quality+step,Graphics.PROFILES.size())
+		"RENDER": _resolution = posmod(_resolution+step,Graphics.SCALES.size())
 		_: return
-	_apply()
+	_apply(key in ["DISPLAY","WINDOW_SIZE"])
+	if _scene and key in ["QUALITY","RENDER"]: Graphics.apply(_scene,_quality,_resolution)
+	_config.set_value("play","quality",_quality)
+	_config.set_value("play","render",_resolution)
+	_config.set_value("play","window",_window)
 	_config.set_value("play","language",_language)
 	_config.set_value("play","volume",_volume)
 	_config.set_value("play","look",_speed)
@@ -198,6 +226,7 @@ func _load_world(fresh: bool) -> void:
 	_guide.title_requested.connect(_pause)
 	_guide.load_failed.connect(_failed,CONNECT_DEFERRED)
 	get_tree().current_scene.add_child(_scene)
+	Graphics.apply(_scene,_quality,_resolution)
 	_base_speed = _guide.player.degrees_per_pixel
 	_guide.player.degrees_per_pixel *= _speed*.01
 	while _guide and (not _guide.plants._planted or not _guide.hours.watch._ready_sites or not _guide._loaded):
@@ -275,7 +304,7 @@ func _process(delta: float) -> void:
 
 
 func _row(i: int) -> Rect2:
-	var height := 67. if _page in [Page.LOAD,Page.NEW] else 54.
+	var height := 67. if _page in [Page.LOAD,Page.NEW] else (43. if _page==Page.OPTIONS else 54.)
 	return Rect2(113.,273.+i*height,417.,height-3.)
 
 
@@ -316,7 +345,7 @@ func _input(event: InputEvent) -> void:
 			if _row(i).has_point(point):
 				_cursor = i
 				if pressed:
-					_choose(-1 if point.x<396. else 1)
+					_choose(-1 if point.x<429. else 1)
 				return
 
 
@@ -329,6 +358,11 @@ func _option(key: String) -> String:
 		"LANGUAGE": return [tr("FRONT_SYSTEM"),"English","简体中文"][_language]
 		"VOLUME": return str(_volume)+"%"
 		"LOOK": return str(_speed)+"%"
+		"QUALITY": return tr(Graphics.PROFILES[_quality].name)
+		"WINDOW_SIZE":
+			var dims: Vector2i = Graphics.SIZES[_window]
+			return "%d × %d" % [dims.x,dims.y]
+		"RENDER": return "%d%%" % roundi(100.*Graphics.SCALES[_resolution])
 		"DISPLAY": return tr("FRONT_FULL" if _full else "FRONT_WINDOW")
 	return ""
 
@@ -383,11 +417,11 @@ func _draw() -> void:
 			_text(tr("FRONT_SLOT")%(i+1),rect.position+Vector2(19,25),20,color,_face)
 			_text(_labels[i],rect.position+Vector2(19,49),16,color,_face)
 		else:
-			_text(tr("FRONT_"+key),rect.position+Vector2(19,33),21,color,_face)
+			_text(tr("FRONT_"+key),rect.position+Vector2(19,27 if _page==Page.OPTIONS else 33),21,color,_face)
 			if _page==Page.OPTIONS and key!="BACK":
-				_text("‹   "+_option(key)+"   ›",rect.position+Vector2(221,32),18,color,_face,190)
+				_text("‹   "+_option(key)+"   ›",rect.position+Vector2(221,27),18,color,_face,190)
 	if not _error.is_empty():
-		_text(_error,Vector2(131,586),18,Art.LIGHT,_face)
+		_text(_error,Vector2(131,634 if _page==Page.OPTIONS else 586),18,Art.LIGHT,_face)
 	_text(tr("FRONT_HINT"),Vector2(131,654),15,Color(Art.PAPER,.79),_face)
 	if _page==Page.HOME:
 		_text(_credits,Vector2(131,686),14,Color(Art.PAPER,.73),_face)

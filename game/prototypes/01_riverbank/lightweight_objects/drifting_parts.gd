@@ -51,7 +51,7 @@ func advance(field: WindSystem, delta: float) -> void:
 		# Distant attached heads can sleep until a moving source approaches.
 		if part.state == State.ATTACHED and not part.lasting:
 			var distance := eye.distance_squared_to(part.pose.origin)
-			if distance > 625.0 or (distance > 144.0 and (i + _frame) % 5 != 0):
+			if distance > 625.0 or (distance > 144.0 and (i + _frame) % 5 != 0) or (distance>49. and field.count==0 and (i+_frame)%2!=0):
 				continue
 		part.age += delta
 		if part.state == State.AIRBORNE or part.state == State.RESTING:

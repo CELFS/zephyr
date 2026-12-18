@@ -26,7 +26,12 @@ func setup(field: Wind,land: Valley,homes: Homes,note: Callable,hour: float) -> 
 		var dx := p.x-land.stream_x(p.z)
 		var water := 1.-smoothstep(-2.,18.,land.water_distance(p))
 		var sea := smoothstep(102.,257.,p.z)
-		var height := land._height(maxf(0.,absf(dx)-4.),p.z,1 if dx>=0. else -1)
+		var height: float
+		if land.fitted_ground.is_valid():
+			var surface: Vector3 = land.fitted_ground.call(Vector2(p.x,p.z))
+			height = surface.y
+		else:
+			height = land._height(maxf(0.,absf(dx)-4.),p.z,1 if dx>=0. else -1)
 		var wood := Country.woodland(Vector2(p.x,p.z))
 		air.terrain[i] = Vector4(maxf(height,land.waterline(p.z)),water,wood,sea)
 	for i in Climate.SIZE:

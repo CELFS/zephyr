@@ -41,7 +41,7 @@ var _grass: AudioStreamPlayer3D
 var _leaves: AudioStreamPlayer3D
 var _paper: AudioStreamPlayer3D
 var _cloth: AudioStreamPlayer3D
-var _roots := PackedVector3Array()
+var _roots: Dictionary[Vector2i,PackedVector3Array] = {}
 var _last_contact := -1.0
 var _last_sample := -1.0
 var _reed_gap := .0
@@ -73,8 +73,15 @@ func _ready() -> void:
 	boat.max_contacts_reported = 4
 	boat.contact_monitor = true
 	boat.body_entered.connect(_contact)
+	_index_grass.call_deferred()
+
+
+func _index_grass() -> void:
 	for point in meadow.sample_roots:
-		_roots.append(meadow.to_global(point))
+		var p := meadow.to_global(point)
+		var key := Vector2i(floori(p.x/10.),floori(p.z/10.))
+		if not _roots.has(key): _roots[key] = PackedVector3Array()
+		_roots[key].append(p)
 
 
 func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach: float) -> AudioStreamPlayer3D:
@@ -200,18 +207,33 @@ func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:
 func _stream(ear: Vector3, dt: float) -> void:
 	# Project onto the bending centerline instead of following the camera's Z.
 	var water := post.river
+	if ear.z>172.:
+		var coast := Vector2(ear.x,Valley.Country.shore(ear.x))
+		var light := Vector2(Valley.Country.LIGHT.x,Valley.Country.LIGHT.z)
+		var xz := Vector2(ear.x,ear.z)
+		var axis := (xz-light).normalized().rotated(.42)
+		var island := light+(axis/(axis/Vector2(36.,25.)).length()).rotated(-.42) if not axis.is_zero_approx() else light+Vector2(0,25)
+		if island.distance_squared_to(xz)<coast.distance_squared_to(xz): coast = island
+		if coast.distance_to(xz)<32.:
+			var lap := .5+.5*sin(field.elapsed*1.32+coast.y*.42+coast.x*.16)
+			_water.global_position = Vector3(coast.x,Valley.Country.SEA,coast.y)
+			_water.pitch_scale = .58+.11*lap
+			_level(_water,.42+.32*lap,dt)
+			_level(_ripples,.0,dt)
+			return
+	_water.pitch_scale = 1.
 	var route := water.nearest_channel(ear)
 	if not is_equal_approx(route.x, valley.stream_x(ear.z)):
-		_water.global_position = Vector3(route.x, 0.05, ear.z)
+		_water.global_position = Vector3(route.x, valley.waterline(ear.z)+.05, ear.z)
 		_level(_water, 0.34 + field.breeze.length() * 0.055, dt)
-		_surface_ripples(ear, ear.z, true)
+		_surface_ripples(ear, ear.z, dt, true)
 		return
 	var z := clampf(ear.z, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
 	for i in 3:
 		var slope := valley.stream_x(z + 0.5) - valley.stream_x(z - 0.5)
 		var step := ((ear.x - valley.stream_x(z)) * slope + ear.z - z) / (1.0 + slope * slope)
 		z = clampf(z + step, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
-	_water.global_position = Vector3(valley.stream_x(z), 0.05, z)
+	_water.global_position = Vector3(valley.stream_x(z), valley.waterline(z)+.05, z)
 	_level(_water, 0.32 + field.breeze.length() * 0.055, dt)
 	_surface_ripples(ear, z, dt)
 
@@ -229,7 +251,7 @@ func _surface_ripples(ear: Vector3, nearest: float, dt: float, side_stream := fa
 			var route := post.river.nearest_channel(Vector3(ear.x, 0, z)) if side_stream else Vector2(valley.stream_x(z), Valley.STREAM_HALF_WIDTH)
 			var x := route.x
 			for column in range(-3, 4):
-				var point := Vector3(x + column * route.y * 0.3, 0.0, z)
+				var point := Vector3(x + column * route.y * 0.3, valley.waterline(z), z)
 				var distance := ear.distance_squared_to(point)
 				if distance >= _ripples.max_distance * _ripples.max_distance:
 					continue
@@ -280,15 +302,20 @@ func _rustle(ear: Vector3, dt: float) -> void:
 	var origin := Vector3.ZERO
 	var energy := 0.0
 	var peak := 0.0
-	for root in _roots:
-		var distance := ear.distance_squared_to(root)
-		if distance > 81.0:
-			continue
-		var speed := field.sample_at(root).length()
-		var weight := speed * speed * (1.0 - distance / 81.0)
-		origin += root * weight
-		energy += weight
-		peak = maxf(peak, speed)
+	var origin_cell := Vector2i(floori(ear.x/10.),floori(ear.z/10.))
+	for x in range(-1,2):
+		for z in range(-1,2):
+			var cell := origin_cell+Vector2i(x,z)
+			if not _roots.has(cell): continue
+			for root in _roots[cell]:
+				var distance := ear.distance_squared_to(root)
+				if distance > 81.0:
+					continue
+				var speed := field.sample_at(root).length()
+				var weight := speed * speed * (1.0 - distance / 81.0)
+				origin += root * weight
+				energy += weight
+				peak = maxf(peak, speed)
 	if energy > 0.0:
 		_grass.global_position = origin / energy + Vector3.UP * 0.25
 	var brush := (field.player as FlightPlayer).brush_drag

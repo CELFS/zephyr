@@ -1,0 +1,208 @@
+extends RefCounted
+
+const Paths := preload("footpaths.gd")
+const Valley := preload("../flight/valley.gd")
+var paths := Paths.new()
+var _points := PackedVector3Array()
+var _distance := PackedFloat32Array()
+var _target := PackedFloat32Array()
+var _width := PackedFloat32Array()
+var _main := PackedByteArray()
+var _weights := PackedFloat32Array()
+
+
+# Follow the old corridors so the lake, ferry stops and household order stay put.
+func fit(land: Valley) -> PackedFloat32Array:
+	paths.setup(land,true)
+	var lengths := PackedFloat32Array()
+	var arrays := land.terrain.mesh.surface_get_arrays(0)
+	_points = arrays[Mesh.ARRAY_VERTEX]
+	_distance.resize(_points.size())
+	_distance.fill(INF)
+	_target.resize(_points.size())
+	_width.resize(_points.size())
+	_weights.resize(_points.size())
+	for i in paths.tracks.size():
+		var lane := paths.tracks[i]
+		lengths.append(lane.get_baked_length())
+		_grade(lane,i)
+	_main.resize(_points.size())
+	for i in _points.size(): _main[i] = int(_distance[i]<_width[i]+1.)
+	for link in paths.passes:
+		lengths.append(link.lane.get_baked_length())
+		if link!=paths.passes[paths.footbridge]: _grade(link.lane,-1)
+	land.island_landing = paths.tracks[3].sample_baked(.0)
+
+	for i in _points.size():
+		if _distance[i]==INF:
+			var v := _points[i]
+			if absf(v.x)>383. or absf(v.z)>385.: continue
+			if v.y>8. and v.y<94. and absf(v.x)>32. and not land.cultivated(v,3.):
+				var spine := sin(v.x*.093+v.z*.043+sin(v.z*.07)*1.7)
+				var cut := absf(sin(v.z*.083-v.x*.054+.71*spine))
+				var rise := smoothstep(8.,41.,v.y)*smoothstep(32.,111.,absf(v.x))
+				_points[i].y += rise*(1.26*spine+1.94*(cut-.64))
+			continue
+		var p := _points[i]
+		var blend := 1.-smoothstep(_width[i],_width[i]+5.,_distance[i])
+		blend *= smoothstep(11.,29.,Vector2(p.x,p.z).length())
+		if p.z>320.:
+			blend *= smoothstep(4.,7.,Vector2(p.x-Valley.Country.LIGHT.x,p.z-Valley.Country.LIGHT.z).length())
+		if p.z>218. and p.z<247.:
+			blend *= smoothstep(11.,17.,Vector2(p.x-Valley.Country.PORT.x,p.z-Valley.Country.PORT.z).length())
+		p.y = lerpf(p.y,_target[i]/_weights[i],blend)
+		_points[i] = p
+	_level_treads()
+	arrays[Mesh.ARRAY_VERTEX] = _points
+	# Keep row-major indices for ground queries and every culled river strip.
+	# SurfaceTool.generate_normals reorders the first two rows of each bank.
+	var columns := paths._offsets.size()+1
+	var bank_size := paths._rows.size()*columns
+	var normals := PackedVector3Array()
+	normals.resize(_points.size())
+	for i in _points.size():
+		var col := i%columns
+		var index := i%bank_size
+		var across := _points[i+int(col<columns-1)]-_points[i-int(col>0)]
+		var along := _points[i+columns*int(index<bank_size-columns)]-_points[i-columns*int(index>=columns)]
+		normals[i] = along.cross(across).normalized()*(1. if i>=bank_size else -1.)
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	land.terrain.mesh = mesh
+	paths._vertices = _points
+	paths.tracks.clear()
+	paths.passes.clear()
+	land.fitted_ground = paths.ground
+	return lengths
+
+
+# Wide triangles can tilt a narrow tread even after grading its centre.
+# Limit crossfall and rise together so a level bend does not become a step.
+func _level_treads() -> void:
+	for lane in paths.tracks:
+		var pairs: Array[Dictionary] = []
+		var limits := PackedFloat32Array()
+		for step in range(2,floori(lane.get_baked_length()*2.)-1):
+			var j := step*.5
+			var p := lane.sample_baked(j)
+			if p.length_squared()<144.: continue
+			var along := (lane.sample_baked(j+1.)-lane.sample_baked(j-1.)).slide(Vector3.UP).normalized()
+			var normal := along.cross(Vector3.UP)
+			for direction: Vector3 in [normal*.76,-normal*.76,along*.93]:
+				var gradient := Paths.GroundGradient.new()
+				var edge := p+direction
+				paths.ground(Vector2(edge.x,edge.z),gradient,1.)
+				paths.ground(Vector2(p.x,p.z),gradient,-1.)
+				pairs.append(gradient.weights)
+				limits.append(.21 if direction.dot(along)>.5 else .034)
+		# Constrain the triangle edges too, including vertices between samples.
+		var stride := paths._offsets.size()+1
+		var nodes: Dictionary[int,bool] = {}
+		for pair in pairs:
+			for i: int in pair:
+				if pair[i]!=.0: nodes[i] = true
+		for i in nodes:
+			for n: int in [i+1,i+stride,i+stride+1]:
+				if not nodes.has(n): continue
+				var span := (_points[i]-_points[n]).slide(Vector3.UP).length()
+				pairs.append({i:1.,n:-1.})
+				limits.append(span*.24)
+		var fixed: Dictionary[int,bool] = {}
+		for i in nodes:
+			if _points[i].y<=paths.land.waterline(_points[i].z)+.05: fixed[i] = true
+		for sweep in 12:
+			for k in pairs.size():
+				var pair := pairs[k]
+				var tilt := .0
+				var norm := .0
+				for i: int in pair:
+					var w: float = pair[i]
+					tilt += _points[i].y*w
+					norm += w*w
+				if absf(tilt)<limits[k]+.007: continue
+				var offset := clampf((tilt-signf(tilt)*limits[k])*.83/maxf(.08,norm),-.63,.63)
+				for i: int in pair:
+					if not fixed.has(i):
+						_points[i].y -= pair[i]*offset
+
+
+func _grade(lane: Curve3D,route: int) -> void:
+	var length_m := lane.get_baked_length()
+	var count := ceili(length_m/1.25)
+	var line := PackedVector3Array()
+	for i in count+1: line.append(lane.sample_baked(length_m*i/count))
+	# Limit rise in both directions, then round the crests and hollows.
+	var lo := line.duplicate()
+	var hi := line.duplicate()
+	for pass_id in 2:
+		lo.reverse()
+		hi.reverse()
+		for i in range(1,line.size()):
+			var span := (lo[i]-lo[i-1]).slide(Vector3.UP).length()
+			var rise := span*(.23 if route>=0 else .34)
+			lo[i].y = minf(lo[i].y,lo[i-1].y+rise)
+			hi[i].y = maxf(hi[i].y,hi[i-1].y-rise)
+	for i in line.size():
+		var from_start := (line[i]-line[0]).slide(Vector3.UP).length()
+		var balanced := lerpf(lo[i].y,hi[i].y,.45)
+		var cap := .38
+		line[i].y = minf(balanced,line[0].y+cap*from_start) if i>0 else line[0].y
+	if route==3:
+		# The lighthouse and keeper's cottage share an existing summit platform.
+		var summit := Valley.Country.LIGHT
+		var ascent := lane.get_closest_offset(summit+Vector3(-3,0,6))
+		for i in line.size():
+			var along := length_m*i/count
+			line[i].y = lerpf(line[0].y,summit.y,minf(1.,along/ascent))
+			if along>ascent: line[i].y = summit.y-2.1*smoothstep(ascent+7.,length_m-4.,along)
+	for sweep in 3:
+		var original := line.duplicate()
+		for i in range(1,count):
+			line[i].y = (original[i-1].y+original[i+1].y+2.*original[i].y)*.25
+	for i in line.size():
+		var p := line[i]
+		if route>=0 and route!=4 and i>=count-4: p.y = line[count-3].y
+		if route<0 and mini(i,count-i)<9: continue
+		_stamp(p,.0,route<0)
+	if route<0: return
+	if route!=4:
+		var end := line[count]
+		end.y = line[count-3].y
+		var out := (end-line[count-1]).slide(Vector3.UP).normalized()
+		_stamp(end,3.3)
+		_stamp(end+out*3.1,4.4)
+	for j in 5:
+		if route<Paths.Villages.FIRST and Paths.SIDE_HOMES.get(route,-1)!=j: continue
+		var gate := paths.doorstep(lane,j)
+		var center := gate.origin
+		center.y = line[roundi(paths.gate_at(lane,j)*count/length_m)].y
+		for k in 8: _stamp(center+gate.basis.z*(k*1.31),3.9 if k>=4 else .0)
+
+
+# Work only along the irregular mesh rows beneath the tread and its shoulders.
+func _stamp(p: Vector3,pad: float,link := false) -> void:
+	var rows := paths._rows
+	var offsets := paths._offsets
+	var stride := offsets.size()+1
+	var reach := 10.5+pad
+	var first := rows.bsearch(p.z-reach)
+	var last := rows.bsearch(p.z+reach)
+	for row in range(first,last):
+		var dx := p.x-paths.land.stream_x(rows[row])
+		var d := absf(dx)-Valley.STREAM_HALF_WIDTH
+		var base := (row+(rows.size() if dx>0. else 0))*stride
+		for col in range(offsets.bsearch(d-reach),offsets.bsearch(d+reach)):
+			var i := base+col
+			var q := _points[i]
+			if q.y<paths.land.waterline(q.z)+.05 and (p.z<320. or Vector2(q.x-p.x,q.z-p.z).length_squared()>14.): continue
+			if link and _main[i]: continue
+			var width := 1.8 if offsets[col]<34. else (3.1 if offsets[col]<80. else 5.5)
+			var dist := Vector2(p.x-q.x,p.z-q.z).length()
+			if dist>width+5.+pad: continue
+			var weight := exp(-dist*dist/(width*(3.6 if p.z>320. else 1.72)))*(1.+pad*2.)
+			if link: weight *= .17
+			_distance[i] = minf(_distance[i],dist-pad)
+			_width[i] = width
+			_target[i] += p.y*weight
+			_weights[i] += weight

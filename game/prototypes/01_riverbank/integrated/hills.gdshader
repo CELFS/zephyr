@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 
 uniform vec4 seasons;
+uniform bool simple_ground = false;
 uniform float wind_time;
 uniform float wetness;
 uniform vec3 sun_ray;
@@ -39,7 +40,7 @@ void fragment() {
 	float ground = texture(grain,p*.0016).r;
 	float patch = texture(grain,p*.005+ground*.043).r;
 	float far_bank = smoothstep(23.,96.,length(VERTEX));
-	float herbs = mix(wash(p*.98+patch*1.56),patch,far_bank);
+	float herbs = simple_ground || far_bank>.98 ? patch : mix(wash(p*.98+patch*1.56),patch,far_bank);
 	float flecks = mix(texture(grain,p*.77).r,.5,far_bank);
 	float tone = ground*.46 + patch*.28 + herbs*.1 + flecks*.04 + .064;
 	vec3 turf = mix(vec3(.039,.099,.048),vec3(.236,.317,.064),smoothstep(.22,.61,tone));
@@ -48,7 +49,11 @@ void fragment() {
 	float slope = 1.-abs((INV_VIEW_MATRIX * vec4(NORMAL,0.)).y);
 	float rock = smoothstep(.12,.32,slope+ground*.11) * smoothstep(2.,13.,terrain.y);
 	float shelf = terrain.y*.32 + p.x*.073 + ground*2.7;
-	float seam = smoothstep(.84,.98,sin(shelf))*smoothstep(.16,.48,slope);
+	float strata = shelf+patch*3.1+herbs*.38+sin(p.y*.094+p.x*.048);
+	float seam = smoothstep(.69,.96,sin(strata*2.6))*smoothstep(.09,.38,slope);
+	granite *= mix(vec3(.78,.87,.94),vec3(1.16,1.08,.86),smoothstep(.18,.82,herbs*.68+patch*.32));
+	granite += vec3(.072,.057,.032)*smoothstep(.63,.82,patch)*smoothstep(.13,.41,slope);
+	turf *= mix(vec3(.73,.89,.83),vec3(1.09,1.05,.82),smoothstep(.26,.68,patch));
 	granite = mix(granite,vec3(.15,.166,.159),.48*far_bank);
 	granite *= 1. - .19*seam;
 	turf = mix(turf,granite,rock);
@@ -67,6 +72,8 @@ void fragment() {
 	vec2 local = p / cover_span;
 	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
 	float shade = texture(cover,local+.5).r * edge;
+	float shaft = smoothstep(.46,.84,herbs+.16*sin(dot(p,vec2(2.1,1.37))+wind_time*.67));
+	shade *= 1.-shaft*.52*smoothstep(.04,.48,sun_ray.y);
 	float canopy = texture(grain,p*.064).r;
 	shade *= .81+.38*smoothstep(.29,.71,canopy);
 	// Wind moves the small gaps inside the actual canopy footprint.

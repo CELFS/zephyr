@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-18
+
+### Added
+
+- Wind rises over exposed slopes. The lift follows local airflow and fades with height. Water sounds follow the mainland and island shores.
+- English and Simplified Chinese settings for three quality levels, four window sizes and independent 60%, 75% and 100% 3D resolution. Windows defaults to Performance at 75%.
+
+### Changed
+
+- Mountain ridges, bands of exposed rock and patches of light break up the hillsides. Trees have spreading roots, layered crowns and simpler distant silhouettes. The stream catches narrow ribbons of light above shallow gravel.
+- Split up the riverbanks for visibility checks, reduced distant foliage work, staggered walker updates and limited grass sound sampling to nearby patches.
+
+### Fixed
+
+- Cut walking surfaces and doorstep landings into the terrain before building collision and placing homes. Paths near the lighthouse beach no longer follow the full sideways tilt of the hill.
+- Check both verges at junctions so a sign or bench beside one lane leaves room to walk along the other.
+- Remap walkers and road wear from older journeys to the reshaped paths and bring indoor residents onto the new floor levels.
+
 ## [0.37.1] - 2026-12-18
 
 ### Changed

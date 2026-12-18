@@ -9,6 +9,8 @@ var bridge := Vector3.ZERO
 var _wisps := MultiMesh.new()
 var _player: FlightPlayer
 var _sky: SkyClock
+var _land: Valley
+var _ridge_lift := .0
 signal rising
 signal racing
 
@@ -16,6 +18,7 @@ signal racing
 func setup(player: FlightPlayer, clock: SkyClock, valley: Valley) -> void:
 	_player = player
 	_sky = clock
+	_land = valley
 	thermal = Vector3(Valley.KITE_HILL.x,0,Valley.KITE_HILL.y)
 	bridge = Vector3(valley.stream_x(Valley.BRIDGE_Z),0,Valley.BRIDGE_Z)
 	clock.field.column = thermal
@@ -33,11 +36,26 @@ func setup(player: FlightPlayer, clock: SkyClock, valley: Valley) -> void:
 	add_child(batch)
 
 
-func _physics_process(_delta: float) -> void:
+func _updraft(eye: Vector3) -> float:
+	var climate := _sky.field.climate
+	if not climate.ready or not _land.fitted_ground.is_valid() or eye.y<3.: return .0
+	if absf(eye.x)>Valley.HALF_WIDTH-5. or absf(eye.z)>Valley.HALF_LENGTH-5.: return .0
+	var center := Vector2(eye.x,eye.z)
+	var ground: Vector3 = _land.fitted_ground.call(center)
+	var clearance := eye.y-ground.y
+	if clearance<.0 or clearance>22.: return .0
+	var air := climate.flow(eye).slide(Vector3.UP)
+	var upwind: Vector3 = _land.fitted_ground.call(center-Vector2(air.x,air.z).normalized()*5.)
+	var rise := smoothstep(.51,3.2,ground.y-upwind.y)
+	return rise*minf(1.65,air.length()*.72)*(1.-smoothstep(4.,22.,clearance))*smoothstep(.0,1.3,clearance)
+
+
+func _physics_process(delta: float) -> void:
 	var eye := _player.global_position
 	var t := _sky.field.elapsed
 	var flow := _sky.field.airway(eye)
-	_player.lift_flow = flow
+	_ridge_lift = lerpf(_ridge_lift,_updraft(eye),1.-exp(-delta*4.2))
+	_player.lift_flow = flow+Vector3.UP*_ridge_lift
 	var speed := _player.velocity.length()
 	if speed>3.:
 		if flow.y>2.:

@@ -2978,3 +2978,21 @@ msgstr "昨天这里有一朵花。\n今天，多了一朵。"
 
 msgid "EYE_SEED"
 msgstr "随种子或叶片同行 · 左键轻吹"
+
+msgid "FRONT_WINDOW_SIZE"
+msgstr "窗口尺寸"
+
+msgid "FRONT_QUALITY"
+msgstr "画质"
+
+msgid "FRONT_RENDER"
+msgstr "3D 渲染分辨率"
+
+msgid "FRONT_ECONOMY"
+msgstr "流畅"
+
+msgid "FRONT_BALANCED"
+msgstr "均衡"
+
+msgid "FRONT_HIGH"
+msgstr "高画质"

@@ -570,7 +570,7 @@ func snapshot() -> Dictionary:
 	for r in days.hearths.rooms: houses.append(garlands[r])
 	var air := []
 	for f in loose: air.append([f.p,f.v,f.kind,f.age,f.route,f.fertile,f.keeper])
-	return {"clothes":clothes,"houses":houses,"air":air,"road":[_wear,_stamp,_print,_bare,_wash],
+	return {"clothes":clothes,"houses":houses,"air":air,"offsets":_offset,"road":[_wear,_stamp,_print,_bare,_wash],
 		"counts":[steps,lifted,caught,hung,stitched,rooted,followed,met],"hour":_hour,"weather":_weather}
 
 
@@ -589,7 +589,23 @@ func restore(data: Dictionary,hour: float) -> void:
 		f.fertile = row[5]
 		if row.size()>6: f.keeper = row[6]
 		loose.append(f)
-	if data.road[0].size()==_centers.size():
+	var cuts: PackedInt32Array = data.get("offsets",PackedInt32Array())
+	if cuts.is_empty():
+		cuts.append(0)
+		for distance in days.paths.land.original_lengths:
+			cuts.append(cuts[-1]+floori(distance/STEP))
+	if cuts.size()==_offset.size() and cuts[-1]==data.road[0].size() and cuts!=_offset:
+		# Preserve wear and the last walker by distance along each trail, including passes.
+		for route in cuts.size()-1:
+			var span := cuts[route+1]-cuts[route]
+			for i in range(_offset[route],_offset[route+1]):
+				var j := cuts[route]+floori(float(i-_offset[route])*span/(_offset[route+1]-_offset[route]))
+				_wear[i] = data.road[0][j]
+				_stamp[i] = data.road[1][j]
+				_print[i] = data.road[2][j]
+				_bare[i] = data.road[3][j]
+				if data.road.size()>4: _wash[i] = data.road[4][j]
+	elif data.road[0].size()==_centers.size():
 		_wear = data.road[0]
 		_stamp = data.road[1]
 		_print = data.road[2]

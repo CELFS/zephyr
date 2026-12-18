@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.37.1 · A leaf on the wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.38.0 · The shape of a mountain** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## The shape of a mountain
+
+**Follow the coast.** From the beach facing the lighthouse, follow the path west past the bend to the cottage. Look across the tread from grass height. Stones show where the path cuts into the hillside. Follow a resident up to the level patch at the door, then head out to the island and listen for the wash of water moving around the shore.
+
+**Ride the slope.** Watch the grass to find which way the wind blows. Approach a hillside from upwind and fly a few metres above the rising ground. Let the air carry you higher, cross the crest and turn back along the sheltered face. Try the same flight when the wind changes.
 
 ## Signs of the seasons
 

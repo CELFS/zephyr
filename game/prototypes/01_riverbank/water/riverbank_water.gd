@@ -23,6 +23,7 @@ func _ready() -> void:
 	field.player.set_collision_mask_value(3, true)
 	var surface := water.get_node("Surface") as MeshInstance3D
 	surface.layers = 2
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	configure(surface, valley.stream_x, Valley.STREAM_HALF_WIDTH, Valley.HALF_LENGTH, Valley.ROW_SPACING)
 	if valley.braided:
 		_flight_floor(water)
@@ -51,8 +52,8 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 	# A single cross-section spans the two channels. Dry islands occlude the middle.
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const CUTS := 156
-	const CHANNEL_CUTS := 52
+	const CUTS := 120
+	const CHANNEL_CUTS := 40
 	var previous := 0
 	var first := 0
 	var row := 0
@@ -101,7 +102,7 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 		previous = cuts
 		first += cuts+1
 		row += 1
-		z += 88. if z>=420. else (.25 if absf(z)<112. else spacing)
+		z += 88. if z>=420. else (.25 if absf(z)<33. else (.55 if absf(z)<112. else spacing))
 	return mesh.commit()
 
 
@@ -159,6 +160,14 @@ func across_at(point: Vector3) -> float:
 func current_at(point: Vector3) -> Vector3:
 	if valley.braided and point.z>181.:
 		var sea := Vector3(-.32+.17*cos(point.z*.06),0,.25+.13*sin(point.x*.1))
+		var offshore := point-Valley.Country.LIGHT
+		offshore.y = .0
+		var shoal := 1.-smoothstep(26.,57.,offshore.length())
+		if shoal>.0:
+			var radial := offshore.normalized()
+			var tangent := radial.cross(Vector3.UP)
+			var tide := sin(field.climate.clock*TAU/12.4)
+			sea = sea.lerp(sea.slide(radial)+tangent*(.18+.29*tide)+radial*.09,shoal)
 		return Vector3.BACK.lerp(sea,smoothstep(181.,244.,point.z))
 	var fork := valley.fork_at(point.z)
 	if fork != Vector4.ZERO:

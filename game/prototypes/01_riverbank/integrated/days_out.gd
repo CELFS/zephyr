@@ -62,6 +62,7 @@ class Local:
 	var id: int
 	var route: int
 	var rhythm: Rhythm
+	var footing := 1.
 	var favourite: int
 	var at := .0
 	var direction := 1.
@@ -142,6 +143,7 @@ class Local:
 
 var flower_affinity: Callable
 signal float_near(person: Local,point: Vector3,hour: float)
+signal travelled(person: Local,previous: float,hour: float,rain: float)
 signal after_meal(person: Local,hour: float)
 signal at_bench(person: Local,hour: float)
 signal home_arrival(person: Local,room: Hearths.Room,hour: float)
@@ -1040,7 +1042,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var ahead := track.sample_baked(clampf(a.at+signf(distance),0.,len_m))
 	var axis := position_now.direction_to(ahead)
 	var tail := flow.dot(axis)
-	var rate := clampf(3.58+tail*.41-axis.y*3.1-a.tired*.74,1.18,6.9) if riding else 1.17*a.rhythm.stride
+	var rate := clampf(3.58+tail*.41-axis.y*3.1-a.tired*.74,1.18,6.9) if riding else 1.17*a.rhythm.stride*a.footing
 	if a.social.partner>=0:
 		var other := people[a.social.partner]
 		var lead := (a.at-other.at)*a.direction
@@ -1056,6 +1058,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if a.pause<=0. and walking:
 		a.at = move_toward(a.at,destination,rate*dt)
 	a.pace = absf(a.at-old)/maxf(dt,.001)
+	if a.at!=old: travelled.emit(a,old,_clock,rain)
 	if visiting and absf(a.at-destination)<.051:
 		if not a.crossing and a.pickup>=0.: _collect(a,near)
 		else: _turn(a,near)
@@ -1179,7 +1182,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	a.body.work(point,focus,_wind.elapsed,dt,a.pause>0.,false)
 	a.body.arms[1].rotation.z = .0
 	if walking and a.pause<=0.:
-		a.body.stride += absf(a.at-old)*TAU/1.06
+		a.body.stride += absf(a.at-old)*TAU/(1.06*sqrt(a.body.tempo))
 		a.body.rotation.y = lerp_angle(a.body.rotation.y,atan2(-axis.x,-axis.z),minf(1.,dt*9.))
 		for i in 2:
 			Body.Gait.pose(a.body.legs[i],a.body.stride+i*PI,1.,.79,1.06,.012)

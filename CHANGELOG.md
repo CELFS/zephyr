@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-18
+
+### Added
+
+- Walkers and bicycles leave prints and tyre tracks along the valley paths. Rain and gusts soften the marks. Repeated journeys wear the ground, changing its colour, snow cover and footing.
+- Walkers can recognise a recent trail left by a relative or friend. They follow the remaining marks and remember a reunion if they meet.
+- Blow fallen leaves from the path or draw a sweep with U. Travellers can collect them, carry them between settlements and hang them above the tea stand. A gust indoors can set a keepsake loose again.
+- Fallen leaves return nutrients to the soil. Some shelter seeds that can take root on suitable ground.
+- Distance and rain wear down coats. Residents can mend their own clothes or help one another, leaving patches in the mender’s colours.
+
+### Changed
+
+- Saved journeys retain road wear, loose leaves, household collections and repairs. Older journeys start with clear tracks.
+- Matched walking animation to individual stride timing. Nearby tracks and keepsakes share batches, with up to 48 leaves in flight.
+
 ## [0.34.0] - 2026-12-18
 
 ### Added

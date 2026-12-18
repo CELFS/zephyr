@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.34.0 · A life of their own** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.35.0 · Traces of everyday life** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## Traces of everyday life
+
+**Look down at the bend.** Follow the path uphill from the angler. Fly low behind a walker or a bicycle, then turn back and look along the ground. A busy track brightens in dry weather and turns darker and slower in rain. A walker who recognises a familiar trail may follow it as far as the last clear print.
+
+**Lift a handful of leaves.** Blow low across the path or hold **U** and draw from the verge into the meadow. A gust can wear away a fresh print. Leaves spin along a drawing and sometimes carry seeds to new ground. Someone out for a walk might pick up a leaf or catch one in the air.
+
+**Look above the tea stand.** After a day or two, visit the cottage and look for a string of leaves brought home by family and guests. Blow one loose and see where it lands. Look closely at a well-travelled coat, too. A little square of fabric can match the clothes of the person who mended it.
 
 ## A life of their own
 

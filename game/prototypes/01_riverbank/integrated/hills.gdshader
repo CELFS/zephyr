@@ -11,6 +11,7 @@ uniform sampler2D cover : filter_linear, repeat_disable;
 uniform float cover_span;
 uniform vec2 porch;
 uniform vec2 landing;
+uniform sampler2D traffic_wear : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D footpaths : hint_default_black, filter_linear_mipmap, repeat_disable;
 varying vec3 terrain;
 
@@ -86,14 +87,16 @@ void fragment() {
 	turf = mix(turf,vec3(.32,.244,.146)*(.96+.13*ripple),washline*.84);
 	turf += beach*vec3(.065,.054,.037)*smoothstep(.39,1.,ripple)*herbs;
 	float worn = texture(footpaths,p/vec2(800.)+.5).r;
+	float tread = texture(traffic_wear,p/vec2(800.)+.5).r * worn;
 	vec3 clay = mix(vec3(.37,.239,.119),vec3(.73,.59,.343),beach);
+	clay = mix(clay,clay*vec3(1.17,1.19,1.23),tread);
 	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
 	vec2 cell_uv = (p/25.+vec2(16.5))/vec2(33.);
 	float depth_snow = texture(powder,cell_uv).r;
-	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn);
+	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn-.32*tread);
 	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
-	turf *= 1.-wetness*(.12+.17*worn+.063*low);
+	turf *= 1.-wetness*(.12+.17*worn+.063*low+.31*tread);
 	ROUGHNESS = .94-wetness*(.17+.32*low);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

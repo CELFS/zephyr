@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-18
+
+### Added
+
+- Tap Z to travel with the wind, look around freely and catch a lift behind a boat or heron. Press N to send a wind off on its own.
+- Sunlit slopes, woodland, water and the coast shape local currents. Vapour travels, condenses into cloud and falls as rain. Gather droplets, twist water into cloud with a helix or move cloud with a feather.
+- Watch for mist, cloud banks, drifting flecks, slanting rain and rings on the water. Six households can put seed letters and kerchiefs under cover and bring them out again.
+- New field guide entries, conversations and journal observations in English and Simplified Chinese.
+
+### Changed
+
+- Weather affects the light, plants, travelling winds, exposed belongings, household needs and the pace of boat traffic.
+- Journeys keep local weather and roaming winds. Earlier saves initialise the weather on arrival.
+
 ## [0.17.0] - 2026-12-18
 
 ### Added

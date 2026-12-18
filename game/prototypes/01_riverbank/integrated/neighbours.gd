@@ -7,9 +7,10 @@ const Exchange := preload("seed_exchange.gd")
 const Country := preload("../flight/hill_country.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
+const DRY_SLOT := Vector3(.575,.443,.0)
 const START := Trade.CHILD+1
-enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR }
-const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR"]
+enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR, SHELTER, SET_OUT }
+const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR","SHELTER","SET_OUT"]
 
 class Local:
 	var id: int
@@ -278,6 +279,15 @@ func _recognise(a: Local,seconds: float) -> void:
 	a.familiar[id] = mini(12,a.familiar.get(id,0)+1)
 
 
+func covered(p: Vector3) -> bool:
+	for a in people:
+		if a.bed.stand.global_position.distance_squared_to(p)<3.:
+			var q := a.bed.stand.to_local(p)
+			if absf(q.x)<.86 and absf(q.z)<.31 and q.y>.36 and q.y<.714:
+				return true
+	return false
+
+
 func _drying_wind(a: Local) -> Flow:
 	var best := .0
 	var choice: Flow
@@ -298,7 +308,9 @@ func _decide(a: Local) -> void:
 	var best := .38
 	var action := Action.IDLE
 	var pick: Trade.Belonging
-	var breeze := _drying_wind(a) if not _away else null
+	var rain := _trade._wind.climate.rainfall(bed.stand.global_position) if not _away else .0
+	var breeze := _drying_wind(a) if not _away and rain<.05 else null
+	var refuge := bed.stand.to_global(DRY_SLOT)
 	var to := -1
 	a.aim = bed.crown.global_position
 	if a.fatigue>.74:
@@ -331,7 +343,17 @@ func _decide(a: Local) -> void:
 		var target := -1
 		var personal := START+a.id in item.known and item.owner!=START+a.id and item.owner>=0
 		var sendable := item.batch.name==Exchange.PACKET or item.batch.name==&"Kerchiefs"
-		if personal and item.owner<Trade.CHILD and sendable and not loft.flights[a.id].item:
+		if sendable and piece.pose.origin.distance_squared_to(refuge)<.039:
+			if rain>.035 or not _space(bed.stand,item).is_finite():
+				continue
+			act = Action.SET_OUT
+			score += .81+minf(.65,(_now-item.since)*.49)
+		elif sendable and rain>.087:
+			if not loft.available(refuge,item):
+				continue
+			act = Action.SHELTER
+			score += 1.19
+		elif personal and item.owner<Trade.CHILD and sendable and not loft.flights[a.id].item:
 			target = people.size()+item.origin
 			act = Action.RETURN
 			score = 1.18
@@ -365,6 +387,10 @@ func _decide(a: Local) -> void:
 		return
 	a.item = pick
 	a.action = action
+	if action==Action.SHELTER:
+		a.goal = refuge
+	elif action==Action.SET_OUT:
+		a.goal = _space(bed.stand,pick)
 	if action==Action.AIR:
 		a.drying = weakref(breeze)
 	a.target = to
@@ -412,7 +438,7 @@ func _put(a: Local) -> void:
 	var p := a.item.piece
 	p.pose = Transform3D(Basis(Vector3.UP,p.phase),a.original)
 	p.state = Parts.State.RESTING
-	p.placed = absf(a.bed.stand.to_local(a.original).y-.819)<.11
+	p.placed = absf(a.bed.stand.to_local(a.original).y-.819)<.11 or covered(a.original)
 	p.age = 0.
 	a.item.since = _now
 
@@ -428,9 +454,14 @@ func _end(a: Local) -> void:
 		a.next = _now+.13
 		return
 	a.visits += 1
-	if gift and a.action!=Action.AIR:
+	if gift and a.action not in [Action.AIR,Action.SHELTER,Action.SET_OUT]:
 		a.wish[gift.use] = .06
 	match a.action:
+		Action.SHELTER,Action.SET_OUT:
+			if loft.available(a.goal,gift):
+				a.original = a.goal
+				if a.action==Action.SHELTER and not _away and a.body.global_position.distance_squared_to(_trade._wind.player.position)<81.:
+					_trade._porch._story.remember("UNDER_SHELF")
 		Action.TEND:
 			bed.water = minf(1.,bed.water+.62)
 		Action.PLANT:
@@ -510,6 +541,10 @@ func _occupy(delta: float,a: Local) -> bool:
 		person.forearms[1].rotation.x = 1.13+.26*sin(u*TAU*3.)
 	if a.taking:
 		var hand := person.to_global(Vector3(.06,1.03,-.39))
+		if a.action in [Action.SHELTER,Action.SET_OUT]:
+			person.chest.rotation.x -= .38*ease
+			hand.y -= .31*ease
+			a.handle.global_position = a.original.lerp(hand,smoothstep(.0,.39,u)).lerp(a.goal,smoothstep(.49,1.,u))
 		if a.action==Action.AIR and a.drying:
 			var air := a.drying.get_ref() as Flow
 			if air and not air.releasing and air.center.distance_squared_to(hand)<9.:
@@ -530,7 +565,8 @@ func _occupy(delta: float,a: Local) -> bool:
 		if a.target>=0:
 			ease = smoothstep(.0,.32,u)
 			hand = hand.lerp(a.bed.stand.to_global(Vector3(.06,1.56,.54)),smoothstep(.64,1.,u))
-		a.handle.global_position = a.original.lerp(hand,ease)
+		if a.action not in [Action.SHELTER,Action.SET_OUT]:
+			a.handle.global_position = a.original.lerp(hand,ease)
 		a.handle.rotation.x = ease*(-1.36 if a.action==Action.DRINK else .31*sin(u*TAU))
 		a.item.piece.pose = a.handle.global_transform
 	if u>=1.:
@@ -556,6 +592,9 @@ func _tick(seconds: float,hour: float,away: bool) -> void:
 		a.wish = (a.wish+Vector4(heat*(.69-.21*a.shade),.33,.47,(1.-heat)*.52)*elapsed).minf(1.)
 		a.wish[a.preferred] = minf(1.,a.wish[a.preferred]+elapsed*.17)
 		if not away:
+			var rain := _trade._wind.climate.rainfall(a.body.global_position)
+			a.wish.w = minf(1.,a.wish.w+rain*seconds*.026)
+			a.wish.x = maxf(0.,a.wish.x-rain*seconds*.069)
 			var air := _trade._wind.disturbance(a.body.global_position+Vector3.UP*1.39)
 			a.wish.x = maxf(0.,a.wish.x-air.length()*.04)
 		var open := sun>=6. and sun<20. and (away or Engine.get_physics_frames()-a.available<=2)

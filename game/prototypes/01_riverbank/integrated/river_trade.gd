@@ -15,6 +15,7 @@ const ROUTES := [[-3.,1.,-37.,19.,.79],[10.,-1.,-14.,88.,.95],[59.,1.,11.,166.,1
 	[165.,-1.,52.,281.,1.42],[274.,1.,-9.,282.,1.56]]
 signal interval(seconds: float,hour: float,away: bool)
 
+var sheltered: Callable
 enum Use { COOL, SOW, DRINK, WARM }
 
 class Skipper:
@@ -286,7 +287,11 @@ func _move(c: Skipper,dt: float) -> void:
 	var hour := fposmod(_now,24.)
 	var night := hour<5. or hour>20.
 	var air := Vector3.ZERO if _away else _wind.disturbance(c.hull.position+Vector3.UP*.91)
-	var heat := maxf(0.,sin((hour-6.)*PI/13.))
+	var rain := .0 if _away else _wind.climate.rainfall(c.hull.position)
+	if not _away:
+		air += _wind.climate.flow(c.hull.position)*.31
+	var heat := maxf(0.,sin((hour-6.)*PI/13.))*(1.-rain)
+	c.needs.w = minf(1.,c.needs.w+rain*dt*.024)
 	c.needs = (c.needs+Vector4(heat*.014,.006,.009+heat*.004,.012*(1.-heat))*dt).minf(1.)
 	c.needs.x = maxf(0.,c.needs.x-air.length()*dt*.15)
 	c.gesture = maxf(0.,c.gesture-dt)
@@ -297,7 +302,7 @@ func _move(c: Skipper,dt: float) -> void:
 		c.tired = maxf(0.,c.tired-dt*.087)
 		c.speed = 0.
 		return
-	var speed := float(route[4])
+	var speed := float(route[4])*(1.-rain*.39)
 	var push := air.dot(-c.hull.basis.z)
 	var approach := .0
 	if c.search>=0:
@@ -635,8 +640,13 @@ func _weather(item: Belonging,dt: float) -> void:
 			item.afloat = false
 	if _away and item.holder>=0 and p.state==Parts.State.ATTACHED:
 		_hold(crew[item.holder],item)
+	var rain := .0 if _away or p.state==Parts.State.ATTACHED else _wind.climate.rainfall(p.pose.origin)
+	if rain>.06 and sheltered.is_valid() and sheltered.call(p.pose.origin):
+		rain = .0
 	if item.afloat:
 		item.wet = minf(1.,item.wet+dt*.38)
+	elif rain>.06:
+		item.wet = minf(1.,item.wet+rain*dt*(.14 if item.batch.name==&"Kerchiefs" else .062))
 	elif item.wet>0.:
 		if item.wet>.3 and p.state==Parts.State.RESTING and not p.placed:
 			_porch.garden._water(p.pose.origin)

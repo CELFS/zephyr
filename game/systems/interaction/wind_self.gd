@@ -12,6 +12,10 @@ signal observed(key: String)
 var control: Interaction
 var player: Flight
 var serial := 0
+var slipstream: Callable
+var _course := .0
+var _miles := .0
+var _last := Vector3.ZERO
 var _path := Path.new()
 var _probe := PhysicsShapeQueryParameters3D.new()
 var _scan := .0
@@ -37,6 +41,9 @@ func setup(system: Interaction) -> void:
 
 func reset() -> void:
 	serial = 0
+	player.riding = false
+	_course = 0.
+	_miles = 0.
 	_scan = .0
 	_resistance = .0
 	_clearance = .0
@@ -78,6 +85,28 @@ func _create() -> void:
 
 func _choose(action: StringName) -> void:
 	var flow := control.active
+	if action==&"ride":
+		player.riding = not player.riding
+		_course = 0.
+		_miles = 0.
+		_last = player.global_position
+		message.emit("WIND_COAST" if player.riding else "WIND_OFF")
+		return
+	if action==&"send":
+		if not flow:
+			_create()
+			flow = control.active
+		if flow:
+			_awaken(flow)
+			flow.breath.finish(flow.center)
+			flow.breath.path.clear()
+			flow.breath.roaming = true
+			flow.anchored = true
+			flow.seasons = 0
+			control._let_go()
+			message.emit("WIND_RELEASED")
+			observed.emit("WILD_HALF")
+		return
 	if not flow:
 		if action==&"awaken":
 			_create()
@@ -302,6 +331,7 @@ func _cross(flow: Interaction.Current) -> void:
 	player.glide_rate = 0.
 	player.reset_physics_interpolation()
 	peer.anchored = false
+	peer.breath.roaming = false
 	peer.velocity = Vector3.ZERO
 	control.active = peer
 	control.embodied = worn
@@ -312,6 +342,22 @@ func _cross(flow: Interaction.Current) -> void:
 
 
 func _advance(delta: float) -> void:
+	if player.riding:
+		_course -= delta
+		var here := player.global_position
+		if _course<=0.:
+			_course = .095
+			player.passage = _ride(here)
+			var step := _last.distance_to(here)
+			if step<5.:
+				_miles += step
+			_last = here
+			if _miles>35.:
+				observed.emit("NO_OARS")
+			if here.z>210. and player.passage.z<-.9:
+				observed.emit("INLAND")
+			if player.passage.y>1.7:
+				observed.emit("SUN_LADDER")
 	if not control.embodied and (player.trailing or player.body_span>0.):
 		player.leave_body()
 	_scan -= delta
@@ -331,7 +377,12 @@ func _advance(delta: float) -> void:
 				air.strength = minf(1.91,air.strength+.051*gust.length())
 				air.wake = maxf(air.wake,.45)
 		air.strength = lerpf(air.strength,.87+.14*air.warmth,1.-exp(-delta*.17))
-		if flow.anchored and air.path.size()>1:
+		if flow.anchored and air.roaming:
+			if check:
+				air.drift = _ride(flow.center,flow)*(.46+.24*air.strength)
+			var to := flow.center+air.drift*delta
+			flow.advance(_path.constrain(space,flow.center,to,flow.radius),delta)
+		elif flow.anchored and air.path.size()>1:
 			var before := air.last
 			var target := flow.center+air.travel(delta,1.21*air.strength)-before
 			var safe := _path.constrain(space,flow.center,target,flow.radius)
@@ -384,3 +435,49 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 			draft += Vector3.UP*clampf((.55-depth)*5.,-1.3,2.4)
 			draft -= eye.z*1.45
 	player.body_draft = draft
+
+
+func _ride(p: Vector3,source: Flow = null) -> Vector3:
+	var field := control.field
+	var sky := field.climate
+	var v := sky.flow(p)*1.62+field.breeze*.61+field.airway(p)+field.disturbance(p).limit_length(4.)*.61
+	var ground := sky.terrain[sky.slot(p)].x
+	var above := p.y-ground
+	var high := smoothstep(10.,40.,above)
+	v.x += high*(2.4+sin(sky.clock))
+	v.y += .21*sin(field.elapsed*.42+p.x*.07)-smoothstep(33.,59.,above)*2.9
+	if v.length()<.88:
+		v += Vector3(.39,.12,1.04)
+	# The edge of the valley turns the prevailing wind back towards the basin.
+	v.x = lerpf(v.x,-signf(p.x)*3.7,smoothstep(204.,238.,absf(p.x)))
+	v.z = lerpf(v.z,-signf(p.z)*3.7,smoothstep(351.,392.,absf(p.z)))
+	for other in field.currents:
+		if other==source or not other.anchored or other.releasing:
+			continue
+		var gap := p.distance_squared_to(other.center)
+		if gap>16.:
+			continue
+		var reach := 1.-smoothstep(.32,16.,gap)
+		if other.breath.path.size()>1:
+			v = v.lerp(other.velocity.normalized()*2.1,.81*reach)
+		elif not other.breath.roaming:
+			var offset := p-other.center
+			v += Vector3(-offset.z*other.breath.spin,1.1*other.breath.warmth,offset.x*other.breath.spin)*reach
+	if slipstream.is_valid():
+		v = slipstream.call(p,v,source==null)
+	# Lift over low obstacles and slide along tall faces. Keep looking independent.
+	var space := player.get_world_3d().direct_space_state
+	var nose := v.normalized()*clampf(v.length()*.68,1.15,4.)
+	var ray := PhysicsRayQueryParameters3D.create(p,p+nose,Path.WORLD_MASK)
+	var hit := space.intersect_ray(ray)
+	if not hit.is_empty():
+		var normal: Vector3 = hit.normal
+		v = v.slide(normal)+normal*.66+Vector3.UP*2.26
+		if absf(normal.y)<.34:
+			v += normal.cross(Vector3.UP)*1.61
+	ray.from = p+nose*.35
+	ray.to = ray.from-Vector3.UP*2.3
+	hit = space.intersect_ray(ray)
+	if not hit.is_empty():
+		v.y = maxf(v.y,(1.46-ray.from.distance_to(hit.position))*2.)
+	return v.limit_length(8.2)

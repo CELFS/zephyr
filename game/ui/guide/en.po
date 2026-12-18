@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "Lift, reclaim or let go"
 
 msgid "ROSE_TAB"
-msgstr "Tab   Tools    G   Become wind"
+msgstr "Tab   Tools    G   Wind    Z   Drift"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -1642,7 +1642,7 @@ msgid "ROSE_FEATHER"
 msgstr "Feather"
 
 msgid "TIP_FEATHER"
-msgstr "Ride the air on a single feather."
+msgstr "Glide with the wind and brush clouds downwind."
 
 msgid "ROSE_LANTERN"
 msgstr "Lantern"
@@ -1654,7 +1654,7 @@ msgid "ROSE_HELIX"
 msgstr "Helix"
 
 msgid "TIP_HELIX"
-msgstr "Twist two strands around one another."
+msgstr "Carry water in a double helix to build cloud."
 
 msgid "ROSE_WAVE"
 msgstr "Wave"
@@ -1730,3 +1730,102 @@ msgstr "I had no face to show.\nSomeone recognised me all the same."
 
 msgid "SAY_NEIGHBOUR_AIR"
 msgstr "Hold still a moment. This corner is still damp."
+
+msgid "WIND_RIDE_KEY"
+msgstr "Z  /  N"
+
+msgid "WIND_RIDE"
+msgstr "Ride the wind / Send a wind"
+
+msgid "WIND_COAST"
+msgstr "Drifting   ·   Z or X to stop"
+
+msgid "WIND_OFF"
+msgstr "Back in your own hands"
+
+msgid "WIND_RELEASED"
+msgstr "Sent with the wind   ·   F nearby to recall"
+
+msgid "SAY_NEIGHBOUR_SHELTER"
+msgstr "Quick, under the shelf!"
+
+msgid "SAY_NEIGHBOUR_SET_OUT"
+msgstr "Look, the rain has let up."
+
+msgid "TITLE_NO_OARS"
+msgstr "Without oars"
+
+msgid "TEXT_NO_OARS"
+msgstr "I let go.\nThe other bank kept coming closer."
+
+msgid "TITLE_INLAND"
+msgstr "Salt on the air"
+
+msgid "TEXT_INLAND"
+msgstr "The sea was behind me.\nI could still feel it carrying me."
+
+msgid "TITLE_SUN_LADDER"
+msgstr "A ladder of light"
+
+msgid "TEXT_SUN_LADDER"
+msgstr "The ground let go of the afternoon sun.\nI rose with it."
+
+msgid "TITLE_WILD_HALF"
+msgstr "Out of sight"
+
+msgid "TEXT_WILD_HALF"
+msgstr "I let a wind go without a path.\nWhere will we meet again?"
+
+msgid "TITLE_CLOUD_HAND"
+msgstr "A handful of cloud"
+
+msgid "TEXT_CLOUD_HAND"
+msgstr "For a moment I was inside a cloud.\nWhen I left I was heavier."
+
+msgid "TITLE_WHITE_BANK"
+msgstr "A pale bank"
+
+msgid "TEXT_WHITE_BANK"
+msgstr "The far bank went first.\nThen the tips of the reeds."
+
+msgid "TITLE_FIRST_FRONT"
+msgstr "Passing shower"
+
+msgid "TEXT_FIRST_FRONT"
+msgstr "The drops fell sideways.\nSomething else was passing through."
+
+msgid "TITLE_RAIN_POT"
+msgstr "No watering can"
+
+msgid "TEXT_RAIN_POT"
+msgstr "Someone had watered the flowers\nbefore the window opened."
+
+msgid "TITLE_UNDER_SHELF"
+msgstr "One dry corner"
+
+msgid "TEXT_UNDER_SHELF"
+msgstr "Rain drummed on the boards.\nSomething lay safe just below."
+
+msgid "TITLE_BEHIND_WINGS"
+msgstr "Borrowed wings"
+
+msgid "TEXT_BEHIND_WINGS"
+msgstr "I tucked in behind a bird. We rose together."
+
+msgid "TITLE_BORROWED_BOAT"
+msgstr "A little way together"
+
+msgid "TEXT_BORROWED_BOAT"
+msgstr "I followed the stern. The oars kept time."
+
+msgid "TITLE_WIND_LOOM"
+msgstr "A thread of cloud"
+
+msgid "TEXT_WIND_LOOM"
+msgstr "I twisted a little water into the sky."
+
+msgid "TITLE_FEATHER_FRONT"
+msgstr "A feather in the clouds"
+
+msgid "TEXT_FEATHER_FRONT"
+msgstr "A corner of cloud slipped past my feather."

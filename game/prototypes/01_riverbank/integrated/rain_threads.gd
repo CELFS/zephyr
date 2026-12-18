@@ -1,0 +1,111 @@
+extends MultiMeshInstance3D
+
+const Wind := preload("res://systems/wind/wind_system.gd")
+const Shapes := preload("shapes.gd")
+const LIMIT := 384
+var _field: Wind
+var _mist := MultiMeshInstance3D.new()
+var _timer := .0
+var _offset := Vector3.ZERO
+var _puffs := .0
+
+
+func setup(wind: Wind) -> void:
+	_field = wind
+	var strokes := Shapes.new()
+	for axis: Vector3 in [Vector3.RIGHT,Vector3.UP]:
+		strokes.quad(Vector3.FORWARD*.55,axis*.49,Vector3.BACK*.45,-axis*.49,Color.WHITE)
+	var ink := StandardMaterial3D.new()
+	ink.vertex_color_use_as_albedo = true
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_batch(self,strokes.finish(ink),LIMIT)
+	add_child(_mist)
+	var puff := QuadMesh.new()
+	var material := ShaderMaterial.new()
+	material.shader = preload("vapour.gdshader")
+	puff.material = material
+	_batch(_mist,puff,192)
+
+
+func _batch(node: MultiMeshInstance3D,shape: Mesh,limit: int) -> void:
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = shape
+	batch.instance_count = limit
+	batch.visible_instance_count = 0
+	node.multimesh = batch
+
+
+func _clouds(eye: Vector3,night: float) -> void:
+	var air := _field.climate
+	var count := 0
+	var origin := air.slot(eye)
+	var light := Color("fff3d9").lerp(Color("687fa1"),night)
+	for row in range(-5,6):
+		for column in range(-5,6):
+			var i := origin+row*air.WIDTH+column
+			if i<0 or i>=air.SIZE or abs(i%air.WIDTH-origin%air.WIDTH)>5:
+				continue
+			var cell := air.state[i]
+			var p := air.position(i)
+			var v := air.velocity[i]
+			var cover := smoothstep(.08,.39,cell.z)
+			var fog := smoothstep(.33,.58,cell.y)*(1.-smoothstep(.25,.5,cell.x))
+			for layer in 2:
+				var opacity := cover if layer==0 else fog
+				if opacity<.035 or count>=192:
+					continue
+				var phase := i*2.399+_field.elapsed*.071
+				var center := p+Vector3(6.*sin(phase),26.+5.*sin(i*.73) if layer==0 else 2.+sin(phase),5.*cos(phase))
+				center += v*sin(phase*.61)*2.2
+				var d := center.distance_to(eye)
+				var fade := smoothstep(4.,16.,d)*(1.-smoothstep(85.,128.,d))
+				if fade<.01:
+					continue
+				var tint := light.lerp(Color("788f9e"),minf(.56,cell.z))
+				var size := Vector3(46.,13.+6.*sin(i*.66),1.) if layer==0 else Vector3(39.,4.9,1.)
+				_mist.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(size),center))
+				_mist.multimesh.set_instance_color(count,Color(tint,opacity*fade*(.63 if layer==0 else .47)))
+				count += 1
+	_mist.multimesh.visible_instance_count = count
+
+
+func advance(delta: float,night: float) -> void:
+	_timer += delta
+	if _timer<.032:
+		return
+	var eye := _field.player.global_position
+	var sky := _field.climate
+	var wind := sky.flow(eye)+_field.breeze
+	_offset += wind*_timer
+	_puffs -= _timer
+	if _puffs<=0.:
+		_clouds(eye,night)
+		_puffs = .16
+	_timer = 0.
+	var rain := sky.shower
+	var n := int(300.*rain)
+	var count := 0
+	var t := _field.elapsed
+	var drops := Color("c2e7f4").lerp(Color("748caf"),night)
+	var motes := Color("ffe6ac").lerp(Color("94becd"),night)
+	for j in range(n+72):
+		var wet := j>=72
+		var point := Vector3(j*13.431,j*9.163,j*17.279)+_offset
+		point.y += -t*(8.7+fmod(j*.616,2.)) if wet else .44*sin(t*1.4+j)
+		var relative := (point-eye+Vector3(11,6,11)).posmodv(Vector3(22,12,22))-Vector3(11,6,11)
+		var fade := (1.-smoothstep(7.,11.,relative.length()))*(1.-smoothstep(4.,6.,absf(relative.y)))
+		fade *= smoothstep(.6,1.84,relative.length())
+		if fade<.01:
+			continue
+		var axis := wind+Vector3.DOWN*9. if wet else wind+_field.sample_at(eye+relative,false)
+		var scale := Vector3(.012,.012,.23) if wet else Vector3(.026,.018,.06+.043*axis.length())
+		var pose := Basis(Quaternion(Vector3.FORWARD,axis.normalized())) if axis.length_squared()>.001 else Basis.IDENTITY
+		multimesh.set_instance_transform(count,Transform3D(pose.scaled_local(scale),eye+relative))
+		multimesh.set_instance_color(count,Color(drops if wet else motes,fade*(.64 if wet else .52*(1.-rain))))
+		count += 1
+	multimesh.visible_instance_count = count

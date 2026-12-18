@@ -381,6 +381,8 @@ func _draw() -> void:
 		label = tr("SELF_RECORD")
 	elif control.active and control.active.breath.alive and control.held_count()==0:
 		label = tr("ROSE_SELF")
+	if (control.field.player as FlightPlayer).riding:
+		label = tr("WIND_COAST")
 	if _motion>0.:
 		label = tr(_message)%[wind.strength,wind.radius] if _message=="POWER" else tr(_message)
 	if Input.is_action_pressed(&"toggle_look"):

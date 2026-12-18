@@ -212,6 +212,7 @@ func _reclaim() -> void:
 	active = nearby_current()
 	if active != null:
 		active.anchored = false
+		active.breath.roaming = false
 		_begin_carry()
 
 

@@ -39,6 +39,7 @@ var saplings: Array[Marker3D] = []
 var _calls := 0
 var feeding := PackedVector3Array()
 var _pool := 0
+var wing_wake := Vector3.ZERO
 var _airborne := false
 var _flight := 0.0
 var _wait := 0.0
@@ -160,6 +161,7 @@ func reset_simulation() -> void:
 	_pool = 0
 	_accompanied = false
 	_airborne = false
+	wing_wake = Vector3.ZERO
 	_flight = 0.0
 	_wait = 0.0
 	heron.position = _spot(0)
@@ -190,6 +192,7 @@ func _physics_process(delta: float) -> void:
 
 func _fish(t: float, delta: float) -> void:
 	_wait += delta
+	wing_wake = Vector3.ZERO
 	var wind := river.field.disturbance(heron.position + Vector3.UP * 0.68)
 	if not _airborne and _wait > 1.4 and (wind.length() > 2.15 or _wait > (56.0 if _pool else 41.0)):
 		_airborne = true
@@ -206,6 +209,7 @@ func _fish(t: float, delta: float) -> void:
 		var motion := target - heron.position
 		if motion.length_squared() > 0.000001:
 			heron.rotation.y = atan2(-motion.x,-motion.z)
+		wing_wake = (motion/maxf(.001,delta)).limit_length(8.)
 		heron.position = target
 		fold = smoothstep(0,0.06,minf(u,1.0-u))
 		if _flight >= 1.0:

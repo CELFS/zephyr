@@ -35,6 +35,8 @@ class Colony:
 @onready var pools: Pools = $"../Shallows"
 @onready var ferry: Garden = $"../FerryGarden"
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
+var rain_threads := preload("rain_threads.gd").new()
+var fronts := preload("valley_weather.gd").new()
 var weather := preload("travelling_air.gd").new()
 var relay := preload("relay.gd").new()
 var neighbours := preload("neighbours.gd").new()
@@ -77,11 +79,16 @@ func setup(journal: Callable) -> void:
 	traffic.setup(porch,_colonise)
 	add_child(neighbours)
 	neighbours.setup(traffic,_soil,_colonise)
+	traffic.sheltered = neighbours.covered
 	add_child(self_wind)
 	self_wind.setup(system)
+	self_wind.slipstream = _slipstream
 	self_wind.observed.connect(_note)
 	add_child(weather)
 	weather.setup(neighbours,_soil,_note)
+	fronts.setup(system.field,land,neighbours,_note,_now())
+	add_child(rain_threads)
+	rain_threads.setup(system.field)
 	plants.planted.connect(_new_seed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4171
@@ -135,6 +142,7 @@ func reset_simulation() -> void:
 	neighbours.reset()
 	self_wind.reset()
 	weather.reset()
+	fronts.reset(_now())
 	clock = _now()
 
 
@@ -153,7 +161,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"air_serial":self_wind.serial}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -186,6 +194,7 @@ func restore(data: Dictionary) -> void:
 	porch.restore(data.get("porch",{}))
 	traffic.restore(data.get("traffic",{}))
 	neighbours.restore(data.get("neighbours",{}))
+	system.field.climate.restore(data.get("climate",{}))
 	self_wind.serial = data.get("air_serial",0)
 	_pending = true
 
@@ -215,6 +224,8 @@ func _physics_process(delta: float) -> void:
 	if before!=_turn or _pending:
 		_pending = false
 		home.catch_up(now)
+	fronts.advance(delta,now)
+	rain_threads.advance(delta,ferry.village.sky.night)
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
 	weather.advance(delta,now)
@@ -449,3 +460,26 @@ func _note(key: String) -> void:
 	if not _seen.has(key):
 		_seen[key] = true
 		_journal.call(key)
+
+
+func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
+	# Moving bodies lend momentum only while the traveller stays in their wake.
+	var flight := birds.wing_wake
+	if flight.length_squared()>.09:
+		var tail := birds.heron.global_position+Vector3.UP*.7-flight.normalized()*1.62
+		var gap := tail.distance_squared_to(point)
+		if gap<13.:
+			if passenger and gap<5.:
+				_note("BEHIND_WINGS")
+			return wind.lerp(flight+(tail-point)*.94,1.-smoothstep(2.,13.,gap))
+	for skipper in traffic.crew:
+		if skipper.speed<.28 or not skipper.hull.visible:
+			continue
+		var stern := skipper.hull.to_global(Vector3(.0,1.38,1.77))
+		var gap := point.distance_squared_to(stern)
+		if gap<10.:
+			if passenger and gap<4.:
+				_note("BORROWED_BOAT")
+			var motion := -skipper.hull.global_basis.z*skipper.speed
+			return wind.lerp(motion+(stern-point)*.79,1.-smoothstep(1.,10.,gap))
+	return wind

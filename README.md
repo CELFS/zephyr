@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.17.0 · Two banks** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.18.0 · Where the wind comes from** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Let the valley carry you.** Release the movement keys and tap **Z**. Turn to watch the landscape without steering. Try the rising air over the kite hill, the wake just behind a moving punt or the space behind a heron in flight. Tap **Z** again to coast out, use **X** to brake or move to take over. Try the same stretch of coast in the afternoon and after midnight.
+
+**Send a wind travelling.** Press **N** to let a wind find its own way. Empty hands work too. Sending replaces the recorded route of that wind. Fly alongside it and press **F** nearby to pick it up again. Divide a wind first and you can also cross back with **G → 5**. For a repeatable path, use **G → 6** instead.
+
+**A piece of sky.** Skim the stream until you carry water. Try **G → 8 → 5** to spin it into cloud. Fly a feather (**G → 8 → 3**) high into a bank of cloud to brush it downwind. With other shapes, pass through low clouds to collect droplets. Watch how a shower changes the water surface, the gardens and the things people leave outside.
 
 **Become wind.** Tap **G**, then **1**. Even without a leaf, you can take shape. Choose **G → 8 → 1** for a manta. Choose **G → 4** to fly inside it, again to follow behind and once more to carry it ahead. Try turning under the bridge and skimming the river. Wing tips fold near walls. Water and belongings add weight.
 
@@ -186,6 +192,8 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | Space / Ctrl | Ascend or descend. |
 | Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
 | Hold X | Brake to a hover. |
+| Z | Ride the wind or resume free flight. Movement and braking also leave the current. |
+| N | Send a wind drifting with the weather. This clears its recorded route. |
 | G | Awaken or pulse, divide, merge, change viewpoint, cross, trace a route, reverse or select another shape. |
 | Tab | Open the wind wheel. Choose Shape for the second ring. |
 | Right click | Take, reclaim or release a current. |

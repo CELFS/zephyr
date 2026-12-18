@@ -1,0 +1,144 @@
+extends RefCounted
+
+# Ground samples are spaced in metres. Each step transports heat, vapour,
+# condensed water and ground moisture from the previous field.
+const WIDTH := 21
+const ROWS := 33
+const SIZE := WIDTH*ROWS
+const CELL := 25.
+const HALF := Vector2(10.,16.)
+var terrain := PackedVector4Array()
+var slope := PackedVector2Array()
+var state := PackedVector4Array()
+var _next := PackedVector4Array()
+var velocity := PackedVector3Array()
+var rain := PackedFloat32Array()
+var cover := .0
+var mist := .0
+var shower := .0
+var sun := .0
+var clock := .0
+var ready := false
+
+
+func _init() -> void:
+	terrain.resize(SIZE)
+	slope.resize(SIZE)
+	state.resize(SIZE)
+	_next.resize(SIZE)
+	velocity.resize(SIZE)
+	rain.resize(SIZE)
+
+
+func position(i: int) -> Vector3:
+	return Vector3((i%WIDTH-HALF.x)*CELL,terrain[i].x,(floori(float(i)/WIDTH)-HALF.y)*CELL)
+
+
+func slot(p: Vector3) -> int:
+	return clampi(roundi(p.z/CELL+HALF.y),0,ROWS-1)*WIDTH+clampi(roundi(p.x/CELL+HALF.x),0,WIDTH-1)
+
+
+func reset(hour: float) -> void:
+	clock = hour
+	mist = 0.
+	shower = 0.
+	cover = 0.
+	for i in SIZE:
+		var t := terrain[i]
+		var p := position(i)
+		var bank := .5+.25*sin(p.x*.034+p.z*.027+hour*.87)+.25*cos(p.z*.058-hour*.63)
+		state[i] = Vector4(.38-.004*t.x,.32+.24*t.y+.29*bank,.31*bank*bank,.18+.33*bank)
+	ready = true
+	evolve(hour,.5)
+
+
+func evolve(hour: float,dt: float) -> void:
+	clock = hour
+	sun = maxf(0.,sin((hour-6.)*PI/13.))
+	var tide := sin((hour-8.)*TAU/24.)
+	var turn := sin(hour*.78)
+	var front := .5+.5*cos(hour*.42)
+	for i in SIZE:
+		var p := position(i)
+		var t := terrain[i]
+		var a := state[i]
+		var day_heat := sun*(1.-a.z*.6)
+		var heat := lerpf(.13+day_heat*(.93-.28*t.z),.49+.13*sun,t.y)-t.x*.005
+		var angle := hour*1.36+p.z*.031+p.x*.019
+		var crosswind := 1.42*turn+1.21*sin(angle)
+		var coast := -tide*(.58+2.35*t.w)
+		var valley := (1.-t.w)*(.88+1.12*cos(hour*.59+p.x*.013))
+		var direction := Vector2(crosswind,coast+valley)
+		var gradient := slope[i]
+		var lift := maxf(0.,gradient.dot(direction))*1.37
+		lift += maxf(0.,a.x-.48)*(1.-t.y)*(.93+.89*sin(angle))
+		direction += gradient*(day_heat-.31)*2.7
+		direction.x *= 1.-.68*t.y*(1.-t.w)
+		direction *= 1.-t.z*.51
+		velocity[i] = Vector3(direction.x,lift-.24*a.z,direction.y)
+		var prev := p-velocity[i]*dt
+		var incoming := sample(prev)
+		if absf(prev.x)>250. or absf(prev.z)>400.:
+			incoming.y = .44+.41*front
+			incoming.z = .24*front
+		var temp := lerpf(incoming.x,heat,1.-exp(-dt*.079))
+		var wet := a.w
+		var evaporate := minf(wet,dt*(.0008+.0038*sun)*(1.-t.y))
+		var vapour := incoming.y+evaporate+dt*(.009*t.y*(.42+sun)+.0006*front)
+		var limit := .37+.43*temp-.085*lift
+		var condense := (vapour-limit)*(1.-exp(-dt*.27))
+		condense = clampf(condense,-incoming.z,vapour)
+		var cloud := incoming.z+condense
+		var fall := maxf(.0,cloud-.235)*(.052+.03*lift)
+		var drops := minf(cloud,fall*dt)
+		rain[i] = minf(1.,fall*79.)
+		_next[i] = Vector4(temp,clampf(vapour-condense,.0,1.),minf(1.,cloud-drops),clampf(wet+2.*drops-evaporate,0.,1.))
+	var old := state
+	state = _next
+	_next = old
+
+
+func sample(p: Vector3) -> Vector4:
+	var x := clampf(p.x/CELL+HALF.x,0.,WIDTH-1.001)
+	var z := clampf(p.z/CELL+HALF.y,0.,ROWS-1.001)
+	var i := floori(z)*WIDTH+floori(x)
+	var u := x-floorf(x)
+	return state[i].lerp(state[i+1],u).lerp(state[i+WIDTH].lerp(state[i+WIDTH+1],u),z-floorf(z))
+
+
+func flow(p: Vector3) -> Vector3:
+	var x := clampf(p.x/CELL+HALF.x,0.,WIDTH-1.001)
+	var z := clampf(p.z/CELL+HALF.y,0.,ROWS-1.001)
+	var i := floori(z)*WIDTH+floori(x)
+	var u := x-floorf(x)
+	var v := velocity[i].lerp(velocity[i+1],u).lerp(velocity[i+WIDTH].lerp(velocity[i+WIDTH+1],u),z-floorf(z))
+	return v
+
+
+func rainfall(p: Vector3) -> float:
+	var x := clampf(p.x/CELL+HALF.x,0.,WIDTH-1.001)
+	var z := clampf(p.z/CELL+HALF.y,0.,ROWS-1.001)
+	var i := floori(z)*WIDTH+floori(x)
+	var u := x-floorf(x)
+	return lerpf(lerpf(rain[i],rain[i+1],u),lerpf(rain[i+WIDTH],rain[i+WIDTH+1],u),z-floorf(z))
+
+
+func observe(p: Vector3,delta: float) -> void:
+	var air := sample(p)
+	var level := terrain[slot(p)].x
+	var blend := 1.-exp(-delta*2.)
+	cover = lerpf(cover,smoothstep(.04,.41,air.z),blend)
+	var veil := smoothstep(.35,.64,air.y)*(1.-smoothstep(.24,.54,air.x))*(1.-smoothstep(1.,13.,p.y-level))
+	veil += cover*smoothstep(15.,26.,p.y-level)*(1.-smoothstep(32.,46.,p.y-level))
+	mist = lerpf(mist,veil,blend)
+	shower = lerpf(shower,rainfall(p)*(1.-smoothstep(22.,35.,p.y-level)),blend)
+
+
+func snapshot() -> Dictionary:
+	return {"state":state,"clock":clock}
+
+
+func restore(data: Dictionary) -> void:
+	if data.has("state") and data.state.size()==SIZE:
+		state = data.state
+		evolve(data.clock,.001)

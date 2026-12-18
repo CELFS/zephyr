@@ -5,6 +5,7 @@ uniform vec4 fowl[13];
 uniform int bird_count;
 uniform vec4 shoals[12];
 uniform float night;
+uniform float rainfall;
 uniform sampler2D bank_cover : filter_linear,repeat_disable;
 uniform float cover_span = 256.;
 uniform bool clear_stream = false;
@@ -145,6 +146,16 @@ void fragment() {
 		bay = mix(bay,vec3(.089,.413,.352),shallow);
 		float white = smoothstep(.79,1.,shallow)*smoothstep(-.47,.71,roll+.37*wave);
 		ALBEDO = mix(ALBEDO,bay*(.91+.14*roll)+light*(.53*white+.39*glint+.26*foam),tide);
+	}
+	if (rainfall > .015 && length(VERTEX)<48.) {
+		vec2 patch_uv = water_xz*1.57;
+		vec2 tile = floor(patch_uv);
+		float phase = fract(sin(dot(tile,vec2(54.37,19.12)))*831.4);
+		float age = fract(elapsed*1.72+phase);
+		vec2 center = vec2(.36)+.28*fract(vec2(phase*7.,phase*13.));
+		float d = length(fract(patch_uv)-center);
+		float ring = 1.-smoothstep(.0,.038,abs(d-age*.33));
+		ALBEDO += vec3(.33,.48,.52)*ring*(1.-age)*rainfall*(1.-smoothstep(24.,48.,length(VERTEX)));
 	}
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));

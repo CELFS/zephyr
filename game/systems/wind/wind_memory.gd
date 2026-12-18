@@ -2,6 +2,8 @@ extends RefCounted
 
 # A route belongs to the air, independently of the changing pieces inside it.
 const LIMIT := 112
+var drift := Vector3.ZERO
+var roaming := false
 var alive := false
 var identity := 0
 var twin := 0
@@ -76,11 +78,12 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"alive":alive,"id":identity,"twin":twin,"water":water,"pollen":pollen,"warmth":warmth,
+	return {"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
 func restore(data: Dictionary) -> void:
+	roaming = data.get("roaming",false)
 	alive = data.alive
 	identity = data.id
 	twin = data.twin

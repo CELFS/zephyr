@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "托起、接回或轻放"
 
 msgid "ROSE_TAB"
-msgstr "Tab   工具    G   化风"
+msgstr "Tab   工具    G   化风    Z   随风"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -1642,7 +1642,7 @@ msgid "ROSE_FEATHER"
 msgstr "飞羽"
 
 msgid "TIP_FEATHER"
-msgstr "借一根羽毛乘风。"
+msgstr "借一根羽毛乘风，把云气推往下风处。"
 
 msgid "ROSE_LANTERN"
 msgstr "风灯"
@@ -1654,7 +1654,7 @@ msgid "ROSE_HELIX"
 msgstr "双螺旋"
 
 msgid "TIP_HELIX"
-msgstr "让两股风彼此缠绕。"
+msgstr "让两股风缠绕，把水汽送进云层。"
 
 msgid "ROSE_WAVE"
 msgstr "浪花"
@@ -1730,3 +1730,102 @@ msgstr "我没有脸。\n还是有人认出了我。"
 
 msgid "SAY_NEIGHBOUR_AIR"
 msgstr "等一等，这个角还没干呢。"
+
+msgid "WIND_RIDE_KEY"
+msgstr "Z  /  N"
+
+msgid "WIND_RIDE"
+msgstr "随风旅行 / 放风远行"
+
+msgid "WIND_COAST"
+msgstr "随风而行   ·   Z 或 X 停下"
+
+msgid "WIND_OFF"
+msgstr "又可以自己走了"
+
+msgid "WIND_RELEASED"
+msgstr "已乘风远行   ·   靠近按 F 接回"
+
+msgid "SAY_NEIGHBOUR_SHELTER"
+msgstr "趁还没湿透，赶紧收起来。"
+
+msgid "SAY_NEIGHBOUR_SET_OUT"
+msgstr "雨歇了，拿出来透透气。"
+
+msgid "TITLE_NO_OARS"
+msgstr "不用划桨"
+
+msgid "TEXT_NO_OARS"
+msgstr "我松开了手。\n对岸一点点靠了过来。"
+
+msgid "TITLE_INLAND"
+msgstr "海风往里吹"
+
+msgid "TEXT_INLAND"
+msgstr "海已经在身后了。\n它还推着我往前走。"
+
+msgid "TITLE_SUN_LADDER"
+msgstr "晒暖的山坡"
+
+msgid "TEXT_SUN_LADDER"
+msgstr "地面把午后的阳光还给天空。\n我也跟着升了起来。"
+
+msgid "TITLE_WILD_HALF"
+msgstr "各走一程"
+
+msgid "TEXT_WILD_HALF"
+msgstr "这次我没给它指路。\n下次在哪儿见呢？"
+
+msgid "TITLE_CLOUD_HAND"
+msgstr "一小把云"
+
+msgid "TEXT_CLOUD_HAND"
+msgstr "我在云里待了一会儿。\n出来时，身上沉了一些。"
+
+msgid "TITLE_WHITE_BANK"
+msgstr "白茫茫"
+
+msgid "TEXT_WHITE_BANK"
+msgstr "对岸先不见了。\n然后是芦苇的尖。"
+
+msgid "TITLE_FIRST_FRONT"
+msgstr "过路雨"
+
+msgid "TEXT_FIRST_FRONT"
+msgstr "雨斜着落下来。\n还有谁也在赶路。"
+
+msgid "TITLE_RAIN_POT"
+msgstr "不用提水"
+
+msgid "TEXT_RAIN_POT"
+msgstr "窗户还没开，\n花就有人浇过了。"
+
+msgid "TITLE_UNDER_SHELF"
+msgstr "一个干燥的角落"
+
+msgid "TEXT_UNDER_SHELF"
+msgstr "雨落在木板上。\n底下藏着怕湿的东西。"
+
+msgid "TITLE_BEHIND_WINGS"
+msgstr "借来的翅膀"
+
+msgid "TEXT_BEHIND_WINGS"
+msgstr "我钻进翅膀后面的风里，和它一起升高。"
+
+msgid "TITLE_BORROWED_BOAT"
+msgstr "顺路"
+
+msgid "TEXT_BORROWED_BOAT"
+msgstr "我跟着船尾走了一段。每一桨都离岸更远。"
+
+msgid "TITLE_WIND_LOOM"
+msgstr "把云织起来"
+
+msgid "TEXT_WIND_LOOM"
+msgstr "我把一点河水捻进了天上。"
+
+msgid "TITLE_FEATHER_FRONT"
+msgstr "轻轻推一下"
+
+msgid "TEXT_FEATHER_FRONT"
+msgstr "一小角云从我的羽尖溜了过去。"

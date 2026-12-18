@@ -18,6 +18,8 @@ extends CharacterBody3D
 var free_flight := false
 var lift_flow := Vector3.ZERO
 var wing := 0.
+var riding := false
+var passage := Vector3.ZERO
 var body_load := 0.
 var body_glide := 0.
 var body_draft := Vector3.ZERO
@@ -58,6 +60,8 @@ var glide_rate: float = 0.0
 
 func start_at(marker: Marker3D) -> void:
 	leave_body()
+	riding = false
+	passage = Vector3.ZERO
 	_look_latched = free_flight
 	lift_flow = Vector3.ZERO
 	wing = 0.
@@ -107,8 +111,14 @@ func _physics_process(delta: float) -> void:
 	if not heading_locked:
 		heading = camera.global_basis
 
+	if moving or braking:
+		riding = false
 	if braking:
 		velocity = velocity.move_toward(Vector3.ZERO, brake_deceleration * delta)
+	elif riding:
+		var drift := (passage+body_draft*.46)/(1.+body_load*.32)
+		velocity = velocity.lerp(drift,1.-exp(-delta*2.36))
+		glide_rate = glide_deceleration
 	elif moving:
 		var direction := heading.x * planar.x + heading.z * planar.y + Vector3.UP * vertical
 		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed

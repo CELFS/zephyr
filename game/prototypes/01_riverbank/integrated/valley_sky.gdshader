@@ -5,6 +5,7 @@ uniform float night;
 uniform float echo;
 uniform float amber;
 uniform float drift;
+uniform float overcast;
 
 float hash(vec2 p) {
 	vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -95,10 +96,12 @@ void sky() {
 	if (h > 0.) {
 		vec2 cloud_uv = ray.xz / (.18 + h) * vec2(1.28,2.25) + vec2(drift*.0021,0.);
 		float vapour = layers(cloud_uv);
-		float mass = smoothstep(.604,.744,vapour) * smoothstep(.0,.135,h);
+		float mass = smoothstep(.604-.24*overcast,.744-.18*overcast,vapour) * smoothstep(.0,.135,h);
 		vec3 lit = mix(vec3(.98,.95,.83),vec3(1.,.58,.37),amber);
 		vec3 cloud = mix(mix(vec3(.51,.66,.74),vec3(.35,.23,.39),amber),lit,smoothstep(.55,.72,vapour) + solar*.14);
-		air = mix(air,cloud,mass*(.91-.91*night));
+		cloud *= mix(vec3(1.),vec3(.54,.63,.73),overcast);
+		cloud += vec3(.24,.18,.09)*solar*mass*(1.-mass)*3.;
+		air = mix(air,mix(cloud,vec3(.036,.055,.084),night),mass*(.91-.32*night));
 	}
 	COLOR = mix(air,horizon*.64,smoothstep(.0,.24,-ray.y));
 }

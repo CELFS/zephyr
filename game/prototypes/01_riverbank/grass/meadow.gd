@@ -135,7 +135,7 @@ func morning(amount: float) -> void:
 
 func _process(_delta: float) -> void:
 	_material.set_shader_parameter("elapsed", field.elapsed)
-	_material.set_shader_parameter("breeze", field.breeze)
+	_material.set_shader_parameter("breeze", field.breeze+field.climate.flow(field.player.position)*.18)
 	_material.set_shader_parameter("source_count", field.count)
 	_material.set_shader_parameter("swirl_count", field.swirl_count)
 	if field.count > 0:

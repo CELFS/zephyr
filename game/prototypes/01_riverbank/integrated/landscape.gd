@@ -56,15 +56,17 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
 	dusk = daylight.dusk
 	var night := daylight.night
+	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
 	leaf_paint.set_shader_parameter("elapsed",field.elapsed)
-	leaf_paint.set_shader_parameter("breeze",field.breeze)
+	leaf_paint.set_shader_parameter("breeze",nearby)
 	leaf_paint.set_shader_parameter("eye",field.player.position)
 	leaf_paint.set_shader_parameter("eye_wind",field.sample_at(field.player.position,false))
 	leaf_paint.set_shader_parameter("dusk",dusk)
 	river.set_night(night)
 	var dew := smoothstep(5.62,6.47,daylight.hour)*(1.-smoothstep(7.18,9.28,daylight.hour))
 	meadow.morning(dew)
-	environment.fog_density = .00151+.00105*dew
+	environment.fog_density = .00151+.00105*dew+.012*field.climate.mist+.003*field.climate.shower
+	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
@@ -74,7 +76,7 @@ func _process(_delta: float) -> void:
 	environment.ambient_light_energy = .322 - night * .092
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
-		mat.set_shader_parameter("breeze", field.breeze)
+		mat.set_shader_parameter("breeze", nearby)
 		mat.set_shader_parameter("source_count", field.count)
 		mat.set_shader_parameter("swirl_count", field.swirl_count)
 		if field.count:

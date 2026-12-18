@@ -19,7 +19,7 @@ const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
 const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL"]
-const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
 @onready var player: FlightPlayer = $"../../Player"
@@ -158,6 +158,10 @@ func _input(event: InputEvent) -> void:
 	if entering:
 		return
 	if not _open and rose.handle(event):
+		get_viewport().set_input_as_handled()
+		return
+	if not _open and (event.is_action_pressed(&"ride_wind") or event.is_action_pressed(&"send_wind")):
+		control.queue_action(&"ride" if event.is_action_pressed(&"ride_wind") else &"send")
 		get_viewport().set_input_as_handled()
 		return
 	if not _open and event.is_action_pressed(&"ui_cancel"):

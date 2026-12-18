@@ -12,6 +12,7 @@ const WAKE_INTERVAL := 0.08
 @export_range(0.2, 3.0) var gust_duration: float = 1.15
 @export_range(0.1, 5.0) var wake_radius: float = 1.7
 
+var climate := preload("air_mass.gd").new()
 var quiet_flight := false
 var column := Vector3.ZERO
 var arch := Vector3.ZERO
@@ -150,6 +151,8 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false) -
 	if include_breeze:
 		if quiet_flight:
 			wind = airway(point)
+			if climate.ready:
+				wind += climate.velocity[climate.slot(point)]*.19
 		wind += breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
 	for i in count:
 		if directed_only and (i<swirl_count or _flight_wake[i]!=0):

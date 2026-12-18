@@ -70,6 +70,10 @@ static func shelf(parent: Node3D,tint: Color) -> void:
 		things.rod(foot,foot+Vector3.UP*.196,.088,CLAY.lightened(.067*j),1.36,10)
 		things.rod(foot+Vector3.UP*.171,foot+Vector3.UP*.212,.13,LINEN if j%2 else tint,1.,10)
 		things.rod(foot+Vector3.UP*.211,foot+Vector3.UP*.216,.109,OAK,1.,10)
+	for k in 6:
+		things.box(Vector3(.4+.069*k,.417,.0),Vector3(.064,.021,.446),REED.lightened(.047*(k%2)))
+	for side: int in [-1,1]:
+		things.box(Vector3(.57,.437,.226*side),Vector3(.43,.043,.022),tint)
 	var pot := Vector3(-.687,.791,0)
 	things.rod(pot,pot+Vector3.UP*.234,.164,CLAY,1.31,14)
 	for j in 3:

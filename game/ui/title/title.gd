@@ -31,6 +31,7 @@ var _speed := 100
 var _base_speed := 0.
 var _full := false
 var _selected := StyleBoxFlat.new()
+var _credits := "© 2026 CELFS   ·   v%s   ·   celfs@qq.com" % ProjectSettings.get_setting("application/config/version")
 
 
 func _ready() -> void:
@@ -338,3 +339,5 @@ func _draw() -> void:
 	if not _error.is_empty():
 		_text(_error,Vector2(131,586),18,Art.LIGHT,_face)
 	_text(tr("FRONT_HINT"),Vector2(131,654),15,Color(Art.PAPER,.79),_face)
+	if _page==Page.HOME:
+		_text(_credits,Vector2(131,686),14,Color(Art.PAPER,.73),_face)

@@ -4,6 +4,40 @@ extends RefCounted
 const LIMIT := 112
 var drift := Vector3.ZERO
 var weave := 0
+var size_step := 0
+var folded := false
+var tint := Color.WHITE
+var echo := Vector3.ZERO
+var delay := .0
+var rhythm := PackedVector3Array()
+var beat := 0
+var interval := .0
+var impulse := Vector3.ZERO
+const BEATS := 16
+
+
+func learn(samples: PackedVector3Array) -> void:
+	rhythm = samples.duplicate()
+	beat = 0
+	interval = .0
+	impulse = Vector3.ZERO
+
+
+func alternate(other: PackedVector3Array) -> void:
+	if other.is_empty(): return
+	if rhythm.is_empty():
+		learn(other)
+		return
+	var duet := PackedVector3Array()
+	for j in BEATS:
+		var phrase := rhythm if j%2==0 else other
+		duet.append(phrase[floori(float(j)/BEATS*phrase.size())])
+	learn(duet)
+
+
+func extent() -> float:
+	return pow(2.0,size_step)
+
 var roaming := false
 var alive := false
 var identity := 0
@@ -81,11 +115,16 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
+	return {"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
 func restore(data: Dictionary) -> void:
+	learn(data.get("rhythm",PackedVector3Array()))
+	beat = clampi(data.get("beat",0),0,maxi(0,rhythm.size()-1))
+	size_step = clampi(data.get("size",0),-3,2)
+	folded = data.get("folded",false)
+	tint = data.get("tint",Color.WHITE)
 	weave = data.get("weave",0)
 	roaming = data.get("roaming",false)
 	alive = data.alive

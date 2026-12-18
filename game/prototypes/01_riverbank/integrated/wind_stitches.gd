@@ -214,6 +214,24 @@ func _pattern(line: Stroke) -> PackedByteArray:
 	return cloth.get_data()
 
 
+# Copy the crease in camera space. The original still carries its own soil and water.
+func wings(eye: Vector3) -> Dictionary:
+	var line := nearest(eye,5.)
+	if not line or line.points.size()<2: return {}
+	var frame := _control.camera.global_basis.inverse()
+	var bounds := AABB(frame*(line.points[0]-eye),Vector3.ZERO)
+	for p in line.points:
+		bounds = bounds.expand(frame*(p-eye))
+	var span := bounds.size[bounds.get_longest_axis_index()]
+	if span<.04: return {}
+	var path := PackedVector3Array()
+	for p in line.points:
+		var v := (frame*(p-eye)-bounds.get_center())*(1.54/span)
+		v.x += .81
+		path.append(v)
+	return {"points":path,"ink":line.tone(line.points.size()/2)}
+
+
 func nearest(p: Vector3,range_m: float) -> Stroke:
 	for j in range(lines.size()-1,-1,-1):
 		var line := lines[j]

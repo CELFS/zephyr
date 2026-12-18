@@ -26,9 +26,37 @@ var body_draft := Vector3.ZERO
 var body_span := 0.
 var trailing := false
 var _boom := 0.
+var scale_air := 1.
+var banking := .0
+var listening := false
+var afterglow := Vector3.ZERO
+@onready var skin: CollisionShape3D = $CollisionShape3D
+var _fit := PhysicsShapeQueryParameters3D.new()
+
+
+func _ready() -> void:
+	skin.shape = skin.shape.duplicate()
+	_fit.shape = SphereShape3D.new()
+	_fit.exclude = [get_rid()]
+	_fit.collision_mask = collision_mask
+
+
+func _fit_skin() -> void:
+	var target := .16*minf(1.,scale_air)
+	var ball := skin.shape as SphereShape3D
+	if is_equal_approx(target,ball.radius): return
+	if target>ball.radius:
+		(_fit.shape as SphereShape3D).radius = target
+		_fit.transform = global_transform
+		if not get_world_3d().direct_space_state.intersect_shape(_fit,1).is_empty(): return
+	ball.radius = target
+	camera.near = target*.25
+
 
 
 func leave_body() -> void:
+	scale_air = 1.
+	banking = .0
 	body_load = 0.
 	body_glide = 0.
 	body_draft = Vector3.ZERO
@@ -39,7 +67,7 @@ func leave_body() -> void:
 
 
 func _follow(delta: float) -> void:
-	var distance := (3.35+body_span*1.38) if trailing else .0
+	var distance := (3.35*sqrt(scale_air)+body_span*1.38) if trailing else .0
 	_boom = lerpf(_boom,distance,1.-exp(-6.4*delta))
 	if _boom<.015:
 		camera.position = Vector3.ZERO
@@ -60,6 +88,8 @@ var glide_rate: float = 0.0
 
 func start_at(marker: Marker3D) -> void:
 	leave_body()
+	listening = false
+	afterglow = Vector3.ZERO
 	riding = false
 	passage = Vector3.ZERO
 	_look_latched = free_flight
@@ -98,6 +128,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_fit_skin()
+	if listening:
+		velocity = Vector3.ZERO
+		glide_rate = .0
+		return
+	afterglow *= exp(-delta*.89)
+	var pace := pow(scale_air,.78 if scale_air<1. else .24)
 	var planar := Input.get_vector(&"fly_left", &"fly_right", &"fly_forward", &"fly_back")
 	var vertical := Input.get_axis(&"fly_down", &"fly_up")
 	var moving := not planar.is_zero_approx() or not is_zero_approx(vertical)
@@ -116,30 +153,32 @@ func _physics_process(delta: float) -> void:
 	if braking:
 		velocity = velocity.move_toward(Vector3.ZERO, brake_deceleration * delta)
 	elif riding:
-		var drift := (passage+body_draft*.46)/(1.+body_load*.32)
+		var drift := (passage+body_draft*.46+afterglow)*pace/(1.+body_load*.32)
 		velocity = velocity.lerp(drift,1.-exp(-delta*2.36))
 		glide_rate = glide_deceleration
 	elif moving:
 		var direction := heading.x * planar.x + heading.z * planar.y + Vector3.UP * vertical
 		var speed := fast_speed if Input.is_action_pressed(&"fly_fast") else cruise_speed
-		var desired := direction.normalized()*speed
+		var desired := direction.normalized()*speed*pace
 		if free_flight:
-			desired += lift_flow+body_draft
+			desired += (lift_flow+body_draft+afterglow)*pace
 		_steer(desired.normalized(),desired.length(),delta)
 	elif glide_seconds > 0.0 and glide_rate > 0.0:
 		velocity = velocity.move_toward(Vector3.ZERO, glide_rate * delta)
+		if body_glide>.0 and velocity.length_squared()>.1:
+			velocity += (body_draft+afterglow).limit_length(2.2)*body_glide*delta*pace
 	else:
 		velocity = Vector3.ZERO
 
 	if free_flight:
 		var cruise := smoothstep(1.,cruise_speed,velocity.length())
-		wing = lerpf(wing,-planar.x*cruise*.047,1.-exp(-4.8*delta))
+		wing = lerpf(wing,banking-planar.x*cruise*.047,1.-exp(-4.8*delta))
 		camera.rotation.z = wing
 	move_and_slide()
 	if free_flight:
 		_follow(delta)
 	var rush := smoothstep(cruise_speed, fast_speed, get_real_velocity().length())
-	camera.fov = lerpf(camera.fov, 65.0 + rush * 9.0, 1.0 - exp(-4.5 * delta))
+	camera.fov = lerpf(camera.fov, 65.0 + 4.*log(scale_air) + rush * 9.0, 1.0 - exp(-4.5 * delta))
 	# A blocked input must not leave momentum pointing into the surface.
 	for index in get_slide_collision_count():
 		var normal := get_slide_collision(index).get_normal()
@@ -147,7 +186,7 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.slide(normal)
 	if moving or braking:
 		# Short taps settle quickly. A fast coast can use the full glide time.
-		glide_rate = glide_deceleration
+		glide_rate = glide_deceleration*pace
 		if glide_seconds > 0.0:
 			glide_rate = maxf(glide_rate, velocity.length() / glide_seconds)
 		glide_rate *= 1.+body_load*.36-body_glide*.36
@@ -159,7 +198,7 @@ func _steer(direction: Vector3, speed: float, delta: float) -> void:
 	var off_course := velocity - direction * along
 	var rate := cruise_deceleration if along > speed else acceleration
 	rate += off_course.length() * steering_response
-	velocity = velocity.move_toward(direction * speed, rate * delta / (1.+body_load*.62+body_glide*.21))
+	velocity = velocity.move_toward(direction * speed, rate * delta * minf(1.,sqrt(scale_air)) / (1.+maxf(.0,scale_air-1.)*.31+body_load*.62+body_glide*.21))
 
 
 func _notification(what: int) -> void:

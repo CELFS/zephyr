@@ -13,6 +13,12 @@ var control: Interaction
 var player: Flight
 var serial := 0
 var slipstream: Callable
+var pattern: Callable
+var _pressure := .0
+var _wake_clock := .0
+var _plunge := .0
+var _previous_speed := .0
+var _last_direction := Vector3.ZERO
 var _course := .0
 var _miles := .0
 var _last := Vector3.ZERO
@@ -40,6 +46,10 @@ func setup(system: Interaction) -> void:
 
 
 func reset() -> void:
+	_pressure = .0
+	_plunge = .0
+	_wake_clock = .0
+	_last_direction = Vector3.ZERO
 	serial = 0
 	player.riding = false
 	_course = 0.
@@ -85,6 +95,44 @@ func _create() -> void:
 
 func _choose(action: StringName) -> void:
 	var flow := control.active
+	if action in [&"finer",&"wider",&"fold_line"]:
+		var line := PackedVector3Array()
+		var ink := Color.WHITE
+		if action==&"fold_line":
+			var stroke: Dictionary = pattern.call(player.global_position) if pattern.is_valid() else {}
+			if stroke.is_empty():
+				message.emit("NEED_LINE")
+				return
+			line = stroke.points
+			ink = stroke.ink
+		if not flow:
+			_create()
+			flow = control.active
+		if not flow: return
+		_awaken(flow)
+		if not control.carrying: control._begin_carry()
+		if line.size()>1:
+			flow.choose(Flow.Form.FREE,player.camera.global_basis)
+			flow.layers.append(line)
+			var other := PackedVector3Array()
+			for j in range(line.size()-1,-1,-1):
+				other.append(line[j]*Vector3(-1,1,1))
+			flow.layers.append(other)
+			flow.breath.folded = true
+			flow.breath.tint = ink
+			flow.breath.weave = 0
+			flow.breath.mirror = false
+			flow.turn = .0
+			flow.magnification = 1.
+			message.emit("PAPER_WINGS")
+		else:
+			flow._snapshot()
+			flow.breath.size_step = clampi(flow.breath.size_step+(1 if action==&"wider" else -1),-3,2)
+			control.embodied = true
+			message.emit(["AIR_DUST","AIR_SEED","AIR_LEAF","AIR_SELF","AIR_TREE","AIR_SKY"][flow.breath.size_step+3])
+		flow.breath.settle = 1.1
+		flow.breath.wake = 1.
+		return
 	if action==&"join_piece":
 		_join()
 		return
@@ -184,7 +232,16 @@ func _choose(action: StringName) -> void:
 			_awaken(flow)
 			flow.breath.strength = minf(1.8,flow.breath.strength+.46)
 			flow.breath.wake = 1.
-			message.emit("SELF_SURGE")
+			var twin := _twin(flow)
+			if twin and twin.anchored:
+				var direction := -player.camera.global_basis.z
+				if twin.breath.spin!=flow.breath.spin:
+					direction += Vector3.UP*.39
+				twin.breath.echo = direction.normalized()*flow.breath.strength
+				twin.breath.delay = clampf(flow.center.distance_to(twin.center)/19.,.23,3.6)
+				message.emit("OTHER_BREATH")
+			else:
+				message.emit("SELF_SURGE")
 
 
 func _twin(flow: Interaction.Current) -> Interaction.Current:
@@ -243,6 +300,10 @@ func _divide(flow: Interaction.Current) -> void:
 	flow.breath.twin = branch.breath.identity
 	branch.breath.angle = flow.breath.angle
 	branch.breath.spin = -flow.breath.spin
+	branch.breath.learn(flow.breath.rhythm)
+	branch.breath.size_step = flow.breath.size_step
+	branch.breath.folded = flow.breath.folded
+	branch.breath.tint = flow.breath.tint
 	branch.breath.weave = flow.breath.weave
 	branch.breath.mirror = not flow.breath.mirror
 	branch.breath.pollen = flow.breath.pollen
@@ -325,10 +386,13 @@ func _reunite(flow: Interaction.Current) -> void:
 			var t := TAU*j/64.
 			var point := current.spine(t)-current.center
 			if current.breath.weave==0 and current.form==Flow.Form.FREE and current.layers.is_empty() and current._stroke.size()<2:
-				point = Vector3(cos(t),.36*sin(2.*t),sin(t))*.56
+				point = Vector3(cos(t),.36*sin(2.*t),sin(t))*.56*current.breath.extent()
 			outline.append(point*.84+player.camera.global_basis.x*(.42 if current==peer else -.42))
 		contours.append(outline)
 	flow.choose(Flow.Form.FREE,player.camera.global_basis)
+	flow.breath.alternate(peer.breath.rhythm)
+	flow.breath.size_step = 0
+	flow.breath.echo = Vector3.ZERO
 	flow.layers = contours
 	flow.turn = 0.
 	flow.magnification = 1.
@@ -353,6 +417,10 @@ func _reunite(flow: Interaction.Current) -> void:
 	flow.breath.warmth = maxf(flow.breath.warmth,peer.breath.warmth)
 	if peer.breath.pollen>=0:
 		flow.breath.pollen = peer.breath.pollen
+	if control.embodied:
+		player.afterglow = (-player.camera.global_basis.z*4.2 if same else Vector3.UP*3.7)
+		player.velocity += player.afterglow
+		player.glide_rate = 3.
 	if not same:
 		control.field.emit_gust(flow.center,Vector3.UP,3.86,2.56)
 	message.emit("SELF_FAST" if same else "SELF_RISE")
@@ -415,6 +483,8 @@ func _advance(delta: float) -> void:
 				observed.emit("SUN_LADDER")
 	if not control.embodied and (player.trailing or player.body_span>0.):
 		player.leave_body()
+		_plunge = .0
+		_last_direction = Vector3.ZERO
 	_scan -= delta
 	var check := _scan<=0.
 	if check:
@@ -424,6 +494,21 @@ func _advance(delta: float) -> void:
 		var air := flow.breath
 		if not air.alive or flow.releasing:
 			continue
+		if not air.rhythm.is_empty():
+			air.interval -= delta
+			if air.interval<=.0:
+				air.interval += .32
+				air.impulse = air.rhythm[air.beat]
+				air.beat = posmod(air.beat+int(air.spin),air.rhythm.size())
+				if air.impulse.length_squared()>.04 and control.field.count<Wind.CAPACITY-2:
+					control.field.emit_gust(flow.center,air.impulse,air.impulse.length()*.64,.89*sqrt(air.extent()))
+				air.wake = maxf(air.wake,air.impulse.length()*.17)
+		if not air.echo.is_zero_approx():
+			air.delay -= delta
+			if air.delay<=.0:
+				control.field.emit_gust(flow.center,air.echo,air.echo.length()*3.4,1.36*sqrt(air.extent()))
+				air.wake = 1.
+				air.echo = Vector3.ZERO
 		air.settle = maxf(.0,air.settle-delta)
 		air.wake = maxf(.0,air.wake-delta*.51)
 		if check:
@@ -435,7 +520,7 @@ func _advance(delta: float) -> void:
 		if flow.anchored and air.roaming:
 			if check:
 				air.drift = _ride(flow.center,flow)*(.46+.24*air.strength)
-			var to := flow.center+air.drift*delta
+			var to := flow.center+(air.drift+air.impulse*.43)*delta
 			flow.advance(_path.constrain(space,flow.center,to,flow.radius),delta)
 		elif flow.anchored and air.path.size()>1:
 			var before := air.last
@@ -456,20 +541,24 @@ func _advance(delta: float) -> void:
 func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	var eye := player.camera.global_basis.orthonormalized()
 	flow._orientation = flow._orientation.slerp(eye,1.-exp(-dt*7.))
-	var winged := flow.form in [Flow.Form.SWALLOW,Flow.Form.RAY,Flow.Form.DRAGONFLY,Flow.Form.FEATHER]
-	var width := flow.magnification*(1.56 if winged or flow.form==Flow.Form.WHALE else .86)
+	var winged := flow.breath.folded or flow.form in [Flow.Form.SWALLOW,Flow.Form.RAY,Flow.Form.DRAGONFLY,Flow.Form.FEATHER]
+	player.scale_air = flow.breath.extent()
+	var width := player.scale_air*flow.magnification*(1.56 if winged or flow.form==Flow.Form.WHALE else .86)
 	if check:
 		_resistance = 0.
 		for piece: Parts.Part in control._groups[flow]:
 			_resistance += piece.matter.load_mass() if piece.matter else _mass.get(piece,.012)
 		_clearance = 0.
+		_pressure = .0
 		for side: int in [-1,1]:
 			var start := player.global_position
 			var end := start+eye.x*width*side+player.velocity.limit_length(8.)*.11
 			var ray := PhysicsRayQueryParameters3D.create(start,end,Path.WORLD_MASK)
 			var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
 			if not hit.is_empty():
-				_clearance = maxf(_clearance,1.-start.distance_to(hit.position)/width)
+				var press := clampf(1.-start.distance_to(hit.position)/width,.0,1.)
+				_clearance = maxf(_clearance,press)
+				_pressure += side*press
 	var air := flow.breath
 	air.squeeze = lerpf(air.squeeze,smoothstep(.0,.64,_clearance),1.-exp(-dt*9.))
 	air.tilt = lerpf(air.tilt,-.31*clampf(player.velocity.dot(eye.x)/6.,-1.,1.),1.-exp(-dt*5.))
@@ -489,7 +578,42 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 			var depth := origin.distance_to(hit.position)
 			draft += Vector3.UP*clampf((.55-depth)*5.,-1.3,2.4)
 			draft -= eye.z*1.45
-	player.body_draft = draft
+	var velocity := player.velocity
+	var speed := velocity.length()
+	if Input.is_action_pressed(&"brake"):
+		_plunge = .0
+		if _previous_speed>3. and not player.listening:
+			air.wake = maxf(air.wake,.84)
+			if _wake_clock<=.0:
+				_wake_clock = .24
+				control.field.emit_gust(flow.center,velocity,minf(4.,speed*.4),clampf(width,.4,2.4))
+	_previous_speed = speed
+	var face := velocity.normalized()
+	var bend := _last_direction.cross(face).y/maxf(dt,.001)
+	_last_direction = face
+	var roll := clampf(.12*_pressure+.046*bend,-.16,.16)*smoothstep(.8,6.,speed)
+	player.banking = lerpf(player.banking,roll,1.-exp(-dt*4.))
+	draft -= eye.x*_pressure*minf(2.,speed*.3)
+	_plunge = maxf(_plunge-dt*3.,maxf(.0,-velocity.y))
+	if winged and face.y>-.12:
+		draft -= eye.z*minf(4.,_plunge*.39)*player.body_glide
+		_plunge = maxf(.0,_plunge-dt*6.)
+	_wake_clock -= dt
+	if _wake_clock<=.0 and speed>2. and not player.listening:
+		_wake_clock = .23
+		var twin := _twin(flow)
+		if twin and twin.anchored and twin.breath.echo.is_zero_approx():
+			twin.breath.echo = (face-eye.x*face.dot(eye.x)*2.)*minf(1.16,speed*.077)
+			twin.breath.delay = clampf(twin.center.distance_to(flow.center)/28.,.18,2.6)
+		if winged or player.scale_air>1.:
+			var spread := minf(4.5,width*(1.-air.squeeze*.69))
+			for side: int in [-1,1]:
+				var tip := player.global_position+eye.x*side*spread*.74
+				var ray := PhysicsRayQueryParameters3D.create(player.global_position,tip,Path.WORLD_MASK,[player.get_rid()])
+				if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): continue
+				var jet := face*.43-eye.y*.52-eye.x*side*.27*air.spin
+				control.field.emit_gust(tip,jet,minf(4.,speed*.24),clampf(spread*.46,.23,2.))
+	player.body_draft = draft+air.impulse*.58
 
 
 func _ride(p: Vector3,source: Flow = null) -> Vector3:

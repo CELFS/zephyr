@@ -290,6 +290,10 @@ func _label(i: int) -> String:
 
 func _draw() -> void:
 	var center := size*.5
+	if (control.field.player as FlightPlayer).listening:
+		if _motion>.0:
+			_text(Vector2(center.x,size.y-67.),tr(_message),18,FOAM)
+		return
 	if opened:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("061c234f"))
 		draw_circle(center,233.,Color("0c2429c9"),true,-1.,true)

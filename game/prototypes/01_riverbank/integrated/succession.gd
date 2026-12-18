@@ -38,6 +38,7 @@ class Colony:
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
+var senses := preload("borrowed_senses.gd").new()
 var stitches := preload("wind_stitches.gd").new()
 var outings := preload("days_out.gd").new()
 var fronts := preload("valley_weather.gd").new()
@@ -87,6 +88,7 @@ func setup(journal: Callable) -> void:
 	add_child(self_wind)
 	self_wind.setup(system)
 	self_wind.slipstream = _slipstream
+	self_wind.pattern = stitches.wings
 	self_wind.observed.connect(_note)
 	add_child(weather)
 	weather.setup(neighbours,_soil,_note)
@@ -95,6 +97,8 @@ func setup(journal: Callable) -> void:
 	add_child(stitches)
 	outings.setup(neighbours,land,_note,stitches,_colonise)
 	stitches.setup(system,outings.paths,traffic,_note,_colonise)
+	add_child(senses)
+	senses.setup(system,birds,outings,self_wind.message.emit)
 	weather.hearth = outings.hearths.warm
 	weather.deposition = outings.gardens.shower
 	add_child(rain_threads)
@@ -154,6 +158,7 @@ func reset_simulation() -> void:
 	porch.reset_simulation()
 	traffic.reset()
 	neighbours.reset()
+	senses.release_view(false)
 	self_wind.reset()
 	weather.reset()
 	contacts._until = 0.

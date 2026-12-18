@@ -2858,3 +2858,69 @@ msgstr "Rain in a jar"
 
 msgid "TEXT_CARRIED_RAIN"
 msgstr "Someone carried a little shower along the path and poured it out again."
+
+msgid "SENSE_KEYS_KEY"
+msgstr "Hold O"
+
+msgid "SENSE_KEYS"
+msgstr "Borrow a view · mouse to look"
+
+msgid "SHAPE_KEYS_KEY"
+msgstr ", / . / ;"
+
+msgid "SHAPE_KEYS"
+msgstr "Shrink / grow / fold a line"
+
+msgid "EYE_HERON"
+msgstr "At the tip of a white wing"
+
+msgid "EYE_FINCH"
+msgstr "A twig bends under my feet"
+
+msgid "EYE_DUCK"
+msgstr "The river lifts me"
+
+msgid "EYE_CAT"
+msgstr "A draught across my whiskers"
+
+msgid "EYE_PAGE"
+msgstr "The room tilts as I turn"
+
+msgid "EYE_FRIEND"
+msgstr "For a moment, the same breath"
+
+msgid "EYE_POOL"
+msgstr "Under the rim of the rain"
+
+msgid "NO_EYES"
+msgstr "Look closer at a bird, a face or a page"
+
+msgid "NEED_LINE"
+msgstr "Draw nearby with U first"
+
+msgid "PAPER_WINGS"
+msgstr "A line unfolds into wings"
+
+msgid "AIR_DUST"
+msgstr "A speck in the light"
+
+msgid "AIR_SEED"
+msgstr "The size of a seed"
+
+msgid "AIR_LEAF"
+msgstr "A leaf in flight"
+
+msgid "AIR_SELF"
+msgstr "A familiar breeze"
+
+msgid "AIR_TREE"
+msgstr "As wide as a crown of leaves"
+
+msgid "AIR_SKY"
+msgstr "An armful of sky"
+
+msgid "OTHER_BREATH"
+msgstr "Another breath is on its way"
+
+msgid "AIR_LEARNED"
+msgstr "The wind remembers the rhythm"

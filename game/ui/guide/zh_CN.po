@@ -2858,3 +2858,69 @@ msgstr "罐子里的雨"
 
 msgid "TEXT_CARRIED_RAIN"
 msgstr "有人捧着一场小雨走了一段路，又把它倒了出来。"
+
+msgid "SENSE_KEYS_KEY"
+msgstr "按住 O"
+
+msgid "SENSE_KEYS"
+msgstr "借一双眼睛，移动鼠标环顾"
+
+msgid "SHAPE_KEYS_KEY"
+msgstr "， / 。 / ；"
+
+msgid "SHAPE_KEYS"
+msgstr "变小 / 长大 / 叠线成翼"
+
+msgid "EYE_HERON"
+msgstr "白鹭舒开了翅膀"
+
+msgid "EYE_FINCH"
+msgstr "脚下的细枝颤了一下"
+
+msgid "EYE_DUCK"
+msgstr "河水托着我"
+
+msgid "EYE_CAT"
+msgstr "胡须碰到了风"
+
+msgid "EYE_PAGE"
+msgstr "翻过一页，屋子也跟着倾斜"
+
+msgid "EYE_FRIEND"
+msgstr "这一刻，我们呼吸着同一口空气"
+
+msgid "EYE_POOL"
+msgstr "从一洼雨水里仰望"
+
+msgid "NO_EYES"
+msgstr "靠近些，望向鸟、人或书页"
+
+msgid "NEED_LINE"
+msgstr "先在身旁按住 U 画一笔"
+
+msgid "PAPER_WINGS"
+msgstr "那一笔，长出了一双翅膀"
+
+msgid "AIR_DUST"
+msgstr "一粒浮光"
+
+msgid "AIR_SEED"
+msgstr "小如草籽"
+
+msgid "AIR_LEAF"
+msgstr "一片叶子"
+
+msgid "AIR_SELF"
+msgstr "熟悉的身量"
+
+msgid "AIR_TREE"
+msgstr "像树冠一样舒展"
+
+msgid "AIR_SKY"
+msgstr "将天空抱满怀"
+
+msgid "OTHER_BREATH"
+msgstr "另一边的风也快到了"
+
+msgid "AIR_LEARNED"
+msgstr "风记住了刚才的节奏"

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.27.0 · One thing grows from another** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.28.0 · The wind can be anything** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Between two blades of grass.** Tap **,** three times to become a speck. **.** grows the wind again. Both keys take you inside. Press **G → 4** to follow behind and see the tips of your wings. Dive and pull out, release the movement keys to coast or brake with **X**.
+
+**Wear a drawing.** Hold **U** and trace a curve in the air. Release it and press **;** within five metres to fold a copy into beating wings. The line stays where you drew it. Try **L** to weave another shape through it.
+
+**Borrow a breath.** Look at a heron, finch, duck, walker, cat, open page or rain pool. Hold **O** and move the mouse. Release to return with a little of its movement. A living wind can remember the rhythm after a few samples. Try **G → 2** to divide, **G → 1** to send an echo and **G → 5** to change sides. Learn a second rhythm and bring the halves close together. Press **G → 3** and watch for both rhythms in the grass.
 
 **A little rain left over.** Fly west from the starting bank. Before the first striped canopy, look south of the path for a rain pool edged with stones, a mossy log and a low stump. Follow the rim down to the water. Blow across it towards bare ground and see what else travels with the spray.
 

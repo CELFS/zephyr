@@ -239,7 +239,36 @@ func _near(h: Hollow,key: String) -> void:
 	if h.root.position.distance_squared_to(_field.player.position)<100.: _note.call(key)
 
 
+func _touches(flow: Flow,p: Vector3) -> bool:
+	var gap := flow.center.distance_squared_to(p)
+	if gap<2.89*minf(1.,flow.breath.extent()): return true
+	if gap>256. or flow.trail_samples()==0: return false
+	for j in 8:
+		if flow.spine(TAU*(j+.5)/8.).distance_squared_to(p)<1.21: return true
+	return false
+
+
 func pass_time(hour: float) -> void:
+	# Both parked halves can carry a little of their surroundings into the next season.
+	for flow in _field.currents:
+		if not flow.anchored or flow.releasing or not flow.breath.alive: continue
+		for basin in sites:
+			if _touches(flow,basin.root.position+Vector3.UP*.36):
+				_breathe(basin,flow)
+		var air := flow.breath
+		if air.twin<=air.identity: continue
+		for peer in _field.currents:
+			if not peer.anchored or peer.releasing or peer.breath.identity!=air.twin or peer.breath.twin!=air.identity: continue
+			var other := peer.breath
+			var rate := .24/(1.+flow.center.distance_to(peer.center)*.015)
+			var parcel := Vector3(air.water-other.water,air.silt-other.silt,air.spores-other.spores)*rate
+			air.water -= parcel.x
+			other.water += parcel.x
+			air.silt -= parcel.y
+			other.silt += parcel.y
+			air.spores -= parcel.z
+			other.spores += parcel.z
+			break
 	var s := Year.weights(hour)
 	# A parcel left behind can keep exchanging material long after the camera moves on.
 	for item in _trade.goods:
@@ -430,7 +459,7 @@ func _contact(h: Hollow,hour: float) -> void:
 				_near(h,"FUNGUS_RING")
 		if spray>.0: _near(h,"RAIN_BOWL")
 	for flow in _field.currents:
-		if flow.breath.alive and not flow.releasing and flow.center.distance_squared_to(p)<2.89:
+		if flow.breath.alive and not flow.releasing and _touches(flow,p):
 			_breathe(h,flow)
 	for item in _trade.goods:
 		if item.piece.pose.origin.distance_squared_to(p)<2.25: _wash(h,item,hour)

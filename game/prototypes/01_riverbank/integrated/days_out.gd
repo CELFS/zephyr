@@ -644,6 +644,17 @@ func _recognise(a: Local,point: Vector3) -> void:
 			a.glance = flow.center
 			a.pause = 1.86
 			_say(a,"RETURN","SEEN_AGAIN")
+			if a.social.partner>=0 and flow.breath.wake>.18:
+				var friend := people[a.social.partner]
+				if friend.body.position.distance_squared_to(point)<14. and _clock-a.social.last.get(friend.id,-48.)>1.:
+					for watcher: Local in [a,friend]:
+						var other := a if watcher==friend else friend
+						watcher.glance = flow.center
+						watcher.pause = 1.53
+						watcher.social.remember(other.id,Moment.BREEZE,a.route,_clock,.11)
+					var direction := a.body.position.direction_to(friend.body.position)
+					_wind.emit_gust(point+Vector3.UP*1.2,direction+Vector3.UP*.46,1.68,1.1)
+					flow.breath.warmth = minf(1.,flow.breath.warmth+.17)
 		if not a.wind_memory.has(id) and a.wind_memory.size()>=8:
 			a.wind_memory.erase(a.wind_memory.keys()[0])
 		a.wind_memory[id] = mini(12,a.wind_memory.get(id,0)+1)

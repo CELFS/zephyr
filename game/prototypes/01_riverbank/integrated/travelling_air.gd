@@ -153,7 +153,7 @@ func _collect(flow: Flow) -> void:
 			if air.pollen>=0 and air.pollen!=4:
 				orchard.receive_pollen(j)
 			air.pollen = 4
-	if not wet and air.water>.13 and (flow.anchored or flow.form in [Flow.Form.WHALE,Flow.Form.WAVE,Flow.Form.BLOSSOM,Flow.Form.MAPLE]):
+	if not wet and air.water>.13 and (air.folded or flow.anchored or flow.form in [Flow.Form.WHALE,Flow.Form.WAVE,Flow.Form.BLOSSOM,Flow.Form.MAPLE]):
 		_shower(flow,_now)
 
 

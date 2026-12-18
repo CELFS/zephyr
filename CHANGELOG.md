@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-18
+
+### Added
+
+- Six wind sizes, from a speck to a broad canopy. Wingtip trails, pressure from nearby walls, inertia, a pull out of a dive and a last breath when braking.
+- Fold a nearby wind drawing into two moving wings. Keep its colour, carry objects along its outline or leave the wings to scatter rain.
+- Seven borrowed views with independent looking and a short drift on return. Living winds can learn a sequence of movements and play it back as gusts.
+- Divided winds answer in flight or on a deliberate pulse. Park both to exchange water, silt and spores. Reuniting interleaves their rhythms and gives an embodied wind a push.
+- Walking companions can recognise a returning wind together and answer with a warm gust.
+
+### Changed
+
+- Rain gardens can touch a curved wing away from its centre. Parked currents exchange material during time skips.
+- Parked winds retain size, folded colour and motion samples. Older journeys start with the familiar scale and an empty rhythm.
+
 ## [0.27.0] - 2026-12-18
 
 ### Added

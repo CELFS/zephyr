@@ -18,8 +18,8 @@ const Ink := Color("173c39")
 const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
-const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL", "CRAFT_KEYS", "POCKET_MAP"]
-const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE", "PIECE_KEYS", "STITCH_KEYS"]
+const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL", "CRAFT_KEYS", "POCKET_MAP", "SENSE_KEYS"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE", "PIECE_KEYS", "STITCH_KEYS", "SHAPE_KEYS"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
 @onready var player: FlightPlayer = $"../../Player"
@@ -151,7 +151,9 @@ func _notification(what: int) -> void:
 
 
 func _set_open(value: bool, clock := false) -> void:
-	if value: memory.life.stitches.pen(false)
+	if value:
+		memory.life.senses.release_view(false)
+		memory.life.stitches.pen(false)
 	_open = value
 	rose.visible = not value
 	card.hide()
@@ -170,10 +172,32 @@ func _set_open(value: bool, clock := false) -> void:
 func _input(event: InputEvent) -> void:
 	if entering:
 		return
+	if event.is_action_released(&"borrow"):
+		memory.life.senses.release_view()
+		return
+	if memory.life.senses.busy():
+		if event is InputEventMouseMotion:
+			memory.life.senses.turn(event.screen_relative)
+		if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"field_guide"):
+			memory.life.senses.release_view(false)
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_released(&"wind_stitch"):
 		memory.life.stitches.pen(false)
 		return
 	if not _open and not rose.opened:
+		if event.is_action_pressed(&"borrow"):
+			memory.life.stitches.pen(false)
+			wind.suspend_stroke()
+			card.hide()
+			memory.life.senses.request()
+			get_viewport().set_input_as_handled()
+			return
+		for action: StringName in [&"finer",&"wider",&"fold_line"]:
+			if event.is_action_pressed(action):
+				control.queue_action(action)
+				get_viewport().set_input_as_handled()
+				return
 		if event.is_action_pressed(&"wind_stitch"):
 			memory.life.stitches.pen(true,event is InputEventKey and event.shift_pressed)
 			get_viewport().set_input_as_handled()
@@ -405,7 +429,7 @@ func _context() -> String:
 
 
 func _process(delta: float) -> void:
-	chart.visible = chart.enabled and not entering and not _open and not rose.opened and not card.visible
+	chart.visible = chart.enabled and not player.listening and not entering and not _open and not rose.opened and not card.visible
 	if _open or not _enabled:
 		return
 	_age += delta
@@ -466,7 +490,7 @@ func _book() -> void:
 		_line(tr("FLIGHT" if column == 0 else "MATERIAL"), offset + Vector2(0, 96), 18, Moss)
 		var rows: Array = LEFT if column == 0 else RIGHT
 		for i in rows.size():
-			var pos := offset + Vector2(0, 128 + i * 27)
+			var pos := offset + Vector2(0, 126 + i * 25)
 			draw_line(pos - Vector2(0, 23), pos + Vector2(426, -23), Color("d7dfca"))
 			_line(tr(rows[i] + "_KEY"), pos, 15, Moss)
 			_line(tr(rows[i]), pos + Vector2(151, 0), 15, Ink)

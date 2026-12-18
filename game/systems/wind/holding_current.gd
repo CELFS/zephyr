@@ -52,6 +52,7 @@ func change_form(view: Basis) -> void:
 func choose(index: int,view: Basis) -> void:
 	_snapshot()
 	layers.clear()
+	breath.folded = false
 	form = index as Form
 	_orientation = view.orthonormalized()
 	_pulse = 0.
@@ -189,6 +190,12 @@ func spine(phase: float) -> Vector3:
 		var slot := clampi(floori(phase/TAU*tracks),0,tracks-1)
 		var u := clampf(phase*tracks-slot*TAU,0.,TAU)
 		offset = _along(layers[slot],u) if slot<layers.size() else _along(_stroke,u)-_tip
+	if breath.folded and not layers.is_empty():
+		var reach := absf(offset.x)
+		offset.y += reach*.44*sin(_pulse*3.6-reach*1.7)
+		offset.z += reach*.19*cos(_pulse*2.4+phase*2.)
+		offset.x *= 1.-.73*breath.squeeze
+		offset = _orientation*offset.rotated(Vector3.BACK,breath.tilt)
 	if breath.weave>0:
 		var empty := form==Form.FREE and layers.is_empty() and _stroke.size()<2
 		var axis := _orientation
@@ -209,7 +216,9 @@ func spine(phase: float) -> Vector3:
 				offset += axis.y*.21*cos(phase*5.)
 	if form==Form.FREE and breath.mirror:
 		offset.x *= -1.
-	offset = offset.rotated(Vector3.UP,turn)*magnification
+	if not breath.rhythm.is_empty():
+		offset += breath.impulse*.054*sin(phase*3.-_pulse)
+	offset = offset.rotated(Vector3.UP,turn)*magnification*breath.extent()
 	if _blend < 1.0:
 		offset = _along(_previous, phase).lerp(offset, _blend)
 	return center + offset
@@ -224,8 +233,8 @@ func trail_samples() -> int:
 func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	# Each streamline has a slightly different radius and vertical phase.
 	var angle := phase + (breath.angle if breath.alive else elapsed * SPIN)
-	var ring := radius * (0.71 + 0.28 * sin(phase * 3.0))
-	var offset := Vector3(cos(angle) * ring, 0.10 * sin(angle + phase), sin(angle) * ring)
+	var ring := radius * breath.extent() * (0.71 + 0.28 * sin(phase * 3.0))
+	var offset := Vector3(cos(angle) * ring, 0.10 * breath.extent() * sin(angle + phase), sin(angle) * ring)
 	if form!=Form.FREE:
 		offset *= .16
 	elif _stroke.size() > 1 or not layers.is_empty():

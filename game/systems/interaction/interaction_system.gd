@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 				destination = field.player.global_position
 			var next: Vector3 = current.next_center(destination, delta)
 			var space := camera.get_world_3d().direct_space_state
-			current.advance(_path.constrain(space, current.center, next, current.radius), delta)
+			current.advance(_path.constrain(space, current.center, next, current.radius*minf(1.,current.breath.extent())), delta)
 		if current == active and carrying:
 			if current.breath.recording:
 				current.breath.mark(current.center)
@@ -166,7 +166,7 @@ func _physics_process(delta: float) -> void:
 			var part: Parts.Part = members[i]
 			if part.current != current:
 				members.remove_at(i)
-			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.breath.settle>0. or current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification-1.)*2.):
+			elif current.support <= 0.0 or part.pose.origin.distance_to(current.spine(part.phase)) > (18. if current.breath.settle>0. or current.layers.size()>0 or current._stroke.size()>1 else gather_radius + 1.5 + maxf(0.,current.magnification*current.breath.extent()-1.)*2.):
 				part.current = null
 				members.remove_at(i)
 		if members.is_empty() and (not current.breath.alive or current.support<=0.):

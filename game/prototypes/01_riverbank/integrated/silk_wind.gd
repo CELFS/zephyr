@@ -10,6 +10,7 @@ const ROSE := Color("fba274")
 const PALE := Color("a4f1cf")
 var _wind: Wind
 var _cursor := 0
+var _edges := PackedVector3Array()
 var _rain: Array[Vector3] = []
 var _ground: Array[Vector3] = []
 var _ages := PackedFloat32Array()
@@ -37,6 +38,7 @@ func setup(field: Wind) -> void:
 
 
 func reset() -> void:
+	_edges.clear()
 	_rain.clear()
 	_ground.clear()
 	_ages.clear()
@@ -70,11 +72,19 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 	base = base.lerp(Color("ffd972"),minf(.82,air.spores*1.76))
 	if air.spin<0.:
 		base = base.lerp(PALE,.36)
+	if not air.echo.is_zero_approx():
+		var pulse := .23+.62*fposmod(air.delay,1.)
+		for j in 24:
+			var axis := Vector3.RIGHT.rotated(Vector3.UP,TAU*j/24.)
+			_mark(flow.center+axis*pulse,axis.cross(Vector3.UP)*.15,.033,Color(PEARL,.81))
 	var free := flow.breath.weave==0 and flow.form==Flow.Form.FREE and flow.layers.is_empty() and flow._stroke.size()<2
 	var count := 76 if near else 27
 	if _wind.currents.size()>10:
 		count = 32 if near else 14
-	var orbit := flow.radius*(1.29+.36*air.wake)
+	if air.folded:
+		base = base.lerp(air.tint,.63)
+	var scale_m := air.extent()
+	var orbit := scale_m*flow.radius*(1.29+.36*air.wake)
 	var fade := flow.support*(.6+.25*air.wake)
 	var eye := _wind.player.position
 	for i in count:
@@ -85,14 +95,14 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 		var tangent := next-tip
 		if free:
 			var width := orbit*(1.+.19*cos(phase*3.+t))
-			tip += Vector3(cos(phase)*width,.21*sin(phase*2.+t),sin(phase)*width)
-			tangent = Vector3(-sin(phase),.24*cos(phase*2.+t),cos(phase))*.14
-		elif tangent.length_squared()>1.21:
+			tip += Vector3(cos(phase)*width,scale_m*.21*sin(phase*2.+t),sin(phase)*width)
+			tangent = Vector3(-sin(phase),.24*cos(phase*2.+t),cos(phase))*.14*scale_m
+		elif tangent.length_squared()>1.21*scale_m*scale_m:
 			continue
 		var thread := Vector3(sin(t+phase*7.),cos(phase*5.+t),sin(phase*11.+t*.73))
-		tip += thread*(.013 if i%3 else .053)
-		var alpha := fade*(.62+.34*cos(phase*4.-air.angle))*smoothstep(.09,.39,tip.distance_to(eye))
-		_mark(tip+tangent*.5,tangent.limit_length(.27)*1.24,.017+.014*alpha,Color(base,alpha))
+		tip += thread*scale_m*(.013 if i%3 else .053)
+		var alpha := fade*(.62+.34*cos(phase*4.-air.angle))*smoothstep(.025*scale_m,.29*scale_m,tip.distance_to(eye))
+		_mark(tip+tangent*.5,tangent.limit_length(.27*scale_m)*1.24,(.017+.014*alpha)*sqrt(scale_m),Color(base,alpha))
 	if not near:
 		return
 	for i in mini(12,ceili(26.*air.spores+12.*air.silt)):
@@ -118,12 +128,48 @@ func _stream(flow: Flow,t: float,near: bool) -> void:
 				_mark(p,axis*.12,.024,Color(PALE,.58*sin(PI*u)))
 
 
+# Two short tip trails share the existing thread budget. Drop them on a jump.
+func _slip(t: float) -> void:
+	var pilot := _wind.player as FlightPlayer
+	if not pilot or pilot.listening or pilot.body_span<=.0 or pilot.velocity.length_squared()<1.:
+		_edges.clear()
+		return
+	var eye := pilot.camera.global_basis
+	var span := minf(5.,pilot.body_span)
+	if not _edges.is_empty() and _edges[-1].distance_to(pilot.position+eye.x*span)>3.:
+		_edges.clear()
+	for side: int in [-1,1]:
+		var reach := eye.x*side*span
+		var lift := eye.y*span*(pilot.banking*side+.09*pilot.body_glide*sin(t*3.6))
+		_edges.append(pilot.position+reach+lift)
+	if _edges.size()>38:
+		_edges.remove_at(0)
+		_edges.remove_at(0)
+	for j in range(2,_edges.size()):
+		var axis := _edges[j]-_edges[j-2]
+		var u := float(j)/_edges.size()
+		var colour := BLUE.lerp(PEARL,u)
+		_mark(_edges[j]-axis*.5,axis*1.09,.021*sqrt(span)*u,Color(colour,.47*u))
+
+
 func advance(delta: float) -> void:
 	_step += delta
 	if _step<.031:
 		return
 	var t := _wind.elapsed
 	_cursor = 0
+	_slip(t)
+	var viewer := get_viewport().get_camera_3d()
+	if viewer and viewer.is_in_group(&"borrowed_view"):
+		var frame := viewer.global_basis
+		var here := viewer.global_position
+		var air := _wind.sample_at(here).limit_length(3.)
+		for j in 32:
+			var angle := j*2.4+t*.17
+			var age := fposmod(t*.48+j*.618,1.)
+			var ray := frame*Vector3(cos(angle)*.49,sin(angle)*.32,-.63-age*.32)
+			var drift := air*.12+Vector3.UP*.036
+			_mark(here+ray+drift*(age-.5),drift.normalized()*.031,.004,Color(PEARL,.54*sin(PI*age)))
 	for j in range(_rain.size()-1,-1,-1):
 		_ages[j] += _step
 		for k in 16:

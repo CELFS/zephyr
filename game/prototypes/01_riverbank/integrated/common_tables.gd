@@ -129,7 +129,7 @@ func _site(t: Supper,paths: Paths,lane: Curve3D) -> void:
 			var center := paths.ground(Vector2(spot.x,spot.z))
 			var low := center.y
 			var high := center.y
-			var penalty := .0
+			var penalty := 9. if paths.overlaps_trail(center,1.79) else .0
 			for corner: Vector2 in [Vector2(-1.86,1.76),Vector2(1.86,1.76),Vector2(-1.86,-1.76),Vector2(1.86,-1.76)]:
 				var q := center+dir*corner.x+side*corner.y
 				var xz := Vector2(q.x,q.z)

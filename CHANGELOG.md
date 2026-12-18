@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-19
+
+### Added
+
+- Closed wind drawings turn in the plane of the stroke. Crossings blend nearby currents. A gust along a line speeds it up and an opposing gust can briefly reverse it.
+- A carried wind can leave warmth in a drawing. Intersecting strokes share heat, and the warmer air lifts drifting material as it cools.
+- Household size now determines the sleeping layout. Larger homes have stairs, landings and individual bedrooms. Residents sit at their own bedside, lie down, draw up a quilt and get up in the morning.
+
+### Changed
+
+- Grade the mountain paths and connecting lanes alongside the village streets before building terrain collision. Round steep shoulders and keep outcrops clear of the tread.
+- Save bedroom progress, resting poses, warmth and impulses. Older indoor saves resume near the entrance. Travellers on previously graded connections rejoin the revised path near their saved position.
+
+### Fixed
+
+- Solid surfaces block directed gusts at nearby faces, curtains, books and cats. Wind drawings stop at obstructions and separate strokes cannot exchange colour or heat through a wall.
+- Give the hill paths, roadside wear and ground queries a common route through the bends near the mill.
+
 ## [0.40.0] - 2026-12-18
 
 ### Added

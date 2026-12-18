@@ -309,7 +309,7 @@ func advance(dt: float,hour: float) -> void:
 		h.work_time -= dt
 		h.piece.hide()
 		var a := days.people[h.worker]
-		if not a.indoors or a.heading_out or not r.company.has(a.id) or days._bedtime(a):
+		if not a.indoors or a.heading_out or a.bed_step>0 or not r.company.has(a.id) or days._bedtime(a):
 			h.work_time = .0
 			continue
 		if h.work_time<=.0 or not a.body.visible or a.jar.visible or a.utensil.visible or a.rhythm.gesture>.0: continue

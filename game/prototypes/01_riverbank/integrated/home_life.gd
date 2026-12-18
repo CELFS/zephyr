@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bedrooms := preload("bedrooms.gd")
 const Tables := preload("common_tables.gd")
 const Walks := preload("shore_walks.gd")
 const Art := preload("room_art.gd")
@@ -15,6 +16,7 @@ class Room extends Tables.Supper:
 	var additions := 0
 	var built_with: Dictionary[int,float] = {}
 	var goal := Addition.NONE
+	var beds: Array[Bedrooms.Bed] = []
 	var door := -1
 	var width: float
 	var lamp: MeshInstance3D
@@ -64,6 +66,7 @@ class Room extends Tables.Supper:
 signal leaf_fell(point: Vector3)
 signal letter_at_desk(room: Room,item: Tables.Trade.Belonging,hour: float)
 
+var _rooms_paths: Paths
 var rooms: Array[Room] = []
 var tables: Tables
 var looms: Looms
@@ -78,6 +81,7 @@ var _dishes: Array[Mesh] = []
 
 
 func setup(walks: Walks,meals: Tables,cloth: Looms) -> void:
+	_rooms_paths = walks.paths
 	tables = meals
 	walks.add_child(_light)
 	_light.hide()
@@ -113,14 +117,17 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	r.door = door
 	r.local = (tables.places[route].local+maxi(0,door))%4
 	var dye: Color = Tables.PALETTE[r.local]
-	Art.furnish(r.root,r.width,r.local,dye)
+	var count: int = _rooms_paths.occupants.get(Vector2i(route,door),1)
+	var chest_z := .47 if count==1 or count>4 else -.36
+	Art.furnish(r.root,r.width,r.local,dye,count)
+	r.beds = Bedrooms.furnish(r.root,r.width,house.get_meta(&"height"),count,dye)
 	var x := r.width*.61
 	r.desk = Vector3(-x,.825,1.42)
-	r.basket = _prop(r,_basket,Vector3(-r.width+.39,.706,-.58))
+	r.basket = _prop(r,_basket,Vector3(-r.width+.39,.706,chest_z-.22))
 	var hearth := Vector3(r.width-.39,.04,-.48)
 	_prop(r,_stove,hearth)
 	r.flame = _prop(r,_flame,hearth+Vector3.UP*.345)
-	r.hook = Vector3(-r.width+.39,.706,-.36)
+	r.hook = Vector3(-r.width+.39,.706,chest_z)
 	var home := tables._trade._porch._story._home
 	r.curtain = home._cloth(r.root,Vector3(-x-.31,1.64,1.956),Vector2(.42,1.24))
 	(r.curtain.material_override as StandardMaterial3D).albedo_color = dye.lerp(Art.PAPER,.49)
@@ -178,6 +185,8 @@ func _prop(r: Room,mesh: Mesh,at: Vector3) -> MeshInstance3D:
 
 
 func reset() -> void:
+	for room in rooms:
+		for bed in room.beds: bed.cover(.0,.0)
 	_delay = .0
 	for r in rooms:
 		r.company.clear()
@@ -376,14 +385,14 @@ func advance(dt: float,hour: float) -> void:
 					r.drying -= mist
 					flow.breath.water += mist
 					r.warmth = maxf(r.warmth,flow.breath.warmth*.57)
-		var gust := wind.disturbance(r.curtain.global_position)
+		var gust := wind.exposed(r.curtain.global_position)
 		var pull := clampf(gust.dot(r.root.global_basis.z),-2.,2.)
 		r.stir = lerpf(r.stir,minf(1.,gust.length()*.48),minf(1.,dt*5.))
 		r.drying = maxf(.0,r.drying-dt*r.stir*.044)
 		r.curtain.rotation.x = PI*.5-.42*pull*r.vent+.055*sin(t*2.1+r.route)
 		r.curtain.position.z = 1.956+sin(r.curtain.rotation.x-PI*.5)*.61
 		r.curtain.position.y = 2.26-sin(r.curtain.rotation.x)*.62
-		var turn := -wind.disturbance(r.leaf.global_position).dot(r.root.global_basis.x)
+		var turn := -wind.exposed(r.leaf.global_position).dot(r.root.global_basis.x)
 		var previous := r.page
 		r.page = clampf(r.page+dt*(turn*1.7-.94*cos(r.page)),.0,PI)
 		r.flutter = move_toward(r.flutter,.0,dt*1.27)
@@ -406,7 +415,7 @@ func advance(dt: float,hour: float) -> void:
 		if r.cat:
 			var rest := Vector3(r.sun.position.x,.05,.91) if r.sun.visible and r.stir<.42 else Vector3(.53,.05,.34)
 			r.cat.position = r.cat.position.move_toward(rest,dt*.29)
-			var breeze := wind.disturbance(r.whiskers.global_position)
+			var breeze := wind.exposed(r.whiskers.global_position)
 			r.flick = maxf(move_toward(r.flick,.0,dt*1.63),clampf(.48*breeze.length()+r.flutter*.86,.0,1.))
 			r.settled = move_toward(r.settled,1. if r.cat.position.distance_to(rest)<.16 and r.flick<.24 else .0,dt*.46)
 			r.cat.scale.y = 1.+.036*sin(t*2.32)+.11*r.stir-.12*r.settled
@@ -477,9 +486,9 @@ func near_window(point: Vector3) -> bool:
 
 func inside(point: Vector3) -> bool:
 	for r in rooms:
-		if r.root.global_position.distance_squared_to(point)>21.: continue
+		if r.root.global_position.distance_squared_to(point)>54.: continue
 		var local := r.root.to_local(point)
-		if absf(local.x)<r.width and absf(local.z)<2.16 and local.y>=0. and local.y<2.5: return true
+		if absf(local.x)<r.width and absf(local.z)<2.16 and local.y>=0. and local.y<r.root.get_parent().get_meta(&"height")+(2.36 if r.beds.size()>1 else .0): return true
 	return false
 
 

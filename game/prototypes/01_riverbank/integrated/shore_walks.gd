@@ -61,6 +61,7 @@ func _banks() -> void:
 				if absf(bank)>.67 and patch>-.84:
 					var base := p+edge*(1.43+.13*patch)
 					if (base-seats[i].origin).slide(Vector3.UP).length_squared()<2.72: continue
+					if paths.overlaps_trail(base+edge*.51,.42): continue
 					var soil := paths.ground(Vector2(base.x,base.z))
 					var height := minf(.54,.16+absf(bank)*.13)
 					var hue := Color("575950").lerp(Color("b0a486"),rng.randf())
@@ -74,6 +75,7 @@ func _banks() -> void:
 				for k in density:
 					var q := p+edge*rng.randf_range(.87,3.9+.83*patch)+along*rng.randf_range(-.56,.56)
 					if (q-seats[i].origin).slide(Vector3.UP).length_squared()<1.15: continue
+					if paths.on_tread(q): continue
 					var root := paths.ground(Vector2(q.x,q.z))
 					if root.y>paths.land.waterline(q.z)+.14: roots.append(root)
 		if stones>0:
@@ -290,8 +292,9 @@ func _doorsteps() -> void:
 		var color: Color = [POPPY,TEAL,Color("b97a49"),Color("546779")][i%4]
 		var level := paths.floor_height(root,width)
 		root.set_meta(&"floor",Vector2(width,level))
+		root.set_meta(&"height",2.56 if i>1 else 3.21)
 		var base := Vector3(0,level,-2.62)
-		Houses._house(walls,trim,base,color,width,2.56 if i>1 else 3.21,true)
+		Houses._house(walls,trim,base,color,width,2.56 if i>1 else 3.21,true,paths.occupants.get(Vector2i(i,-1),1))
 		var panes := Shapes.new()
 		panes.oval(Vector3.ZERO,Vector3(.115,.19,.115),Color("ffdb7c"))
 		var light := panes.place(root,base+Vector3(.73,1.92,2.32),glow)

@@ -10,8 +10,11 @@ const LIME := Color("f3dbb3")
 const INK := Color("424758")
 
 
-static func shell(wall: Shape,trim: Shape,p: Vector3,dye: Color,w: float,h: float) -> void:
-	wall.box(p+Vector3.UP*h,Vector3(2*w,.1,4.3),OAK)
+static func shell(wall: Shape,trim: Shape,p: Vector3,dye: Color,w: float,h: float,residents: int) -> void:
+	if residents>1:
+		preload("bedrooms.gd").storey(wall,trim,p,w,h,dye,residents)
+	else:
+		wall.box(p+Vector3.UP*h,Vector3(2*w,.1,4.3),OAK)
 	var x := w*.61
 	for side: int in [-1,1]:
 		wall.box(p+Vector3(side*w,h*.5,0),Vector3(.13,h,4.3),LIME)
@@ -38,7 +41,7 @@ static func shell(wall: Shape,trim: Shape,p: Vector3,dye: Color,w: float,h: floa
 		wall.box(Vector3(0,rise*.5-.43,-.34+i*.245),Vector3(1.29,rise+.86,.25),HONEY)
 
 
-static func furnish(root: Node3D,w: float,kind: int,dye: Color) -> void:
+static func furnish(root: Node3D,w: float,kind: int,dye: Color,count: int) -> void:
 	var wood := Shape.new()
 	var s := Shape.new()
 	var x := w*.61
@@ -48,6 +51,7 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color) -> void:
 		s.box(Vector3(j*(w-.09),.14,0),Vector3(.08,.23,4.1),OAK)
 		s.box(Vector3(j*(w-.12),2.28,0),Vector3(.15,.17,4.1),OAK)
 	for i in 3:
+		if count>1 and i==1: continue
 		s.box(Vector3(0,2.39,(i-1)*1.76),Vector3(2*w,.145,.14),OAK)
 	var desk := Vector3(-x,.78,1.42)
 	wood.box(desk,Vector3(1.26,.088,.91),OAK)
@@ -59,14 +63,10 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color) -> void:
 	s.box(desk+Vector3(.22,.094,.15),Vector3(.58,.051,.38),PAPER)
 	for i in 7:
 		s.box(desk+Vector3(.084,.121,.016+i*.044),Vector3(.15+.04*sin(i),.004,.009),INK)
-	# A low sleeping platform, pieced quilt and rolled linen.
-	wood.box(Vector3(0,.124,-1.47),Vector3(w*2.-.26,.21,1.03),OAK)
-	for i in 15:
-		var patch := Vector3((i-7)*(w-.17)/7.5,.256,-1.47)
-		s.box(patch,Vector3((w-.17)/7.5,.055,.99),dye.lerp(PAPER,.13+.14*(i%5)))
+	# Beds and quilts are fitted to individual rooms after the household is known.
 	for i in 13:
 		s.box(Vector3(.0,.031,(i-6)*.106),Vector3(1.52,.012,.105),dye if i%4 else PAPER)
-	var chest := Vector3(-w+.39,.31,-.36)
+	var chest := Vector3(-w+.39,.31,.47 if count==1 or count>4 else -.36)
 	wood.box(chest,Vector3(.62,.62,.91),OAK)
 	wood.box(chest+Vector3.UP*.34,Vector3(.66,.066,.94),HONEY)
 	for i in 2:

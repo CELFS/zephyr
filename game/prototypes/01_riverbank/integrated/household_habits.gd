@@ -292,7 +292,7 @@ func advance(dt: float,hour: float) -> void:
 		var h := a.rhythm
 		h.gesture = maxf(.0,h.gesture-dt)
 		if a.package or a.hook or a.jar.visible or a.tending_until>hour or a.action in [Pastime.RIDE,Pastime.KITE]: continue
-		if a.indoors and days._bedtime(a): continue
+		if a.indoors and (a.bed_step>0 or days._bedtime(a)): continue
 		var u := smoothstep(.0,.38,h.gesture)
 		var t := days._wind.elapsed*h.pace
 		var upper := a.body.arms[0]

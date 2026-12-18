@@ -32,6 +32,9 @@ var _build := 1.
 var _height := 1.
 var _cap := false
 var _grip := .0
+var _day_head: Mesh
+var _rest_head: Mesh
+var _skeleton := Node3D.new()
 var _phase := .0
 var _lids: Array[MeshInstance3D] = []
 
@@ -263,6 +266,11 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	_shawl.visibility_range_end = 29.
 	_shawl.hide()
 	head = portrait.place(chest)
+	_day_head = head.mesh
+	if identity>=0:
+		var rest := Shapes.new()
+		Tailoring.face(rest,complexion,hair,false,true,identity,false)
+		_rest_head = rest.finish()
 	head.scale = Vector3(1./_build,1./_height,1.)
 	head.position = NECK-head.basis*NECK
 	var strip := Shapes.new()
@@ -282,6 +290,35 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	bundle.box(Vector3.ZERO,Vector3(.43,.168,.291),Color("bd8052") if keeper else Color("376b9d"))
 	bundle.box(Vector3.ZERO,Vector3(.036,.174,.303),SHIRT)
 	parcel = bundle.place(self,Vector3(0,1.01,-.404))
+	add_child(_skeleton)
+	for joint: MeshInstance3D in [chest,arms[0],arms[1],legs[0],legs[1]]:
+		joint.reparent(_skeleton,false)
+
+
+func recline(amount: float,t: float,side: float) -> void:
+	if _rest_head: head.mesh = _rest_head if amount>.08 else _day_head
+	var curl := smoothstep(.0,.38,amount)*(1.-smoothstep(.38,.93,amount))
+	var down := smoothstep(.17,1.,amount)
+	var breath := sin(t*1.61*tempo+_phase)
+	var tilt := Basis(Vector3.RIGHT,PI*.5*down)
+	_skeleton.transform = Transform3D(tilt,Vector3.UP*(.79-.37*curl-.361*down)-tilt.y*.79)
+	chest.rotation = Vector3(-.22*curl,.08*down*side,.0)
+	chest.position = Vector3(0,.83,-.008*breath*down)
+	head.rotation = Vector3(-.13*down,side*down*(.32+.055*breath),.0)
+	head.position = NECK-head.basis*NECK
+	for i in 2:
+		var shin := legs[i].get_child(0) as Node3D
+		legs[i].position.y = .79
+		legs[i].rotation.x = 1.41*curl+.18*down
+		shin.rotation.x = -1.52*curl-.32*down
+		(shin.get_child(0) as Node3D).rotation = Vector3.ZERO
+		arms[i].rotation = Vector3(.03,.0,(1. if i==0 else -1.)*.13)
+		forearms[i].rotation = Vector3(.04+.06*i,.0,(1. if i==0 else -1.)*.76)
+		_lids[i].visible = down>.66
+		_lids[i].scale.y = maxf(.01,down)
+	_scarf.visible = amount<.23
+	if amount>.23: _shawl.hide()
+	parcel.hide()
 
 
 # A route already supplies the next root position. Free walkers still approach

@@ -27,9 +27,10 @@ func build(parent: Node3D) -> void:
 	_lake(parent)
 
 
-static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float,open := false) -> void:
+static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float,open := false,residents := 1) -> void:
 	if open:
-		preload("room_art.gd").shell(walls,wood,p,tint,w,h)
+		preload("room_art.gd").shell(walls,wood,p,tint,w,h,residents)
+		if residents>1: h += 2.36
 	else:
 		walls.box(p+Vector3.UP*(h*.5-.23),Vector3(w*2,h+.44,4.3),SNOW)
 	for side: int in [-1,1]:

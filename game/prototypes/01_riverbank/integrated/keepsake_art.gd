@@ -17,20 +17,14 @@ static func room(r: Days.Hearths.Room,people: Array[Days.Local]) -> void:
 	var half := (w-.19)/maxi(1,r.family.size())
 	for j in r.family.size():
 		var a := people[r.family[j]]
-		var x := ((j+.5)*2.-r.family.size())*half
+		var f := r.beds[j].frame
 		var dye := a.colour.lerp(HEM,.18)
-		var pillow := Vector3(x,.359,-1.757)
-		s.oval(pillow,Vector3(minf(.272,.78*half),.093,.153),PAPER.lerp(dye,.16),.06,9)
 		for side: int in [-1,1]:
-			s.rod(pillow+Vector3(side*.152,.067,-.083),pillow+Vector3(side*.152,.067,.083),.008,dye)
-		var foot := Vector3(x,.314,-1.187)
-		s.box(foot,Vector3(half*1.92,.052,.408),dye)
+			s.rod(f*Vector3(side*.152,.344,.61),f*Vector3(side*.152,.344,.77),.008,dye)
+		var foot := f*Vector3(0,.126,-.943)
+		s.box(foot,Vector3(.69,.094,.024),dye,f.basis)
 		for k in 5:
-			var p := foot+Vector3((k-2)*half*.366,.027,0)
-			s.box(p,Vector3(half*.337,.006,.316),dye.lerp(PAPER,.08+.12*((k+j)%3)))
-			s.box(p+Vector3.UP*.006,Vector3(.068,.005,.068),PAPER,Basis(Vector3.UP,PI*.25))
-		for side: int in [-1,1]:
-			s.rod(foot+Vector3(-half*.96,.028,.183*side),foot+Vector3(half*.96,.028,.183*side),.009,HONEY)
+			s.box(foot+f.basis*Vector3((k-2)*.113,.0,-.019),Vector3(.045,.045,.01),PAPER,f.basis*Basis(Vector3.BACK,PI*.25))
 	# A narrow tea stand on the wall opposite the book.
 	var bench := Vector3(w-.36,.664,.58)
 	s.box(bench,Vector3(.52,.061,.7),ROPE)
@@ -43,7 +37,7 @@ static func room(r: Days.Hearths.Room,people: Array[Days.Local]) -> void:
 		if r.local==2:
 			s.rod(p,q,.008,FERN,.61,4)
 			s.oval(q,Vector3(.036,.032,.037),HONEY if j%2 else PAPER,0,5)
-	# A cotton valance above the bed. Leave the rear windows clear.
+	# A cotton valance over the family table. Leave the rear windows clear.
 	var p := Vector3(0,2.115,-1.89)
 	s.rod(p+Vector3.LEFT*(w-.1),p+Vector3.RIGHT*(w-.1),.021,HEM)
 	for j in r.family.size():

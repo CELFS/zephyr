@@ -105,6 +105,7 @@ static func village(root: Node3D,kind: int,dye: Color,paths: Paths) -> void:
 		var a := k*2.39996
 		var offset := Vector3(cos(a),0,sin(a))*(16.+fposmod(k*7.1,25.))
 		var q := root.to_global(offset)
+		if paths.overlaps_trail(q,2.83 if kind==0 else 1.56): continue
 		var p := root.to_local(paths.ground(Vector2(q.x,q.z)))
 		if kind==0:
 			var size := 1.2+1.04*cos(a*3.)

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.40.0 · A life lived here** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.41.0 · Wind has no shape** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Wind has no shape
+
+**Turn a loop on its side.** Hold **U** and trace a circle against the sky. Let go near the starting point. Draw a second stroke through the rim, then guide a loose petal into the turn. Blow along the line or against it. With the movement keys released, try **Z** at the crossing.
+
+**Draw with warmth.** Let a carried wind gather warmth by a lit window. Draw a curve with it and cross the curve with another line. Watch the colour of the crossing as the rising air cools. Try blowing at a book through an open doorway, then from behind a solid wall.
+
+**Follow the last light home.** Look for a small cottage with a screened bed or a taller house with shuttered windows upstairs. After dusk, follow a resident past the work table. Watch the quilt rise as they settle in. Return around dawn to see who comes downstairs first.
+
+**Climb past the mill.** Take the path out of the hill village towards the pass. Fly low across the bend to see how the shoulders meet the mountainside.
 
 ## A life lived here
 

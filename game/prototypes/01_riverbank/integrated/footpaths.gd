@@ -10,6 +10,8 @@ var hamlets := PackedVector3Array()
 var footbridge := -1
 const SCALE := 2
 var land: Valley
+var occupants: Dictionary[Vector2i,int] = {}
+var upland: Array[Curve3D] = []
 var tracks: Array[Curve3D] = []
 class Pass:
 	var a: int
@@ -33,11 +35,11 @@ var _offsets: PackedFloat32Array
 var _vertices: PackedVector3Array
 
 
-func setup(valley: Valley,survey := false) -> void:
+func setup(valley: Valley,survey := false,surface := PackedVector3Array()) -> void:
 	land = valley
 	_rows = land._rows()
 	_offsets = PackedFloat32Array(land._profile())
-	_vertices = land.terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_vertices = land.terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] if surface.is_empty() else surface
 	if not survey: mask = Image.create(1600,1600,false,Image.FORMAT_R8)
 	# Both river walks start on a bank, then bend away from the marshes.
 	_walk([Vector2(-4.87,0),Vector2(-8,2),Vector2(-15,5),Vector2(-24,3),Vector2(-34,6),Vector2(-43,14),Vector2(-58,20),Vector2(-73,28),Vector2(-91,22),Vector2(-111,12)],Vector2(-1,0))
@@ -82,23 +84,17 @@ func setup(valley: Valley,survey := false) -> void:
 	footbridge = passes.size()
 	var x := land.stream_x(Valley.BRIDGE_Z)
 	_join(0,.08,1,.17,[Vector2(-12,9),Vector2(-8,17),Vector2(x-10,24),Vector2(x-7,24),Vector2(x-5,24),Vector2(x+5,24),Vector2(x+7,24),Vector2(x+10,24),Vector2(25,20)])
-	if survey: return
-	for i in hamlets.size():
-		var lane := tracks[Villages.FIRST+i]
-		for j in 5:
-			var gate := doorstep(lane,j)
-			var p := gate.origin
-			var q := p+gate.basis.z*6.4
-			_trace([Vector2(p.x,p.z),Vector2(q.x,q.z)])
-	for route: int in SIDE_HOMES:
-		var turn := doorstep(tracks[route],SIDE_HOMES[route])
-		var tip := turn.origin+turn.basis.z*6.4
-		_trace([Vector2(turn.origin.x,turn.origin.z),Vector2(tip.x,tip.z)])
 	for fold: Dictionary in Country.FOLDS:
 		var at: Vector2 = fold.at
 		var road := tracks[fold.get("trail",fold.route)]
-		var start := road.sample_baked(road.get_baked_length()*.55)
+		# Take the mountain track between the houses and clear of the mill apron.
+		var start := road.sample_baked(road.get_baked_length()*.607)
 		var ends := Vector2(start.x,start.z)
+		if land.fold_routes.size()>upland.size():
+			var saved := land.fold_routes[upland.size()].duplicate()
+			saved[0] = ends
+			upland.append(_trace(saved))
+			continue
 		var path: Array = [ends]
 		for k in range(1,8):
 			var u := k/8.
@@ -114,7 +110,20 @@ func setup(valley: Valley,survey := false) -> void:
 					turn_at = trial
 			path.append(turn_at)
 		path.append(at)
-		_trace(path)
+		land.fold_routes.append(path)
+		upland.append(_trace(path))
+	if survey: return
+	for i in hamlets.size():
+		var lane := tracks[Villages.FIRST+i]
+		for j in 5:
+			var gate := doorstep(lane,j)
+			var p := gate.origin
+			var q := p+gate.basis.z*6.4
+			_trace([Vector2(p.x,p.z),Vector2(q.x,q.z)])
+	for route: int in SIDE_HOMES:
+		var turn := doorstep(tracks[route],SIDE_HOMES[route])
+		var tip := turn.origin+turn.basis.z*6.4
+		_trace([Vector2(turn.origin.x,turn.origin.z),Vector2(tip.x,tip.z)])
 	mask.generate_mipmaps()
 	land.paths_mask = mask
 	var paint := land.terrain.material_override as ShaderMaterial
@@ -146,6 +155,23 @@ func refresh_mask() -> void:
 
 class GroundGradient:
 	var weights: Dictionary[int,float] = {}
+
+
+func on_tread(p: Vector3) -> bool:
+	var at := Vector2i((Vector2(p.x,p.z)+EXTENT*.5)*SCALE)
+	return at.x>=0 and at.y>=0 and at.x<mask.get_width() and at.y<mask.get_height() and mask.get_pixelv(at).r>.21
+
+
+func overlaps_trail(p: Vector3,radius: float) -> bool:
+	var center := Vector2i((Vector2(p.x,p.z)+EXTENT*.5)*SCALE)
+	var span := ceili(radius*SCALE)+1
+	var step := 1 if span<=2 else 2
+	for y in range(-span,span+1,step):
+		for x in range(-span,span+1,step):
+			if x*x+y*y>span*span: continue
+			var at := center+Vector2i(x,y)
+			if at.x>=0 and at.y>=0 and at.x<mask.get_width() and at.y<mask.get_height() and mask.get_pixelv(at).r>.03: return true
+	return false
 
 
 func ground(p: Vector2,gradient: GroundGradient = null,sign_x := .0) -> Vector3:

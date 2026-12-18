@@ -344,7 +344,7 @@ func _settle(f: Loose) -> void:
 
 func _fly(f: Loose,dt: float) -> bool:
 	f.age += dt
-	var gust := days._wind.disturbance(f.p)
+	var gust := days._wind.exposed(f.p)
 	var flow := days._wind.sample_at(f.p)*.56+gust*.69
 	flow.y += .26*sin(4.*f.age+f.kind)-.47
 	if f.age<8.: flow = days.stitches.drift(f.p,flow,false)
@@ -422,7 +422,7 @@ func _road(i: int) -> void:
 		if age<life:
 			var dye := Color("392a21").lerp(Color("966f41"),smoothstep(.0,life,age))
 			if not tyre: frame = frame*Basis(Vector3.UP,.133*toe)
-			var scuff := days._wind.disturbance(p+Vector3.UP*.13)
+			var scuff := days._wind.exposed(p+Vector3.UP*.13)
 			if scuff.length_squared()>2.25:
 				_wash[i] += .18
 				if _rustle<=.0 and p.distance_squared_to(_eye)<49.:
@@ -431,7 +431,7 @@ func _road(i: int) -> void:
 			_put(Ink.TYRE if tyre else Ink.BOOT,p+Vector3.UP*.017,frame,dye)
 	if not _available(i,_hour): return
 	var edge := _ground(_edge(i))
-	var push := days._wind.disturbance(edge+Vector3.UP*.17)
+	var push := days._wind.exposed(edge+Vector3.UP*.17)
 	if push.length_squared()>1.05 and loose.size()<LIMIT:
 		_lift(i,edge,push)
 		return
@@ -469,7 +469,7 @@ func _homes() -> void:
 			var turn := Basis(-frame.z,-frame.x,frame.y)*Basis(Vector3.RIGHT,swing+.11*sin(j*11.))
 			var center := peg-turn.z*.097
 			if _unpin<=.0 and loose.size()<LIMIT and _eye.distance_squared_to(start)<36.:
-				var air := days._wind.disturbance(center)
+				var air := days._wind.exposed(center)
 				if air.length_squared()>4.:
 					var f := Loose.new()
 					f.p = center-frame.x*.08
@@ -497,7 +497,7 @@ func _palm(a: Days.Local,h: Traveller,pin: Vector3) -> Vector3:
 	var grasp := smoothstep(.0,.36,left)
 	var pos := pin.lerp(hand,grasp)
 	if left>.36 and left<1.1 and loose.size()<LIMIT:
-		var breeze := days._wind.disturbance(pos)
+		var breeze := days._wind.exposed(pos)
 		if breeze.length()>1.45+a.rhythm.care*.85:
 			var f := Loose.new()
 			f.kind = h.keeps

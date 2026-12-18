@@ -135,6 +135,8 @@ class Local:
 	var door := -1
 	var doorstep := .0
 	var hunger := .0
+	var bed_step := 0
+	var lying := .0
 	var bench := .0
 	var bench_side := .0
 	var seat := -1
@@ -190,6 +192,17 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches,
 	paths.setup(land)
 	add_child(grove)
 	grove.setup(paths,_wind,note)
+	# The floor plan and the residents use the same address book.
+	var addresses: Array[Vector2i] = []
+	var counts: Dictionary[int,int] = {}
+	for id in LOCALS.size():
+		var route: int = LOCALS[id][0]
+		var index := counts.get(route,0) as int
+		var door: int = SHARED.get(id,index if route>=Hills.FIRST else -1)
+		var address := Vector2i(route,door)
+		addresses.append(address)
+		paths.occupants[address] = paths.occupants.get(address,0)+1
+		counts[route] = index+1
 	add_child(walks)
 	walks.setup(paths)
 	homes._trade.stock_walks(walks.hooks)
@@ -216,11 +229,7 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches,
 		a.colour = Art.TONES[row[3]]
 		a.route = row[0]
 		a.home = a.route
-		if a.home>=Hills.FIRST:
-			a.door = 0
-			for other in people:
-				if other.home==a.home: a.door += 1
-		if SHARED.has(a.id): a.door = SHARED[a.id]
+		a.door = addresses[a.id].y
 		for r in hearths.rooms:
 			if r.route==a.home and r.door==a.door:
 				a.room = r
@@ -261,6 +270,9 @@ func reset(hour: float) -> void:
 		a.heart = Heart.new()
 		a.greeting = .0
 		a.bench = .0
+		a.bed_step = 0
+		a.lying = .0
+		a.body.recline(.0,.0,1.)
 		a.aside = .0
 		a.yield_until = -1.
 		a.rhythm = Rhythm.new(a.id,Hobby.size(),hour)
@@ -1021,8 +1033,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not away: flow += _wind.sample_at(position_now)
 	var night := _bedtime(a)
 	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
+	if a.indoors: near = near and _residence(a).root.visible
 	a.body.visible = near
-	a.jar.visible = near and a.source_bed>=0 and not a.package and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST,Hobby.VISIT] and not a.thread.visible
+	a.jar.visible = near and not a.indoors and a.source_bed>=0 and not a.package and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST,Hobby.VISIT] and not a.thread.visible
 	if near:
 		a.body.forearms[1].rotation.z = .0
 		a.body.wrap_up(_season.w+rain*.51-(a.room.warmth*.74 if a.indoors else .0),_wind.elapsed)
@@ -1043,6 +1056,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if night or _clock>=a.social.together_until or a.social.quiet_until>_clock or a.route!=other.route or absf(a.at-other.at)>6.:
 			_part(a)
 	if a.indoors:
+		a.thread.hide()
 		_inside(a,dt,night,near)
 		return
 	if a.leaving_table:
@@ -1359,7 +1373,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.forearms[1].rotation.z = .0
 	if not walking or a.pause>0.:
 		_recognise(a,point)
-	if a.body.feel(_wind.disturbance(a.body.head.to_global(Vector3.UP*.66)),dt,hand_free):
+	if a.body.feel(_wind.exposed(a.body.head.to_global(Vector3.UP*.66)),dt,hand_free):
 		_say(a,"COOL")
 
 
@@ -1424,7 +1438,7 @@ func snapshot() -> Dictionary:
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
-			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed,a.rhythm.snapshot(),a.heart.snapshot()])
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed,a.rhythm.snapshot(),a.heart.snapshot(),a.bed_step,a.lying])
 	return {"graded":true,"gardens":gardens.snapshot(),"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
@@ -1458,6 +1472,9 @@ func restore(data: Dictionary) -> void:
 				a.source_bed = row[59]
 			if row.size()>60: a.rhythm.restore(row[60])
 			if row.size()>61: a.heart.restore(row[61])
+			if row.size()>63:
+				a.bed_step = row[62]
+				a.lying = row[63]
 			if a.social.visit>=0 and row[51]: visiting_rooms[_residence(a)] = a.id
 		elif row.size()>33:
 			for id: int in row[33]:
@@ -1524,6 +1541,9 @@ func restore(data: Dictionary) -> void:
 		if not data.get("graded",false) and not paths.land.original_lengths.is_empty():
 			var road := paths.tracks.size()+a.link if a.crossing else a.route
 			a.at = clampf(a.at/paths.land.original_lengths[road],.0,1.)*_lane(a).get_baked_length()
+		elif a.crossing and row.size()>56 and row.size()<=63:
+			a.at = _lane(a).get_closest_offset(row[56])
+		a.at = clampf(a.at,.0,_lane(a).get_baked_length())
 		a.body.position = _position(a)
 		a.homeward = a.indoors or a.doorstep>0.
 		a.heading_out = false
@@ -1535,7 +1555,7 @@ func restore(data: Dictionary) -> void:
 			a.returns = row[55]
 			if a.indoors:
 				a.body.position = row[56]
-				if not data.get("graded",false):
+				if row.size()<=63:
 					a.at = _gate(a)
 					a.body.position = _residence(a).root.to_global(Vector3(0,.03,1.46))
 			if a.social.partner>=0 and a.social.shared_line==a.learned and a.learned>=.0: a.thread.show()
@@ -1557,6 +1577,7 @@ func _gate(a: Local) -> float:
 
 func _enter(a: Local) -> void:
 	a.indoors = true
+	a.thread.hide()
 	a.gear.clear()
 	a.gear.hide()
 	a.arrived = _clock
@@ -1683,6 +1704,63 @@ func _keep_house(a: Local,r: Hearths.Room) -> void:
 		if a.dish>=0: b.savour[a.dish] = minf(1.,b.savour[a.dish]+.08)
 
 
+# Turn beside the stair before crossing the entrance hall.
+func _around_stair(p: Vector3,target: Vector3) -> Vector3:
+	if p.z<1.29 and target.z>=1.45:
+		return Vector3(signf(p.x)*.64,.03,1.33)
+	if p.z>=1.29 and target.z<1.29 and p.x*signf(target.x)<.61:
+		return Vector3(signf(target.x)*.64,.03,1.33)
+	if p.x*target.x<-.01 and p.z<1.29:
+		return Vector3(signf(p.x)*.64,.03,1.33)
+	return target
+
+
+func _bedroom(a: Local,r: Hearths.Room,dt: float,near: bool,sleep: bool) -> void:
+	if not near and sleep and a.lying>=1.:
+		a.tired = maxf(.0,a.tired-dt*.019)
+		return
+	var bed := r.beds[a.place]
+	var path := bed.path
+	var p := r.root.to_local(a.body.position)
+	var span := dt*1.12*a.rhythm.stride
+	if a.lying>.0: p = path[-1]
+	if not sleep and a.lying>.0:
+		a.lying = move_toward(a.lying,.0,dt*.79)
+		span = .0
+	while span>.0:
+		if sleep and a.bed_step==path.size():
+			a.lying = move_toward(a.lying,1.,span*.63)
+			break
+		if not sleep and a.bed_step==0: break
+		var target := path[a.bed_step if sleep else a.bed_step-1]
+		var waypoint := _around_stair(p,target) if sleep and a.bed_step==0 and r.beds.size()>1 else target
+		var distance := p.distance_to(waypoint)
+		p = p.move_toward(waypoint,span)
+		if distance>span: break
+		span -= distance
+		if waypoint!=target: continue
+		a.bed_step += 1 if sleep else -1
+	if a.lying>.0: p = path[-1].lerp(bed.frame.origin,smoothstep(.08,.75,a.lying))
+	var point := r.root.to_global(p)
+	var breath := sin(_wind.elapsed*1.61*a.rhythm.pace+a.id)
+	bed.cover(smoothstep(.42,.96,a.lying),breath)
+	if near:
+		a.body.work(point,point,_wind.elapsed,dt,false,false,true)
+		if a.lying>.0 or not sleep and a.bed_step==path.size():
+			var seat := path[-1]-bed.frame.origin
+			var turn := lerp_angle(atan2(-seat.x,-seat.z),bed.frame.basis.get_euler().y,smoothstep(.27,.9,a.lying))
+			a.body.rotation.y = lerp_angle(a.body.rotation.y,r.root.global_rotation.y+turn,1.-exp(-dt*16.)) if a.lying<.25 else r.root.global_rotation.y+turn
+			a.body.recline(a.lying,_wind.elapsed,1. if a.id%2 else -1.)
+		elif absf(p.x)<.36 and p.y>.08:
+			a.body.chest.rotation.x = -.19
+			a.body.forearms[1].rotation.x = .72
+	elif a.lying<=.0 and not a.body._skeleton.transform.is_equal_approx(Transform3D.IDENTITY):
+		a.body.recline(.0,.0,1.)
+	a.body.position = point
+	a.pace = .0
+	if a.lying>=.98: a.tired = maxf(.0,a.tired-dt*.019)
+
+
 func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var r := _residence(a)
 	var guest := a.social.visit>=0
@@ -1708,34 +1786,41 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 					a.stop = _clock+.19
 					break
 	var p := r.root.to_local(a.body.position)
-	var sleep := night and not guest and _clock-a.arrived>.46
-	var offset := (a.place+.5)/r.family.size()*2.-1.
+	var sleep := night and not guest and (a.bed_step>0 or _clock-a.arrived>.46+.055*a.place)
+	if sleep and a.bed_step==0 and r.beds.size()>1:
+		for id in r.company:
+			var kin := people[id]
+			if kin.bed_step in [1,2,3,4] and r.beds[kin.place].height>.0:
+				sleep = false
+				break
+	if sleep or a.bed_step>0 or a.lying>.0:
+		_bedroom(a,r,dt,near,sleep)
+		return
 	var target := Vector3(-r.width*.61,.03,.61)
 	if a.place>0:
-		target = Vector3(-.55+(a.place-1)*.61,.03,-.37)
+		target = Vector3((-.79 if a.place%2 else .79),.03,.71-.68*floorf((a.place-1)/2.))
 		if a.place==1 and r.seed>=0: target = Vector3(r.width*.61,.03,1.53)
 		elif a.place==1 and r.company.size()==1: target = Vector3(-r.width*.61,.03,.51)
 	if guest:
-		target = Vector3(.16,.03,.77)
+		target = Vector3(.19,.03,1.37)
 		if (a.seed>=0 and r.seed<0 or a.seed<0 and r.sprout>.67) and a.picked<a.arrived:
 			target = Vector3(r.width*.61-.51,.03,1.36)
 	if not guest and not sleep and r.fire>.31 and a.place>0 and r.seed<0:
 		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
-	if sleep: target = Vector3(offset*(r.width-.19),.28,-1.46)
 	var landing := Vector3(0,.03,1.54)
 	if a.heading_out:
 		target = landing if p.z<1.49 else r.root.to_local(_position(a))
 	elif p.z>1.61:
 		target = landing
-	if p.y<.0 and p.z<.0: p.y = .28
-	var step := p.move_toward(target,dt*1.24)
+	var waypoint := _around_stair(p,target) if r.beds.size()>1 else target
+	var step := p.move_toward(waypoint,dt*1.24)
 	var settled := step.distance_squared_to(target)<.004 and target!=landing and not a.heading_out
 	var focus := r.leaf.global_position if a.place==0 else r.root.to_global(Vector3(-.9,1.21,.62))
 	if settled:
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
-		if _clock>=a.work and (not sleep or _clock-a.arrived<.74):
+		if _clock>=a.work:
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
@@ -1745,7 +1830,6 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if a.pause>0.: focus = a.glance
 	var point := r.root.to_global(step)
 	if near:
-		if settled and sleep: point.y -= .47
 		a.body.work(point,focus,_wind.elapsed,dt,false,false,true)
 		if not settled and p.z>1.49 and not a.jar.visible and not a.package:
 			var clearance := 1.-smoothstep(.0,.68,absf(p.z-2.14))
@@ -1764,14 +1848,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 				a.body.forearms[1].rotation.x = .56+.24*sin(r.page)
 			elif target.z>1.3:
 				a.body.arms[1].rotation.x = 1.22+.12*breath
-			if sleep:
-				a.body.rotation.y = r.root.global_rotation.y+PI
-				a.body.head.rotation.x = -.39
-				a.body.chest.rotation.x = -.37+.038*breath
-				for leg in a.body.legs:
-					leg.rotation.x = 1.44
-					(leg.get_child(0) as Node3D).rotation.x = -1.47
-			elif a.dish>=0:
+			if a.dish>=0:
 				a.utensil.mesh = tables.hands[a.dish]
 				a.utensil.show()
 				a.body.forearms[0].rotation.x = 1.39+.47*breath

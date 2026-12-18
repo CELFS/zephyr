@@ -84,7 +84,7 @@ func advance(days: Days,dt: float,hour: float,eye: Vector3) -> void:
 		var gap := body.position.distance_squared_to(eye)
 		var t := days._wind.elapsed*a.rhythm.pace
 		var recent := 1.-smoothstep(.018,.14,hour-h.seen)
-		var asleep := a.indoors and days._bedtime(a) and hour-a.arrived>.46
+		var asleep := a.indoors and a.lying>.68
 		var waiting := h.waiting>=0 and a.action==Days.Hobby.REST and not a.homeward
 		var worry := maxf(h.doubt,h.longing*.51)
 		if waiting: worry = maxf(worry,.26+.38*smoothstep(.1,1.9,hour-h.arrived))

@@ -28,6 +28,7 @@ const BANK_OFFSETS := [0.0, 0.6, 1.5, 3.0, 5.0, 8.0, 12.0, 16.0, 22.0, 30.0, 40.
 
 var fitted_ground: Callable
 var island_landing := Vector3.INF
+var fold_routes: Array[Array] = []
 var original_lengths := PackedFloat32Array()
 
 

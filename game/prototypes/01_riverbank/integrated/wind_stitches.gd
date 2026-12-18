@@ -18,6 +18,23 @@ class Stroke:
 		return colors[i] if i<colors.size() else tint
 	var born := .0
 	var watered := false
+	var heat := .0
+	var impulse := .0
+	var orbit := Vector3.ZERO
+	var center := Vector3.ZERO
+	var radius := .0
+
+	func measure() -> void:
+		if not looped(): return
+		center = bounds.get_center()
+		var area := Vector3.ZERO
+		var span := .0
+		for i in points.size():
+			var ray := points[i]-center
+			area += ray.cross(points[(i+1)%points.size()]-center)
+			span += ray.length()
+		radius = span/points.size()
+		if area.length()>.8*radius*radius: orbit = area.normalized()
 	var silt := .0
 	var spores := .0
 	var perfume := Vector4.ZERO
@@ -110,6 +127,9 @@ func _dab(p: Vector3) -> void:
 	if brush.is_valid(): brush.call(p,draft)
 	if _control.active:
 		var flow := _control.active
+		var energy := minf(.024*flow.breath.warmth,1.-draft.heat)
+		draft.heat += energy
+		flow.breath.warmth -= energy
 		var dust := minf(minf(flow.breath.spores,.028),1.-draft.spores)
 		var mud := minf(minf(flow.breath.silt,.041),1.-draft.silt)
 		flow.breath.spores -= dust
@@ -141,8 +161,11 @@ func _dab(p: Vector3) -> void:
 			if d<best:
 				k = n
 				best = d
-		if k<0: continue
+		if k<0 or _surface(p,other.points[k])!=other.points[k]: continue
 		ink = ink.lerp(other.tone(k),.37)
+		var exchange := (other.heat-draft.heat)*.22
+		draft.heat += exchange
+		other.heat -= exchange
 		var aroma := (other.perfume-draft.perfume)*.26
 		other.perfume -= aroma
 		draft.perfume += aroma
@@ -164,19 +187,29 @@ func _dab(p: Vector3) -> void:
 	draft.colors.append(ink)
 
 
+func _surface(start: Vector3,point: Vector3) -> Vector3:
+	if start.distance_squared_to(point)<.0004: return point
+	var ray := PhysicsRayQueryParameters3D.create(start,point,1)
+	ray.hit_back_faces = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty(): return point
+	return hit.position+point.direction_to(start)*.055
+
+
 func _sample() -> void:
 	var point := _control.active.center if _control.active else _control.camera.global_position-_control.camera.global_basis.z*2.27
 	var ground := _paths.ground(Vector2(point.x,point.z))
 	if _paths.land.water_distance(point)<0.: ground.y = _paths.land.waterline(point.z)
 	if point.y-ground.y<2.5 and not (indoors.is_valid() and indoors.call(point)):
 		if not airborne.is_valid() or not airborne.call(point): point.y = ground.y+.34
+	if not _control.active: point = _surface(_control.camera.global_position,point)
 	var count := draft.points.size()
 	if count==0:
 		_dab(point)
 	else:
 		var last := draft.points[count-1]
 		var span := last.distance_to(point)
-		if span>9.: _ending = true
+		if span>9. or (span>.22 and _surface(last,point)!=point): _ending = true
 		elif span>.22:
 			var steps := ceili(span/.42)
 			for j in mini(steps,LENGTH-count):
@@ -185,6 +218,7 @@ func _sample() -> void:
 	if not _ending: return
 	if draft.points.size()>=2:
 		draft.print_data = _pattern(draft)
+		draft.measure()
 		if lines.size()==LIMIT: lines.pop_front()
 		lines.append(draft)
 		completed.emit(draft)
@@ -250,31 +284,61 @@ func nearest(p: Vector3,range_m: float) -> Stroke:
 	for j in range(lines.size()-1,-1,-1):
 		var line := lines[j]
 		if not line.bounds.grow(range_m).has_point(p): continue
+		var closest := range_m*range_m
+		var anchor := Vector3.INF
 		for point in line.points:
-			if p.distance_squared_to(point)<range_m*range_m: return line
+			var distance := p.distance_squared_to(point)
+			if distance<closest:
+				anchor = point
+				closest = distance
+		if anchor.is_finite() and _surface(p,anchor)==anchor: return line
 	return null
 
 
 # A stroke lends its tangent. The free end lets the wind escape into the valley.
 func drift(p: Vector3,wind: Vector3,passenger: bool) -> Vector3:
-	var nearest_sq := 5.76
-	var guide := wind
-	for j in range(lines.size()-1,-1,-1):
-		var line := lines[j]
+	var combined := Vector3.ZERO
+	var total := .0
+	var reach := .0
+	for line in lines:
+		var spinning := line.orbit!=Vector3.ZERO
 		if not line.bounds.grow(2.4).has_point(p): continue
 		var points := line.points
 		var n := points.size()
-		if (p-points[n-1]).dot(points[n-1]-points[n-2])>0. and p.distance_squared_to(points[n-1])<5.76:
-			continue
-		for i in n-1:
-			var near := Geometry3D.get_closest_point_to_segment(p,points[i],points[i+1])
+		if not spinning and (p-points[-1]).dot(points[-1]-points[-2])>0. and p.distance_squared_to(points[-1])<5.76: continue
+		var closest := 5.76
+		var anchor := points[0]
+		var guide := Vector3.ZERO
+		for i in (n if spinning else n-1):
+			var end := points[(i+1)%n]
+			if points[i].distance_squared_to(end)<.00001: continue
+			var near := Geometry3D.get_closest_point_to_segment(p,points[i],end)
 			var distance := p.distance_squared_to(near)
-			if distance>=nearest_sq: continue
-			nearest_sq = distance
+			if distance>=closest: continue
+			closest = distance
+			anchor = near
 			var tangent := points[maxi(i-1,0)].direction_to(points[mini(i+2,n-1)])
-			guide = tangent*3.47+(near-p)*1.46
-	if passenger and nearest_sq<1.2: _note.call("RIDE_STITCH")
-	return wind.lerp(guide,1.-smoothstep(.86,5.76,nearest_sq))
+			if spinning: tangent = points[(i+n-1)%n].direction_to(points[(i+2)%n])
+			guide = tangent*(3.47+line.impulse)+(near-p)*1.46
+		var weight := 1.-smoothstep(.86,5.76,closest)
+		if spinning:
+			# A tilted loop turns in its own plane. A second stroke can pull
+			# a leaf out through a crossing, even at the closing seam.
+			var ray := p-line.center
+			var radial := ray.slide(line.orbit)
+			var core := (1.-smoothstep(.45,1.06,radial.length()/line.radius))*(1.-smoothstep(.21,1.24,absf(ray.dot(line.orbit))))
+			var spin := line.orbit.cross(radial)/line.radius
+			var return_flow := spin*(4.21+line.impulse)-line.orbit*ray.dot(line.orbit)*1.74
+			guide = guide.lerp(return_flow,core)
+			weight = maxf(weight,core)
+		if weight<=.0 or _surface(p,anchor)!=anchor: continue
+		guide.y += line.heat*2.4
+		combined += guide*weight
+		total += weight
+		reach = maxf(reach,weight)
+	if total<=.0: return wind
+	if passenger and reach>.92: _note.call("RIDE_STITCH")
+	return wind.lerp(combined/total,reach)
 
 
 func pass_time(hour: float) -> void:
@@ -312,7 +376,7 @@ func _draw_line(line: Stroke,offset: int,t: float) -> int:
 		if axis.length_squared()<.0001: axis = Vector3.FORWARD*.2
 		var up := Vector3.RIGHT if absf(axis.normalized().y)>.96 else Vector3.UP
 		var basis := Basis.looking_at(axis,up)
-		var pulse := sin(i*.56-t*3.)
+		var pulse := sin(i*.56-t*(3.+line.impulse))
 		var width := .086+.026*pulse
 		var water := line.watered and p.y-_paths.land.waterline(p.z)<1.46 and _paths.land.water_distance(p)<-.025
 		if water: width *= .46
@@ -321,6 +385,7 @@ func _draw_line(line: Stroke,offset: int,t: float) -> int:
 		var stretch := Vector3(width,width,clampf(axis.length()*.38,.115,.44))
 		multimesh.set_instance_transform(offset,Transform3D(basis.scaled_local(stretch),p))
 		var hue := line.tone(i).lerp(Art.LINEN,.31+.28*pulse)
+		if line.heat>.0: hue = hue.lerp(Color("ffb052"),line.heat*.68)
 		if water: hue = hue.lerp(Color("69bdb0"),.43).darkened(.16+.42*_control.field.climate.season.w)
 		multimesh.set_instance_color(offset,hue)
 		offset += 1
@@ -333,7 +398,17 @@ func advance(dt: float) -> void:
 	_refresh = .042 if draft else .085
 	if draft: _sample()
 	var n := 0
-	for line in lines: n = _draw_line(line,n,_control.field.elapsed)
+	for line in lines:
+		line.heat = maxf(.0,line.heat-.0026*_refresh)
+		line.impulse = move_toward(line.impulse,.0,_refresh*.51)
+		if line.bounds.grow(9.).has_point(_control.field.player.position):
+			for i in range(0,line.points.size(),3):
+				var gust := _control.field.exposed(line.points[i])
+				if gust.length_squared()<.12: continue
+				var heading := line.points[i].direction_to(line.points[mini(i+1,line.points.size()-1)])
+				line.impulse = clampf(line.impulse+gust.dot(heading)*.43,-4.9,3.6)
+				break
+		n = _draw_line(line,n,_control.field.elapsed)
 	if draft: n = _draw_line(draft,n,_control.field.elapsed)
 	multimesh.visible_instance_count = n
 
@@ -341,7 +416,7 @@ func advance(dt: float) -> void:
 func snapshot() -> Array:
 	var rows: Array = []
 	for line in lines:
-		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors,line.silt,line.spores,line.perfume,line.delivered])
+		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors,line.silt,line.spores,line.perfume,line.delivered,line.heat,line.impulse])
 	return rows
 
 
@@ -361,5 +436,8 @@ func restore(rows: Array) -> void:
 			line.spores = row[8]
 		if row.size()>9: line.perfume = row[9]
 		if row.size()>10: line.delivered = row[10]
+		if row.size()>11: line.heat = row[11]
+		if row.size()>12: line.impulse = row[12]
 		line.print_data = _pattern(line)
+		line.measure()
 		lines.append(line)

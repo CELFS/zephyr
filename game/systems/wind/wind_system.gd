@@ -26,6 +26,7 @@ var swirl_count := 0
 var _flight_wake := PackedByteArray()
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
+var _origins := PackedVector3Array()
 var _centers := PackedVector3Array()
 var _velocities := PackedVector3Array()
 var _radii_squared := PackedFloat32Array()
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_flight_wake.resize(CAPACITY)
 	flows.resize(CAPACITY)
 	previous_regions.resize(CAPACITY)
+	_origins.resize(CAPACITY)
 	_centers.resize(CAPACITY)
 	_velocities.resize(CAPACITY)
 	_radii_squared.resize(CAPACITY)
@@ -126,6 +128,7 @@ func _physics_process(delta: float) -> void:
 		flows[count] = Vector4(source.wind.x, source.wind.y, source.wind.z, 1.0 - smoothstep(0.0, 1.0, t))
 		# Cache the CPU sample terms once per source for all moving objects.
 		_centers[count] = center
+		_origins[count] = source.origin
 		_flight_wake[count] = int(source.velocity.is_zero_approx())
 		_velocities[count] = source.wind * flows[count].w
 		_radii_squared[count] = source.radius * source.radius
@@ -146,7 +149,12 @@ func disturbance(point: Vector3) -> Vector3:
 	return sample_at(point,false,true)
 
 
-func sample_at(point: Vector3, include_breeze := true, directed_only := false) -> Vector3:
+# Check solid walls only for close interactions, not for every blade of grass.
+func exposed(point: Vector3) -> Vector3:
+	return sample_at(point,false,true,true)
+
+
+func sample_at(point: Vector3, include_breeze := true, directed_only := false, check_walls := false) -> Vector3:
 	var wind := Vector3.ZERO
 	if include_breeze:
 		if quiet_flight:
@@ -160,6 +168,10 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false) -
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:
 			continue
+		if check_walls and i>=swirl_count and _origins[i].distance_squared_to(point)>.0004:
+			var ray := PhysicsRayQueryParameters3D.create(_origins[i],point,1)
+			ray.hit_back_faces = true
+			if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): continue
 		var weight := 1.0 - distance_squared / _radii_squared[i]
 		if i < swirl_count:
 			var offset := point - _centers[i]

@@ -14,7 +14,7 @@ const PLACES := [
 	"lane":[Vector2(249,136),Vector2(259,123),Vector2(264,106),Vector2(281,94),Vector2(298,95),Vector2(320,82),Vector2(343,86),Vector2(356,99)]}
 ]
 const CONNECTIONS := [
-	[5,.88,9,.12,[Vector2(-111,-53),Vector2(-124,-71),Vector2(-148,-81),Vector2(-164,-98),Vector2(-191,-106),Vector2(-216,-89),Vector2(-233,-83)]],
+	[5,.88,9,.12,[Vector2(-94,-56),Vector2(-112,-66),Vector2(-124,-71),Vector2(-148,-81),Vector2(-164,-98),Vector2(-191,-106),Vector2(-216,-89),Vector2(-233,-83)]],
 	[0,.86,9,.47,[Vector2(-118,24),Vector2(-141,16),Vector2(-161,21),Vector2(-185,11),Vector2(-216,4),Vector2(-237,-11),Vector2(-262,-22),Vector2(-278,-44),Vector2(-270,-66),Vector2(-281,-88)]],
 	[9,.82,10,.73,[Vector2(-340,-68),Vector2(-333,-40),Vector2(-301,-15),Vector2(-293,14),Vector2(-305,42),Vector2(-303,70),Vector2(-322,99),Vector2(-324,125),Vector2(-310,150),Vector2(-314,181),Vector2(-333,200)]],
 	[7,.94,10,.43,[Vector2(-118,81),Vector2(-138,98),Vector2(-162,107),Vector2(-190,132),Vector2(-226,140),Vector2(-240,154),Vector2(-269,161),Vector2(-290,187)]],

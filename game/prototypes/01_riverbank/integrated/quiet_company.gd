@@ -95,7 +95,7 @@ func _cool(r: Days.Hearths.Room,hour: float) -> void:
 
 func _tea(a: Days.Local,r: Days.Hearths.Room,hour: float) -> void:
 	_cool(r,hour)
-	if a.heading_out or a.room!=r: return
+	if a.heading_out or a.room!=r or a.bed_step>0: return
 	if r.tea_for==a.id:
 		var other := days.people[r.brewer]
 		var warm := 1.-smoothstep(.0,2.4,hour-r.poured)
@@ -382,7 +382,7 @@ func _quiet(a: Days.Local,dt: float,hour: float) -> void:
 	if not a.body.visible or p.distance_squared_to(_ear)>12.25 or a.pace>.68 or days._bedtime(a):
 		h.quiet = .0
 		return
-	var wind := days._wind.disturbance(p)
+	var wind := days._wind.exposed(p)
 	if wind.length_squared()>2.56 or days._wind.player.velocity.length_squared()>.24:
 		h.quiet = .0
 		return
@@ -418,7 +418,7 @@ func _float(k: Knot,dt: float,hour: float) -> bool:
 		days.gardens.decay(k.p,.0)
 		return false
 	if k.air<.0 and k.p.distance_squared_to(_ear)>625.: return true
-	var wind := days._wind.disturbance(k.p)
+	var wind := days._wind.exposed(k.p)
 	if k.air<.0:
 		if wind.length_squared()<2.25: return true
 		k.air = .0

@@ -352,7 +352,7 @@ func set_distance(forest: float,detail: float) -> void:
 
 
 func _range(group: MultiMeshInstance3D,kind: int) -> void:
-	var split := _detail+54.
+	var split := _detail+minf(54.,_forest_distance*.30)
 	if _silhouettes.has(kind):
 		var far := group.multimesh.mesh==_silhouettes[kind]
 		group.visibility_range_begin = split if far else .0
@@ -363,6 +363,19 @@ func _range(group: MultiMeshInstance3D,kind: int) -> void:
 		group.visibility_range_end = _detail+15.
 
 
+# A boulder can overhang a walk even when its origin is far outside the tread.
+func _blocks_lane(mask: Image,pose: Transform3D) -> bool:
+	var size := pose.basis.get_scale()
+	var radius := ceili(2.35*maxf(size.x,size.z)*2.)+1
+	var pixel := Vector2i(Vector2(pose.origin.x,pose.origin.z)*2.+Vector2(800,800))
+	for y in range(-radius,radius+1,2):
+		for x in range(-radius,radius+1,2):
+			if x*x+y*y>radius*radius: continue
+			var p := pixel+Vector2i(x,y)
+			if p.x>=0 and p.y>=0 and p.x<1600 and p.y<1600 and mask.get_pixelv(p).r>.03: return true
+	return false
+
+
 func _batch() -> void:
 	var paths := valley.paths_mask
 	for i in _meshes.size():
@@ -370,7 +383,7 @@ func _batch() -> void:
 		for pose: Transform3D in _placements[i]:
 			if paths and absf(pose.origin.x)<399. and absf(pose.origin.z)<399.:
 				var uv := Vector2i(Vector2(pose.origin.x,pose.origin.z)*2.+Vector2(800,800))
-				if paths.get_pixelv(uv).r>.05: continue
+				if paths.get_pixelv(uv).r>.05 or (i==7 and _blocks_lane(paths,pose)): continue
 				if _silhouettes.has(i) and uv.x>4 and uv.y>4 and uv.x<1596 and uv.y<1596:
 					if paths.get_pixelv(uv+Vector2i(3,0)).r>.12 or paths.get_pixelv(uv-Vector2i(3,0)).r>.12 or paths.get_pixelv(uv+Vector2i(0,3)).r>.12 or paths.get_pixelv(uv-Vector2i(0,3)).r>.12: continue
 			var width := 79.0 if i>=GROVE_END+1 or i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0

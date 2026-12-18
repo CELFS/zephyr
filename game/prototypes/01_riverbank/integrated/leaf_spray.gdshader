@@ -3,6 +3,8 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec4 seasons;
 uniform sampler2D branch : filter_linear_mipmap, repeat_disable;
 uniform float elapsed;
+uniform vec3 sun_ray;
+varying float transmitted;
 uniform vec3 breeze;
 uniform float dusk;
 uniform vec3 eye_wind;
@@ -15,6 +17,8 @@ void vertex() {
 	float flex = (1.-UV.y)*(1.-UV.y);
 	vec3 air = breeze + eye_wind*(1.-smoothstep(1.,9.,distance(eye,p)));
 	VERTEX += flex*(.045*air/(.45+length(air))+vec3(.016*sin(phase+elapsed*2.8),.029*sin(phase+elapsed*3.7),.01*cos(phase)));
+	vec3 from_eye = normalize(p-CAMERA_POSITION_WORLD);
+	transmitted = smoothstep(.13,.98,dot(from_eye,sun_ray))*smoothstep(.0,.24,sun_ray.y)*flex;
 	float cluster = sin(p.x*1.89+p.y*.46+cos(p.z*1.21))+sin(p.z*1.54-p.x*.37);
 	float light = smoothstep(-.77,1.62,cluster+NORMAL.y*.46);
 	float fleck = smoothstep(.48,.98,sin(phase*2.18+elapsed*.41)*cos(p.y*4.8-p.z*1.3+flex));
@@ -32,5 +36,6 @@ void fragment() {
 	float rim = (1.-smoothstep(.46,.93,leaf.a))*(1.-dusk);
 	ALBEDO = tone+vec3(.12,.083,.022)*rim;
 	BACKLIGHT = tone*vec3(.51,.44,.21)*(1.-dusk*.68);
+	EMISSION = transmitted*tone*vec3(.64,.52,.12);
 	ROUGHNESS = .91;
 }

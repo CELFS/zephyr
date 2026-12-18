@@ -25,6 +25,11 @@ class Room extends Tables.Supper:
 	var warmth := .0
 	var page := .0
 	var stir := .0
+	var flutter := .0
+	var flick := .0
+	var settled := .0
+	var whiskers: MeshInstance3D
+	var ears: Array[MeshInstance3D] = []
 	var stocked := -24.
 	var seed := -1
 	var lineage := PackedInt32Array()
@@ -32,6 +37,7 @@ class Room extends Tables.Supper:
 	var plant: MeshInstance3D
 	var desk: Vector3
 
+signal leaf_fell(point: Vector3)
 signal letter_at_desk(room: Room,item: Tables.Trade.Belonging,hour: float)
 
 var rooms: Array[Room] = []
@@ -104,6 +110,19 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	r.dust = motes.place(r.root,Vector3(x,.89,1.03))
 	if (route+door)%3==0 or (route==0 and door==0):
 		r.cat = _prop(r,_cat,Vector3(x,.05,.95))
+		var hairs := Shape.new()
+		for side: int in [-1,1]:
+			var ear := Shape.new()
+			var a := Vector3(-.064,.0,.0)
+			var b := Vector3(.064,.0,.0)
+			var c := Vector3(side*.038,.145,-.048)
+			ear.triangle(a,b,c,Art.HONEY)
+			ear.triangle(a*.68+Vector3.BACK*.003,b*.68+Vector3.BACK*.003,c*.79+Vector3.BACK*.003,Color("cc8977"))
+			r.ears.append(ear.place(r.cat,Vector3(-.21+.093*side,.302,.152)))
+			for j in 4:
+				var start := Vector3(side*.038,.009*j,0)
+				hairs.rod(start,start+Vector3(side*(.174+.011*j),.032*(j-1),.061),.0026,Art.PAPER,.18,3)
+		r.whiskers = hairs.place(r.cat,Vector3(-.21,.16,.222))
 		var tail := Shape.new()
 		tail.rod(Vector3.ZERO,Vector3(.08,.01,.265),.048,Art.HONEY)
 		tail.rod(Vector3(.08,.01,.265),Vector3(-.13,.032,.329),.045,Art.PAPER)
@@ -144,6 +163,9 @@ func reset() -> void:
 		r.drying = .36
 		r.warmth = .28
 		r.stir = .0
+		r.flutter = .0
+		r.flick = .0
+		r.settled = .0
 		if r.cat: r.cat.position = Vector3(r.width*.61,.05,.95)
 		r.page = .0
 		r.seed = -1
@@ -298,19 +320,38 @@ func advance(dt: float,hour: float) -> void:
 		r.curtain.position.z = 1.956+sin(r.curtain.rotation.x-PI*.5)*.61
 		r.curtain.position.y = 2.26-sin(r.curtain.rotation.x)*.62
 		var turn := -wind.disturbance(r.leaf.global_position).dot(r.root.global_basis.x)
+		var previous := r.page
 		r.page = clampf(r.page+dt*(turn*1.7-.94*cos(r.page)),.0,PI)
+		r.flutter = move_toward(r.flutter,.0,dt*1.27)
+		if r.flutter<.28 and ((previous<PI*.5 and r.page>=PI*.5) or (previous>=PI*.5 and r.page<PI*.5)):
+			r.flutter = 1.
+			leaf_fell.emit(r.leaf.global_position)
+			var axis := -r.root.global_basis.x*signf(r.page-previous)
+			wind.emit_gust(r.leaf.global_position,axis-Vector3.UP*.32,1.17,.64)
 		r.leaf.rotation.z = r.page+.047*r.stir*sin(t*15.)
 		r.sun.visible = sun>.08
 		r.sun.position.x = r.width*.61+.28*cos(day*.26)
 		r.sun.scale.x = .46+sun*.43+.24*r.stir
 		r.dust.visible = r.sun.visible or r.lamp.visible
 		r.dust.rotation.y += dt*(.16+r.stir*2.4)
-		r.dust.position.y = .95+.12*sin(t*1.6)+.16*r.stir
+		r.dust.position.y = .95+.12*sin(t*1.6)+.16*r.stir+.28*r.flutter+.13*r.flick
+		r.dust.position.x = lerpf(r.sun.position.x,r.desk.x,.64*r.flutter)+.12*pull
+		r.sun.position.z = .94+.35*sin((day-12.)*.31)
+		r.sun.rotation.y = (day-12.)*.092
+		r.sun.scale.z = 1.+.63*(1.-sun)
 		if r.cat:
 			var rest := Vector3(r.sun.position.x,.05,.91) if r.sun.visible and r.stir<.42 else Vector3(.53,.05,.34)
 			r.cat.position = r.cat.position.move_toward(rest,dt*.29)
-			r.cat.scale.y = 1.+.036*sin(t*2.32)+.11*r.stir
-			r.tail.rotation.y = .26*sin(t*.97)+r.stir*sin(t*5.)
+			var breeze := wind.disturbance(r.whiskers.global_position)
+			r.flick = maxf(move_toward(r.flick,.0,dt*1.63),clampf(.48*breeze.length()+r.flutter*.86,.0,1.))
+			r.settled = move_toward(r.settled,1. if r.cat.position.distance_to(rest)<.16 and r.flick<.24 else .0,dt*.46)
+			r.cat.scale.y = 1.+.036*sin(t*2.32)+.11*r.stir-.12*r.settled
+			r.cat.rotation.z = .11*r.settled+.029*sin(t*.92)*r.settled
+			r.cat.rotation.y = .26*r.settled+.13*r.flick*sin(6.*t)
+			r.whiskers.rotation.y = .16*breeze.dot(r.root.global_basis.x)+.14*sin(19.*t)*r.flick
+			for j in 2:
+				r.ears[j].rotation.z = (.18+.44*r.flick*sin(t*12.+j))*(1. if j==0 else -1.)
+			r.tail.rotation.y = .26*sin(t*.97)+r.stir*sin(t*5.)+.57*r.flick
 		if _delay<=0.: _touch(r,hour)
 	if _delay<=0.: _delay = .23
 

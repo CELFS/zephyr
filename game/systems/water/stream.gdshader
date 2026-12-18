@@ -5,6 +5,8 @@ uniform vec4 fowl[13];
 uniform int bird_count;
 uniform vec4 shoals[12];
 uniform float night;
+uniform vec3 sun_ray;
+uniform float sky_light;
 uniform float rainfall;
 uniform float winter;
 uniform sampler2D bank_cover : filter_linear,repeat_disable;
@@ -161,6 +163,15 @@ void fragment() {
 	float ice_edge = winter*smoothstep(.64,.95,bank+.056*sin(water_xz.y*3.1)+.025*sin(water_xz.x*9.))*(1.-smoothstep(150.,205.,water_xz.y));
 	ALBEDO = mix(ALBEDO,vec3(.47,.68,.75)+.09*crest,ice_edge*.82);
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
+	// A broken path of sky and reflected light between the shadowed banks.
+	float gap_light = sky_light*(1.-branches*.87)*(1.-ice_edge);
+	float facet = dot(ray,sun_ray);
+	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
+	float reach = smoothstep(.29,.89,grazing)*(1.-smoothstep(.6,1.,bank));
+	ALBEDO = mix(ALBEDO,vec3(.29,.55,.65),.38*gap_light*reach);
+	EMISSION += vec3(1.92,1.43,.72)*gap_light*glitter;
+	EMISSION += vec3(.16,.22,.17)*gap_light*filaments*bed_light;
+	ROUGHNESS = mix(.105,.36,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;

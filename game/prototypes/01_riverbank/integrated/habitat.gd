@@ -47,6 +47,8 @@ func _ready() -> void:
 	var mask := ImageTexture.create_from_image(_cover)
 	land.hills.set_shader_parameter("cover",mask)
 	land.river.set_canopy(mask,COVER_SPAN)
+	land.meadow._material.set_shader_parameter("overhang",mask)
+	land.meadow._material.set_shader_parameter("overhang_span",COVER_SPAN)
 
 
 func _shade(point: Vector3, radius: float) -> void:

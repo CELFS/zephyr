@@ -29,6 +29,8 @@ var _boom := 0.
 var scale_air := 1.
 var banking := .0
 var listening := false
+var brush_drag := .0
+var touch_roll := .0
 var afterglow := Vector3.ZERO
 @onready var skin: CollisionShape3D = $CollisionShape3D
 var _fit := PhysicsShapeQueryParameters3D.new()
@@ -89,6 +91,8 @@ var glide_rate: float = 0.0
 func start_at(marker: Marker3D) -> void:
 	leave_body()
 	listening = false
+	brush_drag = .0
+	touch_roll = .0
 	afterglow = Vector3.ZERO
 	riding = false
 	passage = Vector3.ZERO
@@ -133,6 +137,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		glide_rate = .0
 		return
+	brush_drag *= exp(-delta*4.3)
+	touch_roll *= exp(-delta*5.)
 	afterglow *= exp(-delta*.89)
 	var pace := pow(scale_air,.78 if scale_air<1. else .24)
 	var planar := Input.get_vector(&"fly_left", &"fly_right", &"fly_forward", &"fly_back")
@@ -172,13 +178,14 @@ func _physics_process(delta: float) -> void:
 
 	if free_flight:
 		var cruise := smoothstep(1.,cruise_speed,velocity.length())
-		wing = lerpf(wing,banking-planar.x*cruise*.047,1.-exp(-4.8*delta))
+		velocity *= exp(-delta*brush_drag*.87)
+		wing = lerpf(wing,banking+touch_roll-planar.x*cruise*.047,1.-exp(-4.8*delta))
 		camera.rotation.z = wing
 	move_and_slide()
 	if free_flight:
 		_follow(delta)
 	var rush := smoothstep(cruise_speed, fast_speed, get_real_velocity().length())
-	camera.fov = lerpf(camera.fov, 65.0 + 4.*log(scale_air) + rush * 9.0, 1.0 - exp(-4.5 * delta))
+	camera.fov = lerpf(camera.fov, 65.0 - brush_drag*1.65 + 4.*log(scale_air) + rush * 9.0, 1.0 - exp(-4.5 * delta))
 	# A blocked input must not leave momentum pointing into the surface.
 	for index in get_slide_collision_count():
 		var normal := get_slide_collision(index).get_normal()

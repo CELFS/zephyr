@@ -36,7 +36,9 @@ func _ready() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = .98
 	environment.tonemap_white = 4.7
+	environment.fog_enabled = true
 	environment.fog_density = .00151
+	environment.fog_sun_scatter = .19
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.055
 	environment.adjustment_saturation = 1.015
@@ -78,6 +80,16 @@ func _process(_delta: float) -> void:
 	leaf_paint.set_shader_parameter("eye_wind",field.sample_at(field.player.position,false))
 	leaf_paint.set_shader_parameter("dusk",dusk)
 	river.set_night(night)
+	var sun_dir := daylight.solar_axis
+	var sky_light := maxf(.0,sun_dir.y)*(1.-sky.cover*.74)
+	var wetness := clampf(sky.shower+sky.mist*.41,.0,1.)
+	hills.set_shader_parameter("wind_time",field.elapsed)
+	hills.set_shader_parameter("wetness",wetness)
+	hills.set_shader_parameter("sun_ray",sun_dir)
+	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
+	river._material.set_shader_parameter("sun_ray",sun_dir)
+	river._material.set_shader_parameter("sky_light",sky_light)
+	meadow._material.set_shader_parameter("sun_ray",sun_dir)
 	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
 	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
@@ -92,7 +104,8 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("amber", amber)
 	environment.fog_light_color = Color("9dbfd2").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = .322 - night * .092
+	environment.ambient_light_energy = .317-night*.104+sky.cover*.044
+	environment.tonemap_exposure = .97+.056*daylight.twilight+.044*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", nearby)

@@ -10,7 +10,12 @@ static func seed() -> ArrayMesh:
 		var spoke := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16.0)
 		var tip := tuft + spoke * 0.046 + Vector3.UP * (0.022 + 0.009 * (i % 3))
 		var width := spoke.cross(Vector3.UP) * 0.004
-		_triangle(surface, tuft, tip - width, tip + width, Color("fffdf2"))
+		var joint := tuft.lerp(tip,.64)-Vector3.UP*.007
+		var silk := Color("fff5d5")
+		_triangle(surface,tuft,joint-width*.56,joint+width*.56,silk)
+		_triangle(surface,joint-width*.56,tip,joint+width*.56,Color("fffdf2"))
+		if i%3==0:
+			_triangle(surface,joint-width*.32,tip+spoke*.008+width*2.,joint+width*.32,silk)
 	return _finish(surface)
 
 

@@ -1,5 +1,6 @@
 extends Camera3D
 
+const Parts := preload("res://systems/interaction/part_batch.gd")
 const ControlWind := preload("res://systems/interaction/interaction_system.gd")
 const Flight := preload("res://player/flight_player.gd")
 const Birds := preload("river_birds.gd")
@@ -11,11 +12,17 @@ var control: ControlWind
 var player: Flight
 var birds: Birds
 const Post := preload("highland_post.gd")
+const Verge := preload("living_verge.gd")
+var verge: Verge
+var ear := AudioListener3D.new()
 var post: Post
 var days: Days
 var notice: Callable
 var host: Node3D
 var kind := ""
+var _piece: Parts.Part
+var _chase := Basis.IDENTITY
+var _puff := false
 var _pending := false
 var _score := INF
 var _offset := Vector3.ZERO
@@ -38,6 +45,7 @@ func setup(system: ControlWind,flock: Birds,life: Days,tell: Callable) -> void:
 	near = .016
 	far = player.camera.far
 	cull_mask = player.camera.cull_mask
+	add_child(ear)
 	add_to_group(&"borrowed_view")
 	current = false
 
@@ -56,6 +64,8 @@ func turn(change: Vector2) -> void:
 
 func release_view(carry := true) -> void:
 	_pending = false
+	_piece = null
+	_puff = false
 	if not player or not player.listening: return
 	if carry:
 		player.afterglow = (_motion*.62+_breath).limit_length(5.)
@@ -67,6 +77,7 @@ func release_view(carry := true) -> void:
 			notice.call("AIR_LEARNED")
 	player.listening = false
 	player.camera.make_current()
+	(player.camera.get_node("Listener") as AudioListener3D).make_current()
 	host = null
 	kind = ""
 
@@ -90,6 +101,40 @@ func _offer(node: Node3D,point: Vector3,label: String,angle: float) -> void:
 	fov = angle
 
 
+func puff() -> void:
+	if _piece and _pulse<=.0: _puff = true
+
+
+func _follow_piece() -> void:
+	var aim := player.camera.global_basis
+	var eye := player.camera.global_position
+	var selected: Parts.Part
+	var owner: Parts
+	var best := minf(_score,.59)
+	for batch: Parts in [verge._plants.seeds,verge._plants.petals,verge._plants.leaves]:
+		for part in batch.parts:
+			if part.dormant or part.current or part.state==Parts.State.REGROWING: continue
+			var gap := part.pose.origin-eye
+			var span := gap.length_squared()
+			if span>16. or span<.004: continue
+			var off := 1.+gap.normalized().dot(aim.z)
+			if off>.0036: continue
+			var cost := off*86.+span*.016
+			if cost>=best: continue
+			selected = part
+			owner = batch
+			best = cost
+	if not selected: return
+	var ray := PhysicsRayQueryParameters3D.create(eye,selected.pose.origin,Path.WORLD_MASK,[player.get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): return
+	_piece = selected
+	_chase = aim.orthonormalized()
+	host = owner
+	_offset = owner.to_local(selected.pose.origin)
+	kind = "EYE_SEED"
+	fov = 59.
+
+
 func _find() -> void:
 	_pending = false
 	_score = INF
@@ -98,6 +143,8 @@ func _find() -> void:
 		_offer(f.bird,Vector3(0,.192,-.16),"EYE_FINCH",88.)
 	for duck in birds._ducks:
 		_offer(duck,Vector3(0,.393,-.33),"EYE_DUCK",72.)
+	for b in verge.insects:
+		_offer(b.body,Vector3(0,.028,-.065),"EYE_BUTTERFLY",86.)
 	for a in post.sails:
 		_offer(a.hull,Vector3(0,1.53,-.83),"EYE_SAIL",74.)
 	for s in post.stops:
@@ -110,6 +157,7 @@ func _find() -> void:
 		_offer(room.leaf,Vector3(.23,.042,.0),"EYE_PAGE",79.)
 	for h in days.gardens.sites:
 		_offer(h.root,Vector3(0,.45,0),"EYE_POOL",81.)
+	_follow_piece()
 	if not host:
 		notice.call("NO_EYES")
 		return
@@ -124,6 +172,7 @@ func _find() -> void:
 	player.listening = true
 	player.riding = false
 	make_current()
+	ear.make_current()
 
 
 func _physics_process(dt: float) -> void:
@@ -132,7 +181,10 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(host) or not host.is_visible_in_tree():
 		release_view(false)
 		return
-	var eye := host.to_global(_offset)
+	if _piece and (_piece.dormant or _piece.current or _piece.state==Parts.State.REGROWING):
+		release_view()
+		return
+	var eye := _piece.pose.origin if _piece else host.to_global(_offset)
 	if eye.distance_squared_to(_last)>16. or (kind!="EYE_SAIL" and eye.distance_squared_to(player.position)>1600.):
 		release_view()
 		return
@@ -145,6 +197,13 @@ func _physics_process(dt: float) -> void:
 	var roll := .0
 	_breath = air*.33
 	match kind:
+		"EYE_SEED":
+			frame = _chase
+			_breath += _piece.velocity.limit_length(2.)*.25
+			roll = .036*clampf(air.dot(frame.x),-1.,1.)
+		"EYE_BUTTERFLY":
+			roll = .018*sin(t*8.)+.048*clampf(air.dot(frame.x),-1.,1.)
+			_breath += Vector3.UP*(.55+.34*sin(t*5.))-frame.z*.57
 		"EYE_SAIL":
 			_breath -= frame.z*1.62
 			roll = .025*sin(t*1.7)
@@ -171,10 +230,21 @@ func _physics_process(dt: float) -> void:
 		if _phrase.size()==Memory.BEATS: _phrase.remove_at(0)
 		_phrase.append((_motion*.58+_breath).limit_length(4.))
 	_pulse -= dt
-	if _pulse<=.0:
+	if not _piece and _pulse<=.0:
 		_pulse = 1.65
 		control.field.emit_gust(eye,-frame.z+_breath*.4,.82,.56)
 	frame = frame*Basis(Vector3.UP,_look.x)*Basis(Vector3.RIGHT,_look.y)*Basis(Vector3.BACK,roll)
+	if _piece:
+		if _puff:
+			_puff = false
+			_pulse = .36
+			var axis := (-frame.z+Vector3.UP*.26).normalized()
+			control.field.emit_gust(eye-axis*.16,axis,3.24,.38)
+		var target := eye+frame.z*.38+Vector3.UP*.118
+		var ray := PhysicsRayQueryParameters3D.create(eye,target,Path.WORLD_MASK,[player.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty(): target = eye.lerp(hit.position,.84)
+		eye = target
 	global_position = eye
 	global_basis = frame if _age==.0 else global_basis.slerp(frame,1.-exp(-dt*11.))
 	if _age==.0: reset_physics_interpolation()

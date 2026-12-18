@@ -111,8 +111,10 @@ static func cat() -> Mesh:
 	for j: int in [-1,1]:
 		var cheek := Vector3(-.21+j*.074,.21,.223)
 		s.box(cheek,Vector3(.058,.012,.019),INK,Basis(Vector3.BACK,.12*j))
-		s.triangle(cheek+Vector3(-.072,.084,-.112),cheek+Vector3(.072,.084,-.112),cheek+Vector3(j*.044,.216,-.112),fur)
+		s.oval(cheek+Vector3(-.024*j,-.039,.009),Vector3(.057,.034,.039),PAPER)
+		s.rod(cheek+Vector3(-.031,.004,.004),cheek+Vector3(.031,.004,.004),.004,INK,.65,4)
 		s.oval(cheek+Vector3(.03,.0,.0)-Vector3.UP*.131,Vector3(.085,.049,.066),PAPER)
+	s.oval(Vector3(-.21,.185,.27),Vector3(.022,.014,.013),Color("b87065"))
 	for i in 4:
 		s.oval(Vector3(.026+i*.064,.274-.015*i,.047),Vector3(.021,.04,.114),OAK)
 	return s.finish()

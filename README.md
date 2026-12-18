@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.29.0 · Life beyond the ridge** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.30.0 · A fresh look at life** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,18 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## One afternoon on the riverbank
+
+Press **F2** to hide the interface. Press it again to bring it back. The valley keeps moving. For a quiet look at the starting bend, descend until you can see the paper boat between the seed heads. Skim the grasses or blow along the bank. A drop can wet the soil, leave a ring in the stream or be caught by a living wind.
+
+**A seed at eye level.** Look closely at a dandelion, a petal or a leaf within four metres. Hold **O** to follow a single piece. Move the mouse to look around it and click the left button to blow. Release **O** to return. Try the same view on a butterfly. The listener follows the borrowed view.
+
+**The same bank tomorrow.** At first light, look for beads on the tips. Watch a butterfly carry pollen between daisies. Trust a living wind with a little of it. Return with **C** after rain or at dusk. Moisture, cold and earlier visits affect what grows and what glimmers.
+
+**By an open window.** Follow the west path towards the house near (−25, 12). Blow sideways across the book. A page lifts, dust shifts and a resting cat may flick an ear. Try listening to rain from both sides of the window. **M** toggles the riverbank sound.
+
+## Beyond the bend
 
 **Where did that sail go?** From the starting bank fly southwest towards the pennants on the west side of the stream, short of the footbridge. Look just ahead of the basket and hold **O** to see the journey from the bow. Release to return. Fly behind the sail and press **Z** to follow its wake. Movement or **X** lets you slip away.
 

@@ -232,10 +232,10 @@ msgid "RESET"
 msgstr "Reset the current visit"
 
 msgid "GUIDE_KEY"
-msgstr "H"
+msgstr "H / F2"
 
 msgid "GUIDE"
-msgstr "Open or close this guide"
+msgstr "Guide / hide or show interface"
 
 msgid "NEARER"
 msgstr "Fly closer and face a flower or a loose leaf within five meters."
@@ -2963,3 +2963,21 @@ msgstr "Hold O near the bow or try Z behind the sail"
 
 msgid "HIGHLAND_RACK_HINT"
 msgstr "Draw with U by the rack and ride the colour with Z"
+
+msgid "EYE_BUTTERFLY"
+msgstr "Between two petals"
+
+msgid "TITLE_CATCH_DEW"
+msgstr "A drop in the wind"
+
+msgid "TEXT_CATCH_DEW"
+msgstr "A grass tip rose a little.\nThe wind grew a little heavier."
+
+msgid "TITLE_VERGE_BLOOM"
+msgstr "Where a butterfly rested"
+
+msgid "TEXT_VERGE_BLOOM"
+msgstr "There was a flower here yesterday.\nToday I count two."
+
+msgid "EYE_SEED"
+msgstr "Ride a seed or leaf · click to blow"

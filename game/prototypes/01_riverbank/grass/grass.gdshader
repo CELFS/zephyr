@@ -11,6 +11,10 @@ uniform int swirl_count;
 uniform vec3 breeze;
 uniform float elapsed;
 uniform float dew;
+uniform vec3 sun_ray;
+uniform sampler2D overhang : hint_default_black, filter_linear, repeat_disable;
+uniform float overhang_span = 256.;
+varying float against_light;
 uniform sampler2D footpaths : hint_default_black, filter_linear, repeat_disable;
 varying float bead;
 varying vec3 blade_color;
@@ -43,6 +47,8 @@ void vertex() {
 		float residue = trailing * trailing * previous_regions[i].w;
 		wind += push * (pressure + max(0.0, residue - pressure) * recovery * 0.55);
 	}
+	vec3 look = normalize(VERTEX-CAMERA_POSITION_WORLD);
+	against_light = smoothstep(.22,.99,dot(look,sun_ray))*smoothstep(.0,.24,sun_ray.y)*height;
 	float length_scale = INSTANCE_CUSTOM.x;
 	float lean = height * height * length_scale;
 	float force = length(wind - ambient);
@@ -64,6 +70,11 @@ void vertex() {
 		base = vec3(.087,.146,.026);
 		tip = mix(vec3(.45,.32,.062),vec3(.95,.721,.243),smoothstep(.67,.96,height));
 	}
+	float shade = textureLod(overhang,root.xz/overhang_span+.5,0.).r;
+	float dapple = sin(root.x*3.31+phase*.26)*cos(root.z*4.28+sin(phase*.56));
+	float gap = smoothstep(.24,.8,dapple)*shade*smoothstep(.08,.43,sun_ray.y);
+	tip *= mix(vec3(1.),vec3(.58,.76,.72),shade);
+	tip += gap*vec3(.28,.22,.041);
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	base = mix(base,vec3(.124,.076,.023),seasons.z*.81);
 	tip = mix(tip,vec3(.71,.359,.065),seasons.z*.76);
@@ -74,7 +85,10 @@ void vertex() {
 void fragment() {
 	float rib = 1.-smoothstep(.04,.36,abs(UV.x-.5));
 	ALBEDO = blade_color*(.89+.14*rib+.12*UV.x);
-	BACKLIGHT = blade_color*UV.y*.36;
+	float lip = smoothstep(.27,.49,abs(UV.x-.5));
+	ALBEDO *= 1.+.07*lip+.086*sin(UV.x*23.)*UV.y;
+	BACKLIGHT = blade_color*UV.y*.39;
+	ALBEDO += against_light*vec3(.146,.107,.008)*(.31+lip);
 	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
-	EMISSION = vec3(1.35,1.17,.76)*drop*bead;
+	EMISSION = vec3(1.35,1.17,.76)*drop*bead+against_light*lip*vec3(.063,.049,.004);
 }

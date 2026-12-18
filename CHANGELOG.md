@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-18
+
+### Added
+
+- A riverbank vertical slice with 36 groups of meadow plants, nodding seed heads, daisies, mossy stones, loose dew, butterfly visits and twilight glimmers.
+- Hold O to follow a butterfly or a single seed, leaf or petal. Click during a close view of a piece to send a short puff. F2 toggles the interface during flight.
+- Local contact sounds for drops, rain on different surfaces, turning pages, steps and cloth. Borrowed views now carry the listener with them.
+- Moisture, pollen, bloom and visits persist between journeys. Rain, frost, pollinators and travelling winds influence later growth.
+
+### Changed
+
+- Sunlight through grass and foliage, moving gaps in canopy shade, wet ground, shallow ripples, broken sky reflections, paper grain and finer dandelion filaments.
+- Residents shift their weight and gaze, breathe, and wear moving scarves. A turning page can stir dust and a sleeping cat’s ears and whiskers.
+- Skimming seed heads briefly resists flight. Wind sound responds to body scale and treats either direction of spin equally.
+
 ## [0.29.0] - 2026-12-18
 
 ### Added

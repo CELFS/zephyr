@@ -41,6 +41,7 @@ var entering := false
 var hours := RiverHours.new()
 var _font := SystemFont.new()
 var _open := false
+var _quiet_view := false
 var _enabled := false
 var _stroke := false
 var _moved := false
@@ -154,6 +155,8 @@ func _set_open(value: bool, clock := false) -> void:
 	if value:
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
+	_quiet_view = false
+	visible = true
 	_open = value
 	rose.visible = not value
 	card.hide()
@@ -172,10 +175,19 @@ func _set_open(value: bool, clock := false) -> void:
 func _input(event: InputEvent) -> void:
 	if entering:
 		return
+	if not _open and not rose.opened and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F2:
+		_quiet_view = not _quiet_view
+		visible = not _quiet_view
+		get_viewport().set_input_as_handled()
+		return
+	if _quiet_view and (event.is_action_pressed(&"field_guide") or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pocket_map") or event.is_action_pressed(&"read_piece") or event.is_action_pressed(&"river_hours") or (event is InputEventKey and event.keycode in [KEY_G,KEY_TAB] and event.pressed)):
+		_quiet_view = false
+		visible = true
 	if event.is_action_released(&"borrow"):
 		memory.life.senses.release_view()
 		return
 	if memory.life.senses.busy():
+		if event.is_action_pressed(&"wind_hold"): memory.life.senses.puff()
 		if event is InputEventMouseMotion:
 			memory.life.senses.turn(event.screen_relative)
 		if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"field_guide"):

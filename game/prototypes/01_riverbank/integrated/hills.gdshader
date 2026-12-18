@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode specular_disabled;
 
 uniform vec4 seasons;
+uniform float wind_time;
+uniform float wetness;
+uniform vec3 sun_ray;
 uniform sampler2D powder : hint_default_black,filter_linear,repeat_disable;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cover : filter_linear, repeat_disable;
@@ -65,6 +68,12 @@ void fragment() {
 	float shade = texture(cover,local+.5).r * edge;
 	float canopy = texture(grain,p*.064).r;
 	shade *= .81+.38*smoothstep(.29,.71,canopy);
+	// Wind moves the small gaps inside the actual canopy footprint.
+	float close_leaf = (1.-far_bank)*shade*smoothstep(.0,.32,sun_ray.y);
+	vec2 cast_uv = p*.42+sun_ray.xz*.65+vec2(.041,-.064)*sin(wind_time*.93+canopy*8.);
+	float gaps = smoothstep(.49,.69,texture(grain,cast_uv).r);
+	shade = clamp(shade-close_leaf*gaps*.65,0.,1.);
+	turf += vec3(.095,.066,.012)*close_leaf*gaps;
 	float low = 1.-smoothstep(.0,.38,max(.0,terrain.y-level));
 	turf *= 1.-.16*low;
 	float depth = max(0.,level-terrain.y);
@@ -84,5 +93,7 @@ void fragment() {
 	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn);
 	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
+	turf *= 1.-wetness*(.12+.17*worn+.063*low);
+	ROUGHNESS = .94-wetness*(.17+.32*low);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

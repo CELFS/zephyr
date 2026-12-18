@@ -18,6 +18,11 @@ var pace := 0.
 var _pause := 0.
 var _breath := 0.
 var _rest := 0.
+var _scarf: MeshInstance3D
+var _swing := Vector2.ZERO
+var _push := Vector2.ZERO
+var _gaze := .0
+var _phase := .0
 var _lids: Array[MeshInstance3D] = []
 
 
@@ -30,6 +35,16 @@ func free_time(delta: float) -> bool:
 func feel(air: Vector3,delta: float) -> bool:
 	_rest = maxf(0.,_rest-delta)
 	var force := air.length()
+	var local_air := global_basis.inverse()*air
+	var impulse := Vector2(local_air.z,-local_air.x).limit_length(4.)*.42
+	_push += ((impulse-_swing)*44.-_push*7.)*minf(.04,delta)
+	_swing += _push*minf(.04,delta)
+	_scarf.rotation.x = -.22-_swing.x-.11*pace
+	_scarf.rotation.z = .19+_swing.y+.083*sin(stride+_phase)
+	if force>.24:
+		head.rotation.z = clampf(local_air.x*.048,-.17,.17)
+		chest.rotation.z = lerpf(chest.rotation.z,clampf(local_air.x*.042,-.12,.12),.55)
+
 	_breath = move_toward(_breath,1. if force>.21 and force<2.65 else 0.,delta*3.7)
 	var noticed := _rest<=0. and _breath>.48
 	if noticed:
@@ -59,6 +74,8 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	if dye.a>0.:
 		coat = dye
 		hair = BOOT.lerp(hair,.43)
+	_phase = fposmod(coat.r*19.+coat.g*7.+coat.b*13.,TAU)
+	var lining := coat.lerp(Color("f4c780"),.51)
 	var vest := Shapes.new()
 	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
 	if not keeper:
@@ -80,6 +97,9 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 			vest.oval(brooch+offset*.029,Vector3(.018,.018,.011),thread,0,5)
 		vest.oval(brooch-Vector3.BACK*.014,Vector3.ONE*.017,SHIRT,0,5)
 		vest.box(Vector3(-.087,.074,-.158),Vector3(.127,.043,.023),thread)
+	for k in 9:
+		var a := Vector3(-.134+k*.024,.082,-.153)
+		vest.rod(a,a+Vector3(.011,.013,-.004),.0028,lining,.82,3)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
 	if mender:
@@ -114,6 +134,8 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		arm.oval(Vector3.DOWN*.264,Vector3(.086,.065,.085),SHIRT)
 		var shoulder := arm.place(self,Vector3(side*.205,1.19,0))
 		var sleeve := Shapes.new()
+		sleeve.rod(Vector3.DOWN*.012,Vector3.DOWN*.061,.08,coat,.92,8)
+		sleeve.rod(Vector3.DOWN*.051,Vector3.DOWN*.064,.079,lining,.96,8)
 		sleeve.rod(Vector3.ZERO,Vector3.DOWN*.242,.071,SKIN,.63,9)
 		sleeve.oval(Vector3.DOWN*.267,Vector3(.049,.072,.061),SKIN)
 		sleeve.oval(Vector3(-side*.042,-.256,-.028),Vector3(.021,.044,.025),SKIN,.39)
@@ -122,6 +144,14 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
 	chest = vest.place(self,Vector3.UP*.83)
 	head = portrait.place(chest)
+	var strip := Shapes.new()
+	for k in 6:
+		var left := Vector3(-.045,-.061*k,.018*sin(k*1.4))
+		var right := left+Vector3(.08,.0,.016)
+		var fall := Vector3(.011,-.062,.018*(sin((k+1)*1.4)-sin(k*1.4)))
+		strip.quad(left,right,right+fall,left+fall,lining if k in [1,4] else coat.lightened(.14))
+	_scarf = strip.place(chest,Vector3(.123,.418,.122))
+	_scarf.visibility_range_end = 19.
 	for side: int in [-1,1]:
 		var lid := Shapes.new()
 		lid.oval(Vector3.ZERO,Vector3(.027,.017,.012),SKIN,0,8)
@@ -148,14 +178,22 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	chest.rotation.z = .038*cos(stride)*pace
 	chest.rotation.y = -.094*step
 	chest.position.x = .022*cos(stride)*pace
-	chest.position.y = .83-.028*step*step+.006*sin(t*2.)
+	var breath := sin(t*(1.74+.082*_phase)+_phase)
+	chest.position.y = .83-.028*step*step+.007*breath
+	chest.position.x += .011*sin(t*.91+_phase)*(1.-pace)
+	chest.scale.z = 1.+.017*breath
+	_scarf.rotation.x = -.24-.32*pace+.052*breath-_swing.x
+	_scarf.rotation.z = .18+.12*step+_swing.y
 	chest.rotation.x = -.08 if walking else -.123-.073*sin(t*2.4)
 	var blink := smoothstep(.0,.069,absf(fposmod(t+float(name.hash()%37)*.1,4.37)-.09))
 	for lid in _lids:
 		lid.visible = blink<.98
 		lid.scale.y = maxf(.01,1.-blink)
 	var focus := basis.inverse()*(aim-position)
-	head.rotation.y = sin(t*.86)*(.053 if walking else .143)+clampf(atan2(-focus.x,-focus.z),-.43,.43)*(1.-pace)
+	var glance := sin(t*.86+_phase)*(.053 if walking else .143)+clampf(atan2(-focus.x,-focus.z),-.43,.43)*(1.-pace)
+	_gaze = lerp_angle(_gaze,glance,1.-exp(-delta*6.1))
+	head.rotation.y = _gaze
+	head.rotation.z = -.046*step+.024*sin(t*.75+_phase)
 	head.rotation.x = .12 if waving else -.087-.047*cos(t*1.43)
 	for i in 2:
 		var gait := step*(1. if i else -1.)

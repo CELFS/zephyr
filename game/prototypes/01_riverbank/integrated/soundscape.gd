@@ -7,6 +7,13 @@ const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
 const NightPost := preload("night_post.gd")
 const Encounters := preload("encounters.gd")
 @onready var places: Encounters = $"../Encounters"
+const Days := preload("days_out.gd")
+var days: Days
+var close := preload("close_sounds.gd").new()
+var _indoors := false
+var _cloth_pull := .0
+var _rain: AudioStreamPlayer3D
+var _fabric: AudioStreamPlayer3D
 var _canopy: AudioStreamPlayer3D
 var _mill: AudioStreamPlayer3D
 var _silk: AudioStreamPlayer3D
@@ -39,6 +46,9 @@ var _last_sample := -1.0
 
 
 func _ready() -> void:
+	close.setup(self)
+	_rain = _voice(STREAM,&"Water",2.4,12.)
+	_fabric = _voice(RUSTLE,&"Vegetation",1.6,8.)
 	_scull = _voice(STREAM, &"Water", 2.7, 18.0)
 	_pages = _voice(PAPER, &"Contact", 1.5, 8.0)
 	home.connect("page_opened", _turn.bind(home))
@@ -79,6 +89,8 @@ func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach:
 
 func reset_simulation() -> void:
 	# Keep the ambience loops and bus mute state. Drop any contact from the old run.
+	close.reset()
+	_cloth_pull = .0
 	_paper.stop()
 	_pages.stop()
 	_last_contact = -1.0
@@ -112,11 +124,35 @@ func _contact(_body: Node) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var ear := camera.global_position
+	var active := get_viewport().get_camera_3d()
+	var ear := active.global_position if active else camera.global_position
 	var dt := minf(field.elapsed - _last_sample, 0.1)
 	if dt < 0.03:
 		return
 	_last_sample = field.elapsed
+	if days:
+		_indoors = days.hearths.inside(ear)
+		var wet := field.climate.rainfall(ear)*(1.-field.climate.frost)
+		var height := field.climate.terrain[field.climate.slot(ear)].x
+		close.advance(dt,ear,wet,_indoors,height)
+		_rain.global_position = ear+Vector3.UP*1.8
+		_rain.pitch_scale = .63 if _indoors else 1.74
+		_level(_rain,wet*(.21 if _indoors else .34),dt)
+		var flutter := .0
+		for r in days.hearths.rooms:
+			if r.root.global_position.distance_squared_to(ear)>64.: continue
+			var strength := r.stir/(1.+.11*r.curtain.global_position.distance_squared_to(ear))
+			if strength>flutter:
+				flutter = strength
+				_fabric.global_position = r.curtain.global_position
+		if flutter>.45 and _cloth_pull<=.45:
+			close.hit(_fabric.global_position,close.Kind.CLOTH,.32)
+		_cloth_pull = flutter
+		_fabric.pitch_scale = .67+.32*flutter
+		_level(_fabric,.46*flutter,dt)
+		for a in days.people:
+			if a.body.visible and a.body.global_position.distance_squared_to(ear)<49. and not a.gear.bicycle.visible:
+				close.foot(a.body,a.body.stride,a.body.pace)
 	_stream(ear, dt)
 	var hull := post.skiff
 	if hull.visible:
@@ -144,6 +180,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:
+	if _indoors and voice not in [_rain,_fabric]: gain *= .32
 	var level := db_to_linear(voice.volume_db)
 	var rate := 26.0 if gain > level else 7.0
 	voice.volume_db = linear_to_db(maxf(0.0001, lerpf(level, gain, 1.0 - exp(-rate * dt))))
@@ -199,7 +236,9 @@ func _surface_ripples(ear: Vector3, nearest: float, dt: float, side_stream := fa
 
 
 func _wind(ear: Vector3, dt: float) -> void:
+	var pilot := field.player as FlightPlayer
 	var drift := field.player.get_real_velocity()
+	if pilot.listening: drift = Vector3.ZERO
 	var center := ear - field.breeze.normalized() * 1.5
 	var weight := 0.12
 	var peak := 0.0
@@ -207,14 +246,15 @@ func _wind(ear: Vector3, dt: float) -> void:
 		var region := field.regions[i]
 		var point := Vector3(region.x, region.y, region.z)
 		var flow := field.flows[i]
-		var force := flow.w * (0.5 if i < field.swirl_count else Vector3(flow.x, flow.y, flow.z).length())
+		var force := absf(flow.w) * (0.5 if i < field.swirl_count else Vector3(flow.x, flow.y, flow.z).length())
 		var amount := force / (1.0 + ear.distance_squared_to(point) * 0.06)
 		weight += amount
 		center = center.lerp(point, amount / weight)
 		peak = maxf(peak, amount)
 	_air.global_position = center
 	var intensity := minf(1.0, peak / (3.5 + peak) + drift.length() * 0.028)
-	_air.pitch_scale = 0.87 + intensity * 0.32
+	var scale_air := pilot.scale_air
+	_air.pitch_scale = clampf(.87+intensity*.32-.12*log(scale_air),.58,1.58)
 	_level(_air, 0.085 + field.breeze.length() * 0.10 + intensity * 0.47, dt)
 
 
@@ -233,7 +273,8 @@ func _rustle(ear: Vector3, dt: float) -> void:
 		peak = maxf(peak, speed)
 	if energy > 0.0:
 		_grass.global_position = origin / energy + Vector3.UP * 0.25
-	var pressure := peak / (3.0 + peak)
+	var brush := (field.player as FlightPlayer).brush_drag
+	var pressure := maxf(brush*.89,peak / (3.0 + peak))
 	_grass.pitch_scale = 1.02 + 0.31 * pressure
 	_level(_grass, (0.39 + 0.40 * pressure) * pressure * smoothstep(0.0, 0.6, energy), dt)
 	var canopy := daylight.rustle_speed

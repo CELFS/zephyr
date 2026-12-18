@@ -13,6 +13,11 @@ void fragment() {
 	float marks = step(.4,fract(fold.x*10.))*step(.52,fract(fold.y*71.));
 	ALBEDO = mix(COLOR.rgb,vec3(.096,.154,.148),ticket*max(.6*rule,.32*marks));
 	// Keep the folds legible in deep shade under the riverbank tree.
+	vec2 grain = fold*vec2(814.,573.);
+	float fibre = sin(grain.x+2.*sin(grain.y*.19))*sin(grain.y+grain.x*.41);
+	float damp = 1.-smoothstep(-.018,.034,paper.y+fibre*.003);
+	ALBEDO *= (1.+fibre*.031)*mix(vec3(1.),vec3(.69,.62,.53),damp);
+	BACKLIGHT = ALBEDO*vec3(.25,.21,.13);
 	EMISSION = ALBEDO * .082;
 	ROUGHNESS = 0.92;
 }

@@ -2321,3 +2321,123 @@ msgstr "窗里有人"
 
 msgid "TEXT_WINDOW_WARMTH"
 msgstr "有人回来了。窗缝里漏出来的那点暖意，跟着我走了。"
+
+msgid "STITCH_KEYS_KEY"
+msgstr "U / Shift + U"
+
+msgid "STITCH_KEYS"
+msgstr "按住落笔 / 收起最后一笔"
+
+msgid "SAY_OUT_CROSS"
+msgstr "不知道山那边今天谁在家。"
+
+msgid "SAY_OUT_LOOM"
+msgstr "坐下陪我缝两针吧。"
+
+msgid "SAY_OUT_HANG"
+msgstr "迎着光，好看吗？"
+
+msgid "SAY_OUT_COPY"
+msgstr "刚才那个弯，再比划一下？"
+
+msgid "SAY_OUT_SKETCH"
+msgstr "这个样子绣到风筝上正好。"
+
+msgid "TRACE_STITCH"
+msgstr "印上花样"
+
+msgid "TITLE_WIND_STITCH"
+msgstr "风里的一针"
+
+msgid "TEXT_WIND_STITCH"
+msgstr "手抬起来了，那一笔还留在原处。"
+
+msgid "TITLE_STITCH_BLOOM"
+msgstr "落笔生花"
+
+msgid "TEXT_STITCH_BLOOM"
+msgstr "我拐过弯的地方，冒出一点绿。"
+
+msgid "TITLE_DYER_LINE"
+msgstr "条纹棚下"
+
+msgid "TEXT_DYER_LINE"
+msgstr "布动了一下。上面那道眼熟的弯，也跟着动了一下。"
+
+msgid "TITLE_OTHER_SLOPE"
+msgstr "岔路口"
+
+msgid "TEXT_OTHER_SLOPE"
+msgstr "有人离开走惯了的小路，朝山的另一面去了。"
+
+msgid "TITLE_SEEN_STITCH"
+msgstr "抬了一下头"
+
+msgid "TEXT_SEEN_STITCH"
+msgstr "有人停下来，目光沿着那一笔走了一遍。"
+
+msgid "TITLE_FRIEND_STITCH"
+msgstr "你也会了"
+
+msgid "TEXT_FRIEND_STITCH"
+msgstr "两只手先后比划了同一个小弯。"
+
+msgid "TITLE_NEW_AWNING"
+msgstr "远处的花样"
+
+msgid "TEXT_NEW_AWNING"
+msgstr "有个过路人，把花样带到了路旁的织棚。"
+
+msgid "TITLE_FAMILY_TREE"
+msgstr "远方的根"
+
+msgid "TEXT_FAMILY_TREE"
+msgstr "老树已经不在了。新叶子长得像另一条路上的。"
+
+msgid "BURR_TOUCH"
+msgstr "沾着种子"
+
+msgid "TRACE_CLING"
+msgstr "挂上种子"
+
+msgid "TRACE_SOWN"
+msgstr "落下一粒种子"
+
+msgid "SAY_OUT_LEAVE"
+msgstr "在篮子里留几粒吧。"
+
+msgid "SAY_OUT_FIND"
+msgstr "谁在这儿留了几粒种子。"
+
+msgid "SAY_OUT_THANK"
+msgstr "你留在篮子里的种子，有人带走了。"
+
+msgid "TITLE_BASKET_WAIT"
+msgstr "错开的时辰"
+
+msgid "TEXT_BASKET_WAIT"
+msgstr "两个人没赶上见面，中间隔着一只小篮子。"
+
+msgid "TITLE_OLD_FAVOUR"
+msgstr "当面道谢"
+
+msgid "TEXT_OLD_FAVOUR"
+msgstr "路上终于碰见了。有人还记得那一把种子。"
+
+msgid "TITLE_CLOTH_SEED"
+msgstr "小小的搭客"
+
+msgid "TEXT_CLOTH_SEED"
+msgstr "一颗种子钩住了边角，搭了一程。"
+
+msgid "TITLE_SEED_UNFOLDS"
+msgstr "悄悄落下"
+
+msgid "TEXT_SEED_UNFOLDS"
+msgstr "风停了，边角藏着的种子掉进另一片土里。"
+
+msgid "TITLE_RIDE_STITCH"
+msgstr "再飞一遍"
+
+msgid "TEXT_RIDE_STITCH"
+msgstr "我在空中画了一道弯。后来，是那道弯带着我转了过去。"

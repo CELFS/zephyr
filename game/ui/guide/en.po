@@ -2321,3 +2321,123 @@ msgstr "A light left on"
 
 msgid "TEXT_WINDOW_WARMTH"
 msgstr "Someone came home. A little heat slipped through the window and travelled on with me."
+
+msgid "STITCH_KEYS_KEY"
+msgstr "U / Shift + U"
+
+msgid "STITCH_KEYS"
+msgstr "Hold to draw / Lift last stroke"
+
+msgid "SAY_OUT_CROSS"
+msgstr "I wonder who's home over the hill."
+
+msgid "SAY_OUT_LOOM"
+msgstr "Sit with me for a stitch or two."
+
+msgid "SAY_OUT_HANG"
+msgstr "How does it look in the light?"
+
+msgid "SAY_OUT_COPY"
+msgstr "Show me that turn again."
+
+msgid "SAY_OUT_SKETCH"
+msgstr "I could put that on a kite."
+
+msgid "TRACE_STITCH"
+msgstr "Took a pattern"
+
+msgid "TITLE_WIND_STITCH"
+msgstr "A stitch in the air"
+
+msgid "TEXT_WIND_STITCH"
+msgstr "I lifted my hand. The line stayed where it was."
+
+msgid "TITLE_STITCH_BLOOM"
+msgstr "The line took root"
+
+msgid "TEXT_STITCH_BLOOM"
+msgstr "Something green followed the bend I drew."
+
+msgid "TITLE_DYER_LINE"
+msgstr "Under a striped roof"
+
+msgid "TEXT_DYER_LINE"
+msgstr "The cloth moved. A line I knew moved with it."
+
+msgid "TITLE_OTHER_SLOPE"
+msgstr "Down a side path"
+
+msgid "TEXT_OTHER_SLOPE"
+msgstr "Someone turned off the usual path and headed over the hill."
+
+msgid "TITLE_SEEN_STITCH"
+msgstr "A glance upwards"
+
+msgid "TEXT_SEEN_STITCH"
+msgstr "Someone stopped to follow the line with their eyes."
+
+msgid "TITLE_FRIEND_STITCH"
+msgstr "From hand to hand"
+
+msgid "TEXT_FRIEND_STITCH"
+msgstr "They traced the same small curve with their hands."
+
+msgid "TITLE_NEW_AWNING"
+msgstr "Far from the first thread"
+
+msgid "TEXT_NEW_AWNING"
+msgstr "A traveller brought a pattern to the roadside loom."
+
+msgid "TITLE_FAMILY_TREE"
+msgstr "A faraway root"
+
+msgid "TEXT_FAMILY_TREE"
+msgstr "The old shrub was gone. The new one had leaves like those on another path."
+
+msgid "BURR_TOUCH"
+msgstr "Seed caught"
+
+msgid "TRACE_CLING"
+msgstr "Caught a seed"
+
+msgid "TRACE_SOWN"
+msgstr "Left a seed"
+
+msgid "SAY_OUT_LEAVE"
+msgstr "I'll leave a few in the basket."
+
+msgid "SAY_OUT_FIND"
+msgstr "Someone left these for us."
+
+msgid "SAY_OUT_THANK"
+msgstr "Those seeds you left found a home."
+
+msgid "TITLE_BASKET_WAIT"
+msgstr "At different hours"
+
+msgid "TEXT_BASKET_WAIT"
+msgstr "A basket can bring two people together even if they miss each other."
+
+msgid "TITLE_OLD_FAVOUR"
+msgstr "A chance to say thanks"
+
+msgid "TEXT_OLD_FAVOUR"
+msgstr "They met on the road at last. One remembered a handful of seeds."
+
+msgid "TITLE_CLOTH_SEED"
+msgstr "A small passenger"
+
+msgid "TEXT_CLOTH_SEED"
+msgstr "A seed clung to the edge and came along."
+
+msgid "TITLE_SEED_UNFOLDS"
+msgstr "Thrown clear"
+
+msgid "TEXT_SEED_UNFOLDS"
+msgstr "When the fabric came to rest, a seed slipped into another patch of earth."
+
+msgid "TITLE_RIDE_STITCH"
+msgstr "Back along the line"
+
+msgid "TEXT_RIDE_STITCH"
+msgstr "I made a bend in the air. Later it carried me round the corner."

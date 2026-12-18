@@ -681,6 +681,14 @@ func _use(c: Skipper,item: Belonging) -> void:
 	_say(c,["FAN_AIR","SAVE_SEED","SIP","DRY_CLOTH"][item.use])
 
 
+func print_on(item: Belonging,data: PackedByteArray,hour: float) -> void:
+	if not item.inset or data.is_empty() or data==item.design: return
+	item.design = data
+	item.stamped = item.piece.current
+	_porch._story._home._show(item.inset,data)
+	item.piece.matter.add(&"STITCH",item.piece.pose.origin,hour)
+
+
 func _paint(item: Belonging) -> void:
 	var tint := item.piece.color
 	var cloth := item.piece.matter

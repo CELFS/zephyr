@@ -1,6 +1,7 @@
 extends Node3D
 
 const Year := preload("res://systems/wind/almanac.gd")
+const Trade := preload("river_trade.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
 const Paths := preload("footpaths.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
@@ -20,6 +21,10 @@ class Bed:
 	var damp: float
 	var years := 0
 	var heir := -1
+	var origin := -1
+	var generation := 0
+	var next_line := PackedInt32Array()
+	var parent := -1
 	var visited := false
 	var tree := MeshInstance3D.new()
 	var floor_cover := MeshInstance3D.new()
@@ -35,6 +40,7 @@ var _floor: Array[Mesh] = []
 var _touch := .0
 var _leaves: Parts
 var _first := 0
+var _cargo := PackedInt32Array()
 const TWIGS := 4
 
 
@@ -135,6 +141,10 @@ func _flush(s: Vector4) -> void:
 func reset() -> void:
 	for j in plots.size():
 		var b := plots[j]
+		b.origin = j
+		b.generation = 0
+		b.parent = -1
+		b.next_line.clear()
 		b.years = j%3
 		b.heir = -1
 		b.variety = j%3
@@ -147,6 +157,7 @@ func reset() -> void:
 		b.damp = .57
 		_paint(b,_field.climate.season)
 	_flush(_field.climate.season)
+	_cargo.clear()
 	flock.reset()
 
 
@@ -173,7 +184,13 @@ func interest(route: int,seed: int) -> float:
 	return -.47
 
 
-func exchange(index: int,source: int,s: Vector4) -> bool:
+# A seed keeps its parent even when the old shrub has since been replaced.
+func packet(index: int) -> PackedInt32Array:
+	var b := plots[index]
+	return PackedInt32Array([index,b.variety,b.origin,b.generation+1])
+
+
+func exchange(index: int,source: int,s: Vector4,line := PackedInt32Array()) -> bool:
 	var b := plots[index]
 	if source<0:
 		if b.fruit<.31: return false
@@ -181,7 +198,8 @@ func exchange(index: int,source: int,s: Vector4) -> bool:
 	else:
 		if source==index or b.seeds>=6: return false
 		b.seeds += 1
-		b.heir = plots[source].variety
+		b.next_line = packet(source) if line.is_empty() else line.duplicate()
+		b.heir = b.next_line[1]
 		b.loam = minf(1.,b.loam+.08)
 	_paint(b,s)
 	return true
@@ -196,6 +214,27 @@ func fallen(part: Parts.Part,support: CollisionObject3D) -> void:
 		else:
 			b.litter = minf(1.,b.litter+.22)
 		return
+
+
+func brush_goods(trade: Trade,hour: float) -> void:
+	for item in trade.goods:
+		var p := item.piece
+		if p.dormant or not p.matter or p.matter.kind not in [&"LINEN",&"SILK",&"PAPER",&"STRAW"]: continue
+		var m := p.matter
+		if m.burr.is_empty() and not p.current and p.state!=Parts.State.AIRBORNE: continue
+		for i in plots.size():
+			var b := plots[i]
+			if b.position.distance_squared_to(p.pose.origin)>5.76: continue
+			if m.burr.is_empty():
+				if b.fruit<.48 or not exchange(i,-1,_field.climate.season): continue
+				m.burr = packet(i)
+				m.add(&"CLING",p.pose.origin,hour)
+				if p.pose.origin.distance_squared_to(_field.player.position)<100.: _note.call("CLOTH_SEED")
+			elif not p.current and p.state==Parts.State.RESTING and exchange(i,m.burr[0],_field.climate.season,m.burr):
+				m.burr = PackedInt32Array()
+				m.add(&"SOWN",p.pose.origin,hour)
+				if p.pose.origin.distance_squared_to(_field.player.position)<100.: _note.call("SEED_UNFOLDS")
+			break
 
 
 func pass_time(hour: float) -> void:
@@ -218,6 +257,12 @@ func pass_time(hour: float) -> void:
 			b.seeds -= 1
 			if b.heir>=0:
 				b.variety = b.heir
+				if not b.next_line.is_empty():
+					b.parent = b.next_line[0]
+					b.origin = b.next_line[2]
+					b.generation = b.next_line[3]
+					b.next_line.clear()
+					if b.position.distance_squared_to(_field.player.position)<100.: _note.call("FAMILY_TREE")
 				b.heir = -1
 			b.growth += .11
 		var gain := minf(b.loam,.119*b.damp*(s.x+s.y))
@@ -236,8 +281,9 @@ func pass_time(hour: float) -> void:
 	var food := .74*nest.fruit+.54*nest.damp+.092*nest.seeds
 	var arrival := flock.pass_time(hour,food,plots[24].damp+plots[24].growth+plots[24].fruit,plots[28].damp+plots[28].growth+plots[28].fruit)
 	if arrival>=0:
-		if flock.cargo>=0: exchange(arrival,flock.cargo,s)
+		if flock.cargo>=0: exchange(arrival,flock.cargo,s,_cargo)
 		flock.cargo = arrival if exchange(arrival,-1,s) else -1
+		_cargo = packet(arrival) if flock.cargo>=0 else PackedInt32Array()
 		plots[arrival].loam = minf(1.,plots[arrival].loam+.16)
 	if flock.eggs>0: nest.fruit = maxf(0.,nest.fruit-.021)
 
@@ -272,12 +318,13 @@ func advance(dt: float,hour: float) -> void:
 func snapshot() -> Dictionary:
 	var rows: Array = []
 	for b in plots:
-		rows.append([b.variety,b.seeds,b.loam,b.litter,b.growth,b.fruit,b.damp,b.visited,b.years,b.heir])
-	return {"beds":rows,"flight":flock.snapshot()}
+		rows.append([b.variety,b.seeds,b.loam,b.litter,b.growth,b.fruit,b.damp,b.visited,b.years,b.heir,b.origin,b.generation,b.next_line,b.parent])
+	return {"cargo":_cargo,"beds":rows,"flight":flock.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
 	if data.is_empty(): return
+	_cargo = data.get("cargo",PackedInt32Array())
 	for j in mini(data.beds.size(),plots.size()):
 		var row: Array = data.beds[j]
 		var b := plots[j]
@@ -292,6 +339,11 @@ func restore(data: Dictionary) -> void:
 		if row.size()>9:
 			b.years = row[8]
 			b.heir = row[9]
+		if row.size()>13:
+			b.origin = row[10]
+			b.generation = row[11]
+			b.next_line = row[12]
+			b.parent = row[13]
 		_paint(b,_field.climate.season)
 	_flush(_field.climate.season)
 	flock.restore(data.flight)

@@ -37,6 +37,7 @@ class Colony:
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
+var stitches := preload("wind_stitches.gd").new()
 var outings := preload("days_out.gd").new()
 var fronts := preload("valley_weather.gd").new()
 var weather := preload("travelling_air.gd").new()
@@ -90,7 +91,9 @@ func setup(journal: Callable) -> void:
 	weather.setup(neighbours,_soil,_note)
 	fronts.setup(system.field,land,neighbours,_note,_now())
 	add_child(outings)
-	outings.setup(neighbours,land,_note)
+	add_child(stitches)
+	outings.setup(neighbours,land,_note,stitches)
+	stitches.setup(system,outings.paths,traffic,_note,_colonise)
 	weather.hearth = outings.walks.hearth
 	add_child(rain_threads)
 	rain_threads.setup(system.field)
@@ -153,6 +156,7 @@ func reset_simulation() -> void:
 	contacts._until = 0.
 	contacts._step = 0
 	fronts.reset(_now())
+	stitches.reset()
 	outings.reset(_now())
 	clock = _now()
 
@@ -170,7 +174,7 @@ func snapshot() -> Dictionary:
 	for pad in pools._garden:
 		pads.append([pad.position,pad.mesh==pools._flowers,pad.rotation.y])
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
-		"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
+		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
 		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
@@ -207,6 +211,7 @@ func restore(data: Dictionary) -> void:
 	traffic.restore(data.get("traffic",{}))
 	neighbours.restore(data.get("neighbours",{}))
 	system.field.climate.restore(data.get("climate",{}))
+	stitches.restore(data.get("stitches",[]))
 	outings.restore(data.get("outings",{}))
 	self_wind.serial = data.get("air_serial",0)
 	_pending = true
@@ -242,6 +247,7 @@ func _physics_process(delta: float) -> void:
 	rain_threads.advance(delta,ferry.village.sky.night)
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
+	stitches.advance(delta)
 	outings.advance(delta,now)
 	weather.advance(delta,now)
 	contacts.advance(delta,now,system,traffic,_note)
@@ -275,7 +281,9 @@ func _change() -> void:
 		fronts.air.evolve(clock,6.)
 	if _now()-clock<48.: outings.catch_up(clock)
 	outings.grove.pass_time(clock)
+	outings.looms.pass_time(clock)
 	pools.season_turn(clock)
+	stitches.pass_time(clock)
 	for spot in _spots:
 		spot.age += 1
 		_mature(spot)
@@ -519,4 +527,4 @@ func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 				_note("BORROWED_BOAT")
 			var motion := -skipper.hull.global_basis.z*skipper.speed
 			return wind.lerp(motion+(stern-point)*.79,1.-smoothstep(1.,10.,gap))
-	return wind
+	return stitches.drift(point,wind,passenger)

@@ -37,6 +37,9 @@ func decorate(pose: Transform3D,m: Matter) -> void:
 	var flat := cloth or m.kind in [&"BARK",&"PAPER",&"CANE"]
 	if not flat:
 		return
+	if not m.burr.is_empty():
+		for j in 3:
+			_mark(pose,Vector3(.086+j*.018,.061,.032+.014*sin(j*3.7)),Vector3(.013,.014,.021),Color("da8434") if j!=1 else Color("ffdf78"),j*1.2)
 	for i in 9:
 		var x := (i-4)*.031
 		var z := .063*cos(i*2.491)

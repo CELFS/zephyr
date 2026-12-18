@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-18
+
+### Added
+
+- Draw freehand strokes in space with U, drift along them with Z or remove the latest with Shift + U. Ground-level strokes can take root. A carried kerchief or silk band can keep the print.
+- Six connecting paths, hillside benches, roadside planting and nine weaving shelters with windblown cloth. Six more residents bring the outdoor population to 28.
+- People can follow a branch to visit another hillside, learn a design, share it with friends, sew it into a kite or hang it at another shelter. Baskets let people exchange seeds at different hours and remember a favour.
+- Seeds can cling to travelling belongings. The item card records collection and release. Shrubs can inherit a variety across generations even after the parent changes.
+
+### Changed
+
+- Saved journeys retain completed strokes, shared designs, care at shelters, favours, visits in progress and seed provenance. The outdoor residents and shelters share a saved album. Existing routes, item indices and save slots remain valid.
+- Adjusted the lower shoreline calculation where the sea mesh extends under dry land.
+
 ## [0.21.0] - 2026-12-18
 
 ### Added

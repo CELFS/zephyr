@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.21.0 · Four seasons and growth** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.22.0 · After the wind has passed** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Draw in the air.** Hold **U** and turn or fly. Release to lift the pen. With empty hands the line follows your gaze. With a carried wind it follows the current. Try drawing a bend, moving back to its start and pressing **Z** with the movement keys released. **Shift + U** removes the last line. A flower already rooted or a pattern someone copied stays behind. Each journey keeps up to twelve strokes of 96 samples each.
+
+**Follow a pattern.** Look for a striped awning a little way up the path at the starting bank. Draw a line close to the hanging cloth, then watch passers-by. One might remember the shape, show a friend, put it on a kite or take it over the hill. Carry a silk band or kerchief while drawing to print on it. Low strokes can flower in damp soil. Try carrying petals or a wet piece as you draw.
+
+**Take the long way home.** Press **P** to see where paths branch. Six new links connect the forest and wetland to the western coast and the lake to the lower eastern bank. Look in the baskets under the awnings. A seed can change hands without two people meeting. Carry cloth past a fruiting shrub, check it with **I**, then let it settle by a different shrub. The next generation can retain the original variety.
 
 **Stay for a year.** Look up above the starting bend. Follow the geese towards the lake or look for their nest beside the western marsh. Press **C**, then **Y** to preview the same hour next season. **Enter** moves the whole valley forward by two days. **Y** again clears the selection. A year lasts eight valley days.
 
@@ -211,6 +217,7 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | K / Shift + K | Add one piece under the cursor / release the last piece. |
 | L | Cycle weave effects over the current outline. |
 | I | Inspect a belonging, step to the next one or close the card. |
+| U / Shift + U | Hold to draw, release to lift the pen. Shift + U removes the most recent line. Z can follow a stroke. |
 | P | Show or hide the pocket map. The view widens with altitude. |
 | Z | Ride the wind or resume free flight. Movement and braking also leave the current. |
 | N | Send a wind drifting with the weather. This clears its recorded route. |

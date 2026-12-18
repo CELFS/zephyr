@@ -79,6 +79,7 @@ func _draw() -> void:
 	if m.salt>.12: marks.append(tr("SALT_TOUCH"))
 	if m.stain>=0: marks.append(tr("DYE_TOUCH"))
 	if m.pollen>=0: marks.append(tr("GOLD_TOUCH"))
+	if not m.burr.is_empty(): marks.append(tr("BURR_TOUCH"))
 	if m.repaired: marks.append(tr("MEND_TOUCH"))
 	_line(" · ".join(marks),109,14,milk)
 	draw_line(Vector2(16,123),Vector2(364,123),Color("87bba858"))

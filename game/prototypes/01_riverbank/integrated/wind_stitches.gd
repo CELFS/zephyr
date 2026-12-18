@@ -1,0 +1,249 @@
+extends MultiMeshInstance3D
+
+const Paths := preload("footpaths.gd")
+const Trade := preload("river_trade.gd")
+const Art := preload("garden_craft.gd")
+const Shapes := preload("shapes.gd")
+const ControlWind := preload("res://systems/interaction/interaction_system.gd")
+const Year := preload("res://systems/wind/almanac.gd")
+const LIMIT := 12
+const LENGTH := 96
+
+class Stroke:
+	var points := PackedVector3Array()
+	var tint := Color.WHITE
+	var born := .0
+	var watered := false
+	var fertile := false
+	var sprouted := 0
+	var print_data := PackedByteArray()
+	var bounds := AABB()
+
+var lines: Array[Stroke] = []
+var draft: Stroke
+var _control: ControlWind
+var _paths: Paths
+var _trade: Trade
+var _note: Callable
+var _sow: Callable
+var _refresh := .0
+var _ending := false
+
+
+func setup(control: ControlWind,paths: Paths,trade: Trade,note: Callable,sow: Callable) -> void:
+	_control = control
+	_paths = paths
+	_trade = trade
+	_note = note
+	_sow = sow
+	var shape := Shapes.new()
+	for side: int in [-1,1]:
+		shape.quad(Vector3(0,0,-.51),Vector3(side*.54,.12,-.11),Vector3(0,0,.51),Vector3(0,-.12,.0),Color.WHITE)
+		shape.triangle(Vector3.ZERO,Vector3(side*.14,.06,.29),Vector3(.86*side,.42,.4),Color("ffe7ae"))
+	var ink := StandardMaterial3D.new()
+	ink.vertex_color_use_as_albedo = true
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = shape.finish(ink)
+	multimesh.instance_count = (LIMIT+1)*LENGTH
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	reset()
+
+
+func reset() -> void:
+	draft = null
+	lines.clear()
+	_ending = false
+	_refresh = .0
+	multimesh.visible_instance_count = 0
+
+
+func pen(down: bool,undo := false) -> void:
+	if undo:
+		if draft: draft = null
+		elif not lines.is_empty(): lines.pop_back()
+		_ending = false
+	elif down and not draft:
+		draft = Stroke.new()
+		var air := _control.field.climate
+		draft.born = _trade._now
+		var tone: int = [4,5,2,1][Year.quarter(air.clock)]
+		if _control.active:
+			var flow := _control.active
+			draft.watered = flow.breath.water>.19
+			if flow.breath.pollen>=0:
+				tone = flow.breath.pollen
+				draft.fertile = true
+			for part: Trade.Parts.Part in _control._groups.get(flow,[]):
+				if not part.matter: continue
+				if part.matter.kind in [&"SEED",&"PETAL"]: draft.fertile = true
+				if part.matter.stain>=0: tone = part.matter.stain
+				if part.matter.moisture>.42: draft.watered = true
+		draft.tint = Art.TONES[tone%Art.TONES.size()]
+		_ending = false
+	elif not down and draft:
+		_ending = true
+	_refresh = .0
+
+
+func _sample() -> void:
+	var point := _control.active.center if _control.active else _control.camera.global_position-_control.camera.global_basis.z*2.27
+	var ground := _paths.ground(Vector2(point.x,point.z))
+	if _paths.land.water_distance(point)<0.: ground.y = _paths.land.waterline(point.z)
+	if point.y-ground.y<2.5: point.y = ground.y+.34
+	var count := draft.points.size()
+	if count==0:
+		draft.points.append(point)
+	else:
+		var last := draft.points[count-1]
+		var span := last.distance_to(point)
+		if span>9.: _ending = true
+		elif span>.22:
+			var steps := ceili(span/.42)
+			for j in mini(steps,LENGTH-count):
+				draft.points.append(last.lerp(point,(j+1.)/steps))
+	if draft.points.size()>=LENGTH: _ending = true
+	if not _ending: return
+	if draft.points.size()>=2:
+		draft.print_data = _pattern(draft)
+		if lines.size()==LIMIT: lines.pop_front()
+		lines.append(draft)
+		_note.call("WIND_STITCH")
+		if _control.active:
+			for part: Trade.Parts.Part in _control._groups.get(_control.active,[]):
+				if _trade.registry.has(part):
+					var item: Trade.Belonging = _trade.registry[part]
+					if item.inset:
+						_trade.print_on(item,draft.print_data,draft.born)
+	draft = null
+	_ending = false
+
+
+# Project onto the two widest axes and preserve gaps between separate strokes.
+func _pattern(line: Stroke) -> PackedByteArray:
+	var cloth := Image.create(160,96,false,Image.FORMAT_RGB8)
+	cloth.fill(Color("213f52"))
+	var box := AABB(line.points[0],Vector3.ZERO)
+	for point in line.points: box = box.expand(point)
+	line.bounds = box
+	var axes := [0,2,1]
+	axes.sort_custom(func(a: int,b: int) -> bool: return box.size[a]>box.size[b])
+	var x: int = axes[0]
+	var y: int = axes[1]
+	var scale_at := minf(134./maxf(.01,box.size[x]),64./maxf(.01,box.size[y]))
+	for j in 37:
+		for side in [6,87]:
+			cloth.fill_rect(Rect2i(j*4+6,side,2,2),line.tint)
+	var prev := Vector2.ZERO
+	for i in line.points.size():
+		var delta := line.points[i]-box.get_center()
+		var dot := Vector2(80,48)+Vector2(delta[x],-delta[y] if y==1 else delta[y])*scale_at
+		if i==0: prev = dot
+		var n := maxi(1,ceili(dot.distance_to(prev)))
+		for j in n:
+			var p := Vector2i(prev.lerp(dot,(j+1.)/n))
+			cloth.fill_rect(Rect2i(p.x-2,p.y-2,5,5),line.tint)
+		if i%4==0: cloth.fill_rect(Rect2i(Vector2i(dot)-Vector2i.ONE,Vector2i(3,3)),Art.LINEN)
+		prev = dot
+	return cloth.get_data()
+
+
+func nearest(p: Vector3,range_m: float) -> Stroke:
+	for j in range(lines.size()-1,-1,-1):
+		var line := lines[j]
+		if not line.bounds.grow(range_m).has_point(p): continue
+		for point in line.points:
+			if p.distance_squared_to(point)<range_m*range_m: return line
+	return null
+
+
+# A stroke lends its tangent. The free end lets the wind escape into the valley.
+func drift(p: Vector3,wind: Vector3,passenger: bool) -> Vector3:
+	var nearest_sq := 5.76
+	var guide := wind
+	for j in range(lines.size()-1,-1,-1):
+		var line := lines[j]
+		if not line.bounds.grow(2.4).has_point(p): continue
+		var points := line.points
+		var n := points.size()
+		if (p-points[n-1]).dot(points[n-1]-points[n-2])>0. and p.distance_squared_to(points[n-1])<5.76:
+			continue
+		for i in n-1:
+			var near := Geometry3D.get_closest_point_to_segment(p,points[i],points[i+1])
+			var distance := p.distance_squared_to(near)
+			if distance>=nearest_sq: continue
+			nearest_sq = distance
+			var tangent := points[maxi(i-1,0)].direction_to(points[mini(i+2,n-1)])
+			guide = tangent*3.47+(near-p)*1.46
+	if passenger and nearest_sq<1.2: _note.call("RIDE_STITCH")
+	return wind.lerp(guide,1.-smoothstep(.86,5.76,nearest_sq))
+
+
+func pass_time(hour: float) -> void:
+	var season := Year.weights(hour)
+	for line in lines:
+		if hour<=line.born or line.sprouted>=4 or season.w>.54: continue
+		var j := floori((line.sprouted+.5)*line.points.size()/4.)
+		var p := line.points[j]
+		var soil := _control.field.climate.sample(p)
+		if not line.fertile and not line.watered and soil.w<.46: continue
+		if p.y-_paths.ground(Vector2(p.x,p.z)).y>2.6: continue
+		var family := 2 if line.watered else 0
+		if _sow.call(p,family,1) and p.distance_squared_to(_control.field.player.position)<100.:
+			_note.call("STITCH_BLOOM")
+		line.sprouted += 1
+
+
+func _draw_line(line: Stroke,offset: int,t: float) -> int:
+	var eye := _control.field.player.position
+	for i in line.points.size():
+		var p := line.points[i]
+		if p.distance_squared_to(eye)>4900.: continue
+		var axis := line.points[mini(i+1,line.points.size()-1)]-line.points[maxi(i-1,0)]
+		if axis.length_squared()<.0001: axis = Vector3.FORWARD*.2
+		var up := Vector3.RIGHT if absf(axis.normalized().y)>.96 else Vector3.UP
+		var basis := Basis.looking_at(axis,up)
+		var pulse := sin(i*.56-t*3.)
+		var width := .086+.026*pulse
+		var breeze := _control.field.disturbance(p) if p.distance_squared_to(eye)<100. else Vector3.ZERO
+		p += breeze.limit_length(3.)*.14+Vector3.UP*(.055*sin(t*2.+i*.31))
+		var stretch := Vector3(width,width,clampf(axis.length()*.38,.115,.44))
+		multimesh.set_instance_transform(offset,Transform3D(basis.scaled_local(stretch),p))
+		multimesh.set_instance_color(offset,line.tint.lerp(Art.LINEN,.31+.28*pulse))
+		offset += 1
+	return offset
+
+
+func advance(dt: float) -> void:
+	_refresh -= dt
+	if _refresh>0.: return
+	_refresh = .042 if draft else .085
+	if draft: _sample()
+	var n := 0
+	for line in lines: n = _draw_line(line,n,_control.field.elapsed)
+	if draft: n = _draw_line(draft,n,_control.field.elapsed)
+	multimesh.visible_instance_count = n
+
+
+func snapshot() -> Array:
+	var rows: Array = []
+	for line in lines:
+		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted])
+	return rows
+
+
+func restore(rows: Array) -> void:
+	reset()
+	for row: Array in rows.slice(0,LIMIT):
+		var line := Stroke.new()
+		line.points = row[0]
+		line.tint = row[1]
+		line.born = row[2]
+		line.watered = row[3]
+		line.fertile = row[4]
+		line.sprouted = row[5]
+		line.print_data = _pattern(line)
+		lines.append(line)

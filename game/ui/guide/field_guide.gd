@@ -19,7 +19,7 @@ const Moss := Color("437766")
 const Gold := Color("ffda88")
 const Dark := Color("102f31df")
 const LEFT := ["ROSE", "TURN", "SUSTAIN", "CONTEXT", "STROKE", "MOVE", "VERTICAL", "SPEED", "STOP", "HOLD_COURSE", "STRENGTH", "SPAN", "AIR_WHEEL", "CRAFT_KEYS", "POCKET_MAP"]
-const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE", "PIECE_KEYS"]
+const RIGHT := ["GATHER", "PICK", "CARRY", "HEIGHT", "TRACE", "BRUSH", "PARK", "LET_GO", "DROP", "MUTE", "RESET", "GUIDE", "WIND_RIDE", "PIECE_KEYS", "STITCH_KEYS"]
 
 @onready var encounters: Encounters = $"../../World/Encounters"
 @onready var player: FlightPlayer = $"../../Player"
@@ -151,6 +151,7 @@ func _notification(what: int) -> void:
 
 
 func _set_open(value: bool, clock := false) -> void:
+	if value: memory.life.stitches.pen(false)
 	_open = value
 	rose.visible = not value
 	card.hide()
@@ -169,7 +170,14 @@ func _set_open(value: bool, clock := false) -> void:
 func _input(event: InputEvent) -> void:
 	if entering:
 		return
+	if event.is_action_released(&"wind_stitch"):
+		memory.life.stitches.pen(false)
+		return
 	if not _open and not rose.opened:
+		if event.is_action_pressed(&"wind_stitch"):
+			memory.life.stitches.pen(true,event is InputEventKey and event.shift_pressed)
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed(&"pocket_map"):
 			chart.enabled = not chart.enabled
 			if chart.enabled: chart._veil.update(chart._visited)

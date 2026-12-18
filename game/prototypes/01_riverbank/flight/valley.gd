@@ -100,7 +100,12 @@ func width_at(z: float) -> float:
 func water_distance(point: Vector3) -> float:
 	if braided and point.z>157.:
 		var p := Vector2(point.x,point.z)
-		var d := minf(Country.shore(point.x)-point.z,absf(point.x-stream_x(point.z))-width_at(point.z))
+		# Beyond the last incised cross section the sea mesh also runs under dry land.
+		var width := width_at(point.z) if point.z<243. else minf(width_at(point.z),30.)
+		var d := minf(Country.shore(point.x)-point.z,absf(point.x-stream_x(point.z))-width)
+		if point.z>=218. and point.z<243.:
+			var height := _height(maxf(0.,absf(point.x-stream_x(point.z))-STREAM_HALF_WIDTH),point.z,1 if point.x>=stream_x(point.z) else -1)
+			if height>Country.SEA and d<0.: d = (height-Country.SEA)*4.
 		return maxf(d,Country.island(p)*24.)
 	var distance := absf(point.x - stream_x(point.z)) - width_at(point.z)
 	var fork := fork_at(point.z)

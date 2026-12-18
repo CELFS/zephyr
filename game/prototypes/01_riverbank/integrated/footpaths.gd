@@ -7,6 +7,20 @@ const EXTENT := Vector2(500,800)
 const SCALE := 2
 var land: Valley
 var tracks: Array[Curve3D] = []
+class Pass:
+	var a: int
+	var b: int
+	var start: float
+	var end: float
+	var lane: Curve3D
+
+	func other(route: int) -> int:
+		return b if route==a else a
+
+	func gate(route: int) -> float:
+		return start if route==a else end
+
+var passes: Array[Pass] = []
 var water := PackedVector3Array()
 var mask: Image
 var map_paths: ImageTexture
@@ -40,6 +54,13 @@ func setup(valley: Valley) -> void:
 	_walk([Vector2(arm.x-arm.y-2.,64),Vector2(arm.x-arm.y-8.,60),Vector2(-39,63),Vector2(-52,75),Vector2(-67,77),Vector2(-83,72),Vector2(-98,80)],Vector2(arm.x,64))
 	var bend := land.stream_x(130.)
 	_walk([Vector2(bend+5.,130),Vector2(6,134),Vector2(21,131),Vector2(34,138),Vector2(50,140),Vector2(68,136),Vector2(77,144),Vector2(88,154),Vector2(104,153)],Vector2(bend+1.,130))
+	# Branches meet the exact centreline of each existing trail.
+	_join(0,.15,5,.29,[Vector2(-23,0),Vector2(-24,-5),Vector2(-32,-10)])
+	_join(0,.54,7,.49,[Vector2(-58,29),Vector2(-65,40),Vector2(-62,53),Vector2(-55,61)])
+	_join(7,.81,2,.39,[Vector2(-90,94),Vector2(-109,109),Vector2(-116,129),Vector2(-109,151),Vector2(-84,168),Vector2(-81,190),Vector2(-99,211)])
+	_join(1,.59,6,.54,[Vector2(72,-6),Vector2(68,-29),Vector2(55,-49),Vector2(59,-72),Vector2(78,-93),Vector2(84,-116),Vector2(73,-135),Vector2(71,-155),Vector2(88,-180),Vector2(95,-208)])
+	_join(1,.33,8,.49,[Vector2(45,31),Vector2(54,47),Vector2(52,69),Vector2(41,88),Vector2(39,115)])
+	_join(8,.77,4,.22,[Vector2(86,168),Vector2(106,183),Vector2(111,201),Vector2(123,223),Vector2(124,242),Vector2(117,251)])
 	mask.generate_mipmaps()
 	var paint := land.terrain.material_override as ShaderMaterial
 	map_paths = ImageTexture.create_from_image(mask)
@@ -63,7 +84,26 @@ func ground(p: Vector2) -> Vector3:
 	return Vector3(p.x,y,p.y)
 
 
+func _join(a: int,u: float,b: int,v: float,bends: Array) -> void:
+	var link := Pass.new()
+	link.a = a
+	link.b = b
+	link.start = tracks[a].get_baked_length()*u
+	link.end = tracks[b].get_baked_length()*v
+	var p := tracks[a].sample_baked(link.start)
+	var q := tracks[b].sample_baked(link.end)
+	bends.push_front(Vector2(p.x,p.z))
+	bends.append(Vector2(q.x,q.z))
+	link.lane = _trace(bends)
+	passes.append(link)
+
+
 func _walk(knots: Array,cast: Vector2) -> void:
+	tracks.append(_trace(knots))
+	water.append(Vector3(cast.x,land.waterline(cast.y),cast.y))
+
+
+func _trace(knots: Array) -> Curve3D:
 	var curve := Curve3D.new()
 	curve.bake_interval = .26
 	for j in knots.size()-1:
@@ -82,5 +122,4 @@ func _walk(knots: Array,cast: Vector2) -> void:
 					if ink>0.:
 						mask.set_pixelv(pixel,Color(maxf(ink,mask.get_pixelv(pixel).r),0,0))
 	curve.add_point(ground(knots.back()))
-	tracks.append(curve)
-	water.append(Vector3(cast.x,land.waterline(cast.y),cast.y))
+	return curve

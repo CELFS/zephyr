@@ -43,6 +43,7 @@ var last_contact := -1.
 var repaired := 0
 var soaking := false
 var ice := .0
+var burr := PackedInt32Array()
 
 
 func _init(stock: StringName) -> void:
@@ -118,7 +119,7 @@ func visit(event: StringName,point: Vector3,hour: float) -> void:
 
 
 func snapshot() -> Array:
-	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice]
+	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr]
 
 
 func restore(row: Array) -> void:
@@ -134,3 +135,4 @@ func restore(row: Array) -> void:
 	repaired = row[9]
 	soaking = row[10]
 	ice = row[11] if row.size()>11 else .0
+	burr = row[12] if row.size()>12 else PackedInt32Array()

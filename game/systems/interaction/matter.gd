@@ -43,6 +43,10 @@ var last_contact := -1.
 var repaired := 0
 var soaking := false
 var ice := .0
+var provision := -1
+var packed_at := -1.
+var packed_by := -1
+var shared_at := -10.
 var burr := PackedInt32Array()
 
 
@@ -58,7 +62,7 @@ func _init(stock: StringName) -> void:
 
 
 func load_mass() -> float:
-	return mass+moisture*uptake*.32+salt*.04+ice*.21
+	return mass+moisture*uptake*.32+salt*.04+ice*.21+(.083 if provision>=0 else .0)
 
 
 func resistance() -> float:
@@ -125,7 +129,7 @@ func visit(event: StringName,point: Vector3,hour: float) -> void:
 
 
 func snapshot() -> Array:
-	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr]
+	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice,burr,provision,packed_at,packed_by,shared_at]
 
 
 func restore(row: Array) -> void:
@@ -142,3 +146,7 @@ func restore(row: Array) -> void:
 	soaking = row[10]
 	ice = row[11] if row.size()>11 else .0
 	burr = row[12] if row.size()>12 else PackedInt32Array()
+	provision = row[13] if row.size()>16 else -1
+	packed_at = row[14] if row.size()>16 else -1.
+	packed_by = row[15] if row.size()>16 else -1
+	shared_at = row[16] if row.size()>16 else -10.

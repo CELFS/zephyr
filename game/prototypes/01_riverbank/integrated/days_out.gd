@@ -11,7 +11,7 @@ const Wind := preload("res://systems/wind/wind_system.gd")
 const Year := preload("res://systems/wind/almanac.gd")
 const Looms := preload("wayside_looms.gd")
 const Hills := preload("village_days.gd")
-enum Hobby { FISH, RIDE, KITE, WALK, REST, GATHER, VISIT, SEW, TEND, DELIVER }
+enum Hobby { FISH, RIDE, KITE, WALK, REST, GATHER, VISIT, SEW, TEND, DELIVER, DINE }
 # Trail, favourite pastime, starting fraction and scarf colour.
 const LOCALS := [
 	[0,Hobby.FISH,.0,1],[0,Hobby.RIDE,.084,0],[0,Hobby.KITE,.216,2],
@@ -29,8 +29,10 @@ const LOCALS := [
 	[10,Hobby.FISH,.0,1],[10,Hobby.TEND,.39,5],[10,Hobby.KITE,.55,2],[10,Hobby.VISIT,.67,0],
 	[11,Hobby.TEND,.42,0],[11,Hobby.VISIT,.46,3],[11,Hobby.SEW,.19,2],[11,Hobby.RIDE,.86,4],
 	[12,Hobby.GATHER,.38,5],[12,Hobby.TEND,.43,4],[12,Hobby.WALK,.56,0],[12,Hobby.VISIT,.39,1],
-	[9,Hobby.WALK,.83,5],[10,Hobby.SEW,.18,4],[11,Hobby.KITE,.57,1],[12,Hobby.RIDE,.63,2]]
-const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM","YARD","PARCEL"]
+	[9,Hobby.WALK,.83,5],[10,Hobby.SEW,.18,4],[11,Hobby.KITE,.57,1],[12,Hobby.RIDE,.63,2],
+	[0,Hobby.DINE,.137,3],[0,Hobby.DINE,.139,5],[1,Hobby.DINE,.44,1],[5,Hobby.WALK,.51,0],
+	[6,Hobby.DINE,.44,4],[7,Hobby.RIDE,.29,2],[2,Hobby.GATHER,.54,3],[4,Hobby.WALK,.37,1]]
+const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM","YARD","PARCEL","TABLE"]
 
 class Local:
 	var body := Body.new()
@@ -95,7 +97,19 @@ class Local:
 	var pen_pal := -1
 	var door := -1
 	var doorstep := .0
+	var hunger := .0
+	var seat := -1
+	var leaving_table := false
+	var dish := -1
+	var last_meal := -12.
+	var host := -1
+	var invited := -48.
+	var meals := 0
+	var savour := Vector4.ZERO
+	var companion := -1
+	var utensil := MeshInstance3D.new()
 
+var tables := preload("common_tables.gd").new()
 var villages := Hills.new()
 var senders: Dictionary[int,int] = {}
 var people: Array[Local] = []
@@ -128,6 +142,9 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 	looms.setup(paths,homes._trade,brush,note)
 	add_child(villages)
 	villages.setup(paths,homes._trade,brush,note)
+	add_child(tables)
+	tables.setup(paths,homes._trade,villages,grove,note)
+	brush.pigment = tables.pigment
 	for row: Array in LOCALS:
 		var a := Local.new()
 		a.id = people.size()
@@ -142,6 +159,9 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 		a.body.dress(a.id%3!=2,a.id%5==4,Art.TONES[row[3]])
 		add_child(a.gear)
 		a.gear.setup(a.body,Art.TONES[row[3]])
+		a.body.forearms[0].add_child(a.utensil)
+		a.utensil.position = Vector3(0,-.314,-.084)
+		a.utensil.visibility_range_end = 33.
 		var house := _homes._trade._porch._story._home
 		a.patch = house._cloth(a.gear.kite,Vector3(0,-.09,.114),Vector2(.77,.46))
 		a.thread = house._cloth(a.body.forearms[1],Vector3(.02,-.37,-.062),Vector2(.31,.186))
@@ -153,6 +173,7 @@ func reset(hour: float) -> void:
 	grove.reset()
 	looms.reset()
 	villages.reset()
+	tables.reset()
 	senders.clear()
 	_meet = 0.
 	_quiet = 0.
@@ -175,6 +196,18 @@ func reset(hour: float) -> void:
 		a.trips_by_hand = 0
 		a.pen_pal = -1
 		a.doorstep = .0
+		a.seat = -1
+		a.leaving_table = false
+		a.hunger = .29+.056*(a.id%8)
+		a.dish = -1
+		a.meals = 0
+		a.last_meal = -12.
+		a.host = -1
+		a.invited = -48.
+		a.companion = -1
+		a.savour = Vector4.ZERO
+		a.savour[[0,1,3][a.id%3]] = .33
+		a.utensil.hide()
 		a.patch.hide()
 		a.thread.hide()
 		a.at = paths.tracks[a.route].get_baked_length()*float(LOCALS[a.id][2])
@@ -206,6 +239,8 @@ func reset(hour: float) -> void:
 		a.hook = null
 		a.reel = 0.
 		a.spot = paths.tracks[a.route].get_closest_offset(walks.rests[a.route])
+		if a.favourite==Hobby.DINE:
+			a.at = tables.places[a.route].at+(.96 if a.id%2 else -.96)
 		a.body.position = _position(a)
 		_begin(a,a.favourite)
 
@@ -245,7 +280,12 @@ func _way(a: Local) -> int:
 		if a.route!=link.a and a.route!=link.b: continue
 		var dest := link.other(a.route)
 		var score := cos(a.trips*.67+j*3.7+a.id)*.32-link.lane.get_baked_length()*.003
-		score += villages.need(dest)*.61
+		score += villages.need(dest)*.61+a.hunger*tables.supply(dest)*.54
+		var home_table := tables.places[a.route]
+		if home_table.pantry[home_table.local]>=1.45 or a.route>=Hills.FIRST:
+			score += tables.desire(dest,home_table.local)*.49
+		if a.host>=0 and _clock-a.invited<28. and people[a.host].home==dest: score += 1.24
+		if a.companion>=0 and people[a.companion].home==dest: score += a.lonely*.46
 		if a.pen_pal>=0 and people[a.pen_pal].home==dest: score += .51
 		if a.thank>=0 and people[a.thank].home==dest: score += 1.4
 		if a.learned>looms.stalls[dest].date: score += .35
@@ -258,6 +298,15 @@ func _way(a: Local) -> int:
 
 
 func _begin(a: Local,choice: int) -> void:
+	if a.seat>=0:
+		a.leaving_table = a.dish>=0
+		tables.places[a.route].seats[a.seat] = -1
+		a.seat = -1
+	a.utensil.hide()
+	a.dish = -1
+	if choice==Hobby.DINE:
+		a.seat = tables.seat(a.route,a.id)
+		if a.seat<0: choice = Hobby.WALK
 	if choice==Hobby.VISIT:
 		a.link = _way(a)
 		if a.link<0: choice = Hobby.WALK
@@ -275,6 +324,8 @@ func _begin(a: Local,choice: int) -> void:
 	a.bite = .0
 	a.raised = false
 	a.wait = .0
+	if choice==Hobby.DINE:
+		a.stop = _clock+.56+.09*(a.id%4)
 	if choice==Hobby.WALK and a.friend_place>=0. and _clock-a.heard<3. and a.heard_from>=0:
 		a.returning = a.lonely>.54 and people[a.heard_from].route==a.route
 	if choice in [Hobby.RIDE,Hobby.WALK,Hobby.GATHER]:
@@ -300,6 +351,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 	var action := Hobby.WALK
 	for k in Hobby.size():
 		if k==Hobby.DELIVER: continue
+		if k==Hobby.DINE and (not tables.can_serve(a.route) or _clock-a.last_meal<2.1 or not tables.places[a.route].seats.has(-1)): continue
 		if k==Hobby.TEND and a.route<Hills.FIRST: continue
 		if k==Hobby.FISH and not paths.water[a.route].is_finite(): continue
 		if a.route==3 and k==Hobby.RIDE: continue
@@ -312,12 +364,20 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k==a.news and _clock-a.heard<2.3:
 			score += .31+a.lonely*.42+.083*mini(6,a.trust.get(a.heard_from,0))
 		match k:
-			Hobby.FISH: score += .52+(.44 if day<9. or day>17. else .0)-a.at*.014-rain
+			Hobby.FISH: score += .46*(1.-tables.supply(a.route))+.52+(.44 if day<9. or day>17. else .0)-a.at*.014-rain
 			Hobby.KITE: score += clampf(wind*.39,.0,.92)-rain*1.42
 			Hobby.RIDE: score += .41-rain*.78-_season.w*.82
 			Hobby.WALK: score += .29+a.lonely*.56
-			Hobby.GATHER: score += grove.interest(a.route,a.seed)+.18*mini(a.gifts,3)-rain*.56-_season.w
+			Hobby.GATHER: score += .39*(1.-tables.supply(a.route))+grove.interest(a.route,a.seed)+.18*mini(a.gifts,3)-rain*.56-_season.w
+			Hobby.DINE:
+				var t := tables.places[a.route]
+				var hour_bonus := maxf(.0,1.-minf(absf(day-12.2),absf(day-18.1))*.62)
+				score += a.hunger*1.57+hour_bonus*.57+tables.supply(a.route)*.46-.58
+				score += .099*(4-t.seats.count(-1))-.005*absf(t.at-a.at)
+				if a.host>=0 and t.seats.has(a.host): score += 1.3
 			Hobby.VISIT:
+				if a.host>=0 and _clock-a.invited<28.: score += .58
+				score += a.hunger*(1.-tables.supply(a.route))*.59
 				score += .26+a.lonely*.88-rain-a.tired*.48
 				if a.thank>=0: score += .46
 				if a.seed>=0 or a.learned>_clock-4. and a.learned>=0.: score += .57
@@ -325,7 +385,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				var porch := looms.stalls[a.route]
 				score += .24+rain*.59-absf(a.at-porch.at)*.009
 				if porch.date!=a.learned: score += .64
-			Hobby.TEND: score += .35+villages.need(a.route)-a.tired*.47-rain*.29
+			Hobby.TEND: score += .53*(1.-tables.supply(a.route))+.35+villages.need(a.route)-a.tired*.47-rain*.29
 			Hobby.REST: score += .25*_season.w+a.tired*1.43+rain*.85-.18
 		if score>best:
 			best = score
@@ -356,6 +416,16 @@ func _talk(a: Local,b: Local) -> void:
 			person.thank = -1
 			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.36)
 			if person.body.visible: _say(person,"THANK","OLD_FAVOUR")
+		if friend.home!=person.home and person.trust.get(friend.id,0)>0 and tables.supply(friend.home)>.4 and _clock-person.invited>6.:
+			person.host = friend.id
+			person.invited = _clock
+			if friend.body.visible: _say(friend,"INVITE","DOOR_OPEN")
+		if person.seat>=0 and friend.seat>=0 and person.route==friend.route and person.dish>=0 and friend.dish>=0:
+			person.companion = friend.id
+			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.24)
+			person.savour[friend.dish] = minf(1.,person.savour[friend.dish]+.15)
+			if person.host==friend.id: person.host = -1
+			if person.body.visible: _say(person,"TOGETHER","TWO_CUPS")
 		person.met[friend.id] = _clock
 		person.trust[friend.id] = mini(12,person.trust.get(friend.id,0)+1)
 		person.lonely *= .23
@@ -455,6 +525,17 @@ func _reel(a: Local,dt: float) -> void:
 		a.hook = null
 
 
+func _catch_fish(a: Local,near: bool) -> void:
+	a.catch_at = _clock+.15+.04*posmod(a.id+a.landed,4)
+	a.bite = 1.
+	a.landed += 1
+	a.recall.x = minf(1.,a.recall.x+.2)
+	if a.landed%2==0 and tables.contribute(a.route,1,a.id,.53):
+		if near: _say(a,"FISH_SHARE","RIVER_SUPPER")
+	elif near:
+		_say(a,"NIBBLE","RED_FLOAT")
+
+
 func _fish(a: Local,target: Vector3,dt: float) -> void:
 	var strength := _wind.disturbance(target).length()
 	var trade := _homes._trade
@@ -466,11 +547,7 @@ func _fish(a: Local,target: Vector3,dt: float) -> void:
 		a.recall.x = maxf(-1.,a.recall.x-.31*dt)
 		if strength>2.18: _say(a,"RINGS","RIPPLE_AWAY")
 	if _clock>=a.catch_at:
-		a.catch_at = _clock+.15+.04*posmod(a.id+a.landed,4)
-		a.bite = 1.
-		a.landed += 1
-		a.recall.x = minf(1.,a.recall.x+.2)
-		_say(a,"NIBBLE","RED_FLOAT")
+		_catch_fish(a,true)
 	a.bite = maxf(.0,a.bite-dt*1.14)
 	a.gear.angle_line(_wind,target,_wind.elapsed,a.bite,dt)
 	# A floating belonging can snag the line. Draw it in while it remains free.
@@ -537,7 +614,9 @@ func _parcel_at(a: Local) -> Trade.Belonging:
 		if p.dormant or p.current or not p.placed or p.state!=Trade.Parts.State.RESTING or item.holder>=0: continue
 		if p.pose.origin.distance_squared_to(center)>1.38: continue
 		if _clock-item.since<.61 and p.pose.origin.distance_squared_to(item.start.origin)>.01: continue
-		var weight := 1.+(.41 if not item.design.is_empty() else .0)+(.62 if not p.matter.burr.is_empty() else .0)
+		var cargo := p.matter.provision
+		var want := tables.desire(paths.passes[a.link].other(a.route),cargo) if a.link>=0 else .0
+		var weight := 1.+want+(.41 if not item.design.is_empty() else .0)+(.62 if not p.matter.burr.is_empty() else .0)
 		if item.wet>.54: weight -= .38
 		if weight>best:
 			best = weight
@@ -568,6 +647,7 @@ func _collect(a: Local,near: bool) -> void:
 	if a.route>=Hills.FIRST and item.inset and item.design.is_empty():
 		_homes._trade.print_on(item,villages.yards[a.route-Hills.FIRST].print_wheel.cloth,_clock)
 	if not item.design.is_empty() and a.print_data.is_empty(): _learn(a,item.design,_clock)
+	tables.pack(a.route,item,_clock,a.id)
 	item.piece.matter.add(&"ON_FOOT",item.piece.pose.origin,_clock)
 	item.since = _clock
 	_carry(a,item)
@@ -608,6 +688,8 @@ func _deliver(a: Local,near: bool) -> void:
 		item.since = _clock
 		p.matter.add(&"BY_GATE",point,_clock)
 		if free and a.route>=Hills.FIRST: villages.accept(a.route,item,_clock,a.id)
+		if free and tables.unpack(a.route,item,_clock,a.id) and near:
+			_say(a,"SHARE_MEAL","BASKET_OPEN")
 		senders[_homes._trade.goods.find(item)] = a.id
 		a.package = null
 		a.trips_by_hand += 1
@@ -615,7 +697,14 @@ func _deliver(a: Local,near: bool) -> void:
 		a.pause = 1.66
 		if near: _say(a,"ARRIVED","OTHER_DOOR")
 	a.leave = _clock+1.15
-	_begin(a,Hobby.REST if _bedtime(a) and a.route==a.home else Hobby.WALK)
+	if not _bedtime(a) and _wants_company(a):
+		_begin(a,Hobby.DINE)
+	else:
+		_begin(a,Hobby.REST if _bedtime(a) and a.route==a.home else Hobby.WALK)
+
+
+func _wants_company(a: Local) -> bool:
+	return tables.can_serve(a.route) and (a.hunger>.55 or (a.host>=0 and people[a.host].home==a.route)) and _clock-a.last_meal>2.1
 
 
 func _turn(a: Local,near: bool) -> void:
@@ -640,7 +729,7 @@ func _turn(a: Local,near: bool) -> void:
 			a.link = -1
 			_begin(a,Hobby.REST if _bedtime(a) else Hobby.WALK)
 		else:
-			_begin(a,Hobby.GATHER if a.seed>=0 else Hobby.SEW)
+			_begin(a,Hobby.DINE if _wants_company(a) else (Hobby.GATHER if a.seed>=0 else Hobby.SEW))
 			a.direction = -1.
 	a.body.position = _position(a)
 
@@ -656,6 +745,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
 	a.body.visible = near
 	a.gear.visible = near
+	a.hunger = minf(1.,a.hunger+dt*(.0011 if night else .0032 if a.action in [Hobby.TEND,Hobby.RIDE] else .0024))
+	if a.host>=0 and _clock-a.invited>28.: a.host = -1
 	a.lonely = minf(1.,a.lonely+dt*.004)
 	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
@@ -663,6 +754,20 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not night and a.indoors:
 		a.indoors = false
 		a.stop = _clock
+	if a.leaving_table:
+		var t := tables.places[a.route]
+		var here := t.root.to_local(position_now)
+		var exit_point := _position(a)
+		var x := 1.43 if here.x>=0. else -1.43
+		if here.z<-.89 and absf(here.x)<1.37:
+			exit_point = t.root.to_global(Vector3(x,.0,-1.06))
+		elif here.z<.89:
+			exit_point = t.root.to_global(Vector3(x,.0,1.08))
+		var leaving := position_now.move_toward(exit_point,dt*1.59)
+		a.body.work(leaving,exit_point,_wind.elapsed,dt,false,false)
+		a.body.position = leaving
+		if leaving.distance_squared_to(_position(a))<.01: a.leaving_table = false
+		return
 	if a.doorstep>0. and not night:
 		a.doorstep = maxf(0.,a.doorstep-1.17*dt)
 		var back := _position(a)
@@ -676,6 +781,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.package.piece.pose = a.package.piece.carrier.global_transform*a.package.piece.attachment
 	if a.action not in [Hobby.VISIT,Hobby.DELIVER] and not a.hook and (_clock>=a.stop or (night and a.action!=Hobby.REST) or (rain>.59 and a.action==Hobby.KITE)):
 		_choose(a,rain,flow.length())
+		if a.leaving_table: return
+	var dining := a.action==Hobby.DINE
 	var tending := a.action==Hobby.TEND
 	var delivery := a.action==Hobby.DELIVER
 	var visiting := a.action==Hobby.VISIT
@@ -695,6 +802,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		destination = (len_m if link.a==a.route else .0) if a.crossing else link.gate(a.route)
 		if a.pickup>=0. and not a.crossing: destination = a.pickup
 	if tending or delivery: destination = _counter_at(a.route)
+	if dining: destination = tables.places[a.route].at
 	if sewing: destination = looms.stalls[a.route].at+.46*(a.id%3-1)
 	var distance := destination-a.at
 	var walking := absf(distance)>.05
@@ -726,7 +834,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not travelling and walking:
 		a.stop = maxf(a.stop,_clock+.26)
 	if walking and absf(a.at-destination)<.05 and a.action==Hobby.FISH:
-		a.catch_at = _clock+.072+.016*a.id
+		a.catch_at = _clock+.072+.016*(a.id%6)
 	var point := _position(a)
 	if night and not visiting and not delivery and a.route==a.home and absf(a.at-home_gate)<.12:
 		if a.door>=0 and a.doorstep<6.4:
@@ -744,6 +852,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not night and (gathering or (a.seed>=0 and a.action==Hobby.WALK)) and _clock-a.picked>.17:
 		var patch := grove.nearby(a.route,a.at)
 		if patch>=0 and grove.exchange(patch,a.seed,_season,a.packet):
+			if a.seed<0 and tables.supply(a.route)<.67:
+				tables.contribute(a.route,0,a.id,.56)
 			a.packet = grove.packet(patch) if a.seed<0 else PackedInt32Array()
 			a.seed = patch if a.seed<0 else -1
 			a.picked = _clock
@@ -752,7 +862,45 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			if near: _say(a,"PICK" if a.seed>=0 else "SOW","BASKET_PATH")
 	if a.hook: _reel(a,dt)
 	var focus := ahead if walking else point+Vector3.UP+Vector3.FORWARD
-	if a.action==Hobby.FISH and not walking: focus = paths.water[a.route]
+	if a.action==Hobby.FISH and not walking:
+		focus = paths.water[a.route]
+		if not near and not a.hook and _clock>=a.catch_at: _catch_fish(a,false)
+	if dining and not walking:
+		var t := tables.places[a.route]
+		var chair := tables.position_at(t,a.seat)
+		focus = t.root.position+Vector3.UP
+		if a.dish>=0:
+			point = chair
+		else:
+			var edge := t.root.to_global(Vector3(1.43 if a.seat%2 else -1.43,.0,1.05))
+			var here := t.root.to_local(position_now)
+			var next := chair
+			if a.seat>=2 and here.z>-.91:
+				if absf(here.x)<1.38 and here.z>.87: next = edge
+				else: next = edge-t.root.basis.z*2.12
+			point = position_now.move_toward(next,dt*1.64)
+			if point.distance_squared_to(chair)>.12: a.stop = maxf(a.stop,_clock+.13)
+		if point.distance_squared_to(chair)<.12 and a.dish<0 and _clock-a.last_meal>2.1:
+			a.dish = tables.eat(t,a.savour.max_axis_index(),_clock)
+			if a.dish>=0:
+				a.last_meal = _clock
+				a.meals += 1
+				for guest in t.seats:
+					if guest>=0 and guest!=a.id and people[guest].dish>=0:
+						a.met.erase(guest)
+						_talk(a,people[guest])
+				a.stop = maxf(a.stop,_clock+.49)
+				a.hunger *= .13
+				a.tired *= .61 if t.pantry.z>.0 else .77
+				a.savour[a.dish] = minf(1.,a.savour[a.dish]+.08)
+				var donor := t.donors[a.dish]
+				if donor>=0 and donor!=a.id:
+					a.thank = donor
+					a.friends[donor] = minf(1.,a.friends.get(donor,.0)+.19)
+				if near: _say(a,"TASTE","SERVED_HERE")
+			else:
+				a.stop = minf(a.stop,_clock+.05)
+		if t.painted>a.learned and not t.pattern.is_empty(): _learn(a,t.pattern,t.painted)
 	if tending and not walking:
 		var yard := villages.yards[a.route-Hills.FIRST]
 		focus = _counter(a.route)
@@ -788,12 +936,32 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.arms[1].rotation.x = -swing
 		a.body.chest.rotation.z = swing*.1
 	a.gear.basket.visible = gathering
+	a.utensil.visible = not walking and ((dining and a.dish>=0) or tending)
 	if a.package:
 		a.body.forearms[0].rotation.x = 1.28
 		a.body.arms[0].rotation.x = .37
+	elif dining and not walking:
+		var t := tables.places[a.route]
+		if point.distance_squared_to(tables.position_at(t,a.seat))<.12:
+			a.body.position.y = t.root.position.y-.278
+			a.body.rotation.y = t.root.rotation.y+(.0 if a.seat<2 else PI)
+			for leg in a.body.legs:
+				leg.rotation.x = 1.54
+				(leg.get_child(0) as Node3D).rotation.x = -1.58
+			var sip := smoothstep(.23,.88,sin(_wind.elapsed*1.68+a.id))
+			a.body.arms[0].rotation.x = .44+.66*sip
+			a.body.forearms[0].rotation.x = 1.25+.82*sip
+			a.body.head.rotation.x = -.19+.27*sip
+			if a.dish>=0:
+				a.utensil.mesh = tables.hands[a.dish]
+				a.utensil.rotation = Vector3(-1.69-sip*.96,0,0)
 	elif tending and not walking:
-		var rhythm := sin(_wind.elapsed*3.42+a.id)
+		var craft := villages.yards[a.route-Hills.FIRST].kind
+		a.utensil.mesh = tables.tools[craft]
+		var rhythm := sin(_wind.elapsed*[2.3,1.45,3.42,2.8][craft]+a.id)
+		a.utensil.rotation = Vector3(-1.25+.31*rhythm,_wind.elapsed*2.4 if craft==2 else .0,.23*rhythm)
 		a.body.chest.rotation.x = -.24-.09*rhythm
+		a.body.chest.rotation.y = rhythm*(.46 if craft==1 else .17)
 		a.body.head.rotation.x = -.32
 		for j in 2:
 			a.body.arms[j].rotation.x = .59+.26*rhythm
@@ -867,6 +1035,7 @@ func advance(dt: float,hour: float) -> void:
 		_advance(a,a.wait,false)
 		a.wait = 0.
 	villages.advance(dt,hour,lit)
+	tables.advance(dt,hour)
 	for route in walks.windows:
 		walks.windows[route].visible = (lit & (1<<route))!=0
 	_meet -= dt
@@ -894,13 +1063,18 @@ func snapshot() -> Dictionary:
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
-			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep])
-	return {"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"villages":villages.snapshot(),"senders":senders}
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion])
+	return {"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
 func restore(data: Dictionary) -> void:
 	if data.is_empty(): return
 	_clock = data.hour
+	tables.restore(data.get("tables",[]))
+	for a in people:
+		if a.id<data.rows.size() and a.seat>=0:
+			tables.places[a.route].seats[a.seat] = -1
+			a.seat = -1
 	villages.restore(data.get("villages",{}))
 	senders.assign(data.get("senders",{}))
 	grove.restore(data.get("grove",{}))
@@ -953,6 +1127,17 @@ func restore(data: Dictionary) -> void:
 				a.trips_by_hand = row[39]
 				a.pen_pal = row[40]
 				if row.size()>41: a.doorstep = row[41]
+				if row.size()>50:
+					a.hunger = row[42]
+					a.seat = row[43]
+					a.dish = row[44]
+					a.last_meal = row[45]
+					a.host = row[46]
+					a.invited = row[47]
+					a.meals = row[48]
+					a.savour = row[49]
+					a.companion = row[50]
+					if a.seat>=0: tables.places[a.route].seats[a.seat] = a.id
 				if row[37]>=0:
 					a.body.position = _position(a)
 					_carry(a,_homes._trade.goods[row[37]])

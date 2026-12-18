@@ -2543,3 +2543,108 @@ msgstr "总算碰上了"
 
 msgid "TEXT_AT_LAST"
 msgstr "两个人捎过同一件东西，翻过不同的山。今天他们碰面了。"
+
+msgid "GIFT_0"
+msgstr "麦饼"
+
+msgid "GIFT_1"
+msgstr "盐渍鱼"
+
+msgid "GIFT_2"
+msgstr "陶碗"
+
+msgid "GIFT_3"
+msgstr "茶叶"
+
+msgid "TRACE_WRAPPED"
+msgstr "裹上土产"
+
+msgid "TRACE_UNWRAPPED"
+msgstr "送上饭桌"
+
+msgid "TRACE_MULCH"
+msgstr "归入花土"
+
+msgid "SAY_OUT_TABLE"
+msgstr "这儿有人坐吗？"
+
+msgid "SAY_OUT_INVITE"
+msgstr "下回到我那儿吃点吧。"
+
+msgid "SAY_OUT_TOGETHER"
+msgstr "来，尝尝我这份。"
+
+msgid "SAY_OUT_SHARE_MEAL"
+msgstr "给大伙儿带了点吃饭用的。"
+
+msgid "SAY_OUT_TASTE"
+msgstr "我记得这个味道。"
+
+msgid "TITLE_DOOR_OPEN"
+msgstr "多留个座"
+
+msgid "TEXT_DOOR_OPEN"
+msgstr "在转弯的地方分了手，又回过头约了下一顿饭。"
+
+msgid "TITLE_TWO_CUPS"
+msgstr "两只杯子"
+
+msgid "TEXT_TWO_CUPS"
+msgstr "有一会儿，两个人都不急着走。"
+
+msgid "TITLE_SERVED_HERE"
+msgstr "记得这个味道"
+
+msgid "TEXT_SERVED_HERE"
+msgstr "路过的人搁下包裹。又有人坐了下来。"
+
+msgid "TITLE_TIED_UP"
+msgstr "捎一份"
+
+msgid "TEXT_TIED_UP"
+msgstr "人家刚做好的东西，我也捎上了一份。"
+
+msgid "TITLE_BASKET_OPEN"
+msgstr "另一桌"
+
+msgid "TEXT_BASKET_OPEN"
+msgstr "包裹松开了。一面山坡上的东西，留在了另一张桌子上。"
+
+msgid "TITLE_SUPPER_CLOTH"
+msgstr "檐下的桌布"
+
+msgid "TEXT_SUPPER_CLOTH"
+msgstr "杯盏上方，挂着我路过时随手画的一道弯。"
+
+msgid "TITLE_COLOURS_MEET"
+msgstr "两色相逢"
+
+msgid "TEXT_COLOURS_MEET"
+msgstr "新的一笔拐过来，从旧的一笔上沾走一点颜色。"
+
+msgid "SAY_OUT_FISH_SHARE"
+msgstr "又够添一盘了。"
+
+msgid "TITLE_RIVER_SUPPER"
+msgstr "河里的晚饭"
+
+msgid "TEXT_RIVER_SUPPER"
+msgstr "红浮漂沉了一下。后来，棚子底下添了一盘鱼。"
+
+msgid "TITLE_AFTER_CRUMBS"
+msgstr "吃完以后"
+
+msgid "TEXT_AFTER_CRUMBS"
+msgstr "桌子静了下来。旁边的花丛里，翅膀还在动。"
+
+msgid "TITLE_YARD_DRAFT"
+msgstr "搭一程"
+
+msgid "TEXT_YARD_DRAFT"
+msgstr "作坊旁边的风，顺路也捎了我一程。"
+
+msgid "TITLE_BORROW_CRAFT"
+msgstr "一点乡味"
+
+msgid "TEXT_BORROW_CRAFT"
+msgstr "在这里沾上的一点东西，会落在别处吗？"

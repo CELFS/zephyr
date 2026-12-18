@@ -35,7 +35,7 @@ func add(line: Stitches.Stroke) -> void:
 		lines.pop_front()
 		ink.remove_at(0)
 	lines.append(points)
-	ink.append(line.tint)
+	ink.append(line.tone(floori(line.points.size()*.5)))
 	_build()
 
 

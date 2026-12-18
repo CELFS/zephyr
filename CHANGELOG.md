@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-18
+
+### Added
+
+- Thirteen roadside tables, eight more outdoor residents and thirteen more loose belongings. Diners remember company, pick up tastes and invite acquaintances across the valley.
+- Wheat cakes, salted fish, bowls and tea travel with individual belongings. Fishing and gathering replenish tables. Leftovers enrich the soil and help flowers and nearby fruit grow.
+- Draw through dishes, workshop air, water and older lines to change a stroke along its length. Leave prints under a canopy and on cloth. Ride local currents or gather warmth, moisture and pollen.
+- Village tools, seated gestures, striped awnings, hanging produce, glowing embers, steam, moths and butterflies.
+
+### Changed
+
+- Packing uses available supplies. A delivery can feed a table and help a workshop without automatically creating a new batch of its own goods.
+- Journeys retain provisions, table stores, seats, tastes, company and stroke colours. Earlier saves keep their existing people and belongings.
+
 ## [0.23.0] - 2026-12-18
 
 ### Added

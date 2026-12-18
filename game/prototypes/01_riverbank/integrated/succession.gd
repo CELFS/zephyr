@@ -283,6 +283,7 @@ func _change() -> void:
 	outings.grove.pass_time(clock)
 	outings.looms.pass_time(clock)
 	outings.villages.pass_time(clock)
+	outings.tables.pass_time(clock)
 	pools.season_turn(clock)
 	stitches.pass_time(clock)
 	for spot in _spots:
@@ -528,4 +529,5 @@ func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 				_note("BORROWED_BOAT")
 			var motion := -skipper.hull.global_basis.z*skipper.speed
 			return wind.lerp(motion+(stern-point)*.79,1.-smoothstep(1.,10.,gap))
-	return stitches.drift(point,wind,passenger)
+	var local := outings.tables.currents.drift(point,wind,passenger)
+	return stitches.drift(point,local,passenger)

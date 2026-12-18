@@ -174,6 +174,15 @@ func assist(route: int,dt: float) -> void:
 	y.labour = minf(2.,y.labour+dt*.031)
 
 
+func draw_stock(route: int,amount: float) -> bool:
+	if route<FIRST: return false
+	var y := yards[route-FIRST]
+	if y.stock<amount: return false
+	y.stock -= amount
+	_show(y)
+	return true
+
+
 func need(route: int) -> float:
 	if route<FIRST: return .0
 	var y := yards[route-FIRST]
@@ -210,7 +219,7 @@ func accept(route: int,item: Trade.Belonging,hour: float,sender := -1) -> void:
 	if item.inset and item.design.is_empty() and not y.print_wheel.cloth.is_empty():
 		_trade.print_on(item,y.print_wheel.cloth,hour)
 	_seen[_trade.goods.find(item)] = route
-	y.stock = minf(6.,y.stock+.74)
+	if sender>=0: y.labour = minf(2.,y.labour+.13)
 	var m := item.piece.matter
 	match y.kind:
 		Craft.SALT: m.salt = minf(1.,m.salt+.34)

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.23.0 · Over the hills** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.24.0 · Room for one more** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Room for one more.** Follow the lane west from the starting bank. Look for the striped canopy and watch the benches. Follow a diner when they leave. Come back after a few meals to look for wings among the flowers.
+
+**Carry supper.** Right-click to lift a loose belonging. Pass it close to the long counter at a working village with supplies to spare. Check **I**, then set the parcel down on another roadside table. A full table leaves the parcel tied. Tea and wheat cakes can spoil on a long journey. Salt helps them keep.
+
+**Borrow a colour.** Hold **U** across a teapot, then cross your line with another stroke. Look up under the canopy. Try **Z** in the rising air over the kiln, or pass a living wind (**G → 1**) through the haze above the salt pans.
 
 **Over the hills.** Open **P** and gain some height. The starting bank leads west to the sails of Westmill. Turn south along the ridge for Salt Cove. Cross the old bridge to the eastern bank and take the uphill road towards Redkiln. Follow the tea rows south to Tea Fold. A roof marks a village after you have flown near it. Descend to see its name on the map.
 

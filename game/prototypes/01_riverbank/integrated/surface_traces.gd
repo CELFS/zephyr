@@ -35,6 +35,12 @@ func begin() -> void:
 func decorate(pose: Transform3D,m: Matter) -> void:
 	var cloth := m.kind in [&"SILK",&"LINEN"]
 	var flat := cloth or m.kind in [&"BARK",&"PAPER",&"CANE"]
+	if m.provision>=0:
+		var color: Color = preload("supper_art.gd").TINT[m.provision]
+		var point := Vector3(.0,.077,.0) if flat else Vector3(.0,.165,.0)
+		_mark(pose,point,Vector3(.109,.068,.085),color)
+		_mark(pose,point+Vector3.UP*.011,Vector3(.016,.063,.092),Color("fff1b7"))
+		_mark(pose,point+Vector3.UP*.068,Vector3(.067,.021,.019),Color("ffe8a9"),.27)
 	if not flat:
 		return
 	if not m.burr.is_empty():

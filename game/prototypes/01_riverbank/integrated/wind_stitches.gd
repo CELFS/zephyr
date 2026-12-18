@@ -12,6 +12,10 @@ const LENGTH := 96
 class Stroke:
 	var points := PackedVector3Array()
 	var tint := Color.WHITE
+	var colors := PackedColorArray()
+
+	func tone(i: int) -> Color:
+		return colors[i] if i<colors.size() else tint
 	var born := .0
 	var watered := false
 	var fertile := false
@@ -19,6 +23,7 @@ class Stroke:
 	var print_data := PackedByteArray()
 	var bounds := AABB()
 
+var pigment: Callable
 var lines: Array[Stroke] = []
 var draft: Stroke
 var _control: ControlWind
@@ -89,6 +94,34 @@ func pen(down: bool,undo := false) -> void:
 	_refresh = .0
 
 
+func _dab(p: Vector3) -> void:
+	var ink := draft.tint if draft.colors.is_empty() else draft.colors[draft.colors.size()-1]
+	if pigment.is_valid():
+		var shade: Color = pigment.call(p)
+		if shade.a>.0: ink = ink.lerp(shade,.52)
+	if _paths.land.water_distance(p)<.0 and p.y-_paths.land.waterline(p.z)<1.45:
+		draft.watered = true
+		ink = ink.lerp(Color("72c2bf"),.21)
+	for j in range(lines.size()-1,-1,-1):
+		var other := lines[j]
+		if not other.bounds.grow(.39).has_point(p): continue
+		var k := -1
+		var best := .39*.39
+		for n in other.points.size():
+			var d := other.points[n].distance_squared_to(p)
+			if d<best:
+				k = n
+				best = d
+		if k<0: continue
+		ink = ink.lerp(other.tone(k),.37)
+		draft.watered = draft.watered or other.watered
+		draft.fertile = draft.fertile or other.fertile
+		_note.call("COLOURS_MEET")
+		break
+	draft.points.append(p)
+	draft.colors.append(ink)
+
+
 func _sample() -> void:
 	var point := _control.active.center if _control.active else _control.camera.global_position-_control.camera.global_basis.z*2.27
 	var ground := _paths.ground(Vector2(point.x,point.z))
@@ -96,7 +129,7 @@ func _sample() -> void:
 	if point.y-ground.y<2.5: point.y = ground.y+.34
 	var count := draft.points.size()
 	if count==0:
-		draft.points.append(point)
+		_dab(point)
 	else:
 		var last := draft.points[count-1]
 		var span := last.distance_to(point)
@@ -104,7 +137,7 @@ func _sample() -> void:
 		elif span>.22:
 			var steps := ceili(span/.42)
 			for j in mini(steps,LENGTH-count):
-				draft.points.append(last.lerp(point,(j+1.)/steps))
+				_dab(last.lerp(point,(j+1.)/steps))
 	if draft.points.size()>=LENGTH: _ending = true
 	if not _ending: return
 	if draft.points.size()>=2:
@@ -145,7 +178,7 @@ func _pattern(line: Stroke) -> PackedByteArray:
 		var n := maxi(1,ceili(dot.distance_to(prev)))
 		for j in n:
 			var p := Vector2i(prev.lerp(dot,(j+1.)/n))
-			cloth.fill_rect(Rect2i(p.x-2,p.y-2,5,5),line.tint)
+			cloth.fill_rect(Rect2i(p.x-2,p.y-2,5,5),line.tone(i))
 		if i%4==0: cloth.fill_rect(Rect2i(Vector2i(dot)-Vector2i.ONE,Vector2i(3,3)),Art.LINEN)
 		prev = dot
 	return cloth.get_data()
@@ -212,7 +245,7 @@ func _draw_line(line: Stroke,offset: int,t: float) -> int:
 		p += breeze.limit_length(3.)*.14+Vector3.UP*(.055*sin(t*2.+i*.31))
 		var stretch := Vector3(width,width,clampf(axis.length()*.38,.115,.44))
 		multimesh.set_instance_transform(offset,Transform3D(basis.scaled_local(stretch),p))
-		multimesh.set_instance_color(offset,line.tint.lerp(Art.LINEN,.31+.28*pulse))
+		multimesh.set_instance_color(offset,line.tone(i).lerp(Art.LINEN,.31+.28*pulse))
 		offset += 1
 	return offset
 
@@ -231,7 +264,7 @@ func advance(dt: float) -> void:
 func snapshot() -> Array:
 	var rows: Array = []
 	for line in lines:
-		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted])
+		rows.append([line.points,line.tint,line.born,line.watered,line.fertile,line.sprouted,line.colors])
 	return rows
 
 
@@ -245,5 +278,6 @@ func restore(rows: Array) -> void:
 		line.watered = row[3]
 		line.fertile = row[4]
 		line.sprouted = row[5]
+		if row.size()>6: line.colors = row[6]
 		line.print_data = _pattern(line)
 		lines.append(line)

@@ -2543,3 +2543,108 @@ msgstr "At last"
 
 msgid "TEXT_AT_LAST"
 msgstr "They had carried the same thing over two different hills. Today they met."
+
+msgid "GIFT_0"
+msgstr "Wheat cakes"
+
+msgid "GIFT_1"
+msgstr "Salt fish"
+
+msgid "GIFT_2"
+msgstr "Clay bowls"
+
+msgid "GIFT_3"
+msgstr "Tea leaves"
+
+msgid "TRACE_WRAPPED"
+msgstr "Packed for the road"
+
+msgid "TRACE_UNWRAPPED"
+msgstr "Shared at a table"
+
+msgid "TRACE_MULCH"
+msgstr "Returned to the soil"
+
+msgid "SAY_OUT_TABLE"
+msgstr "Is this seat taken?"
+
+msgid "SAY_OUT_INVITE"
+msgstr "Come by for a bite next time."
+
+msgid "SAY_OUT_TOGETHER"
+msgstr "Here, try some of mine."
+
+msgid "SAY_OUT_SHARE_MEAL"
+msgstr "I brought something for the table."
+
+msgid "SAY_OUT_TASTE"
+msgstr "I remember this taste."
+
+msgid "TITLE_DOOR_OPEN"
+msgstr "An extra place"
+
+msgid "TEXT_DOOR_OPEN"
+msgstr "They parted at the turn. One called back an invitation."
+
+msgid "TITLE_TWO_CUPS"
+msgstr "Two cups"
+
+msgid "TEXT_TWO_CUPS"
+msgstr "For a little while neither of them was in a hurry to leave."
+
+msgid "TITLE_SERVED_HERE"
+msgstr "A familiar taste"
+
+msgid "TEXT_SERVED_HERE"
+msgstr "A traveller put down a bundle. Someone else sat down to eat."
+
+msgid "TITLE_TIED_UP"
+msgstr "One for the road"
+
+msgid "TEXT_TIED_UP"
+msgstr "A little of what they made came away with me."
+
+msgid "TITLE_BASKET_OPEN"
+msgstr "At the far table"
+
+msgid "TEXT_BASKET_OPEN"
+msgstr "The wrapping came undone. A little of one hillside stayed on another."
+
+msgid "TITLE_SUPPER_CLOTH"
+msgstr "Beneath the eaves"
+
+msgid "TEXT_SUPPER_CLOTH"
+msgstr "A curve I drew in passing hung above the cups."
+
+msgid "TITLE_COLOURS_MEET"
+msgstr "Where the colours met"
+
+msgid "TEXT_COLOURS_MEET"
+msgstr "At the crossing my new line took a little colour from the old one."
+
+msgid "SAY_OUT_FISH_SHARE"
+msgstr "Enough for another plate."
+
+msgid "TITLE_RIVER_SUPPER"
+msgstr "From the bank"
+
+msgid "TEXT_RIVER_SUPPER"
+msgstr "A red float dipped. Later a plate appeared beneath the awning."
+
+msgid "TITLE_AFTER_CRUMBS"
+msgstr "After the crumbs"
+
+msgid "TEXT_AFTER_CRUMBS"
+msgstr "The table was quiet. There was a flutter among the flowers beside it."
+
+msgid "TITLE_YARD_DRAFT"
+msgstr "A little lift"
+
+msgid "TEXT_YARD_DRAFT"
+msgstr "For a moment the air around the workshop carried me along."
+
+msgid "TITLE_BORROW_CRAFT"
+msgstr "A trace of the village"
+
+msgid "TEXT_BORROW_CRAFT"
+msgstr "What I took from the air here might settle somewhere else."

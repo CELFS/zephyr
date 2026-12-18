@@ -70,6 +70,8 @@ class Belonging:
 	var inset: MeshInstance3D
 	var stamped: Flow
 	var borrowed := 0
+	var signatures := PackedInt32Array()
+	var replied := PackedInt32Array()
 
 	func remember(person: int) -> void:
 		history.append(person)
@@ -223,6 +225,8 @@ func _press(piece: Parts.Part,_support: CollisionObject3D) -> void:
 		if item.piece!=piece:
 			continue
 		if village.ink>0:
+			item.signatures.clear()
+			item.replied.clear()
 			item.design = village._cloth.get_data()
 			piece.matter.add(&"PRINT",piece.pose.origin,_now)
 			_porch._story._home._show(item.inset,item.design)
@@ -292,6 +296,8 @@ func reset() -> void:
 		item.holder = -1
 		item.landing = -1
 		item.borrowed = 0
+		item.signatures.clear()
+		item.replied.clear()
 		item.design = PackedByteArray()
 		item.stamped = null
 		if item.inset:
@@ -683,6 +689,8 @@ func _use(c: Skipper,item: Belonging) -> void:
 
 func print_on(item: Belonging,data: PackedByteArray,hour: float) -> void:
 	if not item.inset or data.is_empty() or data==item.design: return
+	item.signatures.clear()
+	item.replied.clear()
 	item.design = data
 	item.stamped = item.piece.current
 	_porch._story._home._show(item.inset,data)
@@ -755,6 +763,8 @@ func _weather(item: Belonging,dt: float) -> void:
 	if item.use==Use.WARM:
 		if p.current and p.current.anchored and p.current!=item.stamped:
 			item.stamped = p.current
+			item.signatures.clear()
+			item.replied.clear()
 			item.design = _porch._story._home._pattern(p.current,Art.PAINT[item.origin])
 			_porch._story._home._show(item.inset,item.design)
 			if not _away and p.pose.origin.distance_squared_to(_wind.player.global_position)<64.:
@@ -851,7 +861,7 @@ func snapshot() -> Dictionary:
 			continue
 		var holder := item.holder if p.state==Parts.State.ATTACHED else -1
 		objects[str(item.batch.name,item.index)] = [holder,item.wet,item.history,item.known,item.since,item.next_seed,
-			p.pose,p.velocity,p.state,p.state==Parts.State.RESTING and p in _river.floating_parts(),p.placed,p.phase,item.landing,item.design,item.owner,item.borrowed,item.berth,p.matter.snapshot()]
+			p.pose,p.velocity,p.state,p.state==Parts.State.RESTING and p in _river.floating_parts(),p.placed,p.phase,item.landing,item.design,item.owner,item.borrowed,item.berth,p.matter.snapshot(),item.signatures,item.replied]
 	return {"people":people,"objects":objects,"clock":_now,"patterns":_patterns}
 
 
@@ -895,6 +905,9 @@ func restore(data: Dictionary) -> void:
 		p.phase = row[11]
 		item.landing = row[12] if item.holder>=0 else -1
 		item.design = row[13]
+		if row.size()>19:
+			item.signatures = row[18]
+			item.replied = row[19]
 		if item.inset:
 			_porch._story._home._show(item.inset,item.design)
 		item.owner = row[14]

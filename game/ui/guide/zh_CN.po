@@ -2648,3 +2648,99 @@ msgstr "一点乡味"
 
 msgid "TEXT_BORROW_CRAFT"
 msgstr "在这里沾上的一点东西，会落在别处吗？"
+
+msgid "SAY_OUT_LONG_TIME"
+msgstr "你还走这条路呀！"
+
+msgid "SAY_OUT_OF_YOU"
+msgstr "听人说起过你。"
+
+msgid "SAY_OUT_ALONE"
+msgstr "我想在这儿待一会儿。"
+
+msgid "SAY_OUT_COME_IN"
+msgstr "进来吧，窗边还有地方。"
+
+msgid "SAY_OUT_TAKE_TIME"
+msgstr "不急，我也往那边走。"
+
+msgid "SAY_OUT_SEE_YOU"
+msgstr "我从这儿拐了。"
+
+msgid "SAY_OUT_BOTH_ENDS"
+msgstr "那一头，帮我牵一下？"
+
+msgid "TITLE_SAME_ROAD"
+msgstr "同路一段"
+
+msgid "TEXT_SAME_ROAD"
+msgstr "一个人慢了下来。两双脚，渐渐走到了一个步子上。"
+
+msgid "TITLE_BACK_TOGETHER"
+msgstr "还走这条路"
+
+msgid "TEXT_BACK_TOGETHER"
+msgstr "有些日子没见了。一个人转过脸来，望着另一个人。"
+
+msgid "TITLE_FRIEND_OF_FRIEND"
+msgstr "还没见面的时候"
+
+msgid "TEXT_FRIEND_OF_FRIEND"
+msgstr "关于这个人的事，已经有人讲过一点了。"
+
+msgid "TITLE_OTHER_WINDOW"
+msgstr "有人来串门"
+
+msgid "TEXT_OTHER_WINDOW"
+msgstr "我跟着来客上了台阶。屋里的人又多留了一会儿。"
+
+msgid "TITLE_SHARED_LINE"
+msgstr "一人一头"
+
+msgid "TEXT_SHARED_LINE"
+msgstr "两个人带走了同一道弯。花边上，还留着两件衣裳的颜色。"
+
+msgid "TITLE_TWO_THREADS"
+msgstr "两股线"
+
+msgid "TEXT_TWO_THREADS"
+msgstr "纸鸟下垂着的两种颜色，沿着我画的花样镶了一圈。"
+
+msgid "TITLE_PAPER_PAIR"
+msgstr "另一只翅膀"
+
+msgid "TEXT_PAPER_PAIR"
+msgstr "一只纸鸟还在摇晃，另一只也抬起了翅膀。"
+
+msgid "TRACE_SIGNED"
+msgstr "捎上了食客的衣色"
+
+msgid "TRACE_REPLY"
+msgstr "缝上一朵花作回信"
+
+msgid "SAY_OUT_ONE_FLOWER"
+msgstr "我这朵，缝这里吧。"
+
+msgid "TITLE_STITCH_REPLY"
+msgstr "角上的花"
+
+msgid "TEXT_STITCH_REPLY"
+msgstr "我把绸带送到窗边。再拿起它时，角上多了一朵花。"
+
+msgid "SAY_OUT_WINDOW_SEED"
+msgstr "我知道哪儿适合种它。"
+
+msgid "SAY_OUT_FOR_YOU"
+msgstr "我们那条路边长的。"
+
+msgid "TITLE_TAKE_ROOT"
+msgstr "再走一程"
+
+msgid "TEXT_TAKE_ROOT"
+msgstr "来客带走了窗边的幼苗。窗台上还沾着一点土。"
+
+msgid "TITLE_POT_GIFT"
+msgstr "从另一条小路来"
+
+msgid "TEXT_POT_GIFT"
+msgstr "来时手里捧着的种子，走的时候留在了窗边。"

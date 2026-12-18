@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-18
+
+### Added
+
+- Ten more walkers, bringing the total to 78. People keep their own memories of walks, introductions, gifts, shelter and reunions. They can fall into step, wait, wave goodbye or seek time alone.
+- Visits between households. Hosts can stay a little longer, guests can share a meal, leave a seed or take a young planting on its next journey.
+- Thirteen pairs of hanging paper birds and thirteen more silk bands. Draw through the colours of a walking pair or the tags left by diners. A ribbon can gather stitched replies from different homes.
+- New gestures, English and Simplified Chinese conversations, journal entries and traces on the piece card.
+
+### Changed
+
+- Recent experiences, personal affinities and introductions influence destinations, stops and company. Drawings near companions and hanging birds keep their height above the path.
+- Saves retain both sides of a relationship, walking partners, guests, prints and replies. Earlier journeys keep existing resident and belonging indices.
+
 ## [0.25.0] - 2026-12-18
 
 ### Added

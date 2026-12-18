@@ -1,5 +1,8 @@
 extends Node3D
 
+const Memory := preload("social_memory.gd")
+const Moment := Memory.Moment
+const Pairs := preload("paired_birds.gd")
 const Paths := preload("footpaths.gd")
 const Walks := preload("shore_walks.gd")
 const Trade := preload("river_trade.gd")
@@ -35,12 +38,19 @@ const LOCALS := [
 	[6,Hobby.DINE,.44,4],[7,Hobby.RIDE,.29,2],[2,Hobby.GATHER,.54,3],[4,Hobby.WALK,.37,1],
 	[9,Hobby.SEW,.19,3],[10,Hobby.GATHER,.2,0],[11,Hobby.TEND,.18,4],[12,Hobby.SEW,.2,2],
 	[9,Hobby.GATHER,.51,1],[10,Hobby.WALK,.52,2],[11,Hobby.RIDE,.51,3],[12,Hobby.TEND,.51,0],
-	[9,Hobby.WALK,.96,0],[10,Hobby.SEW,.98,3],[11,Hobby.GATHER,.94,5],[12,Hobby.WALK,.97,1]]
+	[9,Hobby.WALK,.96,0],[10,Hobby.SEW,.98,3],[11,Hobby.GATHER,.94,5],[12,Hobby.WALK,.97,1],
+	[0,Hobby.WALK,.033,0],[0,Hobby.WALK,.035,1],
+	[9,Hobby.WALK,.21,3],[9,Hobby.WALK,.215,4],
+	[10,Hobby.GATHER,.61,1],[10,Hobby.GATHER,.614,5],
+	[11,Hobby.WALK,.52,2],[11,Hobby.WALK,.524,0],
+	[12,Hobby.GATHER,.33,5],[12,Hobby.GATHER,.332,2]]
 # New household members join an existing door or the house beyond the last bend.
-const SHARED := {0:0,22:0,48:0,10:1,11:1,55:1,56:0,57:0,58:0,59:0,60:2,61:2,62:2,63:2,64:-1,65:-1,66:-1,67:-1}
+const SHARED := {0:0,22:0,48:0,10:1,11:1,55:1,56:0,57:0,58:0,59:0,60:2,61:2,62:2,63:2,64:-1,65:-1,66:-1,67:-1,68:0,69:-1,70:1,71:3,72:1,73:4,74:1,75:3,76:3,77:4}
 const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT","BASKET","CROSS","LOOM","YARD","PARCEL","TABLE"]
 
 class Local:
+	var social: Memory
+	var colour: Color
 	var body := Body.new()
 	var gear := Gear.new()
 	var id: int
@@ -122,6 +132,8 @@ class Local:
 	var companion := -1
 	var utensil := MeshInstance3D.new()
 
+var mobiles := Pairs.new()
+var visiting_rooms: Dictionary[Hearths.Room,int] = {}
 var hearths := Hearths.new()
 var tables := preload("common_tables.gd").new()
 var villages := Hills.new()
@@ -159,11 +171,16 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 	add_child(tables)
 	tables.setup(paths,homes._trade,villages,grove,note)
 	hearths.setup(walks,tables,looms)
-	brush.pigment = hearths.pigment
+	mobiles.setup(tables,looms)
+	hearths.letter_at_desk.connect(_reply)
+	brush.pigment = _pigment
 	brush.indoors = hearths.inside
+	brush.airborne = _above_road
 	for row: Array in LOCALS:
 		var a := Local.new()
 		a.id = people.size()
+		a.social = Memory.new(a.id)
+		a.colour = Art.TONES[row[3]]
 		a.route = row[0]
 		a.home = a.route
 		if a.home>=Hills.FIRST:
@@ -179,7 +196,7 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches)
 				break
 		a.favourite = row[1]
 		add_child(a.body)
-		a.body.dress(a.id%3!=2,a.id%5==4,Art.TONES[row[3]],Hearths.Tables.PALETTE[a.room.local])
+		a.body.dress(a.id%3!=2,a.id%5==4,a.colour,Hearths.Tables.PALETTE[a.room.local])
 		add_child(a.gear)
 		a.gear.setup(a.body,Art.TONES[row[3]])
 		a.body.forearms[0].add_child(a.utensil)
@@ -198,10 +215,14 @@ func reset(hour: float) -> void:
 	villages.reset()
 	tables.reset()
 	hearths.reset()
+	mobiles.reset()
+	visiting_rooms.clear()
 	senders.clear()
 	_meet = 0.
 	_quiet = 0.
 	for a in people:
+		a.social = Memory.new(a.id)
+		a.thread.rotation.x = PI*.5
 		a.route = a.home
 		a.link = -1
 		a.crossing = false
@@ -272,7 +293,7 @@ func reset(hour: float) -> void:
 			a.at = tables.places[a.route].at+(.96 if a.id%2 else -.96)
 		a.body.position = _position(a)
 		_begin(a,a.favourite)
-		if a.place==1 and (a.favourite==Hobby.SEW or a.room.family.size()==2):
+		if a.place==1 and (a.favourite==Hobby.SEW or (a.room.family.size()==2 and a.favourite not in [Hobby.WALK,Hobby.GATHER])):
 			_begin(a,Hobby.REST)
 			a.homeward = true
 			a.at = _gate(a)
@@ -289,18 +310,21 @@ func _position(a: Local) -> Vector3:
 	var lane := _lane(a)
 	var knot := lane.sample_baked(a.at)
 	var axis := lane.sample_baked(minf(a.at+.4,lane.get_baked_length()))-lane.sample_baked(maxf(.0,a.at-.4))
-	var p := knot+axis.cross(Vector3.UP).normalized()*(.31 if a.id%2 else -.31)
+	var side := .31 if a.id%2 else -.31
+	if a.social.partner>=0: side = .39 if a.id>a.social.partner else -.39
+	var p := knot+axis.cross(Vector3.UP).normalized()*side
+	var room := _residence(a)
 	if a.doorstep>0.:
-		var turn := paths.doorstep(lane,a.door)
+		var turn := paths.doorstep(lane,room.door)
 		p = turn.origin+turn.basis.z*a.doorstep
 	if a.crossing and a.link==paths.footbridge: return paths.deck(Vector2(p.x,p.z))
 	var ground := paths.ground(Vector2(p.x,p.z))
-	if not a.crossing and a.route==a.home and (a.doorstep>0. or a.door<0 and lane.get_baked_length()-a.at<5.):
-		var local := a.room.root.to_local(ground)
+	if not a.crossing and a.route==room.route and (a.doorstep>0. or room.door<0 and lane.get_baked_length()-a.at<5.):
+		var local := room.root.to_local(ground)
 		if absf(local.x)<.68:
-			var level := a.room.root.position.y
+			var level := room.root.position.y
 			var depth := ceili(level/.16)*.245
-			ground.y = maxf(ground.y,a.room.root.global_position.y-level*clampf((local.z-2.17)/depth,.0,1.))
+			ground.y = maxf(ground.y,room.root.global_position.y-level*clampf((local.z-2.17)/depth,.0,1.))
 	return ground
 
 
@@ -328,6 +352,11 @@ func _way(a: Local) -> int:
 		if home_table.pantry[home_table.local]>=1.45 or a.route>=Hills.FIRST:
 			score += tables.desire(dest,home_table.local)*.49
 		if a.host>=0 and _clock-a.invited<28. and people[a.host].home==dest: score += 1.24
+		score += a.social.pull(dest,_clock)
+		var contact := a.social.introduced
+		if contact>=0 and _clock-a.social.introduction<48. and people[contact].home==dest: score += .81
+		for id in a.social.warmth:
+			if people[id].home==dest: score += a.social.feeling(id,_clock)*.19
 		if a.companion>=0 and people[a.companion].home==dest: score += a.lonely*.46
 		if a.pen_pal>=0 and people[a.pen_pal].home==dest: score += .51
 		if a.thank>=0 and people[a.thank].home==dest: score += 1.4
@@ -341,6 +370,7 @@ func _way(a: Local) -> int:
 
 
 func _begin(a: Local,choice: int) -> void:
+	if a.social.partner>=0: _part(a)
 	if a.seat>=0:
 		a.leaving_table = a.dish>=0
 		tables.places[a.route].seats[a.seat] = -1
@@ -391,6 +421,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		_begin(a,Hobby.REST)
 		a.homeward = true
 		return
+	if _call_on(a): return
 	var day := fposmod(_clock,24.)
 	var best := -100.
 	var action := Hobby.WALK
@@ -406,6 +437,11 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k<4:
 			score += a.recall[k]*.63-a.tired*.61
 		if k==a.action: score -= .82
+		if k in [Hobby.VISIT,Hobby.DINE,Hobby.WALK]:
+			score += a.social.ease*.31
+			if a.social.quiet_until>_clock: score -= 1.08
+		if k==Hobby.REST and a.social.quiet_until>_clock: score += .91
+		if k==Hobby.VISIT and a.social.introduced>=0 and _clock-a.social.introduction<48.: score += .38
 		if k==a.news and _clock-a.heard<2.3:
 			score += .31+a.lonely*.42+.083*mini(6,a.trust.get(a.heard_from,0))
 		match k:
@@ -420,8 +456,12 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				score += a.hunger*1.57+hour_bonus*.57+tables.supply(a.route)*.46-.58
 				score += .099*(4-t.seats.count(-1))-.005*absf(t.at-a.at)
 				if a.host>=0 and t.seats.has(a.host): score += 1.3
+				for guest in t.seats:
+					if guest>=0: score += .27*a.social.feeling(guest,_clock)
+				var pair := mobiles.mobiles[a.route]
+				if _clock-pair.spun<.38 and absf(t.at-a.at)<18.: score += .68
 			Hobby.VISIT:
-				if a.host>=0 and _clock-a.invited<28.: score += .58
+				if a.host>=0 and people[a.host].home!=a.home and _clock-a.invited<28.: score += .58
 				score += a.hunger*(1.-tables.supply(a.route))*.59
 				score += .26+a.lonely*.88-rain-a.tired*.48
 				if a.thank>=0: score += .46
@@ -462,10 +502,29 @@ func _say(a: Local,key: String,note := "") -> void:
 
 
 func _talk(a: Local,b: Local) -> void:
-	if _clock-a.met.get(b.id,-5.)<.54: return
-	for person in [a,b]:
+	if _clock-maxf(a.met.get(b.id,-5.),b.met.get(a.id,-5.))<.54: return
+	var meal := a.seat>=0 and b.seat>=0 and a.route==b.route and a.dish>=0 and b.dish>=0
+	var under_roof := a.indoors and b.indoors
+	var kind := Moment.GUEST if under_roof else Moment.MEAL if meal else Moment.ROAD
+	if not meal and not under_roof:
+		if a.social.quiet_until>_clock or b.social.quiet_until>_clock: return
+		if _wind.climate.rainfall(a.body.position)>.44: kind = Moment.SHELTER
+	for person: Local in [a,b]:
 		var friend: Local = b if person==a else a
 		var gap: float = _clock-person.met.get(friend.id,_clock)
+		var referred := person.social.introduced==friend.id and _clock-person.social.introduction<48.
+		var again := person.social.meet(friend.id,kind,person.route,_clock,person.tired)
+		if again and person.body.visible: _say(person,"LONG_TIME","BACK_TOGETHER")
+		if referred:
+			var via := person.social.introduced_by
+			if via>=0: person.friends[via] = minf(1.,person.friends.get(via,.0)+.13)
+			if person.body.visible: _say(person,"OF_YOU","FRIEND_OF_FRIEND")
+		if person.social.quiet_until>_clock and not under_roof and not meal:
+			person.met[friend.id] = _clock
+			person.pause = .47
+			person.glance = friend.body.position+Vector3.UP
+			if person.body.visible: _say(person,"ALONE")
+			continue
 		person.friends[friend.id] = minf(1.,person.friends.get(friend.id,.0)*exp(-gap/96.)+.21)
 		if person.pen_pal==friend.id:
 			person.pen_pal = -1
@@ -475,15 +534,18 @@ func _talk(a: Local,b: Local) -> void:
 			person.thank = -1
 			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.36)
 			if person.body.visible: _say(person,"THANK","OLD_FAVOUR")
-		if friend.home!=person.home and person.trust.get(friend.id,0)>0 and tables.supply(friend.home)>.4 and _clock-person.invited>6.:
+		if person.friends[friend.id]>.34:
+			var link_id := _introduce(person,friend)
+			if link_id>=0: person.social.introduce(link_id,friend.id,_clock)
+		if friend.room!=person.room and person.trust.get(friend.id,0)>0 and tables.supply(friend.home)>.28 and _clock-person.invited>6. and not under_roof:
 			person.host = friend.id
 			person.invited = _clock
 			if friend.body.visible: _say(friend,"INVITE","DOOR_OPEN")
-		if person.seat>=0 and friend.seat>=0 and person.route==friend.route and person.dish>=0 and friend.dish>=0:
+		if meal:
 			person.companion = friend.id
 			person.friends[friend.id] = minf(1.,person.friends[friend.id]+.24)
 			person.savour[friend.dish] = minf(1.,person.savour[friend.dish]+.15)
-			if person.host==friend.id: person.host = -1
+			if person.host==friend.id: person.invited = _clock
 			if person.body.visible: _say(person,"TOGETHER","TWO_CUPS")
 		person.met[friend.id] = _clock
 		person.trust[friend.id] = mini(12,person.trust.get(friend.id,0)+1)
@@ -502,14 +564,17 @@ func _talk(a: Local,b: Local) -> void:
 		person.pause = 2.4 if person.action!=Hobby.RIDE else .81
 		if friend.action<4:
 			person.recall[friend.action] = minf(1.,person.recall[friend.action]+.06*mini(5,person.trust[friend.id]))
+	if a.social.quiet_until>_clock or b.social.quiet_until>_clock: return
+	if not meal and not under_roof: _walk_together(a,b)
 	var giver := a if a.seed>=0 else b
 	var taker := b if giver==a else a
-	if giver.seed>=0 and taker.seed<0 and giver.trust[taker.id]>=2:
+	if giver.seed>=0 and taker.seed<0 and giver.trust.get(taker.id,0)>=2:
 		taker.seed = giver.seed
 		taker.packet = giver.packet
 		giver.packet = PackedInt32Array()
 		giver.seed = -1
 		taker.picked = _clock
+		taker.social.remember(giver.id,Moment.GIFT,taker.route,_clock,.23)
 		giver.gifts += 1
 		taker.news = Hobby.GATHER
 		if giver.body.visible: _say(giver,"SHARE","PASSED_SEED")
@@ -706,6 +771,11 @@ func _collect(a: Local,near: bool) -> void:
 	if a.route>=Hills.FIRST and item.inset and item.design.is_empty():
 		_homes._trade.print_on(item,villages.yards[a.route-Hills.FIRST].print_wheel.cloth,_clock)
 	if not item.design.is_empty() and a.print_data.is_empty(): _learn(a,item.design,_clock)
+	if not item.signatures.is_empty():
+		var sender := item.signatures[-1]
+		if sender!=a.id:
+			a.pen_pal = sender
+			a.social.remember(sender,Moment.GIFT,a.route,_clock,.18)
 	tables.pack(a.route,item,_clock,a.id)
 	item.piece.matter.add(&"ON_FOOT",item.piece.pose.origin,_clock)
 	item.since = _clock
@@ -803,6 +873,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var night := _bedtime(a)
 	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
 	a.body.visible = near
+	if near: a.body.forearms[1].rotation.z = .0
 	a.gear.visible = near
 	a.hunger = minf(1.,a.hunger+dt*(.0011 if night else .0032 if a.action in [Hobby.TEND,Hobby.RIDE] else .0024))
 	if a.host>=0 and _clock-a.invited>28.: a.host = -1
@@ -810,6 +881,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
 	a.pause = maxf(.0,a.pause-dt)
+	a.social.advance(dt,a.social.partner<0 and a.pause<=0. and a.seat<0 and (not a.indoors or _residence(a).company.size()==1))
+	if a.social.partner>=0:
+		var other := people[a.social.partner]
+		if night or _clock>=a.social.together_until or a.social.quiet_until>_clock or a.route!=other.route or absf(a.at-other.at)>6.:
+			_part(a)
 	if a.indoors:
 		_inside(a,dt,night,near)
 		return
@@ -832,6 +908,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		var back := _position(a)
 		a.body.work(back,track.sample_baked(a.at),_wind.elapsed,dt,false,false)
 		a.body.position = back
+		if a.doorstep<=0.:
+			a.social.visit = -1
+			if a.route!=a.home: a.leave = _clock
 		return
 	if a.package and (a.package.piece.current or a.package.piece.state!=Trade.Parts.State.ATTACHED or a.package.piece.carrier!=a.body.forearms[0]):
 		a.package = null
@@ -869,6 +948,14 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var axis := position_now.direction_to(ahead)
 	var tail := flow.dot(axis)
 	var rate := clampf(3.58+tail*.41-axis.y*3.1-a.tired*.74,1.18,6.9) if riding else 1.17
+	if a.social.partner>=0:
+		var other := people[a.social.partner]
+		var lead := (a.at-other.at)*a.direction
+		rate = clampf(1.23-.36*maxf(a.tired,other.tired)-.63*lead,.0,1.64)
+		if lead>1.42:
+			a.glance = other.body.position+Vector3.UP
+			a.pause = maxf(a.pause,.29)
+		if near: rate += clampf(_wind.disturbance(position_now+Vector3.UP).dot(axis)*.14,-.53,.57)
 	if riding and near and _wind.disturbance(position_now+Vector3.UP).dot(axis)>1.6:
 		a.recall.y = minf(1.,a.recall.y+dt)
 		_say(a,"PEDAL","SPIN_ALONG")
@@ -884,6 +971,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		_deliver(a,near)
 		return
 	if travelling and absf(a.at-destination)<.051:
+		if a.social.partner>=0: _part(a)
 		if a.returning:
 			a.returning = false
 			a.pause = 2.75
@@ -896,7 +984,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.catch_at = _clock+.072+.016*(a.id%6)
 	var point := _position(a)
 	if a.homeward and absf(a.at-home_gate)<.12:
-		if a.door>=0 and a.doorstep<6.4:
+		if _residence(a).door>=0 and a.doorstep<6.4:
 			a.doorstep = minf(6.4,a.doorstep+1.17*dt)
 			point = _position(a)
 			a.body.work(point,point,_wind.elapsed,dt,false,false)
@@ -941,10 +1029,12 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			a.dish = tables.eat(t,a.savour.max_axis_index(),_clock)
 			if a.dish>=0:
 				a.last_meal = _clock
+				mobiles.sit(a.route,a.id,a.seat,a.colour)
 				a.meals += 1
 				for guest in t.seats:
 					if guest>=0 and guest!=a.id and people[guest].dish>=0:
 						a.met.erase(guest)
+						people[guest].met.erase(a.id)
 						_talk(a,people[guest])
 				a.stop = maxf(a.stop,_clock+.49)
 				a.hunger *= .13
@@ -953,6 +1043,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 				var donor := t.donors[a.dish]
 				if donor>=0 and donor!=a.id:
 					a.thank = donor
+					a.social.remember(donor,Moment.GIFT,a.route,_clock,.16)
 					a.friends[donor] = minf(1.,a.friends.get(donor,.0)+.19)
 				if near: _say(a,"TASTE","SERVED_HERE")
 			else:
@@ -1054,6 +1145,20 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			leg.rotation.x = 1.54
 			(leg.get_child(0) as Node3D).rotation.x = -1.58
 		a.body.forearms[0].rotation.x = 1.48
+	if a.social.partner>=0:
+		var partner := people[a.social.partner]
+		var across := a.body.to_local(partner.body.position)
+		a.body.head.rotation.y = signf(-across.x)*(.3+.22*sin(_wind.elapsed*1.73))
+		if a.pause>.0: a.body.forearms[1].rotation.x = 1.25
+		if a.social.shared_line>=.0 and a.social.shared_line==partner.social.shared_line and a.thread.visible:
+			a.body.arms[1].rotation.x = .85+.13*sin(_wind.elapsed*3.)
+			a.body.forearms[1].rotation.x = .79
+			a.thread.rotation.x = PI*.5+.23*sin(_wind.elapsed*2.+a.id)
+	elif _clock<a.social.goodbye:
+		a.body.arms[1].rotation.x = 2.34
+		a.body.forearms[1].rotation.z = .39*sin(_wind.elapsed*6.)
+	else:
+		a.body.forearms[1].rotation.z = .0
 	if not walking or a.pause>0.:
 		_recognise(a,point)
 	if a.body.feel(_wind.disturbance(point+Vector3.UP*1.39),dt):
@@ -1090,6 +1195,7 @@ func advance(dt: float,hour: float) -> void:
 	villages.advance(dt,hour)
 	tables.advance(dt,hour)
 	hearths.advance(dt,hour)
+	mobiles.advance(dt,hour)
 	_meet -= dt
 	if _meet<=0.:
 		_meet = .43
@@ -1099,6 +1205,7 @@ func advance(dt: float,hour: float) -> void:
 				if a.indoors or not a.body.visible or a.action==Hobby.RIDE: continue
 				var line := stitches.nearest(a.body.position+Vector3.UP,3.8)
 				if line and line.born>a.learned:
+					if _share_drawing(a,line): continue
 					_learn(a,line.print_data,line.born)
 					a.pause = 1.43
 					a.glance = line.points[0]
@@ -1115,8 +1222,8 @@ func snapshot() -> Dictionary:
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
-			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position])
-	return {"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot()])
+	return {"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
 func restore(data: Dictionary) -> void:
@@ -1133,11 +1240,20 @@ func restore(data: Dictionary) -> void:
 	var album: Array = data.get("album",[])
 	looms.restore(data.get("looms",[]),album)
 	hearths.restore(data.get("rooms",[]),album)
+	mobiles.restore(data.get("mobiles",[]),album)
+	visiting_rooms.clear()
 	for a in people:
-		if a.id>=data.rows.size() and a.indoors: a.room.company.append(a.id)
+		if a.id>=data.rows.size() and a.indoors: _residence(a).company.append(a.id)
 	for i in mini(people.size(),data.rows.size()):
 		var a := people[i]
 		var row: Array = data.rows[i]
+		a.social = Memory.new(a.id)
+		if row.size()>57:
+			a.social.restore(row[57])
+			if a.social.visit>=0 and row[51]: visiting_rooms[_residence(a)] = a.id
+		elif row.size()>33:
+			for id: int in row[33]:
+				a.social.remember(id,Moment.ROAD,a.home,row[9].get(id,_clock),row[33][id])
 		a.at = row[0]
 		a.direction = row[1]
 		a.action = int(row[2]) as Hobby
@@ -1207,19 +1323,21 @@ func restore(data: Dictionary) -> void:
 			a.rested = row[54]
 			a.returns = row[55]
 			if a.indoors: a.body.position = row[56]
+			if a.social.partner>=0 and a.social.shared_line==a.learned and a.learned>=.0: a.thread.show()
 		elif a.indoors:
 			a.arrived = _clock
 			a.at = _gate(a)
 			a.doorstep = 6.4 if a.door>=0 else .0
 			a.body.position = _position(a)
 		if a.indoors:
-			a.room.company.append(a.id)
+			_residence(a).company.append(a.id)
 			a.gear.clear()
 
 
 func _gate(a: Local) -> float:
-	var lane := paths.tracks[a.home]
-	return paths.gate_at(lane,a.door) if a.door>=0 else lane.get_baked_length()
+	var room := _residence(a)
+	var lane := paths.tracks[room.route]
+	return paths.gate_at(lane,room.door) if room.door>=0 else lane.get_baked_length()
 
 
 func _enter(a: Local) -> void:
@@ -1228,13 +1346,23 @@ func _enter(a: Local) -> void:
 	a.gear.hide()
 	a.arrived = _clock
 	a.stop = _clock+.64+.19*(a.id%4)
-	a.room.company.append(a.id)
-	a.returns += 1
+	_residence(a).company.append(a.id)
+	if a.social.visit>=0:
+		a.social.calls += 1
+		a.social.last_call = _clock
+		a.host = -1
+		a.stop = _clock+.63
+		var host := people[a.social.visit]
+		if host.indoors and _residence(host)==host.room:
+			host.stop = maxf(host.stop,a.stop)
+			host.heading_out = false
+			if a.body.visible: _say(host,"COME_IN","OTHER_WINDOW")
+	else: a.returns += 1
 
 
 func _keep_house(a: Local,r: Hearths.Room) -> void:
-	var public_table := tables.places[a.home]
-	if _clock-r.stocked>3.:
+	var public_table := tables.places[r.route]
+	if a.social.visit<0 and _clock-r.stocked>3.:
 		var k := r.local
 		if public_table.pantry[k]>1.09 and r.pantry[k]<1.48:
 			public_table.pantry[k] -= .52
@@ -1246,7 +1374,7 @@ func _keep_house(a: Local,r: Hearths.Room) -> void:
 			r.pantry[k] -= .47
 			r.stocked = _clock
 		tables._show(r)
-	if a.hunger<.25 and r.family.size()>1 and r.pantry.x+r.pantry.y+r.pantry.w<.49:
+	if a.social.visit<0 and a.hunger<.25 and r.family.size()>1 and r.pantry.x+r.pantry.y+r.pantry.w<.49:
 		for id in r.family:
 			if id==a.id or people[id].hunger<.54: continue
 			var choice := people[id].savour.max_axis_index()
@@ -1257,7 +1385,23 @@ func _keep_house(a: Local,r: Hearths.Room) -> void:
 			tables._show(public_table)
 			tables._show(r)
 			break
-	if a.seed>=0 and r.seed<0:
+	if a.social.visit>=0 and a.seed<0 and r.seed>=0 and r.sprout>.67 and a.picked<a.arrived:
+		a.seed = r.seed
+		a.packet = grove.packet(r.seed) if r.lineage.is_empty() else r.lineage
+		a.picked = _clock
+		r.seed = -1
+		r.sprout = .0
+		r.lineage = PackedInt32Array()
+		a.social.remember(a.social.visit,Moment.GIFT,r.route,_clock,.26)
+		a.thank = a.social.visit
+		if a.body.visible: _say(a,"WINDOW_SEED","TAKE_ROOT")
+	elif a.seed>=0 and r.seed<0 and (a.social.visit<0 or a.picked<a.arrived):
+		if a.social.visit>=0:
+			var host := people[a.social.visit]
+			host.social.remember(a.id,Moment.GIFT,r.route,_clock,.29)
+			host.thank = a.id
+			a.gifts += 1
+			if a.body.visible: _say(a,"FOR_YOU","POT_GIFT")
 		r.seed = a.seed
 		r.lineage = a.packet
 		a.seed = -1
@@ -1277,6 +1421,7 @@ func _keep_house(a: Local,r: Hearths.Room) -> void:
 			var donor := r.donors[food]
 			if donor>=0 and donor!=a.id:
 				a.thank = donor
+				a.social.remember(donor,Moment.GIFT,r.route,_clock,.16)
 				a.friends[donor] = minf(1.,a.friends.get(donor,.0)+.19)
 	for id in r.company:
 		if id==a.id: continue
@@ -1287,15 +1432,19 @@ func _keep_house(a: Local,r: Hearths.Room) -> void:
 		b.companion = a.id
 		if b.tired>.42:
 			b.tired *= .65
+			b.social.remember(a.id,Moment.CARE,r.route,_clock,.23)
 			b.friends[a.id] = minf(1.,b.friends.get(a.id,.0)+.22)
 		if a.dish>=0: b.savour[a.dish] = minf(1.,b.savour[a.dish]+.08)
 
 
 func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
-	var r := a.room
+	var r := _residence(a)
+	var guest := a.social.visit>=0
 	a.gear.hide()
 	a.utensil.hide()
-	if not night and _clock>=a.stop:
+	if guest:
+		a.heading_out = night or _clock>=a.stop
+	elif not night and _clock>=a.stop:
 		a.heading_out = true
 		if _clock-a.arrived<1.8 and r.company.size()==1:
 			for id in r.family:
@@ -1306,13 +1455,17 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 					a.stop = _clock+.19
 					break
 	var p := r.root.to_local(a.body.position)
-	var sleep := night and _clock-a.arrived>.46
+	var sleep := night and not guest and _clock-a.arrived>.46
 	var offset := (a.place+.5)/r.family.size()*2.-1.
 	var target := Vector3(-r.width*.61,.03,.61)
 	if a.place>0:
 		target = Vector3(-.55+(a.place-1)*.61,.03,-.37)
 		if a.place==1 and r.seed>=0: target = Vector3(r.width*.61,.03,1.53)
 		elif a.place==1 and r.company.size()==1: target = Vector3(-r.width*.61,.03,.51)
+	if guest:
+		target = Vector3(.16,.03,.77)
+		if (a.seed>=0 and r.seed<0 or a.seed<0 and r.sprout>.67) and a.picked<a.arrived:
+			target = Vector3(r.width*.61-.51,.03,1.36)
 	if sleep: target = Vector3(offset*(r.width-.19),.28,-1.46)
 	var landing := Vector3(0,.03,1.54)
 	if a.heading_out:
@@ -1324,12 +1477,15 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var settled := step.distance_squared_to(target)<.004 and target!=landing and not a.heading_out
 	var focus := r.leaf.global_position if a.place==0 else r.root.to_global(Vector3(-.9,1.21,.62))
 	if settled:
-		if target.z>1.4: focus = r.plant.global_position
+		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
 		if _clock>=a.work and (not sleep or _clock-a.arrived<.74):
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
+		if guest and target.z<1.3:
+			var host := people[a.social.visit]
+			if host.indoors: focus = host.body.position+Vector3.UP*1.34
 		if a.pause>0.: focus = a.glance
 	var point := r.root.to_global(step)
 	if near:
@@ -1343,7 +1499,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 			if target.x<-.9:
 				a.body.arms[1].rotation.x = .82+.19*sin(_wind.elapsed*1.31)
 				a.body.forearms[1].rotation.x = .56+.24*sin(r.page)
-			elif target.z>1.4:
+			elif target.z>1.3:
 				a.body.arms[1].rotation.x = 1.22+.12*breath
 			if sleep:
 				a.body.rotation.y = r.root.global_rotation.y+PI
@@ -1356,12 +1512,189 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 				a.utensil.mesh = tables.hands[a.dish]
 				a.utensil.show()
 				a.body.forearms[0].rotation.x = 1.39+.47*breath
+			elif guest:
+				a.body.arms[1].rotation.x = .66+.26*breath
+				a.body.forearms[1].rotation.x = 1.28+.28*cos(_wind.elapsed*2.)
+				a.body.head.rotation.x = -.09+.12*sin(_wind.elapsed*3.7)
 	a.body.position = point
 	if a.heading_out and point.distance_squared_to(_position(a))<.01:
 		r.company.remove_at(r.company.find(a.id))
+		if guest:
+			visiting_rooms.erase(r)
+			if a.doorstep<=0.: a.social.visit = -1
+			a.social.goodbye = _clock+.049
+			if a.route!=a.home: a.leave = _clock
 		a.indoors = false
 		a.homeward = false
 		a.heading_out = false
 		a.rested = _clock
 		a.stop = _clock
 		a.dish = -1
+
+
+func _residence(a: Local) -> Hearths.Room:
+	return people[a.social.visit].room if a.social.visit>=0 else a.room
+
+
+func _call_on(a: Local) -> bool:
+	if a.social.visit>=0 or _clock-a.social.last_call<5. or a.social.quiet_until>_clock: return false
+	if a.hunger>.88 or a.package or a.hook or a.doorstep>0.: return false
+	var best := .26
+	var choice := -1
+	for id in a.social.warmth:
+		var host := people[id]
+		if host.home!=a.route or host.room==a.room or host.social.visit>=0: continue
+		if visiting_rooms.has(host.room) or host.heading_out or _bedtime(host): continue
+		if not host.indoors and not host.homeward: continue
+		if host.social.quiet_until>_clock: continue
+		var distance := absf(a.at-_gate(host))
+		var score := a.social.feeling(id,_clock)+a.lonely*.41-distance*.006
+		if a.host==id: score += .91
+		if a.thank==id: score += .56
+		if a.seed>=0 and host.room.seed<0: score += .29
+		if host.social.feeling(a.id,_clock)<.06 and a.host!=id: continue
+		if score>best:
+			choice = id
+			best = score
+	if choice<0: return false
+	var friend := people[choice]
+	_begin(a,Hobby.REST)
+	a.social.visit = choice
+	a.homeward = true
+	visiting_rooms[friend.room] = a.id
+	var walk := absf(a.at-_gate(friend))/70.
+	friend.stop = maxf(friend.stop,_clock+walk+.57)
+	return true
+
+
+func _introduce(listener: Local,speaker: Local) -> int:
+	var best := .23
+	var choice := -1
+	for id in speaker.social.warmth:
+		if id==listener.id or listener.social.warmth.has(id): continue
+		var other := people[id]
+		var score := speaker.social.feeling(id,_clock)
+		if other.favourite==listener.favourite: score += .29
+		if other.home!=listener.home: score += .12
+		if score>best:
+			choice = id
+			best = score
+	return choice
+
+
+func _walk_together(a: Local,b: Local) -> void:
+	if a.route!=b.route or a.crossing or b.crossing: return
+	for person: Local in [a,b]:
+		if person.action not in [Hobby.WALK,Hobby.GATHER] or person.social.partner>=0: return
+		if person.leaving_table or person.doorstep>0. or person.homeward or person.hunger>.87: return
+		if _clock-person.social.goodbye<.79: return
+	if a.favourite!=b.favourite and a.social.feeling(b.id,_clock)+b.social.feeling(a.id,_clock)<.43: return
+	var leader := a if a.tired>b.tired else b
+	var length := paths.tracks[a.route].get_baked_length()
+	var direction := leader.direction
+	if minf(a.at,b.at)<7.: direction = 1.
+	elif maxf(a.at,b.at)>length-7.: direction = -1.
+	var finish := _clock+.23+.36*(1.-leader.tired)+.14*a.social.feeling(b.id,_clock)
+	for person: Local in [a,b]:
+		var other := b if person==a else a
+		person.social.partner = other.id
+		person.social.together_until = finish
+		person.social.remember(other.id,Moment.WALK,a.route,_clock,.14)
+		person.returning = false
+		person.direction = direction
+		person.stop = maxf(person.stop,finish)
+		person.companion = other.id
+	if a.body.visible: _say(a,"TAKE_TIME","SAME_ROAD")
+
+
+func _part(a: Local) -> void:
+	var b := people[a.social.partner]
+	for person: Local in [a,b]:
+		var other := b if person==a else a
+		person.social.partner = -1
+		person.thread.hide()
+		person.thread.rotation.x = PI*.5
+		person.social.goodbye = _clock+.052
+		person.social.remember(other.id,Moment.PARTING,a.route,_clock,.03)
+		person.glance = other.body.position+Vector3.UP
+		person.pause = 1.17
+	if a.body.visible and a.body.position.distance_squared_to(b.body.position)<16.: _say(a,"SEE_YOU")
+
+
+func _pigment(point: Vector3) -> Color:
+	var tint := _shared_colour(point)
+	return tint if tint.a>.0 else hearths.pigment(point)
+
+
+func _above_road(point: Vector3) -> bool:
+	return _shared_colour(point).a>.0
+
+
+func _shared_colour(point: Vector3) -> Color:
+	var tint := mobiles.pigment(point)
+	if tint.a>.0: return tint
+	for a in people:
+		if a.social.partner<0 or a.id>a.social.partner: continue
+		var b := people[a.social.partner]
+		var left := a.body.position+Vector3.UP
+		var right := b.body.position+Vector3.UP
+		var gap := Geometry3D.get_closest_point_to_segment(point,left,right)
+		if gap.distance_squared_to(point)<1.44:
+			return a.colour.lerp(b.colour,left.distance_to(gap)/maxf(.01,left.distance_to(right)))
+	return Color.TRANSPARENT
+
+
+func _share_drawing(a: Local,line: Looms.Stitches.Stroke) -> bool:
+	if a.social.partner<0: return false
+	var b := people[a.social.partner]
+	if b.learned>=line.born or stitches.nearest(b.body.position+Vector3.UP,3.8)!=line: return false
+	var print_data := Pairs.border(line.print_data,a.colour,b.colour)
+	for person: Local in [a,b]:
+		var other := b if person==a else a
+		_learn(person,print_data,line.born)
+		person.social.shared_line = line.born
+		person.social.remember(other.id,Moment.DRAWING,a.route,_clock,.25)
+		person.glance = line.points[0]
+		person.pause = 2.16
+		person.thread.show()
+		person.news = Hobby.SEW
+		person.heard = _clock
+		person.heard_from = other.id
+	_say(a,"BOTH_ENDS","SHARED_LINE")
+	return true
+
+
+# A reply stays on this particular piece of cloth, even when the writer goes out.
+func _reply(r: Hearths.Room,item: Trade.Belonging,hour: float) -> void:
+	var room_id := hearths.rooms.find(r)
+	if item.replied.has(room_id) or item.replied.size()>=8: return
+	var writer := -1
+	for id in r.company:
+		if not r.family.has(id) or item.signatures.has(id): continue
+		var resident := people[id]
+		if resident.heading_out or _bedtime(resident) or resident.social.quiet_until>hour: continue
+		if resident.body.position.distance_squared_to(r.root.to_global(r.desk))>6.25: continue
+		writer = id
+		break
+	if writer<0: return
+	var a := people[writer]
+	var from := item.signatures[-1]
+	a.social.remember(from,Moment.GIFT,r.route,hour,.29)
+	a.pen_pal = from
+	a.glance = item.piece.pose.origin
+	a.pause = 2.8
+	var cloth := Image.create_from_data(160,96,false,Image.FORMAT_RGB8,item.design)
+	var center := Vector2i(19+17*item.replied.size(),76)
+	for j in 5:
+		var p := center+Vector2i((Vector2.from_angle(j*TAU/5.)*4.).round())
+		cloth.fill_rect(Rect2i(p-Vector2i(2,2),Vector2i(5,5)),a.colour)
+	cloth.fill_rect(Rect2i(center-Vector2i.ONE,Vector2i(3,3)),Art.LINEN)
+	item.signatures.append(writer)
+	item.replied.append(room_id)
+	item.design = cloth.get_data()
+	item.since = hour
+	item.piece.matter.add(&"REPLY",item.piece.pose.origin,hour)
+	_homes._trade._porch._story._home._show(item.inset,item.design)
+	hearths.hang(r,item.design,hour)
+	_learn(a,item.design,hour)
+	_say(a,"ONE_FLOWER","STITCH_REPLY")

@@ -11,6 +11,7 @@ const CRAFT := Hills.Craft
 const FIRST := Hills.FIRST
 const SEATS := 4
 const PALETTE := [Color("be7346"),Color("46888b"),Color("a34d37"),Color("639759")]
+const ORIGINS := [0,1,4,4,4,0,0,2,3,0,4,1,3]
 const WRAPS := [&"SeedRafts",&"SilkBands",&"ClayBottles",&"BarkFans"]
 
 class Supper:
@@ -176,7 +177,7 @@ func stock(sites: Array[Supper],seed_value: int) -> void:
 			t.root.add_child(hook)
 			hook.position = t.hook
 			batch.attach(hook,Transform3D.IDENTITY,Color.WHITE,rng)
-			_trade._register(batch,batch.parts.size()-1,_trade.registry[batch.parts[0]].use,-1,[0,1,4,4,4,0,0,2,3,0,4,1,3][t.route])
+			_trade._register(batch,batch.parts.size()-1,_trade.registry[batch.parts[0]].use,-1,ORIGINS[t.route])
 		batch.prepare(batch.multimesh.mesh,_trade._wind.player)
 
 

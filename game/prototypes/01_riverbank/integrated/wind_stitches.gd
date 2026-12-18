@@ -25,6 +25,7 @@ class Stroke:
 
 var pigment: Callable
 var indoors: Callable
+var airborne: Callable
 var lines: Array[Stroke] = []
 var draft: Stroke
 var _control: ControlWind
@@ -127,7 +128,8 @@ func _sample() -> void:
 	var point := _control.active.center if _control.active else _control.camera.global_position-_control.camera.global_basis.z*2.27
 	var ground := _paths.ground(Vector2(point.x,point.z))
 	if _paths.land.water_distance(point)<0.: ground.y = _paths.land.waterline(point.z)
-	if point.y-ground.y<2.5 and not (indoors.is_valid() and indoors.call(point)): point.y = ground.y+.34
+	if point.y-ground.y<2.5 and not (indoors.is_valid() and indoors.call(point)):
+		if not airborne.is_valid() or not airborne.call(point): point.y = ground.y+.34
 	var count := draft.points.size()
 	if count==0:
 		_dab(point)

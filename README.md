@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.25.0 · House to house** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.26.0 · Between people** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**A little way together.** Look west along the path from the starting bank. Two walkers can fall into step, slow down for each other and wave when they part. Hold **U** to draw across their path while both are close. The border of the print takes a colour from each coat. They can take the same line home to different windows.
+
+**Two paper birds.** Look under the front of a striped canopy. Watch the little tags as people sit down to eat. Draw between the birds with **U**, then blow across both wings while they are still moving. Look at the cloth at the back of the shelter and the silk band on the table.
+
+**A flower in reply.** Carry the signed band to a window desk. Leave it within reach of someone who lives there. If they feel like company, they may sew a flower in the corner. Look with **I** and take the same ribbon to a different house. A new print replaces the old correspondence.
+
+**Someone at the door.** A visitor may be following a supper invitation, returning a kindness or looking for someone they met on the road. Watch what happens if there is a seed in their hands or a young plant on the sill. A crowded afternoon can also make someone want a little time alone.
 
 **House to house.** Follow the lane west past the first striped canopy. Take the short path south to a house with a blue-green roof. Fly in through the door or either window. Come close to the open book and blow across the spine from right to left. Try the other direction. On the sunny side of the room a cat may be asleep.
 

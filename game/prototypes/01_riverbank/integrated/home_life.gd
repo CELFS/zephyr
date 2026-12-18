@@ -32,6 +32,8 @@ class Room extends Tables.Supper:
 	var plant: MeshInstance3D
 	var desk: Vector3
 
+signal letter_at_desk(room: Room,item: Tables.Trade.Belonging,hour: float)
+
 var rooms: Array[Room] = []
 var tables: Tables
 var looms: Looms
@@ -237,7 +239,9 @@ func _touch(r: Room,hour: float) -> void:
 			if tables.open_parcel(r,item,hour): tables._note.call("BASKET_OPEN")
 			if item.inset and item.design.is_empty() and not r.pattern.is_empty():
 				trade.print_on(item,r.pattern,hour)
-			elif not item.design.is_empty(): hang(r,item.design,item.since)
+			elif not item.design.is_empty():
+				hang(r,item.design,item.since)
+				if not item.signatures.is_empty(): letter_at_desk.emit(r,item,hour)
 
 
 func advance(dt: float,hour: float) -> void:

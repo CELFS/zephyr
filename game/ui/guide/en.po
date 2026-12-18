@@ -2648,3 +2648,99 @@ msgstr "A trace of the village"
 
 msgid "TEXT_BORROW_CRAFT"
 msgstr "What I took from the air here might settle somewhere else."
+
+msgid "SAY_OUT_LONG_TIME"
+msgstr "You still take this road!"
+
+msgid "SAY_OUT_OF_YOU"
+msgstr "I’ve heard about you."
+
+msgid "SAY_OUT_ALONE"
+msgstr "I’ll stay here a bit."
+
+msgid "SAY_OUT_COME_IN"
+msgstr "Come in. There’s room by the window."
+
+msgid "SAY_OUT_TAKE_TIME"
+msgstr "No hurry. I’m going that way too."
+
+msgid "SAY_OUT_SEE_YOU"
+msgstr "This is my turn."
+
+msgid "SAY_OUT_BOTH_ENDS"
+msgstr "Hold that end for me?"
+
+msgid "TITLE_SAME_ROAD"
+msgstr "A little way together"
+
+msgid "TEXT_SAME_ROAD"
+msgstr "One slowed down. Two pairs of feet found the same pace."
+
+msgid "TITLE_BACK_TOGETHER"
+msgstr "Still this way"
+
+msgid "TEXT_BACK_TOGETHER"
+msgstr "They had been apart for a while. One face turned towards the other."
+
+msgid "TITLE_FRIEND_OF_FRIEND"
+msgstr "Before we met"
+
+msgid "TEXT_FRIEND_OF_FRIEND"
+msgstr "Someone else had already told a little of the story."
+
+msgid "TITLE_OTHER_WINDOW"
+msgstr "Someone at the door"
+
+msgid "TEXT_OTHER_WINDOW"
+msgstr "I followed a visitor up the steps. Someone inside stayed a little longer."
+
+msgid "TITLE_SHARED_LINE"
+msgstr "An end each"
+
+msgid "TEXT_SHARED_LINE"
+msgstr "Two walkers took the same curve away with them, edged in the colours of their coats."
+
+msgid "TITLE_TWO_THREADS"
+msgstr "Two threads"
+
+msgid "TEXT_TWO_THREADS"
+msgstr "The colours beneath the paper birds ran along the edges of my drawing."
+
+msgid "TITLE_PAPER_PAIR"
+msgstr "The other wing"
+
+msgid "TEXT_PAPER_PAIR"
+msgstr "One bird was still rocking when the other lifted its wings."
+
+msgid "TRACE_SIGNED"
+msgstr "Carried the diners’ colours"
+
+msgid "TRACE_REPLY"
+msgstr "A flower sewn in reply"
+
+msgid "SAY_OUT_ONE_FLOWER"
+msgstr "I’ll put mine here."
+
+msgid "TITLE_STITCH_REPLY"
+msgstr "A flower in the corner"
+
+msgid "TEXT_STITCH_REPLY"
+msgstr "I brought a ribbon to the window. When I picked it up again, there was one more flower."
+
+msgid "SAY_OUT_WINDOW_SEED"
+msgstr "I know a good spot for this."
+
+msgid "SAY_OUT_FOR_YOU"
+msgstr "It grew beside our path."
+
+msgid "TITLE_TAKE_ROOT"
+msgstr "A little further"
+
+msgid "TEXT_TAKE_ROOT"
+msgstr "A visitor left with the young plant from the window. There was a little earth on the sill."
+
+msgid "TITLE_POT_GIFT"
+msgstr "From the other path"
+
+msgid "TEXT_POT_GIFT"
+msgstr "The visitor’s hands were empty on the way out. A seed stayed by the window."

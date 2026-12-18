@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_lambert_wrap, specular_disabled;
 
+uniform vec4 seasons;
+uniform sampler2D powder : hint_default_black,filter_linear,repeat_disable;
 uniform vec4 regions[24];
 uniform vec4 flows[24];
 uniform vec4 previous_regions[24];
@@ -16,6 +18,8 @@ varying vec3 blade_color;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float height = UV.y;
+	float depth_snow = textureLod(powder,(root.xz/25.+vec2(10.5,16.5))/vec2(21.,33.),0.).r;
+	VERTEX = mix(VERTEX,root,.51*seasons.w+.23*depth_snow);
 	float worn = textureLod(footpaths,root.xz/vec2(500.,800.)+.5,0.).r;
 	VERTEX = mix(VERTEX,root,smoothstep(.12,.82,worn)*.99);
 	float phase = elapsed * 1.7 + root.x * 0.42 + root.z * 0.31;
@@ -61,6 +65,9 @@ void vertex() {
 		tip = mix(vec3(.45,.32,.062),vec3(.95,.721,.243),smoothstep(.67,.96,height));
 	}
 	float sheen = response * height * (0.58 + 0.14 * tremor);
+	base = mix(base,vec3(.124,.076,.023),seasons.z*.81);
+	tip = mix(tip,vec3(.71,.359,.065),seasons.z*.76);
+	tip = mix(tip,vec3(.77,.84,.87),min(1.,seasons.w*.76+depth_snow));
 	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }
 

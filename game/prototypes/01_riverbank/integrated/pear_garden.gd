@@ -202,8 +202,8 @@ func _refresh() -> void:
 		var cycle := floori(age/48.)
 		var set_fruit := cycle==_sets[j]
 		var first := 14. if set_fruit else 19.
-		var bloom := season>=7. and season<first
-		var ripe := season>=first and season<42.
+		var bloom := season>=7. and season<first and home.system.field.climate.season.w<.47
+		var ripe := season>=first and season<42. and home.system.field.climate.season.w<.57
 		tree.position = _roots[j]
 		tree.show()
 		tree.scale = Vector3.ONE*(.18+.82*smoothstep(0.,19.,age))

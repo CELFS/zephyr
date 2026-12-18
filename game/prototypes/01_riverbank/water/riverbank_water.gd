@@ -123,7 +123,8 @@ func set_canopy(mask: Texture2D,span: float) -> void:
 
 func set_night(value: float) -> void:
 	_material.set_shader_parameter("night",value)
-	_material.set_shader_parameter("rainfall",field.climate.shower)
+	_material.set_shader_parameter("rainfall",field.climate.shower*(1.-field.climate.frost))
+	_material.set_shader_parameter("winter",field.climate.season.w)
 
 
 func nearest_channel(point: Vector3) -> Vector2:

@@ -91,6 +91,7 @@ func setup(journal: Callable) -> void:
 	fronts.setup(system.field,land,neighbours,_note,_now())
 	add_child(outings)
 	outings.setup(neighbours,land,_note)
+	weather.hearth = outings.walks.hearth
 	add_child(rain_threads)
 	rain_threads.setup(system.field)
 	plants.planted.connect(_new_seed)
@@ -105,6 +106,9 @@ func setup(journal: Callable) -> void:
 			var p := Vector3(.57,1.55+.14*cos(k*2.4),0).rotated(Vector3.UP,k*2.398)
 			wings.attach(crown,Transform3D(Basis(Vector3.UP,k*2.398),p),Color.WHITE,rng)
 	wings.prepare(Art.samara(),system.field.player)
+	for batch in plants.get_children():
+		if batch is Parts and batch.name in [&"Litter",&"Leaves",&"Samaras",&"PearPetals",&"Seeds"]:
+			batch.settled.connect(outings.grove.fallen)
 	wings.settled.connect(_landed)
 	for i in 3:
 		_patches.append(Art.patch(false,i))
@@ -166,7 +170,7 @@ func snapshot() -> Dictionary:
 	for pad in pools._garden:
 		pads.append([pad.position,pad.mesh==pools._flowers,pad.rotation.y])
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
-		"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
+		"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
 		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
@@ -188,6 +192,7 @@ func restore(data: Dictionary) -> void:
 		_grow(item[0],item[1],item[2],item[3])
 	for item: Array in data.pads:
 		pools.root_pad(item[0],item[1],item[2])
+	pools.restore_stocks(data.get("stocks",[]))
 	pools._next = int(data.cursor)%pools.GARDEN
 	for point in _banks:
 		var lane := pools.river.nearest_channel(point)
@@ -211,6 +216,7 @@ func _physics_process(delta: float) -> void:
 	if not plants._planted:
 		return
 	if _batches.is_empty():
+		outings.grove.leaf_out(plants.leaves)
 		for batch: Parts in [plants.leaves,plants.get_node("Litter"),plants.get_node("Spray"),plants.get_node("Starlight")]:
 			var family := Family.LITTER
 			if batch.name=="Spray":
@@ -265,6 +271,11 @@ func _family(flow: Flow) -> int:
 
 
 func _change() -> void:
+	if clock-fronts.air.clock>.1 and _now()-clock>2.:
+		fronts.air.evolve(clock,6.)
+	if _now()-clock<48.: outings.catch_up(clock)
+	outings.grove.pass_time(clock)
+	pools.season_turn(clock)
 	for spot in _spots:
 		spot.age += 1
 		_mature(spot)
@@ -474,6 +485,13 @@ func _note(key: String) -> void:
 
 func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 	# Moving bodies lend momentum only while the traveller stays in their wake.
+	var flock := outings.grove.flock
+	if flock.wake.length_squared()>.04:
+		var trail := flock.lead-flock.wake.normalized()*1.54
+		var distance := point.distance_squared_to(trail)
+		if distance<19.:
+			if passenger: _note("SKY_LETTER")
+			return wind.lerp(flock.wake+(trail-point)*1.12,1.-smoothstep(3.,19.,distance))
 	var flight := birds.wing_wake
 	if flight.length_squared()>.09:
 		var tail := birds.heron.global_position+Vector3.UP*.7-flight.normalized()*1.62

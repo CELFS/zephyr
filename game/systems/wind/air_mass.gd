@@ -2,6 +2,7 @@ extends RefCounted
 
 # Ground samples are spaced in metres. Each step transports heat, vapour,
 # condensed water and ground moisture from the previous field.
+const Year := preload("almanac.gd")
 const CLOUD_BASE := 48.
 const CLOUD_TOP := 69.
 const WIDTH := 21
@@ -14,6 +15,9 @@ var slope := PackedVector2Array()
 var state := PackedVector4Array()
 var _next := PackedVector4Array()
 var velocity := PackedVector3Array()
+var season := Vector4(1,0,0,0)
+var snow := PackedFloat32Array()
+var frost := .0
 var rain := PackedFloat32Array()
 var cover := .0
 var mist := .0
@@ -25,6 +29,7 @@ var ready := false
 
 func _init() -> void:
 	terrain.resize(SIZE)
+	snow.resize(SIZE)
 	slope.resize(SIZE)
 	state.resize(SIZE)
 	_next.resize(SIZE)
@@ -45,6 +50,8 @@ func reset(hour: float) -> void:
 	mist = 0.
 	shower = 0.
 	cover = 0.
+	frost = 0.
+	snow.fill(0.)
 	for i in SIZE:
 		var t := terrain[i]
 		var p := position(i)
@@ -56,7 +63,9 @@ func reset(hour: float) -> void:
 
 func evolve(hour: float,dt: float) -> void:
 	clock = hour
-	sun = maxf(0.,sin((hour-6.)*PI/13.))
+	season = Year.weights(hour)
+	sun = maxf(0.,sin(Year.sun_angle(hour)))
+	var bias := season.y*.17-season.z*.087-season.w*.41
 	var tide := sin((hour-8.)*TAU/24.)
 	var turn := sin(hour*.78)
 	var front := .5+.5*cos(hour*.42)
@@ -66,6 +75,7 @@ func evolve(hour: float,dt: float) -> void:
 		var a := state[i]
 		var day_heat := sun*(1.-a.z*.6)
 		var heat := lerpf(.13+day_heat*(.93-.28*t.z),.49+.13*sun,t.y)-t.x*.005
+		heat += bias*(1.-.33*t.w)-day_heat*.29*season.w
 		var angle := hour*1.36+p.z*.031+p.x*.019
 		var crosswind := 1.42*turn+1.21*sin(angle)
 		var coast := -tide*(.58+2.35*t.w)
@@ -76,7 +86,8 @@ func evolve(hour: float,dt: float) -> void:
 		lift += maxf(0.,a.x-.48)*(1.-t.y)*(.93+.89*sin(angle))
 		direction += gradient*(day_heat-.31)*2.7
 		direction.x *= 1.-.68*t.y*(1.-t.w)
-		direction *= 1.-t.z*.51
+		direction *= (1.-t.z*.51)*(1.+season.z*.23+season.w*.11)
+		direction.y += .79*(season.z-season.x)
 		velocity[i] = Vector3(direction.x,lift-.24*a.z,direction.y)
 		var prev := p-velocity[i]*dt
 		var incoming := sample(prev)
@@ -85,7 +96,7 @@ func evolve(hour: float,dt: float) -> void:
 			incoming.z = .24*front
 		var temp := lerpf(incoming.x,heat,1.-exp(-dt*.079))
 		var wet := a.w
-		var evaporate := minf(wet,dt*(.0008+.0038*sun)*(1.-t.y))
+		var evaporate := minf(wet,dt*(.0008+.0038*sun)*(1.-t.y)*(1.-season.w*.8))
 		var vapour := incoming.y+evaporate+dt*(.009*t.y*(.42+sun)+.0006*front)
 		var limit := .37+.43*temp-.085*lift
 		var condense := (vapour-limit)*(1.-exp(-dt*.27))
@@ -93,11 +104,21 @@ func evolve(hour: float,dt: float) -> void:
 		var cloud := incoming.z+condense
 		var fall := maxf(.0,cloud-.235)*(.052+.03*lift)
 		var drops := minf(cloud,fall*dt)
+		var frozen := cold(temp)
+		var condensed := cloud-drops
+		var melt := minf(snow[i],dt*maxf(0.,temp-.28)*.029)
+		snow[i] = clampf(snow[i]+drops*frozen*2.6-melt,0.,1.)
+		wet += melt*.61
+		drops *= 1.-frozen
 		rain[i] = minf(1.,fall*79.)
-		_next[i] = Vector4(temp,clampf(vapour-condense,.0,1.),minf(1.,cloud-drops),clampf(wet+2.*drops-evaporate,0.,1.))
+		_next[i] = Vector4(temp,clampf(vapour-condense,.0,1.),minf(1.,condensed),clampf(wet+2.*drops-evaporate,0.,1.))
 	var old := state
 	state = _next
 	_next = old
+
+
+func cold(temp: float) -> float:
+	return season.w*(1.-smoothstep(.19,.4,temp))
 
 
 func sample(p: Vector3) -> Vector4:
@@ -128,6 +149,7 @@ func rainfall(p: Vector3) -> float:
 func observe(p: Vector3,delta: float) -> void:
 	var air := sample(p)
 	var level := terrain[slot(p)].x
+	frost = cold(air.x)
 	var blend := 1.-exp(-delta*2.)
 	cover = lerpf(cover,smoothstep(.12,.53,air.z),blend)
 	var veil := smoothstep(.43,.72,air.y)*(1.-smoothstep(.21,.45,air.x))*(1.-smoothstep(1.,8.,p.y-level))
@@ -137,10 +159,12 @@ func observe(p: Vector3,delta: float) -> void:
 
 
 func snapshot() -> Dictionary:
-	return {"state":state,"clock":clock}
+	return {"state":state,"clock":clock,"snow":snow}
 
 
 func restore(data: Dictionary) -> void:
 	if data.has("state") and data.state.size()==SIZE:
 		state = data.state
+		if data.has("snow") and data.snow.size()==SIZE:
+			snow = data.snow
 		evolve(data.clock,.001)

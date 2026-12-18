@@ -6,6 +6,7 @@ uniform int bird_count;
 uniform vec4 shoals[12];
 uniform float night;
 uniform float rainfall;
+uniform float winter;
 uniform sampler2D bank_cover : filter_linear,repeat_disable;
 uniform float cover_span = 256.;
 uniform bool clear_stream = false;
@@ -157,6 +158,8 @@ void fragment() {
 		float ring = 1.-smoothstep(.0,.038,abs(d-age*.33));
 		ALBEDO += vec3(.33,.48,.52)*ring*(1.-age)*rainfall*(1.-smoothstep(24.,48.,length(VERTEX)));
 	}
+	float ice_edge = winter*smoothstep(.64,.95,bank+.056*sin(water_xz.y*3.1)+.025*sin(water_xz.x*9.))*(1.-smoothstep(150.,205.,water_xz.y));
+	ALBEDO = mix(ALBEDO,vec3(.47,.68,.75)+.09*crest,ice_edge*.82);
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);

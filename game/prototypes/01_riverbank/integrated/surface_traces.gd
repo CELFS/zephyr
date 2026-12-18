@@ -46,7 +46,9 @@ func decorate(pose: Transform3D,m: Matter) -> void:
 		elif m.kind==&"LINEN":
 			top = .029+.018*sin((x+.234)*1.6/.039)
 		var p := Vector3(x,top,z)
-		if m.moisture>i*.12:
+		if m.ice>i*.11+.036:
+			_mark(pose,p,Vector3(.021,.011,.016),Color("d9f6ff"),i*.91)
+		elif m.moisture>i*.12:
 			_mark(pose,p,Vector3(.012,.008,.012),Color("9bd4e8"))
 			_mark(pose,p+Vector3(.003,.006,.002),Vector3.ONE*.004,Color("fffbea"))
 		if m.salt>i*.10+.055:

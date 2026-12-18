@@ -17,6 +17,7 @@ var paths: Paths
 var rests := PackedVector3Array()
 var seats: Array[Transform3D] = []
 var hooks: Array[Node3D] = []
+var windows: Dictionary[int,MeshInstance3D] = {}
 var _flags: Array[Node3D] = []
 var _crabs: Array[Node3D] = []
 var _burrows := PackedVector3Array()
@@ -217,7 +218,18 @@ func advance(field: Wind,dt: float) -> void:
 		crab.rotation.y = i*.58+.2*sin(field.elapsed)
 
 
+func hearth(p: Vector3) -> bool:
+	for light in windows.values():
+		if light.visible and p.distance_squared_to(light.global_position)<10.: return true
+	return false
+
+
 func _doorsteps() -> void:
+	var glow := StandardMaterial3D.new()
+	glow.vertex_color_use_as_albedo = true
+	glow.emission_enabled = true
+	glow.emission = Color("ff9939")
+	glow.emission_energy_multiplier = .72
 	for i in paths.tracks.size():
 		var track := paths.tracks[i]
 		var end := track.sample_baked(track.get_baked_length())
@@ -231,8 +243,18 @@ func _doorsteps() -> void:
 		var walls := Shapes.new()
 		var trim := Shapes.new()
 		var width := 1.86 if i==3 else 2.5+.24*cos(i*1.3)
-		var color: Color = [POPPY,TEAL,Color("b97a49"),Color("546779")][i]
+		var color: Color = [POPPY,TEAL,Color("b97a49"),Color("546779")][i%4]
 		Houses._house(walls,trim,Vector3(0,0,-2.62),color,width,2.56 if i>1 else 3.21)
+		var panes := Shapes.new()
+		var height := 2.56 if i>1 else 3.21
+		for side: int in [-1,1]:
+			for col: int in [-1,1]:
+				for row in 3:
+					panes.box(Vector3(side*width*.61+col*.233,(row-1)*.426,0),Vector3(.411,.376,.017),Color("ffdb7c"))
+		var light := panes.place(root,Vector3(0,height*.51,-.32),glow)
+		light.visibility_range_end = 117.
+		light.hide()
+		windows[i] = light
 		walls.box(Vector3(0,-.58,-2.62),Vector3(width*2.,1.16,4.25),Color("817564"))
 		for k in 3:
 			trim.box(Vector3(0,.073-k*.047,-.42+k*.22),Vector3(1.95,.097,.229),REED)

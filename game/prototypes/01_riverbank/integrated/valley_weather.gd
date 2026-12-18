@@ -51,6 +51,15 @@ func _touch(flow: Flow) -> void:
 	var i := air.slot(flow.center)
 	var cell := air.state[i]
 	var h := flow.center.y-air.terrain[i].x
+	if absf(h)<3.6 and air.snow[i]>.01:
+		var thaw := minf(air.snow[i],maxf(0.,breath.warmth-.19)*.22)
+		if thaw>0.:
+			air.snow[i] -= thaw
+			breath.warmth -= thaw
+			var carried := minf(1.-breath.water,thaw*.66)
+			breath.water += carried
+			cell.w = minf(1.,cell.w+thaw-carried)
+			if flow.center.distance_squared_to(_field.player.position)<25.: _note.call("THAW_HAND")
 	if h>Climate.CLOUD_BASE and h<Climate.CLOUD_TOP and cell.z>.09 and flow.form not in [Flow.Form.HELIX,Flow.Form.FEATHER]:
 		var caught := minf(1.-breath.water,minf(cell.z,.078))
 		breath.water += caught
@@ -85,20 +94,20 @@ func _garden() -> void:
 	var porch := _homes._trade._porch
 	for bed in _homes.exchange.beds:
 		var spot := bed.crown.global_position
-		var rain := air.rainfall(spot)
+		var rain := air.rainfall(spot)*(1.-air.cold(air.sample(spot).x))
 		if rain>.035:
 			bed.water = minf(1.,bed.water+rain*.085)
 			if spot.distance_squared_to(_field.player.position)<64.:
 				_note.call("RAIN_POT")
 	for j in porch.garden._roots.size():
 		var root := porch.garden._roots[j]
-		if not porch.garden._wet[j] and air.rainfall(root)>.19:
+		if not porch.garden._wet[j] and air.rainfall(root)*(1.-air.cold(air.sample(root).x))>.19:
 			porch.garden._water(root)
 	var plants := porch._story._home.village.plants
 	if not plants.sprouts.is_empty():
 		_spore = (_spore+1)%plants.sprouts.size()
 		var point := plants.sprouts[_spore].stem.pivot.global_position
-		if air.rainfall(point)>.12:
+		if air.rainfall(point)*(1.-air.cold(air.sample(point).x))>.12:
 			plants.water_soil(point)
 
 
@@ -132,4 +141,4 @@ func advance(delta: float,hour: float) -> void:
 	if air.mist>.53:
 		_note.call("WHITE_BANK")
 	if air.shower>.24:
-		_note.call("FIRST_FRONT")
+		_note.call("FLAKE" if air.frost>.48 else "FIRST_FRONT")

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+uniform vec4 seasons;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform int finish_kind;
 varying vec3 local;
@@ -29,6 +30,10 @@ void fragment() {
 		float crown_light = smoothstep(.32,.67,.69*dapple+.31*veins);
 		tint *= mix(vec3(.79,.86,.92),vec3(1.13,1.08,.92),crown_light);
 		tint = mix(tint,tint*vec3(1.28,1.12,.78),smoothstep(.51,.75,dapple));
+		vec3 copper = mix(vec3(.39,.094,.032),vec3(.95,.48,.058),crown_light);
+		tint = mix(tint,copper,seasons.z*(.61+.28*veins));
+		tint *= vec3(1.,1.,1.) + seasons.x*vec3(.21,.18,.0) + seasons.y*vec3(-.09,.0,.12);
+		tint = mix(tint,mix(vec3(.085,.115,.109),vec3(.73,.81,.79),smoothstep(.13,.86,direction.y)),seasons.w*.84);
 		BACKLIGHT = tint*.36;
 	} else if (finish_kind == 2) {
 		float nap = texture(grain,local.xz*.73+local.yz*vec2(2.9,.34)).r;
@@ -57,6 +62,7 @@ void fragment() {
 			float moss = smoothstep(.52,.72,clay*.74+crust*.26);
 			tint = mix(tint,vec3(.125,.154,.046),moss*(local.z<0. ? .8 : .36));
 			tone = .64+.42*clay+.31*crust;
+			tint = mix(tint,vec3(.77,.82,.88),smoothstep(.1,.63,direction.y)*seasons.w*.68);
 			ROUGHNESS = .84;
 		} else {
 		float wash = texture(grain,boards*.18).r;

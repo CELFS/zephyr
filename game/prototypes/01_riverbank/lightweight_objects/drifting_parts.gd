@@ -74,13 +74,15 @@ func advance(field: WindSystem, delta: float) -> void:
 		if part.matter and not part.lasting and field.climate.ready and (part.current or part.state==State.AIRBORNE or part.state==State.RESTING):
 			var air := field.climate
 			var cell := air.slot(part.pose.origin)
-			part.matter.advance(delta,air.state[cell].x,air.sun,wind.length(),false,air.rain[cell],false)
+			part.matter.advance(delta,air.state[cell].x,air.sun,wind.length(),false,air.rain[cell],false,air.cold(air.state[cell].x))
 		var phase := field.elapsed * 5.0 + part.phase
 		match part.state:
 			State.ATTACHED, State.RESTING:
 				var threshold := response.release_speed * part.sensitivity
+				if name==&"Leaves" and part.state==State.ATTACHED:
+					threshold *= 1.-.61*field.climate.season.z
 				if part.matter and not part.lasting:
-					threshold *= 1.+part.matter.moisture*part.matter.uptake*.66
+					threshold *= 1.+part.matter.moisture*part.matter.uptake*.66+part.matter.ice*.81
 				if part.state == State.ATTACHED:
 					var tremor := minf(wind.length() / threshold, 1.0)
 					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)

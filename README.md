@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.20.0 · What shall we do today?** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.21.0 · Four seasons and growth** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Stay for a year.** Look up above the starting bend. Follow the geese towards the lake or look for their nest beside the western marsh. Press **C**, then **Y** to preview the same hour next season. **Enter** moves the whole valley forward by two days. **Y** again clears the selection. A year lasts eight valley days.
+
+**Bring something back.** Take **G → 1** past a flowering shrub in spring, then brush a different variety. In autumn, blow loose leaves towards the next grove. After dark, find a lit window along a path. Let a wind linger there, then skim the snow with the warmth it has gathered. Press **P** to follow the trails into the forest and along the lake, wetland and lower river.
 
 **Spend an afternoon outside.** Start a new journey and look beside the stream for a red float. A gust can disturb the water. Let a belonging drift past the line and see whether it comes ashore. Turn away from the stream and follow the worn path uphill. Give a rider a tailwind or press **Z** just behind the saddle to borrow their wake. Try lifting a kite from below, then look for the same people after a shower.
 
@@ -152,7 +156,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 
 | Input | Action |
 | --- | --- |
-| C | Open or close the clock and river journal. Select a later hour with the arrow keys or dial. |
+| C | Open or close the clock and river journal. Select a later hour with the arrow keys or dial. Y selects the same hour next season. Enter confirms. |
 | H / Esc | Open the field guide with H. Return with H or Esc. |
 | J | Show or hide contextual hints. |
 | M | Toggle the integrated scene's sound. The setting survives a reset. |

@@ -1,6 +1,10 @@
 extends Node3D
 
 const Arbor := preload("arbor.gd")
+const Climate := preload("res://systems/wind/air_mass.gd")
+var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_R8)
+var _cover := ImageTexture.new()
+var _last_snow := -100.
 var leaf_paint := ShaderMaterial.new()
 const Surfaces := preload("surfaces.gd")
 const Daylight := preload("daylight.gd")
@@ -41,6 +45,8 @@ func _ready() -> void:
 	environment.sky.sky_material = _sky
 	hills.shader = preload("hills.gdshader")
 	hills.set_shader_parameter("grain",preload("grain.tres"))
+	_cover = ImageTexture.create_from_image(_powder)
+	hills.set_shader_parameter("powder",_cover)
 	valley.terrain.material_override = hills
 	Valley.Country.horizon(self,valley.perimeter(),hills)
 	foliage.shader = FOLIAGE
@@ -56,6 +62,15 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("drift", floorf(field.elapsed * 3.0) / 3.0)
 	dusk = daylight.dusk
 	var night := daylight.night
+	var sky := field.climate
+	if not is_equal_approx(_last_snow,sky.clock):
+		_last_snow = sky.clock
+		for i in sky.SIZE:
+			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],0,0))
+		_cover.update(_powder)
+		for paint: ShaderMaterial in [hills,leaf_paint,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.TILE)]:
+			paint.set_shader_parameter("seasons",sky.season)
+		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
 	leaf_paint.set_shader_parameter("elapsed",field.elapsed)
 	leaf_paint.set_shader_parameter("breeze",nearby)
@@ -63,7 +78,8 @@ func _process(_delta: float) -> void:
 	leaf_paint.set_shader_parameter("eye_wind",field.sample_at(field.player.position,false))
 	leaf_paint.set_shader_parameter("dusk",dusk)
 	river.set_night(night)
-	var dew := smoothstep(5.62,6.47,daylight.hour)*(1.-smoothstep(7.18,9.28,daylight.hour))
+	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
+	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
@@ -75,7 +91,7 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
 	environment.fog_light_color = Color("9dbfd2").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
-	environment.ambient_light_color = Color("c5e1ef").lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
+	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
 	environment.ambient_light_energy = .322 - night * .092
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)

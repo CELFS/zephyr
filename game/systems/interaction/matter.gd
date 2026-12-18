@@ -42,6 +42,7 @@ var record: Array = []
 var last_contact := -1.
 var repaired := 0
 var soaking := false
+var ice := .0
 
 
 func _init(stock: StringName) -> void:
@@ -56,16 +57,18 @@ func _init(stock: StringName) -> void:
 
 
 func load_mass() -> float:
-	return mass+moisture*uptake*.32+salt*.04
+	return mass+moisture*uptake*.32+salt*.04+ice*.21
 
 
 func resistance() -> float:
 	return clampf(.79+load_mass()*.98+(1.-area)*.35-fibre*.09,.71,1.86)
 
 
-func advance(dt: float,temp: float,sun: float,breeze: float,water: bool,rain: float,coast: bool) -> void:
+func advance(dt: float,temp: float,sun: float,breeze: float,water: bool,rain: float,coast: bool,frost := .0) -> void:
 	var target := .28 if water else temp+.18*sun-.22*moisture
 	warmth = lerpf(warmth,clampf(target,0.,1.),1.-exp(-dt*thermal*.24))
+	var frozen := moisture*frost*(1.-salt*.71) if not water else .0
+	ice = move_toward(ice,frozen,dt*(.082 if ice<frozen else .11+.22*warmth))
 	var before := moisture
 	if water or rain>.06:
 		var rate := (.41 if water else rain*.16)*(.23+.77*uptake)
@@ -75,7 +78,7 @@ func advance(dt: float,temp: float,sun: float,breeze: float,water: bool,rain: fl
 		else:
 			salt = maxf(0.,salt-dt*rate*.61)
 	else:
-		moisture = maxf(.0,moisture-dt*(.006+.036*warmth+.032*breeze)*(.68+.79*thermal))
+		moisture = maxf(minf(ice,moisture),moisture-dt*(.006+.036*warmth+.032*breeze)*(.68+.79*thermal))
 	if moisture>.61:
 		soaking = true
 	if soaking and moisture<.2:
@@ -115,7 +118,7 @@ func visit(event: StringName,point: Vector3,hour: float) -> void:
 
 
 func snapshot() -> Array:
-	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking]
+	return [warmth,salt,stain,fibre,pollen,region,state,record,last_contact,repaired,soaking,ice]
 
 
 func restore(row: Array) -> void:
@@ -130,3 +133,4 @@ func restore(row: Array) -> void:
 	last_contact = row[8]
 	repaired = row[9]
 	soaking = row[10]
+	ice = row[11] if row.size()>11 else .0

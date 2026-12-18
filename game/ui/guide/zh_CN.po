@@ -2234,3 +2234,90 @@ msgstr "又见面了"
 
 msgid "TEXT_SEEN_AGAIN"
 msgstr "连在这条小路上，也有人认得我。"
+
+msgid "EARLY_LEAF"
+msgstr "春"
+
+msgid "LONG_SUN"
+msgstr "夏"
+
+msgid "COPPER_LEAF"
+msgstr "秋"
+
+msgid "WHITE_NIGHT"
+msgstr "冬"
+
+msgid "VALLEY_YEAR"
+msgstr "第 %d 年"
+
+msgid "SEASON_AHEAD"
+msgstr "Y   去下一季的此刻"
+
+msgid "STAY_HERE"
+msgstr "Y   留在这一季"
+
+msgid "SAY_OUT_BASKET"
+msgstr "拐弯那几株，果子红了。"
+
+msgid "SAY_OUT_SHARE"
+msgstr "留几粒，种到你那边坡上吧。"
+
+msgid "SAY_OUT_PICK"
+msgstr "我摘一颗，给鸟留一颗。"
+
+msgid "SAY_OUT_SOW"
+msgstr "等来年春天吧。"
+
+msgid "TRACE_RIME"
+msgstr "结了霜"
+
+msgid "TRACE_THAW"
+msgstr "霜化了"
+
+msgid "TITLE_FLAKE"
+msgstr "落地无声"
+
+msgid "TEXT_FLAKE"
+msgstr "雨点慢了下来。衣袖上停了一小片光。"
+
+msgid "TITLE_THAW_HAND"
+msgstr "捧一把春天"
+
+msgid "TEXT_THAW_HAND"
+msgstr "我带着暖意掠过雪地，走时多了一捧水。"
+
+msgid "TITLE_BASKET_PATH"
+msgstr "山路上的篮子"
+
+msgid "TEXT_BASKET_PATH"
+msgstr "有人在路边弯了一下腰。明年这里会长出什么呢？"
+
+msgid "TITLE_PASSED_SEED"
+msgstr "另一面山坡"
+
+msgid "TEXT_PASSED_SEED"
+msgstr "两个熟人道别，种子跟着另一个人走了。"
+
+msgid "TITLE_BERRY_WIND"
+msgstr "一身金粉"
+
+msgid "TEXT_BERRY_WIND"
+msgstr "金粉从我身上抖落，叶子间鼓起一粒小果子。"
+
+msgid "TITLE_SKY_LETTER"
+msgstr "天上的一行字"
+
+msgid "TEXT_SKY_LETTER"
+msgstr "屋顶上方，一只翅膀斜了一下。我也跟着飞了一程。"
+
+msgid "TITLE_FIRST_WINGS"
+msgstr "短短的翅膀"
+
+msgid "TEXT_FIRST_WINGS"
+msgstr "最小的几只，紧紧挨着水上的长影子。"
+
+msgid "TITLE_WINDOW_WARMTH"
+msgstr "窗里有人"
+
+msgid "TEXT_WINDOW_WARMTH"
+msgstr "有人回来了。窗缝里漏出来的那点暖意，跟着我走了。"

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode specular_disabled;
 
+uniform vec4 seasons;
+uniform sampler2D powder : hint_default_black,filter_linear,repeat_disable;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cover : filter_linear, repeat_disable;
 uniform float cover_span;
@@ -77,5 +79,10 @@ void fragment() {
 	float worn = texture(footpaths,p/vec2(500.,800.)+.5).r;
 	vec3 clay = mix(vec3(.37,.239,.119),vec3(.73,.59,.343),beach);
 	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
+	vec2 cell_uv = (p/25.+vec2(10.5,16.5))/vec2(21.,33.);
+	float depth_snow = texture(powder,cell_uv).r;
+	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn);
+	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));
+	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

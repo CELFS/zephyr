@@ -8,7 +8,11 @@ const Valley := preload("../flight/valley.gd")
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
 const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const REACHES := [-2.1,-4.7,1.9,10.,-13.,21.,34.,50.,72.,-35.,-56.,-83.,-42.,-62.,-79.,43.,61.,83.]
-const GROUP := 7
+const Year := preload("res://systems/wind/almanac.gd")
+const GROUP := 10
+const ADULTS := 7
+# Main-channel schools can travel past the forks. Side-channel schools stay in cover.
+const RUNS := {4:54.,7:79.,8:101.,10:112.,11:164.}
 const GARDEN := 64
 signal followed
 signal water_garden
@@ -21,6 +25,11 @@ class School:
 	var wait := 0.
 	var fork := Vector4.ZERO
 	var visitor := false
+	var run := .0
+	var spawn := .0
+	var brood := 0
+	var size := .0
+	var alarm := .0
 
 class Frog:
 	var body := MeshInstance3D.new()
@@ -108,6 +117,11 @@ func reset_simulation() -> void:
 		frog.leap = 1.
 	for i in _schools.size():
 		var school := _schools[i]
+		school.run = .0
+		school.spawn = .0
+		school.brood = 0
+		school.alarm = .0
+		school.size = .0
 		school.center = _route(i,0.)
 		school.velocity = Vector3.FORWARD
 		school.panic = 0.
@@ -182,8 +196,52 @@ func _channel(school: School,z: float) -> Vector2:
 	return valley.channel(z,school.fork) if school.fork != Vector4.ZERO else Vector2(valley.stream_x(z),Valley.STREAM_HALF_WIDTH)
 
 
+func stocks() -> Array:
+	var rows: Array = []
+	for shoal in _schools:
+		rows.append([shoal.run,shoal.spawn,shoal.brood,shoal.size,shoal.alarm])
+	return rows
+
+
+func restore_stocks(rows: Array) -> void:
+	for i in mini(rows.size(),_schools.size()):
+		var s := _schools[i]
+		s.run = rows[i][0]
+		s.spawn = rows[i][1]
+		s.brood = rows[i][2]
+		s.size = rows[i][3]
+		s.alarm = rows[i][4]
+		s.center = _route(i,river.field.elapsed)
+		_draw(i,river.field.elapsed)
+
+
+func season_turn(hour: float) -> void:
+	var h := fposmod(hour,Year.YEAR)
+	var run := smoothstep(17.,46.,h)-smoothstep(90.,140.,h)
+	for i in _schools.size():
+		var s := _schools[i]
+		s.run = run*float(RUNS.get(i,.0))
+		var p := _route(i,river.field.elapsed)
+		if p.distance_squared_to(s.center)>100. or s.center.distance_squared_to(river.field.player.position)>2304.:
+			s.center = p
+		if h<19. or h>153.:
+			s.spawn = .0
+			s.brood = 0
+			s.size = .0
+		elif h<51.:
+			var cover := .16 if s.fork!=Vector4.ZERO else .0
+			for pad in _garden:
+				if pad.position.distance_squared_to(p)<64.: cover += .08
+			s.spawn = minf(3.,s.spawn+(.134+minf(.33,cover))*(1.-s.alarm))
+		elif h<63.:
+			s.brood = clampi(roundi(s.spawn),0,GROUP-ADULTS)
+		s.size = smoothstep(52.,146.,h)
+		s.alarm *= .45
+		_draw(i,river.field.elapsed)
+
+
 func _route(i: int,t: float) -> Vector3:
-	var z: float = REACHES[i]+sin(t*.31+i*.81)*2.36
+	var z: float = REACHES[i]-_schools[i].run+sin(t*.31+i*.81)*2.36
 	var lane := _channel(_schools[i],z)
 	return Vector3(lane.x+lane.y*.34*sin(t*.45+i*3.7),valley.waterline(z)-.145,z)
 
@@ -212,7 +270,8 @@ func _physics_process(delta: float) -> void:
 			_swim(i,t,delta)
 			_draw(i,t)
 	for frog in _frogs:
-		if frog.home.distance_squared_to(eye)<784.:
+		frog.body.visible = river.field.climate.season.w<.56
+		if frog.body.visible and frog.home.distance_squared_to(eye)<784.:
 			_jump(frog,t,delta)
 	river.set_shoals(_ripples)
 
@@ -229,6 +288,7 @@ func _swim(i: int,t: float,delta: float) -> void:
 	school.wait -= delta
 	school.panic = maxf(0.,school.panic-delta)
 	if school.wait<=0. and (wind.length_squared()>1. or boat.length_squared()<1.18):
+		school.alarm = minf(1.,school.alarm+.42)
 		school.panic = .77
 		school.wait = 2.4
 		school.velocity = (wind+boat.normalized()*2.).slide(Vector3.UP).normalized()*3.1
@@ -245,7 +305,7 @@ func _swim(i: int,t: float,delta: float) -> void:
 				target = pad.position
 		for part in river.floating_parts():
 			var d := p.distance_squared_to(part.pose.origin)
-			if d<best and part.state == Parts.State.RESTING and absf(part.pose.origin.z-REACHES[i])<7.:
+			if d<best and part.state == Parts.State.RESTING and absf(part.pose.origin.z-home.z)<7.:
 				target = part.pose.origin
 				best = d
 				school.visitor = true
@@ -272,12 +332,15 @@ func _draw(i: int,t: float) -> void:
 	var kind := i%3
 	for k in GROUP:
 		var phase := i*3.1+k*2.4
-		var z := school.center.z+.27*(k-3)+.096*sin(t*2.+phase)
+		var z := school.center.z+.27*((k%ADULTS)-3)+.096*sin(t*2.+phase)
 		var lane := _channel(school,z)
 		var x := school.center.x+.57*cos(phase)+.15*sin(t*1.45+phase)
 		x = clampf(x,lane.x-lane.y+.32,lane.x+lane.y-.32)
 		var center := Vector3(x,school.center.y+valley.waterline(z)-valley.waterline(school.center.z)+.03*cos(t*1.47+phase),z)
 		var size := (.82 if kind==0 else .69 if kind==1 else .46)*(.89+.23*sin(phase))
+		if k>=ADULTS:
+			size *= .28+.64*school.size if k-ADULTS<school.brood else .001
+			center.x += .19*cos(phase)
 		var frame := Basis(Vector3.UP,yaw+.24*sin(phase+t*1.9)).scaled(Vector3.ONE*size)
 		_fish[kind].set_instance_transform(floori(i/3.)*GROUP+k,Transform3D(frame,center))
 

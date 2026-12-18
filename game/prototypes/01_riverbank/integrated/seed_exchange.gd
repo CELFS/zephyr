@@ -1,5 +1,6 @@
 extends Node3D
 
+const Year := preload("res://systems/wind/almanac.gd")
 const Trade := preload("river_trade.gd")
 const Art := preload("garden_craft.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
@@ -233,10 +234,11 @@ func harvest(bed: Bed,item: Trade.Belonging) -> void:
 func tick(hour: float,seconds: float) -> void:
 	var hours := maxf(0.,hour-_now)
 	_now = hour
-	var daylight := fposmod(hour,24.)>5. and fposmod(hour,24.)<20.
+	var daylight := sin(Year.sun_angle(hour))>0.
+	var seasons := Year.weights(hour)
 	for bed in beds:
-		bed.water = maxf(0.,bed.water-hours*.049)
-		bed.age += hours*((.59+bed.water*1.58+bed.breeze*.23) if daylight else .19)
+		bed.water = maxf(0.,bed.water-hours*(.049+.027*seasons.y-.031*seasons.w))
+		bed.age += hours*(1.+.22*seasons.x-.86*seasons.w)*((.59+bed.water*1.58+bed.breeze*.23) if daylight else .19)
 		if bed.age>=32.:
 			harvest(bed,null)
 		if bed.age>=7. and not bed.bloom:

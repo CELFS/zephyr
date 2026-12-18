@@ -2234,3 +2234,90 @@ msgstr "A second visit"
 
 msgid "TEXT_SEEN_AGAIN"
 msgstr "Even out here, someone knew me."
+
+msgid "EARLY_LEAF"
+msgstr "Spring"
+
+msgid "LONG_SUN"
+msgstr "Summer"
+
+msgid "COPPER_LEAF"
+msgstr "Autumn"
+
+msgid "WHITE_NIGHT"
+msgstr "Winter"
+
+msgid "VALLEY_YEAR"
+msgstr "Year %d"
+
+msgid "SEASON_AHEAD"
+msgstr "Y   Same hour next season"
+
+msgid "STAY_HERE"
+msgstr "Y   Stay in this season"
+
+msgid "SAY_OUT_BASKET"
+msgstr "The red ones grow by the bend."
+
+msgid "SAY_OUT_SHARE"
+msgstr "Save a few for your side of the hill."
+
+msgid "SAY_OUT_PICK"
+msgstr "One for me, one for the birds."
+
+msgid "SAY_OUT_SOW"
+msgstr "Perhaps next spring."
+
+msgid "TRACE_RIME"
+msgstr "Caught in frost"
+
+msgid "TRACE_THAW"
+msgstr "Thawed"
+
+msgid "TITLE_FLAKE"
+msgstr "A quiet shower"
+
+msgid "TEXT_FLAKE"
+msgstr "The drops slowed down. A sleeve caught a little light."
+
+msgid "TITLE_THAW_HAND"
+msgstr "A handful of spring"
+
+msgid "TEXT_THAW_HAND"
+msgstr "I carried warmth across the snow and left with water."
+
+msgid "TITLE_BASKET_PATH"
+msgstr "Along the footpath"
+
+msgid "TEXT_BASKET_PATH"
+msgstr "A hand reached down by the path. I wondered what would be there next year."
+
+msgid "TITLE_PASSED_SEED"
+msgstr "The other slope"
+
+msgid "TEXT_PASSED_SEED"
+msgstr "Two old friends parted. A seed went on with the other one."
+
+msgid "TITLE_BERRY_WIND"
+msgstr "A dusting of gold"
+
+msgid "TEXT_BERRY_WIND"
+msgstr "Gold dust slipped from me. A little fruit swelled among the leaves."
+
+msgid "TITLE_SKY_LETTER"
+msgstr "A line across the sky"
+
+msgid "TEXT_SKY_LETTER"
+msgstr "A wing dipped above the roofs. For a moment I flew in its wake."
+
+msgid "TITLE_FIRST_WINGS"
+msgstr "The shortest wings"
+
+msgid "TEXT_FIRST_WINGS"
+msgstr "The littlest ones kept close to the long shadows on the water."
+
+msgid "TITLE_WINDOW_WARMTH"
+msgstr "A light left on"
+
+msgid "TEXT_WINDOW_WARMTH"
+msgstr "Someone came home. A little heat slipped through the window and travelled on with me."

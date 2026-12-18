@@ -9,6 +9,7 @@ const Threads := preload("silk_wind.gd")
 const STEP := .26
 var _field: Wind
 var _homes: Homes
+var hearth: Callable
 var _soil: Callable
 var _note: Callable
 var _sample := 0.
@@ -76,11 +77,14 @@ func _collect(flow: Flow) -> void:
 		air.water = minf(1.,air.water+STEP*.39)
 		if before<.56 and air.water>=.56:
 			_near(p,"WATER_SKIN")
-	var daylight := _homes._trade._porch._story._home.village.sky
-	var noon := maxf(0.,sin((daylight.hour-6.)*PI/13.))
+	var noon := _field.climate.sun*(1.-_field.climate.season.w*.8)
 	var up := _field.airway(p).y
 	var warmth := minf(1.,noon*.56+up*.37) if not wet else .0
-	air.warmth = move_toward(air.warmth,warmth,STEP*.12)
+	if hearth.is_valid() and hearth.call(p):
+		air.warmth = move_toward(air.warmth,1.,STEP*.58)
+		if air.warmth>.42: _near(p,"WINDOW_WARMTH")
+	else:
+		air.warmth = move_toward(air.warmth,warmth,STEP*.12)
 	if not wet:
 		air.water = maxf(0.,air.water-STEP*(.001+.003*air.warmth))
 	air.cooldown = maxf(0.,air.cooldown-STEP)

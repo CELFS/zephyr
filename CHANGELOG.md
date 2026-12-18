@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-18
+
+### Added
+
+- An eight-day year with shifting daylight, seasonal winds, snow, meltwater and frost. Select the same hour next season with Y inside the clock.
+- Thirty-six roadside habitats cycle through growth, fruiting, leaf fall, decay and renewal. Wind, residents and geese can move pollen or seeds between plants.
+- Geese migrate between the coast, wetland and lake, choose nesting grounds and raise young. Five fish schools run upstream. Cover and disturbance affect recruitment across all eighteen schools.
+- Four winding trails, ten more residents, seed gathering and gifts between acquaintances, lit windows that warm a passing wind, and four more persistent belongings.
+
+### Changed
+
+- Seasonal light and colour reach the grass, woodland, roofs and river margins. Wet materials can stiffen with frost and record a thaw. Gardens, bees, frogs and outdoor routines respond to the season.
+- Journeys retain snow, groves, fish and goose populations, seed exchanges and frost. Older saves initialise the new fields on load.
+
 ## [0.20.0] - 2026-12-18
 
 ### Added

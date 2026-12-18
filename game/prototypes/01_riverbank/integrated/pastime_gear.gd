@@ -9,6 +9,7 @@ const GOLD := Color("fce6a8")
 const CLOTH := Color("e54d31")
 const RIM := Color("759399")
 var body: Body
+var basket: MeshInstance3D
 var bicycle := Node3D.new()
 var wheels: Array[Node3D] = []
 var crank := .0
@@ -29,6 +30,11 @@ func setup(person: Body,tint: Color) -> void:
 	body = person
 	_tint = tint
 	add_child(bicycle)
+	var weave := Shapes.new()
+	preload("river_craft.gd").basket(weave,Vector3.ZERO,.155)
+	for i in 7:
+		weave.oval(Vector3(.078*cos(i),.094,.078*sin(i)),Vector3.ONE*.046,Color("ec7642"),.0,6)
+	basket = weave.place(body.forearms[0],Vector3(.0,-.34,-.09))
 	_cycle()
 	_sail()
 	_fishing()
@@ -110,6 +116,7 @@ func _fishing() -> void:
 
 
 func clear() -> void:
+	basket.hide()
 	bicycle.hide()
 	kite.hide()
 	rod.hide()

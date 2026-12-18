@@ -37,6 +37,7 @@ var _left: Rect2
 var _right: Rect2
 var _less: Rect2
 var _more: Rect2
+var _season: Rect2
 
 
 func setup(world: Node, face: Font) -> void:
@@ -103,6 +104,7 @@ func resize_book(bounds: Vector2) -> void:
 	_badge = Rect2(Vector2(size.x - 246, 22), Vector2(78, 38))
 	_center = size * 0.5 + Vector2(-222, -6)
 	_return = Rect2(size * 0.5 + Vector2(291, -252), Vector2(145, 38))
+	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
 	_less = Rect2(_center + Vector2(-160, 198), Vector2(48, 39))
 	_more = Rect2(_center + Vector2(112, 198), Vector2(48, 39))
@@ -161,8 +163,10 @@ func expand(value: bool) -> void:
 
 func handle(event: InputEvent) -> bool:
 	var confirm := event.is_action_pressed(&"ui_accept")
-	if event.is_action_pressed(&"ui_left", true):
-		offset = maxi(0, offset - 1)
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Y:
+		offset = 0 if offset==Daylight.Year.HOURS else Daylight.Year.HOURS
+	elif event.is_action_pressed(&"ui_left", true):
+		offset = clampi(offset - 1,0,23)
 	elif event.is_action_pressed(&"ui_right", true):
 		offset = mini(23, offset + 1)
 	elif event.is_action_pressed(&"ui_up", true):
@@ -173,10 +177,12 @@ func handle(event: InputEvent) -> bool:
 		var point := get_local_mouse_position()
 		if _return.has_point(point):
 			return true
-		if _apply.has_point(point):
+		if _season.has_point(point):
+			offset = 0 if offset==Daylight.Year.HOURS else Daylight.Year.HOURS
+		elif _apply.has_point(point):
 			confirm = true
 		elif _less.has_point(point):
-			offset = maxi(0, offset - 1)
+			offset = clampi(offset - 1,0,23)
 		elif _more.has_point(point):
 			offset = mini(23, offset + 1)
 		elif _left.has_point(point):
@@ -245,23 +251,27 @@ func _draw() -> void:
 	_panel(Rect2(size * 0.5 - Vector2(477, 279), Vector2(954, 558)), Color("102935f9"), 24)
 	var value := fposmod(sky.hour + offset, 24.0)
 	var days := sky.day + floori((sky.hour + offset) / 24.0)
-	_label(tr("HOURS"), _center + Vector2(0, -225), 22)
+	var absolute := (days-1)*24.+value
+	var season := Daylight.Year.quarter(absolute)
+	_button(_season,tr("STAY_HERE" if offset==Daylight.Year.HOURS else "SEASON_AHEAD"))
+	_label(tr("HOURS")+"  ·  "+tr(Daylight.Year.NAMES[season]), _center + Vector2(0, -201), 19)
 	draw_circle(_center, RADIUS - 12.0, Ink, true, -1, true)
 	for i in 96:
 		var h := i * 0.25
-		var tint := Color("7396bb") if h < 6.0 or h >= 18.0 else Brass
+		var tint := Color("7396bb") if sin(Daylight.Year.sun_angle((days-1)*24.+h))<=0. else Brass
 		draw_line(_center + _orbit(h) * (RADIUS - (12 if i % 4 == 0 else 6)), _center + _orbit(h) * RADIUS, tint, 1.8, true)
 		if i % 12 == 0:
 			_label("%02d" % int(h), _center + _orbit(h) * (RADIUS - 33), 14, tint)
 	draw_arc(_center, RADIUS + 5, 0, TAU, 128, Color("537584"), 1.4, true)
 	if offset > 0:
-		draw_arc(_center, RADIUS + 5, _orbit(sky.hour).angle(), _orbit(sky.hour).angle() + offset * TAU / 24.0, 128, Brass, 3.5, true)
+		draw_arc(_center, RADIUS + 5, _orbit(sky.hour).angle(), _orbit(sky.hour).angle() + mini(offset,24) * TAU / 24.0, 128, Brass, 3.5, true)
 	draw_circle(_center + _orbit(sky.hour) * (RADIUS + 5), 4, Silver, true, -1, true)
 	draw_circle(_center + _orbit(value) * (RADIUS + 5), 7, Brass, true, -1, true)
-	_symbol(_center + Vector2(0, -65), value < 6.0 or value >= 18.0, 17)
+	_symbol(_center + Vector2(0, -65), sin(Daylight.Year.sun_angle(absolute))<=0., 17)
 	_label(Daylight.stamp(value), _center - Vector2(0, 10), 43)
 	_label(tr("DATE") % days + "   ·   " + tr(Daylight.period(value)), _center + Vector2(0, 34), 16, Brass)
 	_label(tr("LATER") % offset, _center + Vector2(0, 72), 15, Silver)
+	_label(tr("VALLEY_YEAR") % (1+floori(absolute/Daylight.Year.YEAR)),_center+Vector2(0,99),14,Silver)
 	_button(_less, "−")
 	_button(_more, "+")
 	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)

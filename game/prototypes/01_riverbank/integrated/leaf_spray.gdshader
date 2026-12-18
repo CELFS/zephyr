@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+uniform vec4 seasons;
 uniform sampler2D branch : filter_linear_mipmap, repeat_disable;
 uniform float elapsed;
 uniform vec3 breeze;
@@ -18,13 +19,15 @@ void vertex() {
 	float light = smoothstep(-.77,1.62,cluster+NORMAL.y*.46);
 	float fleck = smoothstep(.48,.98,sin(phase*2.18+elapsed*.41)*cos(p.y*4.8-p.z*1.3+flex));
 	tint = COLOR.rgb*mix(vec3(.69,.83,.92),vec3(1.35,1.18,.82),light);
+	tint = mix(tint,vec3(.59,.13,.026)+light*vec3(.34,.31,.04),seasons.z*(.66+.25*fleck));
+	tint = mix(tint,vec3(.19,.26,.23)+light*vec3(.53,.54,.62),seasons.w*.78);
 	tint += vec3(.16,.115,.035)*fleck*light*flex*(1.-dusk);
 }
 
 void fragment() {
 	vec4 leaf = texture(branch,UV);
 	float close = smoothstep(.28,.93,length(VERTEX));
-	if (leaf.a*close < mix(.43,.16,smoothstep(10.,48.,length(VERTEX)))) discard;
+	if (leaf.a*close*(1.-seasons.w*.54) < mix(.43,.16,smoothstep(10.,48.,length(VERTEX)))) discard;
 	vec3 tone = tint*(.35+.82*leaf.r);
 	float rim = (1.-smoothstep(.46,.93,leaf.a))*(1.-dusk);
 	ALBEDO = tone+vec3(.12,.083,.022)*rim;

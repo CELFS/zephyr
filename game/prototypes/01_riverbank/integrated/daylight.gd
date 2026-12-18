@@ -1,5 +1,6 @@
 extends Node
 
+const Year := preload("res://systems/wind/almanac.gd")
 const WindSystem := preload("res://systems/wind/wind_system.gd")
 
 @export var field: WindSystem
@@ -57,7 +58,7 @@ func _physics_process(delta: float) -> void:
 
 
 func wait_hours(hours: int) -> void:
-	_skipped += clampi(hours, 0, 23)
+	_skipped += clampi(hours, 0, Year.HOURS)
 	_update_time()
 
 
@@ -65,7 +66,7 @@ func _update_time() -> void:
 	var absolute := start_hour + field.elapsed * 24.0 / day_seconds + _skipped
 	day = 1 + floori(absolute / 24.0)
 	hour = fposmod(absolute, 24.0)
-	var angle := (hour - 6.0) * TAU / 24.0
+	var angle := Year.sun_angle(absolute)
 	solar_axis = Vector3(-cos(angle), sin(angle) * 0.84, -0.54 * sin(angle)).rotated(Vector3.UP, _sun_angle.y - PI * 0.5).normalized()
 	night = 1.0 - smoothstep(-0.33, 0.025, solar_axis.y)
 	twilight = 1.0 - smoothstep(0.0, 0.41, absf(solar_axis.y))

@@ -197,7 +197,7 @@ func stock_walks(hooks: Array[Node3D]) -> void:
 	rng.seed = 2084
 	var cloth := _river.plants.get_node("SilkBands") as Parts
 	var raft := _river.plants.get_node("SeedRafts") as Parts
-	var stops := [0,1,3,4,4]
+	var stops := [0,1,3,4,4,0,0,2,3]
 	for i in hooks.size():
 		var batch := cloth if i%2==1 else raft
 		batch.attach(hooks[i],Transform3D(Basis(Vector3.UP,.27*i),Vector3.ZERO),Color.WHITE,rng)
@@ -725,7 +725,10 @@ func _weather(item: Belonging,dt: float) -> void:
 	var cell := sky.slot(p.pose.origin)
 	var breeze := .0 if _away else _wind.sample_at(p.pose.origin).length()
 	var wet_before := item.wet
-	material.advance(dt,sky.state[cell].x,sky.sun,breeze,item.afloat,rain,p.pose.origin.z>209.)
+	var icy := material.ice>.18
+	material.advance(dt,sky.state[cell].x,sky.sun,breeze,item.afloat,rain,p.pose.origin.z>209.,sky.cold(sky.state[cell].x))
+	if icy!=(material.ice>.18):
+		material.add(&"RIME" if not icy else &"THAW",p.pose.origin,_now)
 	if wet_before>.3 and item.wet<wet_before and p.state==Parts.State.RESTING and not p.placed:
 		_porch.garden._water(p.pose.origin)
 		_porch._story._home.village.plants.water_soil(p.pose.origin)

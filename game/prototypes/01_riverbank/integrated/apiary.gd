@@ -90,9 +90,13 @@ func _physics_process(delta: float) -> void:
 		return
 	for i in COUNT:
 		var bee := _bees[i]
+		if i>=roundi(COUNT*(1.-sky.field.climate.season.w*.94-sky.field.climate.season.z*.43)):
+			bee.body.hide()
+			continue
 		bee.rest -= delta
 		if bee.rest>0.:
 			continue
+		if bee.fraction<1.: bee.body.show()
 		if bee.fraction>=1.:
 			if bee.returning and sky.night>.42:
 				bee.body.hide()

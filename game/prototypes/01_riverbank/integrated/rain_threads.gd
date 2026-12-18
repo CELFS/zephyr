@@ -88,6 +88,7 @@ func advance(delta: float,night: float) -> void:
 		_puffs = .16
 	_timer = 0.
 	var rain := sky.shower
+	var flakes := sky.frost
 	var n := int(300.*rain)
 	var count := 0
 	var t := _field.elapsed
@@ -95,8 +96,12 @@ func advance(delta: float,night: float) -> void:
 	var motes := Color("ffe6ac").lerp(Color("94becd"),night)
 	for j in range(n+72):
 		var wet := j>=72
+		var ice := wet and fmod(j*.618,1.)<flakes
 		var point := Vector3(j*13.431,j*9.163,j*17.279)+_offset
-		point.y += -t*(8.7+fmod(j*.616,2.)) if wet else .44*sin(t*1.4+j)
+		if ice:
+			point.x += .52*sin(t*1.77+j)
+			point.z += .33*cos(j+t)
+		point.y += -t*(1.14+.38*sin(j)) if ice else -t*(8.7+fmod(j*.616,2.)) if wet else .44*sin(t*1.4+j)
 		var relative := (point-eye+Vector3(11,6,11)).posmodv(Vector3(22,12,22))-Vector3(11,6,11)
 		var fade := (1.-smoothstep(7.,11.,relative.length()))*(1.-smoothstep(4.,6.,absf(relative.y)))
 		fade *= smoothstep(.6,1.84,relative.length())
@@ -104,8 +109,12 @@ func advance(delta: float,night: float) -> void:
 			continue
 		var axis := wind+Vector3.DOWN*9. if wet else wind+_field.sample_at(eye+relative,false)
 		var scale := Vector3(.012,.012,.23) if wet else Vector3(.026,.018,.06+.043*axis.length())
+		if ice:
+			axis = wind*.36+Vector3.DOWN+_field.sample_at(eye+relative,false)
+			scale = Vector3(.046,.046,.069)
+			relative += axis.limit_length(4.)*.32
 		var pose := Basis(Quaternion(Vector3.FORWARD,axis.normalized())) if axis.length_squared()>.001 else Basis.IDENTITY
 		multimesh.set_instance_transform(count,Transform3D(pose.scaled_local(scale),eye+relative))
-		multimesh.set_instance_color(count,Color(drops if wet else motes,fade*(.64 if wet else .52*(1.-rain))))
+		multimesh.set_instance_color(count,Color(Color("f5fbff") if ice else drops if wet else motes,fade*(.64 if wet else .52*(1.-rain))))
 		count += 1
 	multimesh.visible_instance_count = count

@@ -3,7 +3,7 @@ extends RefCounted
 const Days := preload("days_out.gd")
 const Shapes := preload("shapes.gd")
 const Batch := preload("herb_art.gd")
-const NECK := Vector3(0,.493,.011)
+const NECK := Days.Body.NECK
 const INK := Color("312324")
 const LIP := Color("723a34")
 var eyes: MultiMesh
@@ -15,7 +15,7 @@ var _lines := 0
 func setup(root: Node3D) -> void:
 	var dot := Shapes.new()
 	dot.oval(Vector3.ZERO,Vector3.ONE,Color.WHITE,0,7)
-	eyes = Batch.batch(root,dot.finish(),320)
+	eyes = Batch.batch(root,dot.finish(),480)
 	var line := Shapes.new()
 	line.rod(Vector3.ZERO,Vector3.RIGHT,1.,Color.WHITE,.67,6)
 	strokes = Batch.batch(root,line.finish(),640)
@@ -45,9 +45,12 @@ func _face(a: Days.Local,t: float,asleep: bool) -> void:
 	var joy := h.expression.x
 	var tense := h.expression.y
 	var soft := h.expression.z
-	var look := .005*sin(t*1.81+a.id)+.003*sin(t*.83)
+	var look := -.017*a.body._attention.x+.0023*sin(t*1.81+a.id)
+	var up := .012*a.body._attention.y
+	var iris := Color("663e2b").lerp(Color("365047"),.5+.48*sin(a.id*2.13))
 	var close := 1. if asleep else clampf(.26*maxf(joy,.0)+soft*.71+.16*a.tired,.0,.96)
-	var lip := Vector3(0,.592-.004*joy,-.166)
+	close = maxf(close,.86*a.body._squint)
+	var lip := Vector3(0,.592-.004*joy,-.164)
 	for j in 2:
 		var side := 2.*j-1.
 		var lid := a.body._lids[j]
@@ -55,13 +58,14 @@ func _face(a: Days.Local,t: float,asleep: bool) -> void:
 			var blink := lid.scale.y if lid.visible else .0
 			lid.visible = true
 			lid.scale.y = maxf(blink,close)
-		var eye := Vector3(side*.053+look,.67+tense*.002,-.171)
+		var eye := Vector3(side*.053+look,.67+tense*.002+up,-.171)
 		if not asleep and (not lid.visible or lid.scale.y<.72):
-			_dot(x*eye,x.basis,Vector3(.013,.014*(1.-close*.65),.005),INK)
-			_dot(x*(eye+Vector3(.004,.005,-.005)),x.basis,Vector3.ONE*.0038,Color("ffe4bb"))
-		var inner := Vector3(side*.027,.699+.013*tense+.003*joy,-.169)
-		var arch := Vector3(side*.056,.71+.004*joy+.004*tense,-.159)
-		var outer := Vector3(side*.083,.704-.006*tense,-.145)
+			_dot(x*eye,x.basis,Vector3(.014,.015*(1.-close*.65),.004),iris)
+			_dot(x*(eye+Vector3.FORWARD*.003),x.basis,Vector3(.008,.01*(1.-close*.65),.003),INK)
+			_dot(x*(eye+Vector3(.004,.005,-.006)),x.basis,Vector3.ONE*.0038,Color("ffe4bb"))
+		var inner := Vector3(side*.027,.705+.013*tense+.003*joy,-.169)
+		var arch := Vector3(side*.056,.708+.004*joy+.004*tense,-.159)
+		var outer := Vector3(side*.083,.701-.006*tense,-.145)
 		_stroke(x*inner,x*arch,.0056,INK)
 		_stroke(x*arch,x*outer,.0047,INK)
 		var mid := lip+Vector3(side*.021,.002+.004*joy,.003)
@@ -100,9 +104,11 @@ func advance(days: Days,dt: float,hour: float,eye: Vector3) -> void:
 				if delta.length_squared()<16.:
 					var local := body.global_basis.inverse()*delta
 					var angle := clampf(atan2(-local.x,-local.z),-.62,.62)
+					body._attention.x = lerpf(body._attention.x,clampf(angle-body.head.rotation.y,-.42,.42),recent)
+					var nod := sin(PI*clampf((hour-h.seen)*65.,.0,1.))*(.08+.081*a.rhythm.care)
 					body.head.rotation.y = lerp_angle(body.head.rotation.y,angle,recent)
-					body.head.rotation.x = lerpf(body.head.rotation.x,-.034+tilt*content,recent)
-			var free := a.pace<.1 and not a.package and not a.hook and not a.jar.visible and a.dish<0 and a.rhythm.gesture<=.0
+					body.head.rotation.x = lerpf(body.head.rotation.x,-.034+tilt*content-nod,recent)
+			var free := a.pace<.1 and a.body._grip<.05 and not a.package and not a.hook and not a.jar.visible and a.dish<0 and a.rhythm.gesture<=.0
 			if free and a.action in [Days.Hobby.REST,Days.Hobby.WALK,Days.Hobby.GATHER]:
 				h.posture = lerpf(h.posture,maxf(worry,h.ease),1.-exp(-dt*3.4))
 				body.head.rotation.z = lerpf(body.head.rotation.z,tilt-.13*worry,h.posture)

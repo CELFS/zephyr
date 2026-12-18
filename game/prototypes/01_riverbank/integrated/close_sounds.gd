@@ -125,7 +125,7 @@ func advance(dt: float,ear: Vector3,rain: float,inside: bool,ground: float) -> v
 
 func foot(body: Node3D,stride: float,pace: float,snow := .0) -> void:
 	var id := body.get_instance_id()
-	var step := floori(stride/PI)
+	var step := floori(stride/PI+.5)%2
 	if pace>.4 and _stride.get(id,step)!=step:
 		hit(body.global_position,Kind.POWDER if snow>.17 else Kind.FOOT,.31*pace)
 	_stride[id] = step

@@ -95,7 +95,7 @@ func remember(id: int,hour: float) -> void:
 func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
-		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest]
+		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture]
 
 
 func restore(row: Array) -> void:
@@ -132,3 +132,5 @@ func restore(row: Array) -> void:
 		packed_at = row[28]
 		brought_home = row[29]
 	harvest = row[30] if row.size()>30 else 0
+	task = row[31] if row.size()>32 else 0
+	gesture = row[32] if row.size()>32 else .0

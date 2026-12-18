@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.38.0 · The shape of a mountain** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.39.0 · You look like a person** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## You look like a person
+
+**Walk beside someone.** Follow a walker up from the lighthouse landing. Watch each boot turn to meet the slope and listen for the footfalls. Try the same hillside in rain. When two friends meet, drift alongside them and watch where they look as they walk.
+
+**Catch a leaf twice.** Lift a loose leaf from the path and guide it towards someone with free hands. If they catch it, let the air settle and watch the leaf move from their hand to their coat. A quick gust across the open palm can send it on to someone else. Once pinned, the leaf can travel home to the string by the window.
+
+**Brush a cheek.** Send a gentle breeze across a face, then try a stronger gust. Look for a blink, a lifted chin or a hand reaching for a cap. Someone holding a fishing rod or a jar may have their hands full.
 
 ## The shape of a mountain
 

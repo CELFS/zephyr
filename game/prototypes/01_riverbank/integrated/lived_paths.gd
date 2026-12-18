@@ -17,6 +17,7 @@ class Traveller:
 	var fray := .0
 	var patches := PackedInt32Array()
 	var keeps := -1
+	var in_hand := false
 	var origin := -1
 	var picked := -48.
 	var sewn := -48.
@@ -24,7 +25,7 @@ class Traveller:
 	var looking_for := -1
 
 	func pack() -> Array:
-		return [fray,patches,keeps,origin,picked,sewn,followed,looking_for]
+		return [fray,patches,keeps,origin,picked,sewn,followed,looking_for,in_hand]
 
 	func unpack(row: Array) -> void:
 		fray = row[0]
@@ -36,6 +37,7 @@ class Traveller:
 		if row.size()>7:
 			followed = row[6]
 			looking_for = row[7]
+		in_hand = row.size()>8 and row[8]
 
 class Loose:
 	var p: Vector3
@@ -240,6 +242,7 @@ func _collect(a: Days.Local,kind: int,route: int,hour: float) -> void:
 	h.picked = hour
 	caught += 1
 	habits._hand(a,Habits.Gesture.EXAMINE,1.36)
+	h.in_hand = a.body.visible and not a.indoors and a.rhythm.task==Habits.Gesture.EXAMINE and a.rhythm.gesture>1.3 and not a.gear.basket.visible
 
 
 func _visit(a: Days.Local,r: Homes.Room,hour: float) -> void:
@@ -259,6 +262,7 @@ func _visit(a: Days.Local,r: Homes.Room,hour: float) -> void:
 			r.soil = minf(3.,r.soil+.08)
 		row.append(h.keeps+8*(a.id+1))
 		h.keeps = -1
+		h.in_hand = false
 		hung += 1
 		if friend!=a:
 			habits._bond(a,friend,hour,Days.Moment.HERBARIUM,.073 if h.origin==r.route else .13)
@@ -483,6 +487,34 @@ func _homes() -> void:
 		if released>=0: keeps.remove_at(released)
 
 
+# A leaf can still leave an open palm. Once pinned, it travels home.
+func _palm(a: Days.Local,h: Traveller,pin: Vector3) -> Vector3:
+	var left := a.rhythm.gesture
+	if left<=.0 or a.rhythm.task!=Habits.Gesture.EXAMINE or a.package or a.gear.basket.visible or a.indoors:
+		h.in_hand = false
+		return pin
+	var hand := a.body.forearms[0].to_global(Vector3(0,-.36,-.033))
+	var grasp := smoothstep(.0,.36,left)
+	var pos := pin.lerp(hand,grasp)
+	if left>.36 and left<1.1 and loose.size()<LIMIT:
+		var breeze := days._wind.disturbance(pos)
+		if breeze.length()>1.45+a.rhythm.care*.85:
+			var f := Loose.new()
+			f.kind = h.keeps
+			f.route = h.origin
+			f.keeper = a.id
+			f.p = pos
+			f.v = breeze.limit_length(4.6)+Vector3.UP*.72
+			loose.append(f)
+			lifted += 1
+			h.keeps = -1
+			h.in_hand = false
+			a.glance = pos+f.v*.47
+			a.pause = maxf(a.pause,.62)
+			habits.sound.hit(pos,Sound.Kind.LEAF,.42)
+	return pos
+
+
 func _clothes() -> void:
 	for a in days.people:
 		if not a.body.visible or a.body.position.distance_squared_to(_eye)>256.: continue
@@ -490,8 +522,11 @@ func _clothes() -> void:
 		var chest := a.body.chest
 		if h.keeps>=0:
 			var pos := chest.to_global(Vector3(.104,.308,-.167))
-			var stem := chest.global_basis*Basis(Vector3.RIGHT,PI*.5)*Basis(Vector3.UP,-.41)
-			_put(Ink.LEAF,pos,stem.scaled_local(Vector3.ONE*.67),COLOURS[h.keeps])
+			if h.in_hand: pos = _palm(a,h,pos)
+			if h.keeps>=0:
+				var tilt := smoothstep(.0,.36,a.rhythm.gesture) if h.in_hand else .0
+				var stem := chest.global_basis.orthonormalized()*Basis(Vector3.RIGHT,PI*.5-.37*tilt)*Basis(Vector3.UP,-.41)
+				_put(Ink.LEAF,pos,stem.scaled_local(Vector3.ONE*(.67+.3*tilt)),COLOURS[h.keeps])
 		for j in h.patches.size():
 			var spot: Vector3 = [Vector3(-.103,.166,-.145),Vector3(.113,-.056,-.161),Vector3(-.084,-.052,-.171)][j]
 			var patch := chest.global_basis*Basis(Vector3.UP,-spot.x*4.2)*Basis(Vector3.BACK,.23*j-.16)

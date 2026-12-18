@@ -4,6 +4,23 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-18
+
+### Added
+
+- Residents can examine a caught leaf in an open hand before pinning it to their coat. Blow it loose during that moment and another resident can catch it and remember who held it.
+- Nearby walkers plant their boots on the ground under each foot, bend their knees and shift their weight on inclines. Rain makes them more cautious on steep paths.
+
+### Changed
+
+- Reshaped faces, hair, collars, sleeves, fingers and boots. Residents vary in build, jawline and eye colour. Eyes follow nearby activity, friends nod in recognition and a gust can make someone squint or reach for a cap.
+- Shared leg and boot meshes across matching outfits. Detailed ground sampling stays close to the player.
+
+### Fixed
+
+- Synchronised arm swing, body movement and footstep sounds with distance travelled. Sitting resets the ankle angles left by a slope.
+- Separated greetings from other pauses and kept hands occupied with jars and tools from reaching for a hat. Removed overlapping spectacle frames and corrected the fit of caps.
+
 ## [0.38.0] - 2026-12-18
 
 ### Added

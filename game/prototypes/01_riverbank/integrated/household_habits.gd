@@ -321,6 +321,8 @@ func advance(dt: float,hour: float) -> void:
 				head.rotation.z = lerpf(head.rotation.z,.137,u)
 				head.rotation.x = lerpf(head.rotation.x,-.094+.061*sin(t),u)
 			Gesture.EXAMINE:
-				upper.rotation.x = .73
-				lower.rotation.x = 1.54+.09*sin(t)
-				head.rotation.x = -.28
+				var inspect := smoothstep(.0,.35,h.gesture)
+				upper.rotation.x = lerpf(.39,.72,inspect)
+				lower.rotation.x = lerpf(2.01,1.57+.09*sin(t),inspect)
+				head.rotation.x = -.27+.05*cos(t)
+				head.rotation.y = lerpf(head.rotation.y,.27,inspect)

@@ -65,6 +65,7 @@ class Local:
 	var heart := Heart.new()
 	var rhythm: Rhythm
 	var footing := 1.
+	var greeting := .0
 	var aside := .0
 	var yield_until := -1.
 	var favourite: int
@@ -256,6 +257,7 @@ func reset(hour: float) -> void:
 	for a in people:
 		a.social = Memory.new(a.id)
 		a.heart = Heart.new()
+		a.greeting = .0
 		a.aside = .0
 		a.yield_until = -1.
 		a.rhythm = Rhythm.new(a.id,Hobby.size(),hour)
@@ -651,6 +653,8 @@ func _talk(a: Local,b: Local) -> void:
 			person.recall.x = minf(1.,person.recall.x+.24)
 		person.glance = friend.body.position+Vector3.UP
 		person.pause = 2.4 if person.action!=Hobby.RIDE else .81
+		if not under_roof and person.action!=Hobby.RIDE:
+			person.greeting = .61+.43*person.rhythm.curiosity
 		if friend.action<4:
 			person.recall[friend.action] = minf(1.,person.recall[friend.action]+.06*mini(5,person.trust[friend.id]))
 	if a.social.quiet_until>_clock or b.social.quiet_until>_clock: return
@@ -998,6 +1002,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
 	a.pause = maxf(.0,a.pause-dt)
+	a.greeting = maxf(.0,a.greeting-dt)
 	a.social.advance(dt,a.social.partner<0 and a.pause<=0. and a.seat<0 and (not a.indoors or _residence(a).company.size()==1))
 	if a.social.partner>=0:
 		var other := people[a.social.partner]
@@ -1016,14 +1021,14 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		elif here.z<.89:
 			exit_point = t.root.to_global(Vector3(x,.0,1.08))
 		var leaving := position_now.move_toward(exit_point,dt*1.59)
-		a.body.work(leaving,exit_point,_wind.elapsed,dt,false,false)
+		a.body.work(leaving,exit_point,_wind.elapsed,dt,false,false,true)
 		a.body.position = leaving
 		if leaving.distance_squared_to(_position(a))<.01: a.leaving_table = false
 		return
 	if a.doorstep>0. and not a.homeward:
 		a.doorstep = maxf(0.,a.doorstep-1.17*dt)
 		var back := _position(a)
-		a.body.work(back,track.sample_baked(a.at),_wind.elapsed,dt,false,false)
+		a.body.work(back,track.sample_baked(a.at),_wind.elapsed,dt,false,false,true)
 		a.body.position = back
 		if a.doorstep<=0.:
 			a.social.visit = -1
@@ -1080,6 +1085,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			a.glance = other.body.position+Vector3.UP
 			a.pause = maxf(a.pause,.29)
 		if near: rate += clampf(_wind.disturbance(position_now+Vector3.UP).dot(axis)*.14,-.53,.57)
+	if not riding and walking:
+		# Shorten the climb and check the descent on wet or steep ground.
+		var slope := (ahead.y-track.sample_baked(a.at).y)/maxf(.35,minf(1.,absf(distance)))
+		rate *= 1.-smoothstep(.07,.58,absf(slope))*(.29+.13*rain if slope>.0 else .18+.21*rain)
+		rate = maxf(.0,rate)
 	if riding and near and _wind.disturbance(position_now+Vector3.UP).dot(axis)>1.6:
 		a.recall.y = minf(1.,a.recall.y+dt)
 		_say(a,"PEDAL","SPIN_ALONG")
@@ -1112,7 +1122,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if _residence(a).door>=0 and a.doorstep<6.4:
 			a.doorstep = minf(6.4,a.doorstep+1.17*dt)
 			point = _position(a)
-			a.body.work(point,point,_wind.elapsed,dt,false,false)
+			a.body.work(point,point,_wind.elapsed,dt,false,false,true)
 			a.body.position = point
 			return
 		a.body.position = point
@@ -1145,7 +1155,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not walking and a.action==Hobby.REST and not a.homeward and a.rhythm.expected>=0:
 		at_bench.emit(a,_clock)
 	if a.hook: _reel(a,dt)
-	var focus := ahead if walking else point+Vector3.UP+Vector3.FORWARD
+	var focus := ahead+Vector3.UP*1.32 if walking else point+Vector3.UP+Vector3.FORWARD
 	if a.action==Hobby.FISH and not walking:
 		focus = paths.water[a.route]
 		if not near and not a.hook and _clock>=a.catch_at: _catch_fish(a,false)
@@ -1215,19 +1225,14 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.gear.clear()
 		return
 	if a.gear.kite.visible: focus = a.gear.kite.position
-	a.body.position = point
-	a.body.work(point,focus,_wind.elapsed,dt,a.pause>0. and _clock-a.heart.seen>.1,false)
-	a.body.arms[1].rotation.z = .0
-	if walking and a.pause<=0.:
-		a.body.stride += absf(a.at-old)*TAU/(1.06*sqrt(a.body.tempo))
-		a.body.rotation.y = lerp_angle(a.body.rotation.y,atan2(-axis.x,-axis.z),minf(1.,dt*9.))
-		for i in 2:
-			Body.Gait.pose(a.body.legs[i],a.body.stride+i*PI,1.,.79,1.06,.012)
-	if not riding and walking and a.pause<=0.:
-		var swing := sin(a.body.stride)*(.19+.2*a.rhythm.patience)
-		a.body.arms[0].rotation.x = swing
-		a.body.arms[1].rotation.x = -swing
-		a.body.chest.rotation.z = swing*.1
+	var surface := Callable()
+	if not riding and walking and a.doorstep<=.0 and point.distance_squared_to(_wind.player.position)<324.:
+		if a.crossing and a.link==paths.footbridge:
+			surface = paths.deck
+		elif a.crossing or len_m-a.at>3.:
+			surface = paths.ground
+	var hand_free := not a.jar.visible and not a.thread.visible and not riding and not a.hook and a.action not in [Hobby.KITE,Hobby.FISH,Hobby.TEND,Hobby.SEW]
+	a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,false,true,surface)
 	a.gear.basket.visible = gathering or (a.rhythm.harvest>0 and not a.package)
 	a.utensil.visible = not walking and ((dining and a.dish>=0) or tending)
 	if a.package:
@@ -1238,9 +1243,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if point.distance_squared_to(tables.position_at(t,a.seat))<.12:
 			a.body.position.y = t.root.position.y-.278
 			a.body.rotation.y = t.root.rotation.y+(.0 if a.seat<2 else PI)
-			for leg in a.body.legs:
-				leg.rotation.x = 1.54
-				(leg.get_child(0) as Node3D).rotation.x = -1.58
+			a.body.sit()
 			var sip := smoothstep(.23,.88,sin(_wind.elapsed*1.68+a.id))
 			a.body.arms[0].rotation.x = .44+.66*sip
 			a.body.forearms[0].rotation.x = 1.25+.82*sip
@@ -1290,9 +1293,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.position = seat*Vector3(.39*side,-.266,-.14)
 		a.body.rotation.y = seat.basis.get_euler().y+(.32*side if neighbour>=0 else .0)
 		a.body.head.rotation.x = -.33
-		for leg in a.body.legs:
-			leg.rotation.x = 1.54
-			(leg.get_child(0) as Node3D).rotation.x = -1.58
+		a.body.sit()
 		a.body.forearms[0].rotation.x = 1.48
 	if a.jar.visible:
 		a.body.arms[1].rotation.x = .56
@@ -1310,7 +1311,10 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if a.social.partner>=0:
 		var partner := people[a.social.partner]
 		var across := a.body.to_local(partner.body.position)
-		a.body.head.rotation.y = signf(-across.x)*(.3+.22*sin(_wind.elapsed*1.73))
+		var attention := .5+.5*sin(_wind.elapsed*(.96+.31*a.rhythm.curiosity)+a.id)
+		var angle := clampf(atan2(-across.x,-across.z),-.88,.88)
+		a.body.head.rotation.y = angle*(.28+.53*attention)
+		a.body._attention.x = clampf(angle-a.body.head.rotation.y,-.43,.43)
 		if a.pause>.0: a.body.forearms[1].rotation.x = 1.25
 		if a.social.shared_line>=.0 and a.social.shared_line==partner.social.shared_line and a.thread.visible:
 			a.body.arms[1].rotation.x = .85+.13*sin(_wind.elapsed*3.)
@@ -1323,7 +1327,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.forearms[1].rotation.z = .0
 	if not walking or a.pause>0.:
 		_recognise(a,point)
-	if a.body.feel(_wind.disturbance(point+Vector3.UP*1.39),dt):
+	if a.body.feel(_wind.disturbance(a.body.head.to_global(Vector3.UP*.66)),dt,hand_free):
 		_say(a,"COOL")
 
 
@@ -1710,7 +1714,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var point := r.root.to_global(step)
 	if near:
 		if settled and sleep: point.y -= .47
-		a.body.work(point,focus,_wind.elapsed,dt,false,false)
+		a.body.work(point,focus,_wind.elapsed,dt,false,false,true)
 		if settled:
 			var breath := sin(_wind.elapsed*1.94*a.rhythm.pace+a.id)
 			a.body.chest.rotation.x = -.19+.036*breath

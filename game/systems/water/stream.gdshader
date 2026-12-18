@@ -99,6 +99,13 @@ void fragment() {
 	branches *= 1.-smoothstep(.42,.5,max(abs(bank_uv.x-.5),abs(bank_uv.y-.5)));
 	water = mix(water,vec3(.024,.068,.036),branches*.72);
 	water += vec3(.027,.043,.021)*light*branches*smoothstep(.71,1.,crest);
+	// In the shallows the two crossing wave trains focus light on the bed.
+	float bed_light = smoothstep(.46,.9,bank)*(1.-smoothstep(.942,1.,bank));
+	vec2 glass = water_xz*vec2(8.1,6.43)+slope*7.;
+	vec2 refraction = sin(glass+sin(glass.yx*1.37+drift)+vec2(wave*.51,-elapsed*.6));
+	float filaments = 1.-smoothstep(.014,.16,abs(refraction.x+refraction.y*.83));
+	water += vec3(.137,.142,.065)*bed_light*filaments*light*(1.-branches*.78);
+	water += vec3(.05,.091,.085)*smoothstep(.29,.86,ray.y)*light*(1.-branches)*(1.-bank);
 	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (light*(glint*.26+foam*.25));
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
 	// Shallow gravel and the moving silhouettes below the reflected light.

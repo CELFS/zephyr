@@ -469,6 +469,8 @@ func _routine(delta: float,now: float) -> void:
 	if _elder.position.z<4.95 and _elder.position.x<.6:
 		_walk(Vector3(.24,.05,5.43),WORK,delta)
 		return
+	if _elder.free_time(delta):
+		return
 	if _walk(WORK,BENCH,delta):
 		_elder.chest.rotation.x = -.31
 		_elder.forearms[1].rotation.x = 1.04+.33*sin(_clock*5.)

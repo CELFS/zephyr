@@ -270,12 +270,14 @@ func _routines(delta: float) -> void:
 		carrying = false
 	if not sewing:
 		route.advance(_time,delta)
-	if not route.working() and not sewing:
+	if not route.working() and not sewing and not weaver.free_time(delta):
 		weaver.work(Vector3(.4,.03,-.14) if late else work,Vector3(-1.,1.,4.) if tea else (Houses.PRESS if work==loom else Vector3(-1.,0,-1.)),_time,delta,false,carrying and not late)
 	if correspondence.advance(_time,delta):
 		return
 	var mail := post.stage==Post.Stage.APPROACH or post.stage==Post.Stage.LEAVE
 	var watching := mail or _wave>0.
+	if not watching and sorter.free_time(delta):
+		return
 	var bench := Vector3(.26,.025,.11)
 	var counter := Vector3(-.81,.025,1.61)
 	if market and not watching and fmod(_time,30.)<11.:

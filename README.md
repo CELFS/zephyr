@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.15.0 · Between two boats** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.16.0 · A little river sand** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -18,6 +18,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Create with the wheel.** Aim at seeds and choose Gather. Open Shape to preview a figure, scroll to resize it or choose Spin. Choose Draw, fly and choose Finish. Repeat for up to four overlapping strokes, each keeping eight metres of travel. Take at least three pieces to the dye table and choose Print in the Carry slot. The cloth takes the outline from your viewpoint. Leave the original turning above the garden or try a different print.
 
+**A little river sand.** Look for a paper pinwheel and a folded seed letter on the mail landing. Set two wheels a few metres apart on dry ground and blow through the first towards the second. Watch the grass between them after you stop. Near the cottage, see who else follows a turning wheel.
+
+Set a seed letter beside open soil. Carry a pinwheel above it, choose a shape or draw a line and press **F**. Keep the turning wheel within five metres of the letter. Come back in a few hours to see the flowers. The little patches last three days. Some leave a longer trace in the meadow.
+
+Six residents keep flowerpots by their work. Try a splash, a petal from the orchard or a wind drawing left nearby. When their hands are free they may plant, rest, trace a design or share a seed letter or kerchief. A bird can carry the same piece inland from a striped landing. Follow it, interrupt its flight or wait for a reply. There is no deadline.
+
 **Between two boats.** A boat passes the paper boat, close enough to see a fan opening in the afternoon heat. Blow across the rower or lift the fan. Another boat may pass before the fan is dry. Follow a single object for a while. The person who picks it up may recognise the mark, need it themselves or leave it under a striped awning.
 
 Look upriver from the old mail landing for a striped kerchief. Shape a wind around it and press F. Release the cloth where a boat can reach it, then look for your pattern on a stern or at a landing. On a blank dye table the cloth leaves its pattern. On an inked table it picks up the print.
@@ -30,7 +36,7 @@ A pear from the dish can root on open soil. Splash the young tree or leave it to
 
 **Follow a sail.** Leave a shape near the cottage in daylight and linger. A child may sketch it. Try moving the wet ink or drying the cloth. Follow the little boat past the station to the sea. At the harbour, carry the tide report from the table to the ship or straight to the island. Fly upstream to the lake and west to the mill. Nearby voices appear as text.
 
-**Save the valley.** Open the field guide with H and click Save valley or press S. This writes to the selected slot. Starting a new journey in an occupied slot leaves the old save intact until you save. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. Gardens, water lilies, sail patterns, the crossing, the hat repair, pear trees, the nest and the keeper’s reply are saved. Fans, flasks, kerchiefs, posies and the loose hat retain their positions, wetness and recent handlers, including on the water. An active hold itself ends on load. Backspace starts a fresh visit. Save again to replace the previous snapshot.
+**Save the valley.** Open the field guide with H and click Save valley or press S. This writes to the selected slot. Starting a new journey in an occupied slot leaves the old save intact until you save. It includes the time, journal, planted flowers, station planter, prints, flower post, pressed specimen, observatory, parked creations and pieces resting on furniture or docks. Park work with F before saving. Flight position, active cargo, passing gusts, the original boat positions and ongoing animal and resident movements are transient. Gardens, water lilies, sail patterns, the crossing, the hat repair, pear trees, the nest and the keeper’s reply are saved. Fans, flasks, kerchiefs, posies and the loose hat retain their positions, wetness and recent handlers, including on the water. Flowerpots, recent requests, designs, seed letters, pinwheels, flower trails and gifts in flight are also saved. A resident interrupted at the shelf puts the object back on load. An active player hold itself ends on load. Backspace starts a fresh visit. Save again to replace the previous snapshot.
 
 ## Returning to the river
 

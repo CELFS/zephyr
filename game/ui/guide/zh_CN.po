@@ -1388,3 +1388,90 @@ msgstr "把风叠起来"
 
 msgid "TEXT_CLOTH_WIND"
 msgstr "手巾上留下了一阵风的形状。\n下次看见这幅花样，会是在哪里呢？"
+
+msgid "MAT_SeedLetters"
+msgstr "种笺"
+
+msgid "MAT_Pinwheels"
+msgstr "纸风车"
+
+msgid "SAY_NEIGHBOUR_POT"
+msgstr "土又跟盆沿分开了。"
+
+msgid "SAY_NEIGHBOUR_WATER"
+msgstr "再喝一口就回去。"
+
+msgid "SAY_NEIGHBOUR_BREEZY"
+msgstr "一下午了，总算凉快了一点。"
+
+msgid "SAY_NEIGHBOUR_WASH"
+msgstr "还能拧出一点水来浇花。"
+
+msgid "SAY_NEIGHBOUR_LETTER"
+msgstr "不知道到那边会开出什么颜色。"
+
+msgid "SAY_NEIGHBOUR_SOWING"
+msgstr "这盆里也试几粒吧。"
+
+msgid "SAY_NEIGHBOUR_HARVEST"
+msgstr "轻轻一碰，籽就落下来了。"
+
+msgid "SAY_NEIGHBOUR_LOOK"
+msgstr "别动，快描到那个弯了。"
+
+msgid "SAY_NEIGHBOUR_BREAK"
+msgstr "再在阴凉里待一会儿。"
+
+msgid "SAY_NEIGHBOUR_BACK_HOME"
+msgstr "我认得，这是那边埠头的。"
+
+msgid "SAY_NEIGHBOUR_AGAIN"
+msgstr "看这个折角，又寄来一封呀。"
+
+msgid "SAY_NEIGHBOUR_GIFT"
+msgstr "咦，爪子底下还藏着东西。"
+
+msgid "TITLE_CROSSWIND"
+msgstr "空着爪子"
+
+msgid "TEXT_CROSSWIND"
+msgstr "头顶扑棱一声。\n小小的包裹拐了个弯，\n和翅膀分开了。"
+
+msgid "TITLE_WINDOW_POST"
+msgstr "花盆旁边"
+
+msgid "TEXT_WINDOW_POST"
+msgstr "一只鸟落在花盆旁边。\n再飞走时，留下一样东西。\n\n风还可以把它带走。"
+
+msgid "TITLE_WATCHING_WIND"
+msgstr "有人描下了风"
+
+msgid "TEXT_WATCHING_WIND"
+msgstr "我在半空里留了个弯。\n有人停下手里的活儿，\n用目光沿着那个弯走了一遍。"
+
+msgid "TITLE_TURN_TOO"
+msgstr "跟着转"
+
+msgid "TEXT_TURN_TOO"
+msgstr "纸风车转了一圈。\n小小的手也跟着转了一圈。"
+
+msgid "TITLE_SPIN_GARDEN"
+msgstr "花径拐了个弯"
+
+msgid "TEXT_SPIN_GARDEN"
+msgstr "纸风车在种子上方转着。\n泥土也记下了一小段弧线。"
+
+msgid "SAY_NEIGHBOUR_QUAY"
+msgstr "折缝里还有河沙呢。"
+
+msgid "TITLE_RIVER_MAIL"
+msgstr "一点河沙"
+
+msgid "TEXT_RIVER_MAIL"
+msgstr "船走不到的地方，\n一双翅膀接着走了。\n\n几粒河沙也跟了来。"
+
+msgid "TITLE_SECOND_SPIN"
+msgstr "远一点的那一只"
+
+msgid "TEXT_SECOND_SPIN"
+msgstr "我已经停下来了。\n第一只风车慢下来，\n远一点的那只才刚接到风。"

@@ -282,13 +282,15 @@ func _physics_process(delta: float) -> void:
 	_sailing(delta)
 	_letter(delta)
 	var watch := Country.LIGHT+Vector3(1.,.02,5.61)
-	_keeper.work(watch,watch+Vector3.BACK,_clock,delta,false,false)
+	if not _keeper.free_time(delta):
+		_keeper.work(watch,watch+Vector3.BACK,_clock,delta,false,false)
 	if _departed:
 		_pilot.global_transform = _ship.global_transform*Transform3D(Basis.IDENTITY,Vector3(.42,.915,-.86))
-	else:
+	elif not _pilot.free_time(delta):
 		_pilot.work(DESK+Vector3(.05,-.98,-.78),DESK,_clock,delta,false,false)
 	var point := Country.RIDGE+Vector3(1.,0,5.)
-	_millwright.work(point,mill,_clock,delta,wind.length()>1.1,false)
+	if not _millwright.free_time(delta):
+		_millwright.work(point,mill,_clock,delta,wind.length()>1.1,false)
 	_greeting -= delta
 	if _greeting>0. or caption_time>0.:
 		return

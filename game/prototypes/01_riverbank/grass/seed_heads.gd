@@ -1,0 +1,66 @@
+extends RefCounted
+
+
+# The plume and the stem share the same height coordinate as the grass blades.
+static func mesh(material: ShaderMaterial) -> Mesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(material)
+	for j in 2:
+		var turn := Basis(Vector3.UP,j*2.63)
+		for k in 12:
+			var u := k/12.
+			var a := turn*_curve(u)
+			var b := turn*_curve((k+1)/12.)
+			var width := turn.z*(.009-.003*u)
+			_face(surface,a-width,a+width,b+width,b-width)
+			_face(surface,a-turn.x*.005,a+turn.x*.005,b+turn.x*.005,b-turn.x*.005)
+		for k in 14:
+			var u := .68+k*.021
+			var p := turn*_curve(u)
+			var side := turn.z*(1. if k%2 else -1.)
+			var d := (turn*_curve(u+.074)-p)+side*.032
+			var edge := turn.y*.014+side*.009
+			_face(surface,p,p+d*.42+edge,p+d,p+d*.56-edge)
+			_face(surface,p+d*.71-edge*.26,p+d*.71+edge*.26,p+d*1.58+edge*.04,p+d*1.58-edge*.04)
+	return surface.commit()
+
+
+static func _curve(t: float) -> Vector3:
+	return Vector3(.64*t*t*t,1.47*t-.39*t*t*t,.079*t)
+
+
+static func _face(surface: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3) -> void:
+	for vertex: Vector3 in [a,b,c,a,c,d]:
+		surface.set_uv(Vector2(.5,clampf(vertex.y*.91,0.,1.)))
+		surface.set_normal(Vector3.UP)
+		surface.add_vertex(vertex)
+
+
+static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3Array) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = mesh(material)
+	var points := PackedVector3Array()
+	for root in roots:
+		if absf(root.z)>24. or absf(root.x)>28.:
+			continue
+		var patch := sin(root.x*1.16+sin(root.z*.89))+cos(root.z*.92)
+		if patch>.47 and points.size()<350:
+			points.append(root)
+	if points.is_empty():
+		return
+	batch.instance_count = points.size()
+	for i in points.size():
+		var root := points[i]
+		var size := .62+.39*absf(sin(root.x*6.34+root.z*1.29))
+		var pose := Basis(Vector3.UP,root.x*.51+sin(i*.74)).scaled(Vector3.ONE*size)
+		batch.set_instance_transform(i,Transform3D(pose,root))
+		batch.set_instance_custom_data(i,Color(size,i*2.4,.38,1.65))
+	var spikes := MultiMeshInstance3D.new()
+	spikes.multimesh = batch
+	spikes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spikes.extra_cull_margin = 1.6
+	spikes.visibility_range_end = 74.
+	parent.add_child(spikes)

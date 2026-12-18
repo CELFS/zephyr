@@ -13,6 +13,8 @@ const STOPS := [-10.3,11.5,66.,146.,279.]
 # Starting reach, direction, upstream and downstream limits, rowing speed.
 const ROUTES := [[-3.,1.,-37.,19.,.79],[10.,-1.,-14.,88.,.95],[59.,1.,11.,166.,1.23],
 	[165.,-1.,52.,281.,1.42],[274.,1.,-9.,282.,1.56]]
+signal interval(seconds: float,hour: float,away: bool)
+
 enum Use { COOL, SOW, DRINK, WARM }
 
 class Skipper:
@@ -42,6 +44,8 @@ class Belonging:
 	var index: int
 	var piece: Parts.Part
 	var use: int
+	var first_owner: int
+	var home: Node3D
 	var owner: int
 	var origin: int
 	var holder := -1
@@ -60,6 +64,11 @@ class Belonging:
 	var inset: MeshInstance3D
 	var stamped: Flow
 	var borrowed := 0
+
+	func remember(person: int) -> void:
+		history.append(person)
+		if history.size()>8:
+			history.pop_front()
 
 var visitors := preload("flower_visitors.gd").new()
 var crew: Array[Skipper] = []
@@ -160,6 +169,13 @@ func _press(piece: Parts.Part,_support: CollisionObject3D) -> void:
 		return
 
 
+func add_batch(batch: Parts,kind: int,owners: PackedInt32Array,sites: PackedInt32Array) -> void:
+	_batches.append(batch)
+	batch.recovered.connect(_recover)
+	for j in batch.parts.size():
+		_register(batch,j,kind,owners[j],sites[j])
+
+
 func _register(batch: Parts,index: int,kind: int,owner: int,site: int) -> void:
 	var item := Belonging.new()
 	item.batch = batch
@@ -169,6 +185,8 @@ func _register(batch: Parts,index: int,kind: int,owner: int,site: int) -> void:
 	item.piece.sensitivity = 1.
 	item.use = kind
 	item.owner = owner
+	item.first_owner = owner
+	item.home = item.piece.carrier
 	item.origin = site
 	if kind==Use.WARM:
 		item.inset = _porch._story._home._cloth(self,Vector3.ZERO,Vector2(.34,.22))
@@ -215,7 +233,7 @@ func reset() -> void:
 		item.stamped = null
 		if item.inset:
 			item.inset.hide()
-		item.owner = CHILD if item.batch==_porch._hat else (item.origin if item.index<3 else -1)
+		item.owner = item.first_owner
 		item.known.clear()
 		item.history.clear()
 		item.wet = 0.
@@ -231,13 +249,13 @@ func reset() -> void:
 		if item.batch==_porch._hat:
 			item.piece.sensitivity = 1.
 			continue
-		item.piece.carrier = _stalls[item.origin]
-		item.piece.attachment = _stalls[item.origin].global_transform.affine_inverse()*item.start
+		item.piece.carrier = item.home
+		item.piece.attachment = item.home.global_transform.affine_inverse()*item.start
 		item.piece.sensitivity = 1.
 		item.piece.regrow()
 		item.piece.state = Parts.State.RESTING
 		item.piece.placed = true
-		if item.index==0 and item.origin!=1:
+		if item.index==0 and item.origin!=1 and item.home in _stalls:
 			_take(crew[item.origin],item,false)
 		_paint(item)
 	# A sprig already adrift follows the same water as a player release.
@@ -390,9 +408,7 @@ func _take(c: Skipper,item: Belonging,announce := true) -> void:
 	item.landing = -1
 	item.holder = c.id
 	item.since = _now
-	item.history.append(c.id)
-	if item.history.size()>8:
-		item.history.pop_front()
+	item.remember(c.id)
 	var part := item.piece
 	part.state = Parts.State.ATTACHED
 	part.velocity = Vector3.ZERO
@@ -590,7 +606,7 @@ func _use(c: Skipper,item: Belonging) -> void:
 
 
 func _paint(item: Belonging) -> void:
-	var tint := Color.WHITE
+	var tint := item.piece.color
 	if item.owner>=0 and item.owner<crew.size():
 		tint = tint.lerp(Art.PAINT[item.owner],.34)
 	item.batch.multimesh.set_instance_color(item.index,tint.darkened(item.wet*.41))
@@ -637,7 +653,7 @@ func _weather(item: Belonging,dt: float) -> void:
 				_porch._story.remember("CLOTH_WIND")
 		elif not p.current:
 			item.stamped = null
-	if item.use==Use.SOW and item.next_seed<=_now and not item.afloat and item.holder<0:
+	if item.batch==_batches[Use.SOW] and item.next_seed<=_now and not item.afloat and item.holder<0:
 		if p.current and p.current.anchored:
 			var path := p.current
 			var root := path.spine(fposmod(_now*4.3+p.phase,TAU))
@@ -655,6 +671,7 @@ func _tick(dt: float) -> void:
 	_river._tide_hour = _now
 	for item in goods:
 		_weather(item,dt)
+	interval.emit(dt,_now,_away)
 	for c in crew:
 		for j in range(c.id):
 			_meet(c,crew[j])

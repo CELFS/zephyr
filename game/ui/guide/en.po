@@ -1388,3 +1388,90 @@ msgstr "A fold of wind"
 
 msgid "TEXT_CLOTH_WIND"
 msgstr "A kerchief caught the shape of the wind.\nI wonder where I’ll see that pattern again."
+
+msgid "MAT_SeedLetters"
+msgstr "Seed letter"
+
+msgid "MAT_Pinwheels"
+msgstr "Paper pinwheel"
+
+msgid "SAY_NEIGHBOUR_POT"
+msgstr "The earth’s come away from the rim again."
+
+msgid "SAY_NEIGHBOUR_WATER"
+msgstr "Just a mouthful before I go back."
+
+msgid "SAY_NEIGHBOUR_BREEZY"
+msgstr "That’s the first cool air all afternoon."
+
+msgid "SAY_NEIGHBOUR_WASH"
+msgstr "A little water left for the roots."
+
+msgid "SAY_NEIGHBOUR_LETTER"
+msgstr "I wonder what colour they’ll get."
+
+msgid "SAY_NEIGHBOUR_SOWING"
+msgstr "Let’s try a few in this pot."
+
+msgid "SAY_NEIGHBOUR_HARVEST"
+msgstr "These are ready to shake loose."
+
+msgid "SAY_NEIGHBOUR_LOOK"
+msgstr "Hold still. I nearly have that curve."
+
+msgid "SAY_NEIGHBOUR_BREAK"
+msgstr "Five more minutes in the shade."
+
+msgid "SAY_NEIGHBOUR_BACK_HOME"
+msgstr "I know which landing this came from."
+
+msgid "SAY_NEIGHBOUR_AGAIN"
+msgstr "I know that fold. Another one already?"
+
+msgid "SAY_NEIGHBOUR_GIFT"
+msgstr "Oh, something tucked under its feet."
+
+msgid "TITLE_CROSSWIND"
+msgstr "An empty pair of feet"
+
+msgid "TEXT_CROSSWIND"
+msgstr "The wings beat once above me.\nThe little bundle went another way."
+
+msgid "TITLE_WINDOW_POST"
+msgstr "Next to the flowerpot"
+
+msgid "TEXT_WINDOW_POST"
+msgstr "I saw a bird settle by the pot.\nWhen it left, something stayed.\n\nThe wind could still have it."
+
+msgid "TITLE_WATCHING_WIND"
+msgstr "Someone traced the air"
+
+msgid "TEXT_WATCHING_WIND"
+msgstr "I’d left a little turn in the air.\nSomeone stopped work to follow it\nwith their eyes."
+
+msgid "TITLE_TURN_TOO"
+msgstr "Round and round"
+
+msgid "TEXT_TURN_TOO"
+msgstr "The paper wheel went round.\nA little hand went round with it."
+
+msgid "TITLE_SPIN_GARDEN"
+msgstr "A turn in the garden"
+
+msgid "TEXT_SPIN_GARDEN"
+msgstr "A paper wheel turned above some seeds.\nThe ground kept a little of the curve."
+
+msgid "SAY_NEIGHBOUR_QUAY"
+msgstr "There’s river sand in the folds."
+
+msgid "TITLE_RIVER_MAIL"
+msgstr "A little river sand"
+
+msgid "TEXT_RIVER_MAIL"
+msgstr "A boat could go no farther.\nA pair of wings took over.\n\nA few grains of sand came too."
+
+msgid "TITLE_SECOND_SPIN"
+msgstr "One turn farther"
+
+msgid "TEXT_SECOND_SPIN"
+msgstr "I had already stopped blowing.\nThe first wheel slowed, then the one\na little farther on caught the wind."

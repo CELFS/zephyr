@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-18
+
+### Added
+
+- The mender, dyer, station sorter, millwright, pilot and lighthouse keeper tend their own flowerpots, borrow objects, take breaks and remember requests carried by birds.
+- Carry twelve seed letters and twelve paper pinwheels between six homes, five riverside stalls and the mail landing. Take a letter from a bird in flight or leave a kerchief for someone farther inland.
+- Pass a breeze along a row of pinwheels. Leave a turning wheel near a seed letter to grow a temporary pattern on the ground. Petals, water, harvests and the seeds sent on to another household can change a pot's next bloom.
+- Find birdhouses, terracotta pots, luminous flower heads, windblown seed heads and shifting light in the shallows. New dialogue and journal observations are available in English and Simplified Chinese.
+
+### Changed
+
+- Saved journeys include household relationships, recent requests, plant varieties, patterns and moving deliveries. Older slots start with the new shelves stocked.
+
 ## [0.15.0] - 2026-12-18
 
 ### Added

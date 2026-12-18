@@ -63,6 +63,8 @@ func _ready() -> void:
 			chunks[cell].append(point)
 	for cell: Vector2i in chunks:
 		_add_chunk(tuft, chunks[cell], rng)
+	if both_banks and valley.braided:
+		preload("seed_heads.gd").scatter(self,_material,sample_roots)
 
 
 func _make_tuft() -> ArrayMesh:

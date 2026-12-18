@@ -6,6 +6,7 @@ const Shapes := preload("shapes.gd")
 const BOOT := Color("362923")
 const SKIN := Color("b97a55")
 const SHIRT := Color("e8d6b3")
+var leisure: Callable
 var chest: MeshInstance3D
 var arms: Array[MeshInstance3D] = []
 var legs: Array[MeshInstance3D] = []
@@ -18,6 +19,11 @@ var _pause := 0.
 var _breath := 0.
 var _rest := 0.
 var _lids: Array[MeshInstance3D] = []
+
+
+# A scheduled errand has first use of the hands and feet.
+func free_time(delta: float) -> bool:
+	return leisure.is_valid() and leisure.call(delta)
 
 
 # Only a directed breeze reaches the face. A passing camera leaves people alone.

@@ -53,6 +53,10 @@ void vertex() {
 	vec3 tip = mix(vec3(.078,.246,.084), vec3(.66,.611,.128), meadow * .72 + INSTANCE_CUSTOM.w * .28);
 	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
 	bead = dew*(1.-response)*smoothstep(.82,.97,INSTANCE_CUSTOM.z)*smoothstep(.28,.93,sin(root.x*7.4+root.z*5.1+phase*.34));
+	if (INSTANCE_CUSTOM.w>1.5) {
+		base = vec3(.087,.146,.026);
+		tip = mix(vec3(.45,.32,.062),vec3(.95,.721,.243),smoothstep(.67,.96,height));
+	}
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }

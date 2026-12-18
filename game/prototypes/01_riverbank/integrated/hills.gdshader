@@ -72,7 +72,10 @@ void fragment() {
 	// Wind moves the small gaps inside the actual canopy footprint.
 	float close_leaf = (1.-far_bank)*shade*smoothstep(.0,.32,sun_ray.y);
 	vec2 cast_uv = p*.42+sun_ray.xz*.65+vec2(.041,-.064)*sin(wind_time*.93+canopy*8.);
-	float gaps = smoothstep(.49,.69,texture(grain,cast_uv).r);
+	float broken_light = texture(grain,cast_uv).r;
+	float gaps = smoothstep(.46,.69,broken_light+.095*(herbs-.5));
+	float rim = close_leaf * smoothstep(.59,.83,broken_light) * (1.-wetness);
+	turf += vec3(.108,.069,.021)*rim;
 	shade = clamp(shade-close_leaf*gaps*.65,0.,1.);
 	turf += vec3(.095,.066,.012)*close_leaf*gaps;
 	float low = 1.-smoothstep(.0,.38,max(.0,terrain.y-level));

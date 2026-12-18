@@ -1,0 +1,515 @@
+extends Node3D
+
+const Days := preload("days_out.gd")
+const Habits := preload("household_habits.gd")
+const Pen := preload("wind_stitches.gd")
+const Sounds := preload("close_sounds.gd")
+const Art := preload("wayside_knots.gd")
+const Face := preload("expressions.gd")
+const Moment := Days.Moment
+const Hobby := Days.Hobby
+const LIFETIME := 36.
+const LIMIT := 18
+const Mask := preload("res://systems/interaction/carry_path.gd")
+
+class Knot:
+	var maker := -1
+	var to := -1
+	var route := -1
+	var born := .0
+	var tint := Color.WHITE
+	var p: Vector3
+	var v := Vector3.ZERO
+	var air := -1.
+
+	func pack() -> Array:
+		return [maker,to,route,born,tint,p,v,air]
+
+var days: Days
+var habits: Habits
+var faces := Face.new()
+var art := Art.new()
+var knots: Array[Knot] = []
+var waits := 0
+var doubts := 0
+var reconciled := 0
+var carried := 0
+var delivered := 0
+var cared := 0
+var lingered := 0
+var sketches := 0
+var wishes := 0
+var poured := 0
+var drunk := 0
+var woven := 0
+var _hour := .0
+var _ear: Vector3
+var _breath := .0
+var _delay := .0
+var _step := .0
+
+
+func setup(outings: Days,manners: Habits) -> void:
+	days = outings
+	habits = manners
+	faces.setup(self)
+	art.setup(self,days)
+	days.flower_visit.connect(_tea)
+	days.reconsider.connect(_think)
+	days.at_bench.connect(_wait)
+	days.missed.connect(_miss)
+	days.encounter.connect(_encounter)
+	days.travelled.connect(_pass)
+	days.stitches.completed.connect(_drawn)
+
+
+func reset() -> void:
+	_hour = days._clock
+	knots.clear()
+	waits = 0
+	doubts = 0
+	reconciled = 0
+	carried = 0
+	delivered = 0
+	cared = 0
+	lingered = 0
+	sketches = 0
+	wishes = 0
+	poured = 0
+	drunk = 0
+	woven = 0
+	_step = .0
+	_delay = .0
+	_breath = .0
+	art.clear()
+	faces.clear()
+
+
+func _cool(r: Days.Hearths.Room,hour: float) -> void:
+	if r.tea_for<0 or hour-r.poured<6.: return
+	r.soil = minf(3.,r.soil+.045)
+	r.drying = minf(1.,r.drying+.06)
+	r.tea_for = -1
+	r.brewer = -1
+
+
+func _tea(a: Days.Local,r: Days.Hearths.Room,hour: float) -> void:
+	_cool(r,hour)
+	if a.heading_out or a.room!=r: return
+	if r.tea_for==a.id:
+		var other := days.people[r.brewer]
+		var warm := 1.-smoothstep(.0,2.4,hour-r.poured)
+		a.tired *= .82-.24*warm
+		a.heart.ease = maxf(a.heart.ease,.52+.41*warm)
+		a.heart.regard(other.id,hour,.81)
+		a.social.remember(other.id,Moment.FAVOUR,r.route,hour,.14+.09*warm)
+		a.thank = other.id
+		_ease(a,other,hour,.39)
+		habits._hand(a,Habits.Gesture.WARM)
+		r.tea_for = -1
+		r.brewer = -1
+		drunk += 1
+	elif r.tea_for<0 and hour-r.poured>4. and r.pantry.w>=.12 and not days._bedtime(a):
+		var need := .51
+		var choice := -1
+		for id in r.family:
+			if id==a.id: continue
+			var kin := days.people[id]
+			var weight := kin.tired*.51+a.rhythm.care*.21+a.heart.pull(id)
+			if kin.homeward and kin.route==r.route: weight += .28
+			if r.saved_for==id: weight += .27
+			if weight>need:
+				need = weight
+				choice = id
+		if choice<0: return
+		r.tea_for = choice
+		r.brewer = a.id
+		r.poured = hour
+		r.pantry.w -= .12
+		r.warmth = maxf(r.warmth,.76)
+		days.tables._show(r)
+		a.heart.waiting_for = choice
+		a.heart.back_at = hour
+		habits._hand(a,Habits.Gesture.SERVE)
+		poured += 1
+	else: return
+	if a.body.visible and habits._near(r.root.global_position):
+		habits.sound.hit(r.root.to_global(Vector3(r.width-.48,.82,.81)),Sounds.Kind.BOWL,.17)
+
+
+func _think(a: Days.Local,hour: float) -> void:
+	var h := a.heart
+	if hour-h.thought<1.6: return
+	var elapsed := minf(48.,hour-h.thought)
+	h.thought = hour
+	if h.sender>=0 and hour-h.folded>LIFETIME: h.sender = -1
+	if hour-h.back_at>5.: h.waiting_for = -1
+	if h.sender<0: h.recipient = -1
+	if h.hurt>=0:
+		h.doubt = maxf(.0,h.doubt-elapsed*(.006+.009*a.rhythm.patience))
+		if h.doubt<.04: h.hurt = -1
+	if h.regret>=0 and days.people[h.regret].heart.hurt!=a.id: h.regret = -1
+	if a.social.quiet_until>hour or a.social.partner>=0 or days._bedtime(a): return
+	var best := .23
+	var choice := -1
+	for id in a.social.warmth:
+		if id==a.id: continue
+		var gap := hour-a.social.last[id]
+		if gap<4. or gap>144.: continue
+		var familiar := a.social.feeling(id,hour)
+		var pull := familiar*smoothstep(4.,19.,gap)*(.54+a.lonely*.51+a.rhythm.care*.33)
+		if h.shared==id and hour-h.shared_at<52.: pull += .21
+		if h.hurt==id: pull -= h.doubt
+		if pull>best:
+			best = pull
+			choice = id
+	if choice!=h.missing and choice>=0: wishes += 1
+	h.missing = choice
+	h.longing = minf(.97,best) if choice>=0 else .0
+	if choice>=0 and a.room==days.people[choice].room:
+		h.waiting_for = choice
+		h.back_at = hour
+
+
+func _wait(a: Days.Local,hour: float) -> void:
+	var friend := a.rhythm.expected
+	var h := a.heart
+	if friend<0 or h.waiting==friend or hour<a.rhythm.rendezvous-.34: return
+	h.waiting = friend
+	h.arrived = hour
+	waits += 1
+	a.glance = days.walks.rests[a.route]+Vector3.UP*1.42
+	habits._hand(a,Habits.Gesture.LISTEN)
+
+
+func _miss(a: Days.Local,b: Days.Local,hour: float) -> void:
+	var h := a.heart
+	if h.waiting!=b.id: return
+	h.waiting = -1
+	if hour-h.arrived<.12 or hour-a.rhythm.part_at>4.: return
+	if b.met.get(a.id,-48.)>=h.arrived: return
+	var weather := days._wind.climate.rainfall(days.walks.rests[a.home])
+	h.doubt = clampf(.72+.16*a.social.reserve-.34*a.rhythm.patience-.42*weather,.13,.83)
+	h.hurt = b.id
+	h.since = hour
+	h.regard(b.id,hour,-.84)
+	a.social.remember(b.id,Moment.ABSENCE,a.home,hour,-.32*h.doubt)
+	a.friends[b.id] = maxf(.0,a.friends.get(b.id,.0)-.19*h.doubt)
+	doubts += 1
+	_leave_knot(a,b.id,hour)
+
+
+func _leave_knot(a: Days.Local,id: int,hour: float) -> void:
+	if knots.size()>=LIMIT: return
+	for item in knots:
+		if item.route==a.home and item.air<.0 and hour-item.born<LIFETIME: return
+	var knot := Knot.new()
+	knot.route = a.home
+	knot.maker = a.id
+	knot.to = id
+	knot.born = hour
+	knot.tint = a.colour.lerp(Color("ffcf84"),.27)
+	knot.p = days.walks.seats[knot.route]*Vector3(.71,1.01,.26)
+	knots.append(knot)
+	habits._hand(a,Habits.Gesture.FOLD)
+
+
+func _ease(a: Days.Local,b: Days.Local,hour: float,amount: float) -> void:
+	var h := a.heart
+	if h.hurt!=b.id: return
+	h.doubt = maxf(.0,h.doubt-amount)
+	if h.doubt>.12: return
+	h.hurt = -1
+	h.doubt = .0
+	if b.heart.regret==a.id: b.heart.regret = -1
+	h.regard(b.id,hour,1.)
+	habits._bond(a,b,hour,Moment.PEACE,.24)
+	habits._hand(a,Habits.Gesture.WAVE)
+	reconciled += 1
+
+
+func _receive(a: Days.Local,maker: int,hour: float) -> void:
+	var b := days.people[maker]
+	a.social.remember(maker,Moment.KNOT,a.route,hour,.16)
+	a.heart.regard(maker,hour,.58)
+	a.rhythm.remember(maker,hour)
+	if b.heart.hurt==a.id:
+		a.heart.regret = maker
+		a.heart.missing = maker
+		a.heart.longing = .78
+	_ease(a,b,hour,.36)
+	habits._hand(a,Habits.Gesture.EXAMINE)
+	delivered += 1
+
+
+func _take(a: Days.Local,k: Knot,hour: float) -> bool:
+	if a.id==k.maker or a.package or a.hook or a.crossing or a.action==Hobby.RIDE: return false
+	if a.social.quiet_until>hour or days._bedtime(a): return false
+	var h := a.heart
+	if a.id==k.to or k.to<0:
+		_receive(a,k.maker,hour)
+	elif h.sender<0 and (a.social.feeling(k.to,hour)>.18 or a.room==days.people[k.to].room):
+		h.sender = k.maker
+		h.recipient = k.to
+		h.folded = hour
+		h.regard(k.maker,hour,.48)
+		habits._hand(a,Habits.Gesture.EXAMINE)
+		carried += 1
+	else: return false
+	a.glance = k.p
+	a.pause = maxf(a.pause,1.83)
+	return true
+
+
+func _pass(a: Days.Local,previous: float,hour: float,rain: float) -> void:
+	if knots.is_empty() or a.crossing or a.homeward or rain>.84: return
+	if a.spot<minf(previous,a.at)-.42 or a.spot>maxf(previous,a.at)+.42: return
+	for k in knots:
+		if k.air>=.0 or k.route!=a.route or hour-k.born>LIFETIME: continue
+		if _take(a,k,hour):
+			knots.erase(k)
+			return
+
+
+func _encounter(a: Days.Local,b: Days.Local,hour: float) -> void:
+	for person: Days.Local in [a,b]:
+		var friend := b if person==a else a
+		var h := person.heart
+		if h.waiting_for==friend.id: h.waiting_for = -1
+		if h.recipient==friend.id and h.sender>=0 and hour-h.folded<LIFETIME:
+			_receive(friend,h.sender,hour)
+			h.recipient = -1
+			h.sender = -1
+			habits._bond(person,friend,hour,Moment.FAVOUR,.09)
+			habits._hand(person,Habits.Gesture.SERVE)
+		var happy := h.missing==friend.id or h.shared==friend.id or h.waiting==friend.id
+		var strained := h.hurt==friend.id
+		h.regard(friend.id,hour,-.37 if strained else .94 if happy else .24+person.social.feeling(friend.id,hour)*.44)
+		if strained:
+			var understood := friend.heart.regret==person.id
+			_ease(person,friend,hour,.41 if understood else .14)
+			if h.hurt==friend.id: friend.heart.regret = person.id
+		if h.sender<0 and hour-h.offered>12. and friend.heart.missing>=0 and friend.heart.missing!=person.id:
+			var id := friend.heart.missing
+			if friend.heart.longing>.46 and not friend.package and not person.package and friend.rhythm.care>.37 and person.social.feeling(id,hour)>.22 and hour-friend.heart.offered>16.:
+				h.sender = friend.id
+				h.recipient = id
+				h.folded = hour
+				h.offered = hour
+				friend.heart.offered = hour
+				habits._hand(friend,Habits.Gesture.FOLD)
+				carried += 1
+		var need := friend.tired>.61 or friend.heart.hurt>=0 or friend.hunger>.78
+		if not need or hour-h.last_care<5. or person.rhythm.care<.41: continue
+		if person.room!=friend.room and person.social.feeling(friend.id,hour)<.22: continue
+		h.last_care = hour
+		friend.tired *= .73
+		friend.heart.ease = minf(1.,friend.heart.ease+.49)
+		habits._bond(person,friend,hour,Moment.FAVOUR,.106)
+		habits._hand(person,Habits.Gesture.LISTEN,3.1)
+		friend.glance = person.body.position+Vector3.UP*1.48
+		_ease(friend,person,hour,.28)
+		cared += 1
+
+
+func _together(a: Days.Local,b: Days.Local,hour: float,kind: Days.Moment) -> void:
+	habits._bond(a,b,hour,kind,.133)
+	for person: Days.Local in [a,b]:
+		var other := b if person==a else a
+		var h := person.heart
+		h.shared = other.id
+		h.shared_at = hour
+		h.regard(other.id,hour,.91)
+		if person.action!=Hobby.RIDE:
+			person.pause = maxf(person.pause,1.72)
+			person.glance = other.body.position+Vector3.UP*1.46
+			habits._hand(person,Habits.Gesture.LISTEN)
+		_ease(person,other,hour,.31)
+
+
+func _drawn(line: Pen.Stroke) -> void:
+	var first: Days.Local
+	var hour := days._clock
+	for a in days.people:
+		if not a.body.visible or a.crossing or a.social.quiet_until>hour or days._bedtime(a): continue
+		var p := a.body.position+Vector3.UP*1.13
+		if not line.bounds.grow(2.25).has_point(p) or hour-a.heart.last_line<.42: continue
+		for pt in line.points:
+			if pt.distance_squared_to(p)>4.: continue
+			if first==null:
+				first = a
+				break
+			if first.route!=a.route or first.indoors!=a.indoors: break
+			if a.indoors and days._residence(a)!=days._residence(first): break
+			if a.body.position.distance_squared_to(first.body.position)>81.: break
+			a.heart.last_line = hour
+			first.heart.last_line = hour
+			_together(first,a,hour,Moment.DRAWING)
+			art.scatter(first.body.position+Vector3.UP,a.body.position+Vector3.UP,line.tint)
+			sketches += 1
+			first = null
+			break
+	if first and line.looped() and hour-first.heart.offered>4. and knots.size()<LIMIT:
+		var maker := first.heart
+		var id := maker.regret if maker.regret>=0 else maker.missing
+		if id<0 and maker.attention!=first.id: id = maker.attention
+		var knot := Knot.new()
+		knot.maker = first.id
+		knot.to = id
+		knot.born = hour
+		knot.route = first.route
+		knot.tint = first.colour.lerp(line.tint,.57)
+		knot.p = first.body.position+Vector3.UP*1.21
+		knot.v = knot.p.direction_to(line.points[0])*1.8+Vector3.UP*.71
+		knot.air = .0
+		knots.append(knot)
+		maker.offered = hour
+		maker.last_line = hour
+		habits._hand(first,Habits.Gesture.FOLD)
+		woven += 1
+	for k in knots:
+		if k.air>=.0 or not line.bounds.grow(2.).has_point(k.p): continue
+		for p in line.points:
+			if p.distance_squared_to(k.p)<3.61:
+				k.air = .0
+				k.v = Vector3.UP*1.42
+				break
+
+func _quiet(a: Days.Local,dt: float,hour: float) -> void:
+	var h := a.heart
+	h.ease = maxf(.0,h.ease-dt*.043)
+	var p := a.body.position+Vector3.UP*1.37
+	if not a.body.visible or p.distance_squared_to(_ear)>12.25 or a.pace>.68 or days._bedtime(a):
+		h.quiet = .0
+		return
+	var wind := days._wind.disturbance(p)
+	if wind.length_squared()>2.56 or days._wind.player.velocity.length_squared()>.24:
+		h.quiet = .0
+		return
+	h.quiet += dt
+	if h.quiet<3.4+a.social.reserve*2. or hour-h.noticed<1.3: return
+	var ray := PhysicsRayQueryParameters3D.create(_ear,p,Mask.WORLD_MASK)
+	if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		h.quiet = .0
+		return
+	h.noticed = hour
+	h.ease = 1.
+	a.tired *= .86
+	if a.social.quiet_until<=hour:
+		a.glance = _ear
+		habits._hand(a,Habits.Gesture.LISTEN,2.7)
+	if _breath<=.0:
+		_breath = 3.7
+		habits.sound.hit(p,Sounds.Kind.EXHALE,.37)
+		art.scatter(p,p+days._wind.sample_at(p)*.47+Vector3.UP*.38,Color("fff0bb"))
+	lingered += 1
+	for b in days.people:
+		if b==a or b.indoors!=a.indoors or b.heart.quiet<2. or b.route!=a.route: continue
+		if a.indoors and days._residence(a)!=days._residence(b): continue
+		if b.body.position.distance_squared_to(a.body.position)>10.: continue
+		if a.social.quiet_until>hour or b.social.quiet_until>hour: continue
+		if b.heart.shared==a.id and hour-b.heart.shared_at<1.: continue
+		_together(a,b,hour,Moment.STILLNESS)
+		break
+
+
+func _float(k: Knot,dt: float,hour: float) -> bool:
+	if hour-k.born>LIFETIME:
+		days.gardens.decay(k.p,.0)
+		return false
+	if k.air<.0 and k.p.distance_squared_to(_ear)>625.: return true
+	var wind := days._wind.disturbance(k.p)
+	if k.air<.0:
+		if wind.length_squared()<2.25: return true
+		k.air = .0
+		k.v = wind.limit_length(3.8)+Vector3.UP*.77
+	if k.air==.0 and k.p.distance_squared_to(_ear)<100.:
+		habits.sound.hit(k.p,Sounds.Kind.GRASS_KNOT,.36)
+	k.air += dt
+	var drift := days._wind.sample_at(k.p)*.72+wind*.68-Vector3.UP*.34
+	if k.air<9.: drift = days.stitches.drift(k.p,drift,false)
+	k.v = k.v.lerp(drift.limit_length(5.),1.-exp(-dt*3.))
+	var next := k.p+k.v*dt
+	var ray := PhysicsRayQueryParameters3D.create(k.p,next,Mask.WORLD_MASK)
+	var impact := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not impact.is_empty():
+		var normal: Vector3 = impact.normal
+		next = impact.position+normal*.034
+		k.v = k.v.slide(normal)
+	k.p = next
+	for a in days.people:
+		if a.body.position.distance_squared_to(k.p)>6.25: continue
+		var hand := a.body.position+Vector3.UP*1.19
+		if hand.distance_squared_to(k.p)>1.92: continue
+		ray.from = k.p
+		ray.to = hand
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() and _take(a,k,hour): return false
+	if k.air>19. or k.p.y<days.paths.ground(Vector2(next.x,next.z)).y+.043:
+		days.gardens.decay(k.p,.0)
+		return false
+	return true
+
+
+func advance(dt: float,hour: float) -> void:
+	_step += dt
+	_delay -= dt
+	_breath -= dt
+	var camera := get_viewport().get_camera_3d()
+	_ear = camera.global_position if camera else days._wind.player.position
+	if _delay<=.0:
+		var elapsed := .18-_delay
+		_delay = .18
+		for r in days.hearths.rooms: _cool(r,hour)
+		for a in days.people: _quiet(a,elapsed,hour)
+	if _step>=.032:
+		for j in range(knots.size()-1,-1,-1):
+			var k := knots[j]
+			if k.air>=.0 and hour-_hour>.14:
+				days.gardens.decay(k.p,.0)
+				knots.remove_at(j)
+			elif not _float(k,minf(_step,.08),hour): knots.remove_at(j)
+		_hour = hour
+		_step = .0
+	faces.advance(days,dt,hour,_ear)
+	art.begin(dt,_ear)
+	for k in knots:
+		art.knot(k.p,k.tint,k.air,days.walks.seats[k.route].basis if k.air<.0 else Basis.IDENTITY)
+	for a in days.people:
+		if a.heart.sender<0 or not a.body.visible: continue
+		art.knot(a.body.chest.to_global(Vector3(-.14,.342,-.151)),days.people[a.heart.sender].colour,-2.,a.body.chest.global_basis)
+	art.finish()
+
+
+func snapshot() -> Dictionary:
+	var rows := []
+	for k in knots: rows.append(k.pack())
+	return {"knots":rows,"counts":[waits,doubts,reconciled,carried,delivered,cared,lingered,sketches,wishes,poured,drunk,woven]}
+
+
+func restore(data: Dictionary) -> void:
+	reset()
+	if data.is_empty(): return
+	for row: Array in data.knots:
+		var k := Knot.new()
+		k.maker = row[0]
+		k.to = row[1]
+		k.route = row[2]
+		k.born = row[3]
+		k.tint = row[4]
+		k.p = row[5]
+		k.v = row[6]
+		k.air = row[7]
+		knots.append(k)
+	waits = data.counts[0]
+	doubts = data.counts[1]
+	reconciled = data.counts[2]
+	carried = data.counts[3]
+	delivered = data.counts[4]
+	cared = data.counts[5]
+	lingered = data.counts[6]
+	sketches = data.counts[7]
+	wishes = data.counts[8]
+	if data.counts.size()>11:
+		poured = data.counts[9]
+		drunk = data.counts[10]
+		woven = data.counts[11]

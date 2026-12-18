@@ -43,6 +43,9 @@ class Room extends Tables.Supper:
 	var served_late := 0
 	var spoilt := 0
 	var portions := 0
+	var tea_for := -1
+	var brewer := -1
+	var poured := -48.
 
 	func peg() -> Vector3:
 		return root.to_global(Vector3(-width*.61+.29,2.24,2.22))
@@ -167,6 +170,9 @@ func reset() -> void:
 		r.served_late = 0
 		r.spoilt = 0
 		r.portions = 0
+		r.tea_for = -1
+		r.brewer = -1
+		r.poured = -48.
 		r.pantry = Vector4(.43,.0,.21,.34)
 		r.pantry[r.local] += 1.58
 		r.donors.fill(-1)
@@ -303,7 +309,7 @@ func advance(dt: float,hour: float) -> void:
 	_light.hide()
 	_delay -= dt
 	for r in rooms:
-		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<1.6 or r.saved_for>=0)
+		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<1.6 or r.saved_for>=0 or r.tea_for>=0)
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
 		if not r.root.visible: continue
@@ -377,7 +383,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured])
 	return rows
 
 
@@ -405,6 +411,10 @@ func restore(rows: Array,album: Array) -> void:
 			r.served_late = row[20]
 			r.spoilt = row[21]
 			r.portions = row[22]
+		if row.size()>25:
+			r.tea_for = row[23]
+			r.brewer = row[24]
+			r.poured = row[25]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

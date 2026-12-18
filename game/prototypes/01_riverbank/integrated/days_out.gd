@@ -1,5 +1,6 @@
 extends Node3D
 
+const Heart := preload("inner_life.gd")
 const Rhythm := preload("personal_rhythm.gd")
 const Memory := preload("social_memory.gd")
 const Moment := Memory.Moment
@@ -61,8 +62,11 @@ class Local:
 	var gear := Gear.new()
 	var id: int
 	var route: int
+	var heart := Heart.new()
 	var rhythm: Rhythm
 	var footing := 1.
+	var aside := .0
+	var yield_until := -1.
 	var favourite: int
 	var at := .0
 	var direction := 1.
@@ -145,6 +149,8 @@ var flower_affinity: Callable
 signal float_near(person: Local,point: Vector3,hour: float)
 signal travelled(person: Local,previous: float,hour: float,rain: float)
 signal after_meal(person: Local,hour: float)
+signal reconsider(person: Local,hour: float)
+signal missed(person: Local,other: Local,hour: float)
 signal at_bench(person: Local,hour: float)
 signal home_arrival(person: Local,room: Hearths.Room,hour: float)
 signal passing(person: Local,previous: float,hour: float)
@@ -249,6 +255,9 @@ func reset(hour: float) -> void:
 	_quiet = 0.
 	for a in people:
 		a.social = Memory.new(a.id)
+		a.heart = Heart.new()
+		a.aside = .0
+		a.yield_until = -1.
 		a.rhythm = Rhythm.new(a.id,Hobby.size(),hour)
 		a.body.tempo = a.rhythm.pace
 		a.thread.rotation.x = PI*.5
@@ -345,6 +354,7 @@ func _position(a: Local) -> Vector3:
 	var axis := lane.sample_baked(minf(a.at+.4,lane.get_baked_length()))-lane.sample_baked(maxf(.0,a.at-.4))
 	var side := .31 if a.id%2 else -.31
 	if a.social.partner>=0: side = .39 if a.id>a.social.partner else -.39
+	elif a.aside>.0: side = lerpf(side,.46 if side<.0 else -.46,a.aside)
 	var p := knot+axis.cross(Vector3.UP).normalized()*side
 	var room := _residence(a)
 	if a.doorstep>0.:
@@ -389,7 +399,7 @@ func _way(a: Local) -> int:
 		var contact := a.social.introduced
 		if contact>=0 and _clock-a.social.introduction<48. and people[contact].home==dest: score += .81
 		for id in a.social.warmth:
-			if people[id].home==dest: score += a.social.feeling(id,_clock)*.19
+			if people[id].home==dest: score += a.social.feeling(id,_clock)*.19+a.heart.pull(id)*.86
 		if a.companion>=0 and people[a.companion].home==dest: score += a.lonely*.46
 		if a.pen_pal>=0 and people[a.pen_pal].home==dest: score += .51
 		if a.thank>=0 and people[a.thank].home==dest: score += 1.4
@@ -448,6 +458,7 @@ func _bedtime(a: Local) -> bool:
 
 
 func _choose(a: Local,rain: float,wind: float) -> void:
+	reconsider.emit(a,_clock)
 	if a.route!=a.home and (_clock>=a.leave or _bedtime(a)):
 		_begin(a,Hobby.VISIT)
 		return
@@ -467,6 +478,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 	if habit.expected>=0:
 		var peer := people[habit.expected]
 		if _clock>habit.part_at or peer.route!=a.route or peer.rhythm.expected!=a.id:
+			missed.emit(a,peer,_clock)
 			habit.expected = -1
 			habit.missed += 1
 		elif _clock>=habit.rendezvous-minf(.82,absf(a.at-a.spot)/(65.*habit.stride)) and a.hunger<.81 and rain<.59 and a.social.quiet_until<=_clock:
@@ -493,7 +505,10 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k==Hobby.REST: score += habit.patience*.21+smoothstep(.41,1.,a.social.company)*a.social.reserve*.39
 		if k==Hobby.SEW: score += .31*habit.curiosity if habit.carried else .0
 		if k==Hobby.GATHER and a.room.seed>=0 and a.room.drying<.28: score += .7*habit.care
-		if k==Hobby.VISIT: score += habit.curiosity*.37
+		if k==Hobby.VISIT:
+			score += habit.curiosity*.37
+			if a.heart.missing>=0 and people[a.heart.missing].home!=a.route: score += a.heart.longing*.69
+			if a.heart.recipient>=0 and people[a.heart.recipient].home!=a.route: score += .64
 		if k==Hobby.WALK: score += .26*habit.early*cos((day-7.)*TAU/24.)
 		if k<4:
 			score += a.recall[k]*.63-a.tired*.61
@@ -540,6 +555,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		var r := a.room
 		var pull := rain*.96+a.tired*.83+r.drying*.38-absf(a.at-_gate(a))*.006
 		if r.saved_for==a.id: pull += .79
+		for member in r.company: pull += a.heart.pull(member)
 		if habit.carried: pull += .29*habit.care
 		for id in r.family:
 			if id==a.id: continue
@@ -661,6 +677,10 @@ func _gather(away := false) -> void:
 			var b := people[j]
 			if b.indoors or _bedtime(b): continue
 			if b.body.position.distance_squared_to(a.body.position)<10.24:
+				if not away and a.route==b.route and not a.crossing and not b.crossing and a.id%2==b.id%2 and absf(a.at-b.at)<1.84:
+					var walker := a if a.pace>=b.pace else b
+					if walker.action in [Hobby.WALK,Hobby.GATHER,Hobby.VISIT] and walker.social.partner<0 and not walker.homeward:
+						walker.yield_until = _clock+.033
 				_talk(a,b)
 		if away: continue
 		for home in _homes.people:
@@ -954,6 +974,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var track := _lane(a)
 	var len_m := track.get_baked_length()
 	var position_now := a.body.position
+	var yielding := _clock<a.yield_until and not a.homeward and not a.crossing
+	a.aside = move_toward(a.aside,1. if yielding else .0,dt*1.74)
 	var rain := _wind.climate.rainfall(position_now)
 	var flow := _wind.climate.flow(position_now)
 	if not away: flow += _wind.sample_at(position_now)
@@ -1179,7 +1201,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		return
 	if a.gear.kite.visible: focus = a.gear.kite.position
 	a.body.position = point
-	a.body.work(point,focus,_wind.elapsed,dt,a.pause>0.,false)
+	a.body.work(point,focus,_wind.elapsed,dt,a.pause>0. and _clock-a.heart.seen>.1,false)
 	a.body.arms[1].rotation.z = .0
 	if walking and a.pause<=0.:
 		a.body.stride += absf(a.at-old)*TAU/(1.06*sqrt(a.body.tempo))
@@ -1348,7 +1370,7 @@ func snapshot() -> Dictionary:
 	for a in people:
 		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning,a.seed,a.picked,a.gifts,
 			a.route,a.link,a.crossing,a.leave,a.last_trip,a.packet,looms.remember(a.print_data,album),a.learned,a.work,a.friends,a.visits,a.thank,a.last_box,
-			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed,a.rhythm.snapshot()])
+			_homes._trade.goods.find(a.package) if a.package and not a.package.piece.current and a.package.piece.state==Trade.Parts.State.ATTACHED and a.package.piece.carrier==a.body.forearms[0] else -1,a.pickup,a.trips_by_hand,a.pen_pal,a.doorstep,a.hunger,a.seat,a.dish,a.last_meal,a.host,a.invited,a.meals,a.savour,a.companion,a.homeward,a.heading_out,a.arrived,a.rested,a.returns,a.body.position,a.social.snapshot(),a.rain_jar,a.source_bed,a.rhythm.snapshot(),a.heart.snapshot()])
 	return {"gardens":gardens.snapshot(),"mobiles":mobiles.snapshot(album),"rooms":hearths.snapshot(album),"rows":rows,"hour":_clock,"grove":grove.snapshot(),"looms":looms.snapshot(album),"album":album,"tables":tables.snapshot(),"villages":villages.snapshot(),"senders":senders}
 
 
@@ -1381,6 +1403,7 @@ func restore(data: Dictionary) -> void:
 				a.rain_jar = row[58]
 				a.source_bed = row[59]
 			if row.size()>60: a.rhythm.restore(row[60])
+			if row.size()>61: a.heart.restore(row[61])
 			if a.social.visit>=0 and row[51]: visiting_rooms[_residence(a)] = a.id
 		elif row.size()>33:
 			for id: int in row[33]:
@@ -1592,6 +1615,13 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		a.heading_out = night or _clock>=a.stop
 	elif not night and _clock>=a.stop:
 		a.heading_out = true
+		if _clock-a.arrived<2.4 and r.company.size()==1 and a.heart.waiting_for>=0 and _clock-a.heart.back_at<5.:
+			var expected := people[a.heart.waiting_for]
+			if expected.homeward and expected.route==a.home and not expected.indoors:
+				a.heading_out = false
+				a.stop = _clock+.17
+				a.glance = r.root.to_global(Vector3(0,1.31,2.16))
+				a.pause = 2.6
 		if _clock-a.arrived<1.8 and r.company.size()==1:
 			for id in r.family:
 				var kin := people[id]
@@ -1695,6 +1725,7 @@ func _call_on(a: Local) -> bool:
 		if host.social.quiet_until>_clock: continue
 		var distance := absf(a.at-_gate(host))
 		var score := a.social.feeling(id,_clock)+a.lonely*.41-distance*.006
+		score += a.heart.pull(id)
 		if a.host==id: score += .91
 		if a.thank==id: score += .56
 		if a.rhythm.old_friend==id:
@@ -1740,6 +1771,7 @@ func _walk_together(a: Local,b: Local) -> void:
 		if person.action not in [Hobby.WALK,Hobby.GATHER] or person.social.partner>=0: return
 		if person.leaving_table or person.doorstep>0. or person.homeward or person.hunger>.87: return
 		if _clock-person.social.goodbye<.79: return
+	if maxf(a.heart.doubt if a.heart.hurt==b.id else .0,b.heart.doubt if b.heart.hurt==a.id else .0)>.47: return
 	if a.favourite!=b.favourite and a.social.feeling(b.id,_clock)+b.social.feeling(a.id,_clock)<.43: return
 	var leader := a if a.tired>b.tired else b
 	var length := paths.tracks[a.route].get_baked_length()
@@ -1779,7 +1811,13 @@ func _pigment(point: Vector3) -> Color:
 
 
 func _above_road(point: Vector3) -> bool:
-	return hearths.near_window(point) or _shared_colour(point).a>.0
+	if hearths.near_window(point) or _shared_colour(point).a>.0: return true
+	# A stroke at face height should keep its vertical curve beside a lone walker.
+	for a in people:
+		if not a.body.visible or a.crossing: continue
+		if point.y-a.body.position.y<.53: continue
+		if point.distance_squared_to(a.body.position+Vector3.UP*1.33)<1.64: return true
+	return false
 
 
 func _shared_colour(point: Vector3) -> Color:

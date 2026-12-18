@@ -130,7 +130,11 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	vest.box(Vector3(-.203,.068,.029),Vector3(.088,.073,.173),Color("a56537"))
 	vest.oval(Vector3(-.248,.055,.029),Vector3(.008,.014,.014),Tailoring.STITCH,0,6)
 	var portrait := Shapes.new()
-	Tailoring.face(portrait,SKIN,hair,keeper)
+	var complexion := SKIN
+	if identity>=0:
+		complexion = SKIN.lerp(Color("f2b78d"),.18+.17*sin(identity*3.73))
+		hair = hair.lerp(Color("783f2c"),.14+.13*cos(identity*1.71))
+	Tailoring.face(portrait,complexion,hair,keeper,identity>=0)
 	if identity>=0:
 		var side := -1. if identity%2==0 else 1.
 		var band := thread.lerp(SHIRT,.26)
@@ -175,7 +179,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 			var rim := Vector3(.164,.804,0).rotated(Vector3.UP,k*TAU/12.)
 			portrait.rod(rim,rim.rotated(Vector3.UP,TAU/12.),.008,lining,1.,4)
 		portrait.oval(Vector3(0,.91,0),Vector3(.023,.011,.023),lining,0.,6)
-		portrait.oval(Vector3(0,.565,-.087),Vector3(.098,.062,.07),hair)
+		portrait.oval(Vector3(0,.551,-.073),Vector3(.098,.055,.067),hair)
 		for j in 4:
 			vest.oval(Vector3(0,.149+j*.064,-.162),Vector3.ONE*.012,Color("cb9352"),0,6)
 	else:
@@ -195,7 +199,10 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		sleeve.rod(Vector3.DOWN*.012,Vector3.DOWN*.061,.08,coat,.92,8)
 		sleeve.rod(Vector3.DOWN*.051,Vector3.DOWN*.064,.079,lining,.96,8)
 		sleeve.rod(Vector3.ZERO,Vector3.DOWN*.242,.071,SKIN,.63,9)
-		sleeve.oval(Vector3.DOWN*.267,Vector3(.049,.072,.061),SKIN)
+		sleeve.oval(Vector3.DOWN*.261,Vector3(.049,.061,.056),complexion)
+		for finger in 4:
+			var tip := Vector3(.009*side,-.308+.005*absf(finger-1.5),.023*(finger-1.5))
+			sleeve.oval(tip,Vector3(.022,.033,.015),complexion.darkened(.027*finger),-.21,6)
 		sleeve.oval(Vector3(-side*.042,-.256,-.028),Vector3(.021,.044,.025),SKIN,.39)
 		forearms.append(sleeve.place(shoulder,Vector3.DOWN*.288))
 		arms.append(shoulder)
@@ -212,7 +219,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	_scarf.visibility_range_end = 19.
 	for side: int in [-1,1]:
 		var lid := Shapes.new()
-		lid.oval(Vector3.ZERO,Vector3(.027,.017,.012),SKIN,0,8)
+		lid.oval(Vector3.ZERO,Vector3(.029,.018,.012),complexion,0,8)
 		lid.rod(Vector3(-.02,-.002,-.01),Vector3(.02,-.002,-.01),.003,hair)
 		_lids.append(lid.place(head,Vector3(.053*side,.67,-.169)))
 	var bundle := Shapes.new()

@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Each person remembers their own side of an encounter.
-enum Moment { ROAD, MEAL, WALK, SHELTER, GIFT, GUEST, DRAWING, REUNION, PARTING, CARE, BREEZE, FLOWERS, RIPPLES, SUPPER, BENCH, PAPER, COMPANY, MEND, HERBARIUM }
+enum Moment { ROAD, MEAL, WALK, SHELTER, GIFT, GUEST, DRAWING, REUNION, PARTING, CARE, BREEZE, FLOWERS, RIPPLES, SUPPER, BENCH, PAPER, COMPANY, MEND, HERBARIUM, ABSENCE, PEACE, FAVOUR, STILLNESS, KNOT }
 const LIMIT := 12
 var warmth: Dictionary[int,float] = {}
 var last: Dictionary[int,float] = {}
@@ -108,6 +108,6 @@ func pull(route: int,hour: float) -> float:
 	var result := .0
 	for row: Array in memories:
 		if row[2]!=route: continue
-		var weight := .16 if row[1] in [Moment.CARE,Moment.GIFT,Moment.DRAWING,Moment.GUEST,Moment.SUPPER,Moment.BENCH,Moment.PAPER] else .04
+		var weight := .16 if row[1] in [Moment.CARE,Moment.GIFT,Moment.DRAWING,Moment.GUEST,Moment.SUPPER,Moment.BENCH,Moment.PAPER,Moment.PEACE,Moment.KNOT,Moment.STILLNESS,Moment.FAVOUR] else .04
 		result += weight*exp(-maxf(.0,hour-row[3])/36.)*feeling(row[0],hour)
 	return clampf(result,-.24,.61)

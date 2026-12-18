@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-18
+
+### Added
+
+- Residents miss particular people, seek them out and sometimes wait up for them. A missed appointment can leave one person hurt while the other learns about it later.
+- Grass knots can be left at a bench, entrusted to a mutual friend, carried along a wind drawing or caught in flight. A knot left outdoors eventually returns to the soil.
+- Lingering quietly nearby can bring a long breath and a pause. Draw a loop with U beside one person to lift a knot, or connect two neighbours with a stroke they can remember together.
+- Families can set tea aside for someone coming home. Warmth, pantry stocks, the window lamp and the soil all reflect what happens to the cup.
+- Journeys retain individual memories, unresolved feelings, cups and knots in transit. Earlier saves remain readable.
+
+### Changed
+
+- Animated brows, eyes and mouths, moved head turns to the neck and refined hands, posture and gestures. Walkers can step aside on narrow paths.
+- Added wind-bent plumes and daisies around benches, warmer light through the canopy, drifting specks in a breath and nearby sounds of exhalation and rustling grass.
+
 ## [0.35.0] - 2026-12-18
 
 ### Added

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.35.0 · Traces of everyday life** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.36.0 · Things left unsaid** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## Things left unsaid
+
+**Stay a little longer.** Brake with **X** a couple of metres from the angler. Let the air settle for a few seconds. Watch the eyebrows, shoulders and breathing. Two neighbours sharing a quiet moment may remember it the next time they meet.
+
+**Draw at eye level.** Hold **U** and trace a generous loop beside one person. A little knot of grass can follow the curve. Draw a line past two people standing near one another and watch where they look. Each can remember the other.
+
+**An empty seat.** Follow the uphill path to a bench among the grasses. Someone who waited in vain may leave a knot on the backrest. Blow it loose or draw a curve from it towards a passer-by. A mutual friend can carry it on. A chance meeting, a shared pause or a kindness can soften a misunderstanding.
+
+**A cup for later.** Visit a family with tea to spare. Look for an extra cup in a familiar colour above the tea stand. The steam fades before the light goes out. Someone who comes home late may still know who was thinking of them.
 
 ## Traces of everyday life
 

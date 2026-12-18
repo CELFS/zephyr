@@ -67,6 +67,7 @@ func _meet(a: Days.Local,b: Days.Local,hour: float) -> void:
 			person.rhythm.leaning[k] = minf(.5,person.rhythm.leaning[k]+person.rhythm.curiosity*.069)
 	if kin or a.home!=b.home or a.home!=a.route or a.indoors or b.indoors: return
 	if a.rhythm.expected>=0 or b.rhythm.expected>=0: return
+	if a.heart.hurt==b.id or b.heart.hurt==a.id: return
 	if minf(a.social.feeling(b.id,hour),b.social.feeling(a.id,hour))<.23: return
 	if maxf(a.rhythm.part_at,b.rhythm.part_at)>hour-9.: return
 	if maxf(a.tired,b.tired)>.84 or maxf(a.hunger,b.hunger)>.81: return
@@ -88,6 +89,8 @@ func _bench(a: Days.Local,hour: float) -> void:
 	for person: Days.Local in [a,b]:
 		var friend := b if person==a else a
 		person.rhythm.expected = -1
+		person.heart.waiting = -1
+		person.heart.regard(friend.id,hour,.94)
 		person.rhythm.meetings += 1
 		person.stop = hour+.21+person.rhythm.patience*.32
 		person.tired *= .51

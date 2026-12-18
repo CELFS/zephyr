@@ -6,6 +6,7 @@ uniform sampler2D cover : filter_linear, repeat_disable;
 uniform float cover_span;
 uniform vec2 porch;
 uniform vec2 landing;
+uniform sampler2D footpaths : hint_default_black, filter_linear_mipmap, repeat_disable;
 varying vec3 terrain;
 
 float seed(vec2 p) {
@@ -69,5 +70,12 @@ void fragment() {
 	turf = mix(turf,wet,1.-smoothstep(-.055,.061,terrain.y-level));
 	float beach = smoothstep(156.,206.,terrain.z)*(1.-smoothstep(.47,4.3,terrain.y+patch*.69));
 	turf = mix(turf,vec3(.63,.475,.265)*(.72+flecks*.46),beach);
+	float ripple = sin(terrain.x*5.1+terrain.z*12.7+ground*13.+patch*3.);
+	float washline = beach*(1.-smoothstep(.02,.97,terrain.y-level));
+	turf = mix(turf,vec3(.32,.244,.146)*(.96+.13*ripple),washline*.84);
+	turf += beach*vec3(.065,.054,.037)*smoothstep(.39,1.,ripple)*herbs;
+	float worn = texture(footpaths,p/vec2(500.,800.)+.5).r;
+	vec3 clay = mix(vec3(.37,.239,.119),vec3(.73,.59,.343),beach);
+	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

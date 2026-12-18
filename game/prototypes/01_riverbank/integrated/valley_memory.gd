@@ -8,6 +8,8 @@ const Post := preload("flower_post.gd")
 const Box := preload("letter_box.gd")
 const Village := preload("village.gd")
 const FORMAT := 1
+const Chart := preload("res://ui/guide/pocket_map.gd")
+var chart: Chart
 var life := preload("succession.gd").new()
 var path := "user://riverbank-v1.save"
 var book: Hours
@@ -81,6 +83,7 @@ func save() -> bool:
 		return false
 	var snapshot := _snapshot()
 	snapshot["life"] = life.snapshot()
+	if chart: snapshot["visited"] = chart._visited.get_data()
 	var data := var_to_bytes(snapshot)
 	var temp := path+".new"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
@@ -175,6 +178,7 @@ func restore() -> bool:
 		post._card.show()
 		post._card.parts[0].dormant = false
 	life.restore(data.get("life",{}))
+	if chart: chart.restore(data.get("visited",PackedByteArray()))
 	_restore_objects(data)
 	return true
 

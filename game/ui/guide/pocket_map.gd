@@ -1,0 +1,147 @@
+extends Control
+
+const Paths := preload("res://prototypes/01_riverbank/integrated/footpaths.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+const Flight := preload("res://player/flight_player.gd")
+const Country := preload("res://prototypes/01_riverbank/flight/hill_country.gd")
+const INK := Color("153c40")
+const PAPER := Color("ffedc5")
+const MID := Vector2(100,100)
+const SIZE := Vector2i(250,400)
+var _sheet := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
+var _paper := TextureRect.new()
+var _ink := ShaderMaterial.new()
+var _paths: Paths
+var _wind: Wind
+var _pilot: Flight
+var _font: Font
+var _row := 0
+var _visited := Image.create(100,160,false,Image.FORMAT_R8)
+var _veil := ImageTexture.new()
+var _last := Vector2i(-99,-99)
+var _tick := .0
+var radius := 43.
+var enabled := false
+
+
+func setup(paths: Paths,wind: Wind,font: Font) -> void:
+	_paths = paths
+	_wind = wind
+	_pilot = wind.player as Flight
+	_font = font
+	size = MID*2.
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_ink.shader = preload("map_paper.gdshader")
+	_veil = ImageTexture.create_from_image(_visited)
+	_ink.set_shader_parameter("encounters",_veil)
+	_paper.mouse_filter = MOUSE_FILTER_IGNORE
+	_paper.material = _ink
+	_paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_paper.size = size
+	_paper.show_behind_parent = true
+	add_child(_paper)
+	hide()
+
+
+func restore(bytes: PackedByteArray) -> void:
+	if bytes.size()==16000:
+		_visited.set_data(100,160,false,Image.FORMAT_R8,bytes)
+	else:
+		_visited.fill(Color.BLACK)
+	_veil.update(_visited)
+	_last = Vector2i(-99,-99)
+
+
+func _mark() -> void:
+	var p := _pilot.position
+	var cell := Vector2i(Vector2(p.x,p.z)/5.+Vector2(50,80))
+	if _last==cell: return
+	_last = cell
+	for x in range(-9,10):
+		for y in range(-9,10):
+			var at := cell+Vector2i(x,y)
+			if at.x<0 or at.y<0 or at.x>=100 or at.y>=160: continue
+			var weight := 1.-smoothstep(4.,9.,Vector2(x,y).length())
+			if weight>_visited.get_pixelv(at).r:
+				_visited.set_pixelv(at,Color(weight,0,0))
+	if visible: _veil.update(_visited)
+
+
+func _paint() -> void:
+	var land := _paths.land
+	var stop := mini(SIZE.y,_row+8)
+	for y in range(_row,stop):
+		var z := y*2.-399.
+		for x in SIZE.x:
+			var p := Vector3(x*2.-249.,0,z)
+			var d := land.water_distance(p)
+			var sky := _wind.climate
+			var grid := Vector2(p.x,p.z)/sky.CELL+sky.HALF
+			var i := floori(grid.y)*sky.WIDTH+floori(grid.x)
+			var u := grid.x-floorf(grid.x)
+			var t := sky.terrain[i].lerp(sky.terrain[i+1],u).lerp(sky.terrain[i+sky.WIDTH].lerp(sky.terrain[i+sky.WIDTH+1],u),grid.y-floorf(grid.y))
+			var h := t.x
+			var wood := t.z
+			if z>156. and absf(p.x-land.stream_x(z))>4. and absf(p.x)<214.:
+				d = (_paths.ground(Vector2(p.x,z)).y-land.waterline(z))*4.
+			var tone := Color("a7ba78").lerp(Color("63865e"),wood).lerp(Color("b59369"),smoothstep(13.,66.,h))
+			if d<0.:
+				tone = Color("72bfb3").lerp(Color("367e92"),smoothstep(.0,32.,-d))
+			elif d<2.7:
+				tone = Color("e3c98e")
+			var grain := .037*sin(x*62.6+sin(y*71.61)*48.)+.023*cos(x*.43+y*.37)
+			_sheet.set_pixel(x,y,tone.lightened(grain))
+	_row = stop
+	if _row==SIZE.y:
+		_paper.texture = ImageTexture.create_from_image(_sheet)
+		_ink.set_shader_parameter("paths",_paths.map_paths)
+
+
+func _process(delta: float) -> void:
+	if not get_tree().paused: _mark()
+	if enabled and _row<SIZE.y:
+		_paint()
+	if not visible:
+		return
+	_tick -= delta
+	if _tick>0.:
+		return
+	_tick = .08
+	var p := _pilot.position
+	var altitude := maxf(.0,p.y-_wind.climate.terrain[_wind.climate.slot(p)].x)
+	radius = clampf(42.+altitude*2.35,42.,400.)
+	_ink.set_shader_parameter("eye",Vector2(p.x,p.z))
+	_ink.set_shader_parameter("span",radius)
+	queue_redraw()
+
+
+func _spot(p: Vector3) -> Vector2:
+	var d := p-_pilot.position
+	return MID+Vector2(d.x,d.z)*90./radius
+
+
+func _draw() -> void:
+	if _row<SIZE.y:
+		draw_circle(MID,92.,Color("95ad90"))
+		draw_arc(MID,82.,0,TAU*_row/SIZE.y,48,PAPER,1.5,true)
+	draw_arc(MID,93.,0,TAU,96,INK,6.,true)
+	draw_arc(MID,92.,0,TAU,96,PAPER,2.,true)
+	draw_string(_font,Vector2(91,19),tr("MAP_NORTH"),HORIZONTAL_ALIGNMENT_CENTER,18,13,INK)
+	for place: Vector3 in [Country.LIGHT,Country.PORT,Country.LOOM,Country.RIDGE,_paths.land.porch(),_paths.land.quay()]:
+		var at := _spot(place)
+		var uv := Vector2i(Vector2(place.x,place.z)/5.+Vector2(50,80))
+		if at.distance_to(MID)<83. and _visited.get_pixelv(uv).r>.32:
+			draw_rect(Rect2(at-Vector2(3,2),Vector2(6,5)),PAPER)
+			draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-1),at+Vector2(0,-6),at+Vector2(5,-1)]),Color("9b452e"))
+	for flow in _wind.currents:
+		if flow.anchored and not flow.releasing:
+			var at := _spot(flow.center)
+			if at.distance_to(MID)<86.:
+				draw_arc(at,4.,.2,5.7,16,INK,2.,true)
+				draw_circle(at,2.,Color("fffce2"))
+	var forward := -_pilot.camera.global_basis.z
+	var f := Vector2(forward.x,forward.z).normalized()
+	if f.is_zero_approx(): f = Vector2.UP
+	var side := f.orthogonal()
+	draw_circle(MID,7.,INK)
+	draw_colored_polygon(PackedVector2Array([MID+f*14.,MID-f*6.+side*5.,MID-f*3.,MID-f*6.-side*5.]),Color("fff6cf"))

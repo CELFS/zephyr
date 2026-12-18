@@ -2,6 +2,8 @@ extends RefCounted
 
 # Ground samples are spaced in metres. Each step transports heat, vapour,
 # condensed water and ground moisture from the previous field.
+const CLOUD_BASE := 48.
+const CLOUD_TOP := 69.
 const WIDTH := 21
 const ROWS := 33
 const SIZE := WIDTH*ROWS
@@ -47,7 +49,7 @@ func reset(hour: float) -> void:
 		var t := terrain[i]
 		var p := position(i)
 		var bank := .5+.25*sin(p.x*.034+p.z*.027+hour*.87)+.25*cos(p.z*.058-hour*.63)
-		state[i] = Vector4(.38-.004*t.x,.32+.24*t.y+.29*bank,.31*bank*bank,.18+.33*bank)
+		state[i] = Vector4(.38-.004*t.x,.32+.24*t.y+.29*bank,.19*bank*bank,.18+.33*bank)
 	ready = true
 	evolve(hour,.5)
 
@@ -127,11 +129,11 @@ func observe(p: Vector3,delta: float) -> void:
 	var air := sample(p)
 	var level := terrain[slot(p)].x
 	var blend := 1.-exp(-delta*2.)
-	cover = lerpf(cover,smoothstep(.04,.41,air.z),blend)
-	var veil := smoothstep(.35,.64,air.y)*(1.-smoothstep(.24,.54,air.x))*(1.-smoothstep(1.,13.,p.y-level))
-	veil += cover*smoothstep(15.,26.,p.y-level)*(1.-smoothstep(32.,46.,p.y-level))
+	cover = lerpf(cover,smoothstep(.12,.53,air.z),blend)
+	var veil := smoothstep(.43,.72,air.y)*(1.-smoothstep(.21,.45,air.x))*(1.-smoothstep(1.,8.,p.y-level))
+	veil += cover*smoothstep(CLOUD_BASE,CLOUD_BASE+9.,p.y-level)*(1.-smoothstep(CLOUD_TOP-8.,CLOUD_TOP,p.y-level))
 	mist = lerpf(mist,veil,blend)
-	shower = lerpf(shower,rainfall(p)*(1.-smoothstep(22.,35.,p.y-level)),blend)
+	shower = lerpf(shower,rainfall(p)*(1.-smoothstep(CLOUD_BASE,CLOUD_TOP,p.y-level)),blend)
 
 
 func snapshot() -> Dictionary:

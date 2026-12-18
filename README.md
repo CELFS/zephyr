@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.19.0 · Where things come from** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.20.0 · What shall we do today?** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+**Spend an afternoon outside.** Start a new journey and look beside the stream for a red float. A gust can disturb the water. Let a belonging drift past the line and see whether it comes ashore. Turn away from the stream and follow the worn path uphill. Give a rider a tailwind or press **Z** just behind the saddle to borrow their wake. Try lifting a kite from below, then look for the same people after a shower.
+
+**Find your bearings.** Press **P** to open the north-up pocket map and press it again to close it. It starts hidden. Climb for a wider view. Familiar ground gains colour, visited landmarks have small roofs and resting winds appear as open circles. Each journey keeps its own explored areas. Look for the higher cloud band roughly 48–69 metres above the local terrain.
+
+**Beyond the lighthouse.** Follow the path around the tower to the fishing net and the west shore. Look among the stones for shells, starfish, driftwood and small crabs. Try blowing near the sand. The five wayside benches each have a sash or seed raft that can travel on the wind.
 
 **Read a belonging.** Look towards a silk sash, a seed raft, a bark fan or a clay bottle on the narrow shelf beside a river landing. Tap **I**. The card shows the original and current owner, region, surface traces and up to six recent events. Try it again after a trip by water. Some things have no known owner.
 
@@ -201,6 +207,7 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | K / Shift + K | Add one piece under the cursor / release the last piece. |
 | L | Cycle weave effects over the current outline. |
 | I | Inspect a belonging, step to the next one or close the card. |
+| P | Show or hide the pocket map. The view widens with altitude. |
 | Z | Ride the wind or resume free flight. Movement and braking also leave the current. |
 | N | Send a wind drifting with the weather. This clears its recorded route. |
 | G | Awaken or pulse, divide, merge, change viewpoint, cross, trace a route, reverse or select another shape. |

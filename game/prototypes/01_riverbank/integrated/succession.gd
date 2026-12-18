@@ -37,6 +37,7 @@ class Colony:
 var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
+var outings := preload("days_out.gd").new()
 var fronts := preload("valley_weather.gd").new()
 var weather := preload("travelling_air.gd").new()
 var relay := preload("relay.gd").new()
@@ -88,6 +89,8 @@ func setup(journal: Callable) -> void:
 	add_child(weather)
 	weather.setup(neighbours,_soil,_note)
 	fronts.setup(system.field,land,neighbours,_note,_now())
+	add_child(outings)
+	outings.setup(neighbours,land,_note)
 	add_child(rain_threads)
 	rain_threads.setup(system.field)
 	plants.planted.connect(_new_seed)
@@ -146,6 +149,7 @@ func reset_simulation() -> void:
 	contacts._until = 0.
 	contacts._step = 0
 	fronts.reset(_now())
+	outings.reset(_now())
 	clock = _now()
 
 
@@ -164,7 +168,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -198,6 +202,7 @@ func restore(data: Dictionary) -> void:
 	traffic.restore(data.get("traffic",{}))
 	neighbours.restore(data.get("neighbours",{}))
 	system.field.climate.restore(data.get("climate",{}))
+	outings.restore(data.get("outings",{}))
 	self_wind.serial = data.get("air_serial",0)
 	_pending = true
 
@@ -231,6 +236,7 @@ func _physics_process(delta: float) -> void:
 	rain_threads.advance(delta,ferry.village.sky.night)
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
+	outings.advance(delta,now)
 	weather.advance(delta,now)
 	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)
@@ -476,6 +482,15 @@ func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:
 			if passenger and gap<5.:
 				_note("BEHIND_WINGS")
 			return wind.lerp(flight+(tail-point)*.94,1.-smoothstep(2.,13.,gap))
+	for rider in outings.people:
+		if rider.pace<1.6 or rider.indoors or not rider.gear.bicycle.visible: continue
+		var behind := rider.body.to_global(Vector3(0,1.07,1.51))
+		var gap := point.distance_squared_to(behind)
+		if gap<6.25:
+			if passenger and gap<2.25:
+				_note("SPOKE_WIND")
+			var motion := -rider.body.global_basis.z*rider.pace
+			return wind.lerp(motion+(behind-point)*1.22,1.-smoothstep(.64,6.25,gap))
 	for skipper in traffic.crew:
 		if skipper.speed<.28 or not skipper.hull.visible:
 			continue

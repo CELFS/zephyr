@@ -65,7 +65,10 @@ func _process(_delta: float) -> void:
 	river.set_night(night)
 	var dew := smoothstep(5.62,6.47,daylight.hour)*(1.-smoothstep(7.18,9.28,daylight.hour))
 	meadow.morning(dew)
-	environment.fog_density = .00151+.00105*dew+.012*field.climate.mist+.003*field.climate.shower
+	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
+	var low := 1.-smoothstep(5.,33.,height)
+	var haze := .00068+.00047*low+.00048*dew*low
+	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)

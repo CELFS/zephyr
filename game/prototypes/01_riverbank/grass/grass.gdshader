@@ -9,12 +9,15 @@ uniform int swirl_count;
 uniform vec3 breeze;
 uniform float elapsed;
 uniform float dew;
+uniform sampler2D footpaths : hint_default_black, filter_linear, repeat_disable;
 varying float bead;
 varying vec3 blade_color;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float height = UV.y;
+	float worn = textureLod(footpaths,root.xz/vec2(500.,800.)+.5,0.).r;
+	VERTEX = mix(VERTEX,root,smoothstep(.12,.82,worn)*.99);
 	float phase = elapsed * 1.7 + root.x * 0.42 + root.z * 0.31;
 	vec2 wind = breeze.xz * (0.75 + 0.25 * sin(phase));
 	vec2 ambient = wind;

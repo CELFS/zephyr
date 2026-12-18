@@ -51,7 +51,7 @@ func _touch(flow: Flow) -> void:
 	var i := air.slot(flow.center)
 	var cell := air.state[i]
 	var h := flow.center.y-air.terrain[i].x
-	if h>18. and h<40. and cell.z>.09 and flow.form not in [Flow.Form.HELIX,Flow.Form.FEATHER]:
+	if h>Climate.CLOUD_BASE and h<Climate.CLOUD_TOP and cell.z>.09 and flow.form not in [Flow.Form.HELIX,Flow.Form.FEATHER]:
 		var caught := minf(1.-breath.water,minf(cell.z,.078))
 		breath.water += caught
 		cell.z -= caught*.28
@@ -70,7 +70,7 @@ func _touch(flow: Flow) -> void:
 		breath.wake = .78
 		if cell.z>.235 and flow.center.distance_squared_to(_field.player.position)<16.:
 			_note.call("WIND_LOOM")
-	if flow.form==Flow.Form.FEATHER and cell.z>.05 and h>12.:
+	if flow.form==Flow.Form.FEATHER and cell.z>.05 and h>Climate.CLOUD_BASE-7. and h<Climate.CLOUD_TOP+7.:
 		var downwind := air.slot(flow.center+air.velocity[i].normalized()*26.)
 		if downwind!=i:
 			var puff := minf(.032,cell.z)

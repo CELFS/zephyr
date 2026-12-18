@@ -1,0 +1,475 @@
+extends Node3D
+
+const Paths := preload("footpaths.gd")
+const Walks := preload("shore_walks.gd")
+const Trade := preload("river_trade.gd")
+const Homes := preload("neighbours.gd")
+const Gear := preload("pastime_gear.gd")
+const Body := preload("resident.gd")
+const Art := preload("garden_craft.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+enum Hobby { FISH, RIDE, KITE, WALK, REST }
+# Trail, favourite pastime, starting fraction and scarf colour.
+const LOCALS := [
+	[0,Hobby.FISH,.0,1],[0,Hobby.RIDE,.084,0],[0,Hobby.KITE,.216,2],
+	[1,Hobby.RIDE,.49,4],[1,Hobby.WALK,.41,5],
+	[2,Hobby.KITE,.28,0],[2,Hobby.RIDE,.51,1],
+	[3,Hobby.FISH,.0,2],[3,Hobby.KITE,.42,5],[3,Hobby.WALK,.54,3],
+	[4,Hobby.RIDE,.91,1],[4,Hobby.FISH,.0,0]]
+const TOPICS := ["FLOAT","HILL","STRING","PATH","SEAT"]
+
+class Local:
+	var body := Body.new()
+	var gear := Gear.new()
+	var id: int
+	var route: int
+	var favourite: int
+	var at := .0
+	var direction := 1.
+	var action := Hobby.WALK
+	var stop := .0
+	var tired := .0
+	var lonely := .0
+	var trips := 0
+	var recall := Vector4.ZERO
+	var trust: Dictionary[int,int] = {}
+	var met: Dictionary[int,float] = {}
+	var news := -1
+	var heard := -20.
+	var bite := .0
+	var returning := false
+	var catch_at := .0
+	var pause := .0
+	var glance := Vector3.ZERO
+	var visitor := -1
+	var last_visit := -12.
+	var raised := false
+	var wait := .0
+	var pace := .0
+	var indoors := false
+	var friend_place := -1.
+	var heard_from := -1
+	var hook: Trade.Belonging
+	var reel := .0
+	var cast := Vector3.ZERO
+	var spot := .0
+	var last_wind := -1
+	var felt := -2.
+	var wind_memory: Dictionary[int,int] = {}
+	var landed := 0
+
+var people: Array[Local] = []
+var paths := Paths.new()
+var walks := Walks.new()
+var _homes: Homes
+var _wind: Wind
+var _clock := .0
+var _meet := .0
+var _quiet := .0
+var _note: Callable
+
+
+func setup(homes: Homes,land: Paths.Valley,note: Callable) -> void:
+	_homes = homes
+	_note = note
+	_wind = homes._trade._wind
+	paths.setup(land)
+	add_child(walks)
+	walks.setup(paths)
+	homes._trade.stock_walks(walks.hooks)
+	for row: Array in LOCALS:
+		var a := Local.new()
+		a.id = people.size()
+		a.route = row[0]
+		a.favourite = row[1]
+		add_child(a.body)
+		a.body.dress(a.id%3!=2,a.id%5==4,Art.TONES[row[3]])
+		add_child(a.gear)
+		a.gear.setup(a.body,Art.TONES[row[3]])
+		people.append(a)
+
+
+func reset(hour: float) -> void:
+	_clock = hour
+	_meet = 0.
+	_quiet = 0.
+	for a in people:
+		a.at = paths.tracks[a.route].get_baked_length()*float(LOCALS[a.id][2])
+		a.direction = 1. if a.id%2 else -1.
+		a.tired = .09+.045*(a.id%4)
+		a.lonely = .25
+		a.trips = 0
+		a.recall = Vector4.ZERO
+		a.met.clear()
+		a.trust.clear()
+		a.news = -1
+		a.heard = -20.
+		a.pause = 0.
+		a.visitor = -1
+		a.last_visit = -12.
+		a.wait = 0.
+		a.landed = 0
+		a.pace = 0.
+		a.indoors = false
+		a.returning = false
+		a.wind_memory.clear()
+		a.last_wind = -1
+		a.felt = -2.
+		a.friend_place = -1.
+		a.heard_from = -1
+		a.hook = null
+		a.reel = 0.
+		a.spot = paths.tracks[a.route].get_closest_offset(walks.rests[a.route])
+		a.body.position = _position(a)
+		_begin(a,a.favourite)
+
+
+func _position(a: Local) -> Vector3:
+	var lane := paths.tracks[a.route]
+	var knot := lane.sample_baked(a.at)
+	var axis := lane.sample_baked(minf(a.at+.4,lane.get_baked_length()))-lane.sample_baked(maxf(.0,a.at-.4))
+	var p := knot+axis.cross(Vector3.UP).normalized()*(.31 if a.id%2 else -.31)
+	return paths.ground(Vector2(p.x,p.z))
+
+
+func _begin(a: Local,choice: int) -> void:
+	a.gear.clear()
+	a.action = choice as Hobby
+	a.trips += 1
+	a.returning = false
+	a.stop = _clock+.37+.053*posmod(5*a.id+3*a.trips,8)
+	a.catch_at = _clock+.086+.035*(a.id%4)
+	a.bite = .0
+	a.raised = false
+	a.wait = .0
+	if choice==Hobby.WALK and a.friend_place>=0. and _clock-a.heard<3. and a.heard_from>=0:
+		a.returning = a.lonely>.54 and people[a.heard_from].route==a.route
+	if choice==Hobby.RIDE or choice==Hobby.WALK:
+		if a.at<2.: a.direction = 1.
+		elif a.at>paths.tracks[a.route].get_baked_length()-2.: a.direction = -1.
+
+
+func _bedtime(a: Local) -> bool:
+	var time := fposmod(_clock,24.)
+	return time<5.36+.33*(a.id%5) or time>19.85+.43*(a.id%4)
+
+
+func _choose(a: Local,rain: float,wind: float) -> void:
+	if _bedtime(a):
+		_begin(a,Hobby.REST)
+		return
+	var day := fposmod(_clock,24.)
+	var best := -100.
+	var action := Hobby.WALK
+	for k in 5:
+		if a.route==3 and k==Hobby.RIDE: continue
+		if k==Hobby.KITE and rain>.59: continue
+		var score := .36*cos(_clock*2.71+a.id*1.8+k*3.1)+(.56 if k==a.favourite else .0)
+		if k<4:
+			score += a.recall[k]*.63-a.tired*.61
+		if k==a.action: score -= .82
+		if k==a.news and _clock-a.heard<2.3:
+			score += .31+a.lonely*.42+.083*mini(6,a.trust.get(a.heard_from,0))
+		match k:
+			Hobby.FISH: score += .52+(.44 if day<9. or day>17. else .0)-a.at*.014-rain
+			Hobby.KITE: score += clampf(wind*.39,.0,.92)-rain*1.42
+			Hobby.RIDE: score += .41-rain*.78
+			Hobby.WALK: score += .29+a.lonely*.56
+			Hobby.REST: score += a.tired*1.43+rain*.85-.18
+		if score>best:
+			best = score
+			action = k
+	_begin(a,action)
+
+
+func _say(a: Local,key: String,note := "") -> void:
+	if a.body.position.distance_squared_to(_wind.player.position)>124.: return
+	if not note.is_empty(): _note.call(note)
+	var story := _homes._trade._porch._story
+	if _quiet<=.0 and story.caption_time<=.0:
+		story.say(a.body,"OUT_"+key)
+		_quiet = 5.8
+
+
+func _talk(a: Local,b: Local) -> void:
+	if _clock-a.met.get(b.id,-5.)<.54: return
+	for person in [a,b]:
+		var friend: Local = b if person==a else a
+		person.met[friend.id] = _clock
+		person.trust[friend.id] = mini(12,person.trust.get(friend.id,0)+1)
+		person.lonely *= .23
+		person.news = friend.action
+		person.heard = _clock
+		person.heard_from = friend.id
+		person.friend_place = friend.at
+		if friend.action==Hobby.FISH and friend.landed>0:
+			person.recall.x = minf(1.,person.recall.x+.24)
+		person.glance = friend.body.position+Vector3.UP
+		person.pause = 2.4 if person.action!=Hobby.RIDE else .81
+		if friend.action<4:
+			person.recall[friend.action] = minf(1.,person.recall[friend.action]+.06*mini(5,person.trust[friend.id]))
+	_say(a,"AGAIN" if a.trust[b.id]>1 else TOPICS[b.action],"ROAD_FRIENDS")
+
+
+func _gather() -> void:
+	for a in people:
+		if a.indoors or _bedtime(a): continue
+		for j in a.id:
+			var b := people[j]
+			if b.indoors or _bedtime(b): continue
+			if b.body.position.distance_squared_to(a.body.position)<10.24:
+				_talk(a,b)
+		for home in _homes.people:
+			if home.body.global_position.distance_squared_to(a.body.position)>32.: continue
+			if _clock-a.last_visit<.68 or home.available<Engine.get_physics_frames()-2: continue
+			a.last_visit = _clock
+			a.visitor = home.id
+			home.outing = a.action
+			home.invited = _clock
+			home.visitor = a.id
+			home.sight = a.body.position+Vector3.UP
+			home.next = minf(home.next,_clock+.012)
+			home.encounters[a.id] = mini(12,home.encounters.get(a.id,0)+1)
+			a.lonely *= .61
+			_say(a,"CALL","WINDOW_HELLO")
+
+
+func _recognise(a: Local,point: Vector3) -> void:
+	for flow in _wind.currents:
+		if flow.releasing or not flow.breath.alive or point.distance_squared_to(flow.center)>15.: continue
+		var id := flow.breath.identity
+		if a.last_wind==id and _clock-a.felt<.12:
+			a.felt = _clock
+			return
+		a.last_wind = id
+		a.felt = _clock
+		if a.wind_memory.has(id) or a.wind_memory.has(flow.breath.twin):
+			a.tired *= .72
+			a.glance = flow.center
+			a.pause = 1.86
+			_say(a,"RETURN","SEEN_AGAIN")
+		if not a.wind_memory.has(id) and a.wind_memory.size()>=8:
+			a.wind_memory.erase(a.wind_memory.keys()[0])
+		a.wind_memory[id] = mini(12,a.wind_memory.get(id,0)+1)
+		return
+
+
+func _reel(a: Local,dt: float) -> void:
+	var item := a.hook
+	var p := item.piece
+	if p.current or p.state!=Trade.Parts.State.AIRBORNE or p.dormant:
+		a.hook = null
+		return
+	a.reel = minf(1.,a.reel+dt*.67)
+	var bank := paths.tracks[a.route].sample_baked(1.21)
+	var point := a.cast.lerp(bank,smoothstep(.0,1.,a.reel))+Vector3.UP*(.11+sin(a.reel*PI)*1.46)
+	p.pose.origin = point
+	p.velocity = Vector3.ZERO
+	if a.reel>=1.:
+		p.matter.add(&"LANDED",point,_clock)
+		p.velocity = Vector3.DOWN*.61
+		a.hook = null
+
+
+func _fish(a: Local,target: Vector3,dt: float) -> void:
+	var strength := _wind.disturbance(target).length()
+	var trade := _homes._trade
+	if a.hook:
+		a.gear.angle_line(_wind,a.hook.piece.pose.origin,_wind.elapsed,.4,dt)
+		return
+	if strength>1.42:
+		a.catch_at = _clock+.093
+		a.recall.x = maxf(-1.,a.recall.x-.31*dt)
+		if strength>2.18: _say(a,"RINGS","RIPPLE_AWAY")
+	if _clock>=a.catch_at:
+		a.catch_at = _clock+.15+.04*posmod(a.id+a.landed,4)
+		a.bite = 1.
+		a.landed += 1
+		a.recall.x = minf(1.,a.recall.x+.2)
+		_say(a,"NIBBLE","RED_FLOAT")
+	a.bite = maxf(.0,a.bite-dt*1.14)
+	a.gear.angle_line(_wind,target,_wind.elapsed,a.bite,dt)
+	# A floating belonging can snag the line. Draw it in while it remains free.
+	var cork := a.gear.float_tip.position
+	for part in trade._river.floating_parts():
+		if part.current or not trade.registry.has(part) or part.pose.origin.distance_squared_to(cork)>1.37: continue
+		var item: Trade.Belonging = trade.registry[part]
+		if item.holder>=0: continue
+		trade._river.floating_parts().erase(part)
+		item.afloat = false
+		item.since = _clock
+		part.lift(null)
+		a.hook = item
+		a.cast = part.pose.origin
+		a.reel = 0.
+		part.velocity = Vector3.UP*.86
+		part.matter.add(&"HOOK",part.pose.origin,_clock)
+		_say(a,"HOOK","HOOKED")
+		break
+
+
+func _advance(a: Local,dt: float,away: bool) -> void:
+	var track := paths.tracks[a.route]
+	var len_m := track.get_baked_length()
+	var position_now := a.body.position
+	var rain := _wind.climate.rainfall(position_now)
+	var flow := _wind.climate.flow(position_now)
+	if not away: flow += _wind.sample_at(position_now)
+	var night := _bedtime(a)
+	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
+	a.body.visible = near
+	a.gear.visible = near
+	a.lonely = minf(1.,a.lonely+dt*.004)
+	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
+	a.recall *= exp(-dt*.0019)
+	a.pause = maxf(.0,a.pause-dt)
+	if not night and a.indoors:
+		a.indoors = false
+		a.stop = _clock
+	if not a.hook and (_clock>=a.stop or (night and a.action!=Hobby.REST) or (rain>.59 and a.action==Hobby.KITE)):
+		_choose(a,rain,flow.length())
+	var riding := a.action==Hobby.RIDE
+	var travelling := riding or a.action==Hobby.WALK
+	var destination := len_m if a.direction>0. else 0.
+	if a.action==Hobby.REST: destination = len_m if night else a.spot
+	if not night and a.returning:
+		destination = a.friend_place
+	if a.action==Hobby.FISH: destination = .49*(a.id%3)
+	if a.action==Hobby.KITE: destination = clampf(a.at,len_m*.19,len_m*.73)
+	var distance := destination-a.at
+	var walking := absf(distance)>.05
+	var ahead := track.sample_baked(clampf(a.at+signf(distance),0.,len_m))
+	var axis := position_now.direction_to(ahead)
+	var tail := flow.dot(axis)
+	var rate := clampf(3.58+tail*.41-axis.y*3.1-a.tired*.74,1.18,6.9) if riding else 1.17
+	if riding and near and _wind.disturbance(position_now+Vector3.UP).dot(axis)>1.6:
+		a.recall.y = minf(1.,a.recall.y+dt)
+		_say(a,"PEDAL","SPIN_ALONG")
+	var old := a.at
+	if a.pause<=0. and walking:
+		a.at = move_toward(a.at,destination,rate*dt)
+	a.pace = absf(a.at-old)/maxf(dt,.001)
+	if travelling and absf(a.at-destination)<.051:
+		if a.returning:
+			a.returning = false
+			a.pause = 2.75
+			a.glance = ahead+Vector3.UP
+		a.direction *= -1.
+		a.stop = minf(a.stop,_clock+.071)
+	if not travelling and walking:
+		a.stop = maxf(a.stop,_clock+.26)
+	if walking and absf(a.at-destination)<.05 and a.action==Hobby.FISH:
+		a.catch_at = _clock+.072+.016*a.id
+	var point := _position(a)
+	if night and a.at>=len_m-.12:
+		a.indoors = true
+		a.body.position = point
+		a.body.hide()
+		a.gear.hide()
+		return
+	if a.hook: _reel(a,dt)
+	var focus := ahead if walking else point+Vector3.UP+Vector3.FORWARD
+	if a.action==Hobby.FISH and not walking: focus = paths.water[a.route]
+	if a.pause>0.: focus = a.glance
+	if not near:
+		a.body.position = point
+		a.gear.clear()
+		return
+	if a.gear.kite.visible: focus = a.gear.kite.position
+	a.body.position = point
+	a.body.work(point,focus,_wind.elapsed,dt,a.pause>0.,false)
+	a.body.arms[1].rotation.z = .0
+	if walking and a.pause<=0.:
+		a.body.stride += absf(a.at-old)*TAU/1.06
+		a.body.rotation.y = lerp_angle(a.body.rotation.y,atan2(-axis.x,-axis.z),minf(1.,dt*9.))
+		for i in 2:
+			Body.Gait.pose(a.body.legs[i],a.body.stride+i*PI,1.,.79,1.06,.012)
+	if not riding and walking and a.pause<=0.:
+		var swing := sin(a.body.stride)*.32
+		a.body.arms[0].rotation.x = swing
+		a.body.arms[1].rotation.x = -swing
+		a.body.chest.rotation.z = swing*.1
+	if riding:
+		a.gear.pedal(absf(a.at-old))
+	elif not walking and a.action==Hobby.FISH:
+		_fish(a,paths.water[a.route],dt)
+	elif not walking and a.action==Hobby.KITE:
+		var gust := a.gear.fly(_wind,dt,rain)
+		if a.gear.lift>.68 and not a.raised:
+			a.raised = true
+			a.recall.z = minf(1.,a.recall.z+.32)
+			_say(a,"HIGH","PAPER_SKY")
+		if gust<.31: a.recall.z = maxf(-1.,a.recall.z-dt*.043)
+	elif not walking and a.action==Hobby.REST:
+		var seat := walks.seats[a.route]
+		a.body.position = seat*Vector3(-.39+.39*(a.id%3),-.266,-.14)
+		a.body.rotation.y = seat.basis.get_euler().y
+		a.body.head.rotation.x = -.33
+		for leg in a.body.legs:
+			leg.rotation.x = 1.54
+			(leg.get_child(0) as Node3D).rotation.x = -1.58
+		a.body.forearms[0].rotation.x = 1.48
+	if not walking or a.pause>0.:
+		_recognise(a,point)
+	if a.body.feel(_wind.disturbance(point+Vector3.UP*1.39),dt):
+		_say(a,"COOL")
+
+
+func advance(dt: float,hour: float) -> void:
+	var gap := hour-_clock
+	if gap>.06:
+		var steps := clampi(ceili(gap*6.),1,144)
+		var span := minf(gap,24.)/steps
+		_clock = hour-span*steps
+		for i in steps:
+			_clock += span
+			for a in people: _advance(a,span*60.,true)
+	_clock = hour
+	_quiet -= dt
+	walks.advance(_wind,dt)
+	for a in people:
+		a.wait += dt
+		if a.body.position.distance_squared_to(_wind.player.position)>85.*85. and a.wait<.29: continue
+		_advance(a,a.wait,false)
+		a.wait = 0.
+	_meet -= dt
+	if _meet<=0.:
+		_meet = .43
+		_gather()
+
+
+func snapshot() -> Dictionary:
+	var rows: Array = []
+	for a in people:
+		rows.append([a.at,a.direction,a.action,a.stop,a.tired,a.lonely,a.trips,a.recall,a.trust,a.met,a.news,a.heard,a.catch_at,a.landed,a.visitor,a.last_visit,a.wind_memory,a.heard_from,a.friend_place,a.indoors,a.returning])
+	return {"rows":rows,"hour":_clock}
+
+
+func restore(data: Dictionary) -> void:
+	if data.is_empty(): return
+	_clock = data.hour
+	for i in mini(people.size(),data.rows.size()):
+		var a := people[i]
+		var row: Array = data.rows[i]
+		a.at = row[0]
+		a.direction = row[1]
+		a.action = int(row[2]) as Hobby
+		a.stop = row[3]
+		a.tired = row[4]
+		a.lonely = row[5]
+		a.trips = row[6]
+		a.recall = row[7]
+		a.trust.assign(row[8])
+		a.met.assign(row[9])
+		a.news = row[10]
+		a.heard = row[11]
+		a.catch_at = row[12]
+		a.landed = row[13]
+		a.visitor = row[14]
+		a.last_visit = row[15]
+		a.wind_memory.assign(row[16])
+		a.heard_from = row[17]
+		a.friend_place = row[18]
+		a.indoors = row[19]
+		a.returning = row[20]
+		a.body.position = _position(a)

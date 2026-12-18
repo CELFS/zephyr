@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-18
+
+### Added
+
+- Twelve residents fish, ride, fly kites, walk and rest on five winding paths. They remember meetings, exchange impressions, recognise visiting winds and head home at different times. Six existing households can respond to callers.
+- A line can bring a floating belonging ashore. Disturb a float, lift a kite, help a cyclist or drift in the bicycle’s wake.
+- Explore new homes, benches, fences, wind flags, a drying net, shoreline rocks and pools of coastal vegetation. Small crabs respond to gusts. Five more belongings bring the total to 78.
+- Press P for an optional north-up map. Its range changes with altitude. Explored areas, recent encounters and preferences carry across visits.
+
+### Changed
+
+- Raised the cloud band and adjusted water collection and cloud brushing to match. Thinner fog and a shorter ground mist layer leave more room to see across the valley.
+- Added wet sand, wind ripples, worn paths and grass that thins along the tracks. Earlier journeys retain their existing belongings and initialise the new households and walks.
+
 ## [0.19.0] - 2026-12-18
 
 ### Added

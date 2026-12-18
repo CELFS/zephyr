@@ -27,7 +27,7 @@ func build(parent: Node3D) -> void:
 	_lake(parent)
 
 
-func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float) -> void:
+static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float) -> void:
 	walls.box(p+Vector3.UP*(h*.5-.23),Vector3(w*2,h+.44,4.3),SNOW)
 	for side: int in [-1,1]:
 		var x := side*w

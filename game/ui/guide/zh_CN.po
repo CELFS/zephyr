@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "托起、接回或轻放"
 
 msgid "ROSE_TAB"
-msgstr "Tab   工具    G   化风    Z   随风    I   来历"
+msgstr "Tab   工具    G   化风    Z   随风    I   来历    P   地图"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -2123,3 +2123,114 @@ msgstr "上岸"
 
 msgid "TEXT_WET_BANK"
 msgstr "比筏子更小的乘客，在岸上找到了生长的地方。"
+
+msgid "POCKET_MAP_KEY"
+msgstr "P"
+
+msgid "POCKET_MAP"
+msgstr "展开或收起随身地图"
+
+msgid "MAP_NORTH"
+msgstr "北"
+
+msgid "TRACE_HOOK"
+msgstr "挂上钓线"
+
+msgid "SAY_OUT_FLOAT"
+msgstr "刚才漂子动了，看见了吗？"
+
+msgid "SAY_OUT_HILL"
+msgstr "你从坡顶一路滑下来的呀？"
+
+msgid "SAY_OUT_STRING"
+msgstr "当心头顶，线横过来了。"
+
+msgid "SAY_OUT_PATH"
+msgstr "再一起走一段？"
+
+msgid "SAY_OUT_SEAT"
+msgstr "旁边还坐得下。"
+
+msgid "SAY_OUT_AGAIN"
+msgstr "又拐到同一条路上了。"
+
+msgid "SAY_OUT_CALL"
+msgstr "顺道来看看，谁在家呀？"
+
+msgid "SAY_OUT_RINGS"
+msgstr "水面都皱了，漂子在哪儿呢？"
+
+msgid "SAY_OUT_NIBBLE"
+msgstr "瞧，就在水皮儿底下。"
+
+msgid "SAY_OUT_HOOK"
+msgstr "咦，钩上挂的是什么？"
+
+msgid "SAY_OUT_PEDAL"
+msgstr "这段路都不用怎么蹬了！"
+
+msgid "SAY_OUT_HIGH"
+msgstr "再放一臂长的线吧。"
+
+msgid "SAY_OUT_COOL"
+msgstr "后脖颈好凉快。"
+
+msgid "SAY_NEIGHBOUR_CHAT"
+msgstr "坐一会儿呀，路上好走吗？"
+
+msgid "TITLE_ROAD_FRIENDS"
+msgstr "同一个弯"
+
+msgid "TEXT_ROAD_FRIENDS"
+msgstr "一个慢了下来，另一个停下等了等。"
+
+msgid "TITLE_WINDOW_HELLO"
+msgstr "顺道"
+
+msgid "TEXT_WINDOW_HELLO"
+msgstr "一声招呼从路上飘到了窗边。"
+
+msgid "TITLE_RIPPLE_AWAY"
+msgstr "水面皱了"
+
+msgid "TEXT_RIPPLE_AWAY"
+msgstr "我吹出的涟漪，比鱼多得多。"
+
+msgid "TITLE_RED_FLOAT"
+msgstr "一点红"
+
+msgid "TEXT_RED_FLOAT"
+msgstr "我试着一动不动。漂子下面，有什么动了一下。"
+
+msgid "TITLE_HOOKED"
+msgstr "意外的收获"
+
+msgid "TEXT_HOOKED"
+msgstr "河水交出来的，是谁遗落的东西。"
+
+msgid "TITLE_SPIN_ALONG"
+msgstr "两只轮子"
+
+msgid "TEXT_SPIN_ALONG"
+msgstr "有那么几圈，像是我也踩着踏板。"
+
+msgid "TITLE_PAPER_SKY"
+msgstr "再高一点"
+
+msgid "TEXT_PAPER_SKY"
+msgstr "有人松开手里的线，我接住了另一头。"
+
+msgid "SAY_OUT_RETURN"
+msgstr "又是你呀。我认得这阵风。"
+
+msgid "TITLE_SPOKE_WIND"
+msgstr "借两个轮子"
+
+msgid "TEXT_SPOKE_WIND"
+msgstr "跟在车座后面，我也滑过了几个弯。"
+
+msgid "TITLE_SEEN_AGAIN"
+msgstr "又见面了"
+
+msgid "TEXT_SEEN_AGAIN"
+msgstr "连在这条小路上，也有人认得我。"

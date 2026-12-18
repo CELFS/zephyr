@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "Lift, reclaim or let go"
 
 msgid "ROSE_TAB"
-msgstr "Tab   Tools    G   Wind    Z   Drift    I   Story"
+msgstr "Tab   Tools    G   Wind    Z   Drift    I   Story    P   Map"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -2123,3 +2123,114 @@ msgstr "A passenger ashore"
 
 msgid "TEXT_WET_BANK"
 msgstr "Something smaller than the raft found a place to grow."
+
+msgid "POCKET_MAP_KEY"
+msgstr "P"
+
+msgid "POCKET_MAP"
+msgstr "Show or hide the pocket map"
+
+msgid "MAP_NORTH"
+msgstr "N"
+
+msgid "TRACE_HOOK"
+msgstr "caught on a line"
+
+msgid "SAY_OUT_FLOAT"
+msgstr "The float moved just now. Did you see?"
+
+msgid "SAY_OUT_HILL"
+msgstr "Do you coast all the way down that hill?"
+
+msgid "SAY_OUT_STRING"
+msgstr "Mind the string, it’s crossing the path."
+
+msgid "SAY_OUT_PATH"
+msgstr "Shall we go a little farther together?"
+
+msgid "SAY_OUT_SEAT"
+msgstr "There’s room beside me."
+
+msgid "SAY_OUT_AGAIN"
+msgstr "Oh, we took the same turn again."
+
+msgid "SAY_OUT_CALL"
+msgstr "I thought I’d see who was home."
+
+msgid "SAY_OUT_RINGS"
+msgstr "All those ripples. I’ve lost sight of the float."
+
+msgid "SAY_OUT_NIBBLE"
+msgstr "There! Just under the surface."
+
+msgid "SAY_OUT_HOOK"
+msgstr "Well, that’s no fish."
+
+msgid "SAY_OUT_PEDAL"
+msgstr "I barely have to pedal!"
+
+msgid "SAY_OUT_HIGH"
+msgstr "Another arm’s length of string, then."
+
+msgid "SAY_OUT_COOL"
+msgstr "That breeze found the back of my neck."
+
+msgid "SAY_NEIGHBOUR_CHAT"
+msgstr "Stay a minute. How was the road?"
+
+msgid "TITLE_ROAD_FRIENDS"
+msgstr "The same turn"
+
+msgid "TEXT_ROAD_FRIENDS"
+msgstr "One slowed down. The other waited."
+
+msgid "TITLE_WINDOW_HELLO"
+msgstr "On the way"
+
+msgid "TEXT_WINDOW_HELLO"
+msgstr "A voice travelled from the path to a window."
+
+msgid "TITLE_RIPPLE_AWAY"
+msgstr "A small disturbance"
+
+msgid "TEXT_RIPPLE_AWAY"
+msgstr "I made more rings than the fish did."
+
+msgid "TITLE_RED_FLOAT"
+msgstr "A red speck"
+
+msgid "TEXT_RED_FLOAT"
+msgstr "I tried to keep still. Something below the float moved."
+
+msgid "TITLE_HOOKED"
+msgstr "A curious catch"
+
+msgid "TEXT_HOOKED"
+msgstr "The river offered up something someone had lost."
+
+msgid "TITLE_SPIN_ALONG"
+msgstr "Two wheels"
+
+msgid "TEXT_SPIN_ALONG"
+msgstr "For a few turns I did some of the pedalling."
+
+msgid "TITLE_PAPER_SKY"
+msgstr "Room for a little more"
+
+msgid "TEXT_PAPER_SKY"
+msgstr "Someone let out the string. I took the other end."
+
+msgid "SAY_OUT_RETURN"
+msgstr "Oh, it’s you again. I know that breeze."
+
+msgid "TITLE_SPOKE_WIND"
+msgstr "A borrowed wheel"
+
+msgid "TEXT_SPOKE_WIND"
+msgstr "I stayed just behind the saddle for a few turns."
+
+msgid "TITLE_SEEN_AGAIN"
+msgstr "A second visit"
+
+msgid "TEXT_SEEN_AGAIN"
+msgstr "Even out here, someone knew me."

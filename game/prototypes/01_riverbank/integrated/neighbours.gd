@@ -9,8 +9,8 @@ const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
 const DRY_SLOT := Vector3(.575,.443,.0)
 const START := Trade.CHILD+1
-enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR, SHELTER, SET_OUT, MEND, RINSE }
-const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR","SHELTER","SET_OUT","MEND","RINSE"]
+enum Action { IDLE, TEND, DRINK, COOL, DRY, SHARE, PLANT, REFILL, WATCH, REST, RETURN, AIR, SHELTER, SET_OUT, MEND, RINSE, CHAT }
+const VOICES := ["POT","WATER","BREEZY","WASH","LETTER","SOWING","HARVEST","LOOK","BREAK","BACK_HOME","AIR","SHELTER","SET_OUT","MEND","RINSE","CHAT"]
 
 class Local:
 	var id: int
@@ -38,6 +38,11 @@ class Local:
 	var drying: WeakRef
 	var familiar: Dictionary[int,int] = {}
 	var passing := 0
+	var outing := -1
+	var invited := -20.
+	var visitor := -1
+	var encounters: Dictionary[int,int] = {}
+	var sight := Vector3.ZERO
 	var greeting := 0.
 	var away := 0.
 	var preferred := 0
@@ -129,6 +134,10 @@ func reset() -> void:
 		a.available = -99
 		a.seen = null
 		a.familiar.clear()
+		a.encounters.clear()
+		a.invited = -20.
+		a.outing = -1
+		a.visitor = -1
 		a.passing = 0
 		a.greeting = 0.
 		a.away = 0.
@@ -353,7 +362,12 @@ func _decide(a: Local) -> void:
 	if a.fatigue>.74:
 		best = a.fatigue
 		action = Action.REST
-	if bed.water<.27:
+	if not _away and a.visitor>=0 and _now-a.invited<.084:
+		var interest := .77+.12*mini(4,a.encounters.get(a.visitor,0))
+		if interest>best:
+			best = interest
+			action = Action.CHAT
+	if bed.water<.27 and .97-bed.water>best:
 		best = .97-bed.water
 		action = Action.TEND
 	if not _away:
@@ -431,6 +445,8 @@ func _decide(a: Local) -> void:
 		a.next = _now+.07
 		return
 	a.item = pick
+	if action==Action.CHAT:
+		a.aim = a.sight
 	a.action = action
 	if action==Action.SHELTER:
 		a.goal = refuge
@@ -510,6 +526,10 @@ func _end(a: Local) -> void:
 				gift.piece.matter.add(&"COVER" if a.action==Action.SHELTER else &"OUT",a.goal,_now,START+a.id)
 				if a.action==Action.SHELTER and not _away and a.body.global_position.distance_squared_to(_trade._wind.player.position)<81.:
 					_trade._porch._story.remember("UNDER_SHELF")
+		Action.CHAT:
+			a.fatigue *= .64
+			a.invited = -20.
+			a.shade = maxf(a.shade,.44)
 		Action.MEND:
 			var material := gift.piece.matter
 			material.fibre *= .19
@@ -582,7 +602,7 @@ func _occupy(delta: float,a: Local) -> bool:
 	var stop := a.stop
 	if a.item:
 		stop.x += clampf(aim.x-stop.x,-.64,.64)
-	person.work(stop,aim,_trade._wind.elapsed,delta,a.action==Action.WATCH,a.taking)
+	person.work(stop,aim,_trade._wind.elapsed,delta,a.action in [Action.WATCH,Action.CHAT],a.taking)
 	person.parcel.hide()
 	if person.position.distance_to(stop)>.067:
 		return true
@@ -595,7 +615,7 @@ func _occupy(delta: float,a: Local) -> bool:
 	if a.action==Action.REST:
 		person.head.rotation.x = .29*ease
 		person.forearms[1].rotation.x = 1.97*ease
-	elif a.action!=Action.WATCH:
+	elif a.action not in [Action.WATCH,Action.CHAT]:
 		person.chest.rotation.x -= lean*ease
 		person.arms[0].rotation.x = .51+.26*ease
 		person.arms[1].rotation.x = .67+.19*cos(u*TAU*3.)
@@ -736,7 +756,7 @@ func snapshot() -> Dictionary:
 		var held: Array = []
 		if a.taking and _valid(a):
 			held = [a.item.batch.name,a.item.index,a.original]
-		rows.append([a.wish,a.fatigue,a.trust,a.last_from,a.last_to,a.next,a.visits,a.design,held,a.shade,a.letters,a.familiar])
+		rows.append([a.wish,a.fatigue,a.trust,a.last_from,a.last_to,a.next,a.visits,a.design,held,a.shade,a.letters,a.familiar,a.encounters,a.outing,a.visitor])
 	return {"homes":rows,"garden":exchange.snapshot(),"birds":loft.snapshot(),"child":_child_rest,"docks":_riverside,"requests":_requests}
 
 
@@ -768,6 +788,10 @@ func restore(data: Dictionary) -> void:
 		a.letters.assign(row[10])
 		if row.size()>11:
 			a.familiar.assign(row[11])
+		if row.size()>=15:
+			a.encounters.assign(row[12])
+			a.outing = row[13]
+			a.visitor = row[14]
 		var held: Array = row[8]
 		if not held.is_empty():
 			for item in _trade.goods:

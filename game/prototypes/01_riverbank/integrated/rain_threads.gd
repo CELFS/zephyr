@@ -53,23 +53,23 @@ func _clouds(eye: Vector3,night: float) -> void:
 			var cell := air.state[i]
 			var p := air.position(i)
 			var v := air.velocity[i]
-			var cover := smoothstep(.08,.39,cell.z)
-			var fog := smoothstep(.33,.58,cell.y)*(1.-smoothstep(.25,.5,cell.x))
+			var cover := smoothstep(.15,.48,cell.z)
+			var fog := smoothstep(.44,.69,cell.y)*(1.-smoothstep(.21,.46,cell.x))
 			for layer in 2:
 				var opacity := cover if layer==0 else fog
 				if opacity<.035 or count>=192:
 					continue
 				var phase := i*2.399+_field.elapsed*.071
-				var center := p+Vector3(6.*sin(phase),26.+5.*sin(i*.73) if layer==0 else 2.+sin(phase),5.*cos(phase))
+				var center := p+Vector3(6.*sin(phase),air.CLOUD_BASE+10.+3.*sin(i*.73) if layer==0 else 2.+sin(phase),5.*cos(phase))
 				center += v*sin(phase*.61)*2.2
 				var d := center.distance_to(eye)
-				var fade := smoothstep(4.,16.,d)*(1.-smoothstep(85.,128.,d))
+				var fade := smoothstep(8.,23.,d)*(1.-smoothstep(85.,128.,d))
 				if fade<.01:
 					continue
 				var tint := light.lerp(Color("788f9e"),minf(.56,cell.z))
-				var size := Vector3(46.,13.+6.*sin(i*.66),1.) if layer==0 else Vector3(39.,4.9,1.)
+				var size := Vector3(36.,10.+3.*sin(i*.66),1.) if layer==0 else Vector3(28.,3.2,1.)
 				_mist.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(size),center))
-				_mist.multimesh.set_instance_color(count,Color(tint,opacity*fade*(.63 if layer==0 else .47)))
+				_mist.multimesh.set_instance_color(count,Color(tint,opacity*fade*(.44 if layer==0 else .24)))
 				count += 1
 	_mist.multimesh.visible_instance_count = count
 

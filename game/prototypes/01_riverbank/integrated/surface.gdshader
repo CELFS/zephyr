@@ -20,6 +20,12 @@ void fragment() {
 		tone = .43+.65*grain_line+.39*fissure;
 		tone *= .76+.24*smoothstep(.18,.39,fissure);
 		tint = mix(tint,vec3(.235,.244,.117),.63*smoothstep(.49,.79,warp)*smoothstep(.17,.54,grain_line));
+	} else if (finish_kind == 6) {
+		float tuft = texture(grain,plane*.59).r;
+		float frost = smoothstep(.16,.79,direction.y+.34*tuft)*seasons.w;
+		tone = .72+.61*tuft;
+		tint *= mix(vec3(.76,.89,1.02),vec3(1.04,1.14,.91),smoothstep(1.,7.,local.y));
+		tint = mix(tint,vec3(.69,.79,.8),.71*frost);
 	} else if (finish_kind == 1) {
 		vec3 weights = pow(abs(normalize(direction)),vec3(3.));
 		weights /= max(.001,weights.x+weights.y+weights.z);

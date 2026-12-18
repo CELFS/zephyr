@@ -4,6 +4,21 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-18
+
+### Added
+
+- Families choose home improvements as rain, seed tending and visits accumulate. Work can span several returns. Awnings reduce damp, flower boxes help seedlings grow and lanterns keep welcoming windows lit longer.
+- A wind drawing near the door leaves a lasting mark. Visitors can carry a copy home and remember where they saw it. Door frames record the colours of the people behind each improvement.
+- Shared meals, imports, visits and completed work contribute to roadside shelters. Residents can rest under cover and are more likely to revisit a home they helped improve when the season returns.
+
+### Changed
+
+- Walkers approach the bench, shift their weight to sit and rise before leaving. Residents duck at the threshold and handle a piece of wood while working together.
+- Kept stones and grass clear of benches. Added layered evergreen branches, seasonal window flowers and illuminated porch lanterns.
+- Simplified grass blades and shortened detailed canopy ranges in Performance mode. Split water and gravel into sections so the renderer can skip reaches outside the view.
+- Save household projects, visiting helpers, drawings in transit and community work. Older journeys start recording these changes on their next visit.
+
 ## [0.39.0] - 2026-12-18
 
 ### Added

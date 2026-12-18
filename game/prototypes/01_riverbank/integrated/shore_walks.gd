@@ -16,6 +16,7 @@ const POPPY := Color("db5830")
 var paths: Paths
 var rests := PackedVector3Array()
 var seats: Array[Transform3D] = []
+var sheltered := PackedByteArray()
 var hooks: Array[Node3D] = []
 var windows: Dictionary[int,MeshInstance3D] = {}
 var _flags: Array[Node3D] = []
@@ -27,6 +28,7 @@ var _rng := RandomNumberGenerator.new()
 
 func setup(routes: Paths) -> void:
 	paths = routes
+	sheltered.resize(paths.tracks.size())
 	_rng.seed = 2036
 	for i in paths.tracks.size():
 		_wayside(i)
@@ -42,7 +44,8 @@ func _banks() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3803
 	var roots := PackedVector3Array()
-	for lane in paths.tracks:
+	for i in paths.tracks.size():
+		var lane := paths.tracks[i]
 		var rock := Shapes.new()
 		var stones := 0
 		for j in range(3,floori(lane.get_baked_length())-2):
@@ -57,6 +60,7 @@ func _banks() -> void:
 				var patch := sin(p.z*.49+p.x*.26)+.63*cos(p.x*.67-p.z*.18)
 				if absf(bank)>.67 and patch>-.84:
 					var base := p+edge*(1.43+.13*patch)
+					if (base-seats[i].origin).slide(Vector3.UP).length_squared()<2.72: continue
 					var soil := paths.ground(Vector2(base.x,base.z))
 					var height := minf(.54,.16+absf(bank)*.13)
 					var hue := Color("575950").lerp(Color("b0a486"),rng.randf())
@@ -69,6 +73,7 @@ func _banks() -> void:
 				var density := clampi(int(15.+patch*9.+bank*2.),2,31)
 				for k in density:
 					var q := p+edge*rng.randf_range(.87,3.9+.83*patch)+along*rng.randf_range(-.56,.56)
+					if (q-seats[i].origin).slide(Vector3.UP).length_squared()<1.15: continue
 					var root := paths.ground(Vector2(q.x,q.z))
 					if root.y>paths.land.waterline(q.z)+.14: roots.append(root)
 		if stones>0:
@@ -97,7 +102,9 @@ func _wayside(i: int) -> void:
 		wood.box(p+Vector3.UP*.46+crosswise*(j-1.5)*.135,Vector3(1.91,.067,.123),REED.lightened(.034*j),face)
 	for sign_x: int in [-1,1]:
 		var end := p+axis*.71*sign_x
-		wood.box(end+Vector3.UP*.135,Vector3(.115,.61,.53),OAK,face)
+		var foot := paths.ground(Vector2(end.x,end.z))
+		var bottom := minf(foot.y-.12,p.y-.08)
+		wood.box(end+Vector3.UP*((bottom-p.y+.44)*.5),Vector3(.115,p.y+.44-bottom,.53),OAK,face)
 		wood.rod(end+crosswise*.24,end+crosswise*.31+Vector3.UP*.96,.045,OAK)
 	wood.box(p+crosswise*.3+Vector3.UP*.821,Vector3(1.93,.178,.051),TEAL if i%2 else POPPY,face)
 	RiverArt.basket(details,p+Vector3.UP*.49-axis*.61,.139)

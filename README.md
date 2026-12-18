@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.39.0 · You look like a person** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.40.0 · A life lived here** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A life lived here
+
+**Return to a familiar door.** Follow a walker home. Look for notches under the left window and boards waiting under the right one. Use **C → Y → Enter** to return two days later. A damp house may gain a striped awning. A family that tends seedlings may put up a flower box. Frequent guests can give someone a reason to hang a lantern.
+
+**Leave a drawing.** Hover outside a cottage door. Hold **U**, sweep a short curve past the entrance and release. Look on the little wooden panel under the left window. A curious visitor may remember the shape and carry it back to a blank panel at home. Look for the same lines in a different colour.
+
+**Look for the hands that helped.** Each finished addition leaves a small coloured tile on the door frame. The centre stripe can come from a visitor's clothes. Busy routes can gain a shelter over the bench as people share meals, bring goods and help with repairs. Watch walkers turn, sit and get up again when the rain eases.
 
 ## You look like a person
 

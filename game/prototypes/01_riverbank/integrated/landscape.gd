@@ -5,6 +5,8 @@ const Climate := preload("res://systems/wind/air_mass.gd")
 var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_R8)
 var _cover := ImageTexture.new()
 var _last_snow := -100.
+var _sprays: Array[MeshInstance3D] = []
+var _crowns: Array[MeshInstance3D] = []
 var leaf_paint := ShaderMaterial.new()
 const Surfaces := preload("surfaces.gd")
 const Daylight := preload("daylight.gd")
@@ -75,7 +77,7 @@ func _process(_delta: float) -> void:
 		for i in sky.SIZE:
 			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],0,0))
 		_cover.update(_powder)
-		for paint: ShaderMaterial in [hills,leaf_paint,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.TILE)]:
+		for paint: ShaderMaterial in [hills,leaf_paint,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE)]:
 			paint.set_shader_parameter("seasons",sky.season)
 		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
@@ -258,6 +260,7 @@ func _canopies() -> void:
 			crown.visibility_range_end = 275.
 			var tint := 3 if autumn and level > 0 else level
 			crown.mesh = crowns[tint]
+			_crowns.append(crown)
 			if tree != daylight.tree:
 				crown.scale *= Vector3(1.0+.24*sin(tree.position.x+level),1.0+.31*cos(tree.position.z),1.0+.18*sin(tree.position.z+level))
 			if tree.position.length_squared() < 10000.0:
@@ -266,12 +269,19 @@ func _canopies() -> void:
 				crown.visibility_range_begin_margin = 2.
 				var details := MeshInstance3D.new()
 				details.mesh = sprays[tint]
+				_sprays.append(details)
 				details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tree.position.length_squared()<550. else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				details.visibility_range_end = 54.
 				details.visibility_range_end_margin = 4.
 				crown.add_child(details)
 			crown.rotation.y = rng.randf() * TAU
 			level += 1
+
+
+func canopy_distance(detail: float,forest: float) -> void:
+	for crown in _crowns: crown.visibility_range_end = minf(275.,forest)
+	# Keep the leaf sprays overlapping the solid crown during the handover.
+	for spray in _sprays: spray.visibility_range_end = clampf(detail+9.,31.,54.)
 
 
 func _borders() -> void:

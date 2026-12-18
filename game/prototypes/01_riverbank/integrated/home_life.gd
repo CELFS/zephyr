@@ -9,7 +9,12 @@ const Paths := preload("footpaths.gd")
 const Hill := preload("hillside_craft.gd")
 const YEAR := preload("res://systems/wind/almanac.gd")
 
+enum Addition { NONE = 0, EAVES = 1, GARDEN = 2, LANTERN = 4 }
+
 class Room extends Tables.Supper:
+	var additions := 0
+	var built_with: Dictionary[int,float] = {}
+	var goal := Addition.NONE
 	var door := -1
 	var width: float
 	var lamp: MeshInstance3D
@@ -230,7 +235,7 @@ func pass_time(hour: float) -> void:
 	for r in rooms:
 		var t := tables.places[r.route]
 		var rain := tables._trade._wind.climate.rainfall(r.root.global_position)
-		r.drying = clampf(r.drying+rain*.36-.13-r.warmth*.16,.0,1.)
+		r.drying = clampf(r.drying+rain*(.16 if r.additions&Addition.EAVES else .36)-.13-r.warmth*.16,.0,1.)
 		r.fire *= .54
 		r.warmth = maxf(r.fire,r.warmth*.68)
 		var sky := tables._trade._wind.climate
@@ -247,7 +252,7 @@ func pass_time(hour: float) -> void:
 		r.cover = clampf(r.cover+decay*.68+.039*r.drying-.031-season.w*.079,.0,1.)
 		r.bloom = mini(4,int(r.cover*5.))
 		if r.seed>=0:
-			r.sprout = minf(1.,r.sprout+.044+r.drying*.17+r.warmth*.12)
+			r.sprout = minf(1.,r.sprout+(.078 if r.additions&Addition.GARDEN else .044)+r.drying*.17+r.warmth*.12)
 			if r.sprout>=1.:
 				var bed := r.route*Tables.Grove.CLUMPS+posmod(r.door+int(hour/24.),Tables.Grove.CLUMPS)
 				if tables._grove.exchange(bed,r.seed,season,r.lineage):
@@ -335,7 +340,7 @@ func advance(dt: float,hour: float) -> void:
 	_light.hide()
 	_delay -= dt
 	for r in rooms:
-		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<1.6 or r.saved_for>=0 or r.tea_for>=0)
+		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<(3.4 if r.additions&Addition.LANTERN else 1.6) or r.saved_for>=0 or r.tea_for>=0)
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
 		if not r.root.visible: continue

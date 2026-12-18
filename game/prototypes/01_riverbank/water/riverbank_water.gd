@@ -6,6 +6,7 @@ const Parts := preload("res://systems/interaction/part_batch.gd")
 @export var valley: Valley
 @export var plants: Node3D
 
+var _reaches: Array[ArrayMesh] = []
 var _floating: Array[Parts.Part] = []
 var _on_board: Dictionary[Parts.Part, Transform3D] = {}
 var _obstacle := PhysicsRayQueryParameters3D.new()
@@ -29,13 +30,27 @@ func _ready() -> void:
 		_flight_floor(water)
 		_horizon(water)
 		_material.set_shader_parameter("clear_stream", true)
-		var gravel := MeshInstance3D.new()
-		gravel.mesh = surface.mesh
 		var silt := ShaderMaterial.new()
 		silt.shader = preload("gravel.gdshader")
-		gravel.material_override = silt
-		gravel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		water.add_child(gravel)
+		_reaches.append(surface.mesh)
+		for section in _reaches:
+			if section!=surface.mesh:
+				var sheet := MeshInstance3D.new()
+				sheet.mesh = section
+				sheet.layers = surface.layers
+				sheet.material_override = _material
+				sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				sheet.extra_cull_margin = .25
+				water.add_child(sheet)
+			# Beyond the shallows the water is opaque, even when viewed from a ridge.
+			var gravel := MeshInstance3D.new()
+			gravel.mesh = section
+			gravel.material_override = silt
+			gravel.extra_cull_margin = 1.
+			gravel.visibility_range_end = 78.+section.get_aabb().size.length()*.5
+			gravel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			water.add_child(gravel)
+		_reaches.clear()
 	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
 		stone.create_convex_collision()
 	$Backwater/ShelterStone.create_convex_collision()
@@ -58,6 +73,7 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 	var first := 0
 	var row := 0
 	var z := -half_length
+	var start := z
 	while z<=2600.:
 		var mid := valley.stream_x(z)
 		var half := valley.width_at(z)
@@ -99,6 +115,15 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 					mesh.add_index(a)
 					mesh.add_index(b+k+1)
 					mesh.add_index(b+k)
+		# Repeat the boundary row exactly so the two reaches share wave phases.
+		if z-start>=52. and z<420.:
+			_reaches.append(mesh.commit())
+			mesh = SurfaceTool.new()
+			mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+			row = 0
+			first = 0
+			start = z
+			continue
 		previous = cuts
 		first += cuts+1
 		row += 1

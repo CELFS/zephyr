@@ -101,14 +101,15 @@ func wrap_up(cold: float,t: float) -> void:
 	_scarf.scale.y = 1.+.27*minf(1.,cold)
 
 
-func sit() -> void:
-	pace = .0
+func sit(amount := 1.) -> void:
+	pace *= 1.-amount
+	chest.rotation.x -= .31*sin(amount*PI)
 	for i in 2:
 		var shin := legs[i].get_child(0) as Node3D
 		var boot := shin.get_child(0) as Node3D
-		legs[i].position.y = .79
-		legs[i].rotation.x = 1.46+.05*i
-		shin.rotation.x = -1.57+.14*i
+		legs[i].position.y = lerpf(legs[i].position.y,.79,amount)
+		legs[i].rotation.x = lerpf(legs[i].rotation.x,1.46+.05*i,amount)
+		shin.rotation.x = lerpf(shin.rotation.x,-1.57+.14*i,amount)
 		boot.rotation = Vector3(-legs[i].rotation.x-shin.rotation.x,0,0)
 
 

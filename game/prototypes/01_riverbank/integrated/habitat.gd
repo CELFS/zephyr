@@ -444,6 +444,8 @@ func _highlands() -> void:
 		var pine := Shapes.new()
 		var h := 6.7+1.3*j
 		pine.rod(Vector3.DOWN*.49,Vector3.UP*h,.24,BRANCH,.14,5)
+		var needles := Shapes.new()
+		needles.rod(Vector3.DOWN*.59,Vector3.UP*h,.24,BRANCH,.17,7)
 		for k in 6:
 			var origin := Vector3.UP*(1.42+k*h*.139)
 			var size := (1.-k*.121)*(1.91-.19*j)
@@ -456,7 +458,22 @@ func _highlands() -> void:
 				var peak := origin+Vector3.UP*h*.29
 				pine.triangle(tip,edge,peak,tint.lightened(.024*(l%4)))
 				pine.triangle(tip,origin-Vector3.UP*.26,edge,tint.darkened(.31))
-		_register(pine.finish())
+				var fork := origin+Vector3.UP*(.29+.079*k)
+				var outer := tip+Vector3.UP*(.24*cos(l*4.+j)-.18)
+				var side := axis.cross(Vector3.UP)*size*.23
+				var bough := outer.lerp(fork,.36)+Vector3.UP*.29
+				var hue := tint.lightened(.035*(l%4))
+				needles.triangle(origin,outer-side,peak,tint.darkened(.19))
+				needles.triangle(peak,outer-side,edge,hue)
+				needles.triangle(outer-side,bough,outer+side,hue.lightened(.06))
+				for m in 3:
+					var start := fork.lerp(bough,(m+1)*.28)
+					var end := start+axis*size*.41-Vector3.UP*(.21+.09*sin(m+l))
+					var fin := side*(1.-m*.14)
+					needles.triangle(start-fin,end+fin*.46,start+Vector3.UP*.18,hue)
+					needles.triangle(start+fin,end-fin*.52,start+Vector3.UP*.18,tint.darkened(.14))
+		_silhouettes[_meshes.size()] = pine.finish()
+		_register(needles.finish(Surfaces.paint(Surfaces.Kind.PINE)))
 	var outer := land.get_node("OuterHills") as MeshInstance3D
 	var used: Dictionary[Vector2i,bool] = {}
 	for mesh: Mesh in [outer.mesh,valley.terrain.mesh]:

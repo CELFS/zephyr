@@ -135,6 +135,8 @@ class Local:
 	var door := -1
 	var doorstep := .0
 	var hunger := .0
+	var bench := .0
+	var bench_side := .0
 	var seat := -1
 	var leaving_table := false
 	var dish := -1
@@ -258,6 +260,7 @@ func reset(hour: float) -> void:
 		a.social = Memory.new(a.id)
 		a.heart = Heart.new()
 		a.greeting = .0
+		a.bench = .0
 		a.aside = .0
 		a.yield_until = -1.
 		a.rhythm = Rhythm.new(a.id,Hobby.size(),hour)
@@ -506,6 +509,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k==habit.unfinished and (_clock<habit.weather_delay or rain>.59): continue
 		var score := .36*cos(_clock*2.71+a.id*1.8+k*3.1)+(.56 if k==a.favourite else .0)
 		score += habit.weight(k,_clock)
+		if k==Hobby.REST and walks.sheltered[a.route]!=0: score += .68*rain+.27*_season.y
 		if k==Hobby.REST: score += habit.patience*.21+smoothstep(.41,1.,a.social.company)*a.social.reserve*.39
 		if k==Hobby.SEW: score += .31*habit.curiosity if habit.carried else .0
 		if k==Hobby.GATHER and a.room.seed>=0 and a.room.drying<.28: score += .7*habit.care
@@ -558,6 +562,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 	if a.route==a.home and _clock-a.rested>2.3:
 		var r := a.room
 		var pull := _season.w*(.34+r.fire*.31)+rain*.96+a.tired*.83+r.drying*.38-absf(a.at-_gate(a))*.006
+		if r.goal!=Hearths.Addition.NONE: pull += .29+.53*habit.care
 		if r.saved_for==a.id: pull += .79
 		for member in r.company: pull += a.heart.pull(member)
 		if habit.carried: pull += .29*habit.care
@@ -576,7 +581,8 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if a.source_bed>=0 and r.seed>=0: pull += .55
 		if a.learned>r.painted: pull += .41
 		if r.pantry.x+r.pantry.y+r.pantry.w>.32: pull += a.hunger*.93
-		if pull>best or action==Hobby.REST:
+		var refuge := walks.sheltered[a.route]!=0 and rain>.38 and a.tired<.79
+		if pull>best or (action==Hobby.REST and not refuge):
 			_begin(a,Hobby.REST)
 			a.homeward = true
 			return
@@ -976,6 +982,34 @@ func _turn(a: Local,near: bool) -> void:
 	a.body.position = _position(a)
 
 
+func _bench_pose(a: Local,dt: float,rising: bool) -> void:
+	var seat := walks.seats[a.route]
+	var neighbour := a.rhythm.expected
+	if neighbour<0 and a.rhythm.meetings>0 and _clock-a.rhythm.remembered<.61:
+		neighbour = a.rhythm.old_friend
+	if a.bench<=.0:
+		a.bench_side = float(a.id%3-1) if neighbour<0 else (-1. if a.id<neighbour else 1.)
+	var x := .39*a.bench_side
+	var front := seat*Vector3(x,0,-.57)
+	var here := a.body.position
+	if a.bench<=.0 and here.distance_squared_to(front)>.004:
+		var step := here.move_toward(front,dt*1.35)
+		step.y = paths.ground(Vector2(step.x,step.z)).y
+		if (here-front).slide(Vector3.UP).length_squared()>.004:
+			a.body.work(step,front,_wind.elapsed,dt,false,false,true,paths.ground)
+			return
+	a.bench = move_toward(a.bench,.0 if rising else 1.,dt*1.62)
+	var u := smoothstep(.0,1.,a.bench)
+	var point := front.lerp(seat*Vector3(x,-.266,-.14),u)
+	var facing := seat.basis.get_euler().y+(.32*a.bench_side if neighbour>=0 else .0)
+	a.body.position = point
+	a.body.work(point,point,_wind.elapsed,dt,false,false,true)
+	a.body.rotation.y = lerp_angle(a.body.rotation.y,facing,1.-exp(-dt*9.))
+	a.body.head.rotation.x = -.33*u
+	a.body.sit(u)
+	a.body.forearms[0].rotation.x = lerpf(.31,1.48,u)
+
+
 func _advance(a: Local,dt: float,away: bool) -> void:
 	var track := _lane(a)
 	var len_m := track.get_baked_length()
@@ -1049,6 +1083,10 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if interrupted: a.rhythm.postpone(a.action,_clock)
 		_choose(a,rain,flow.length())
 		if a.leaving_table: return
+	if not near: a.bench = .0
+	if a.bench>.0 and (a.action!=Hobby.REST or a.homeward):
+		_bench_pose(a,dt,true)
+		return
 	var dining := a.action==Hobby.DINE
 	var tending := a.action==Hobby.TEND
 	var delivery := a.action==Hobby.DELIVER
@@ -1152,8 +1190,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			a.pause = 1.86
 			a.glance = grove.plots[patch].position
 			if near: _say(a,"PICK" if a.seed>=0 else "SOW","BASKET_PATH")
-	if not walking and a.action==Hobby.REST and not a.homeward and a.rhythm.expected>=0:
-		at_bench.emit(a,_clock)
+	if not walking and a.action==Hobby.REST and not a.homeward:
+		if walks.sheltered[a.route]!=0: a.tired = maxf(.0,a.tired-dt*(.012+.027*rain))
+		if a.rhythm.expected>=0: at_bench.emit(a,_clock)
 	if a.hook: _reel(a,dt)
 	var focus := ahead+Vector3.UP*1.32 if walking else point+Vector3.UP+Vector3.FORWARD
 	if a.action==Hobby.FISH and not walking:
@@ -1232,7 +1271,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		elif a.crossing or len_m-a.at>3.:
 			surface = paths.ground
 	var hand_free := not a.jar.visible and not a.thread.visible and not riding and not a.hook and a.action not in [Hobby.KITE,Hobby.FISH,Hobby.TEND,Hobby.SEW]
-	a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,false,true,surface)
+	var resting := not walking and a.action==Hobby.REST and not a.homeward and not a.package
+	if resting:
+		_bench_pose(a,dt,false)
+	else:
+		a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,false,true,surface)
 	a.gear.basket.visible = gathering or (a.rhythm.harvest>0 and not a.package)
 	a.utensil.visible = not walking and ((dining and a.dish>=0) or tending)
 	if a.package:
@@ -1284,17 +1327,6 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			a.recall.z = minf(1.,a.recall.z+.32)
 			_say(a,"HIGH","PAPER_SKY")
 		if gust<.31: a.recall.z = maxf(-1.,a.recall.z-dt*.043)
-	elif not walking and a.action==Hobby.REST:
-		var seat := walks.seats[a.route]
-		var neighbour := a.rhythm.expected
-		if neighbour<0 and a.rhythm.meetings>0 and _clock-a.rhythm.remembered<.61:
-			neighbour = a.rhythm.old_friend
-		var side := float(a.id%3-1) if neighbour<0 else (-1. if a.id<neighbour else 1.)
-		a.body.position = seat*Vector3(.39*side,-.266,-.14)
-		a.body.rotation.y = seat.basis.get_euler().y+(.32*side if neighbour>=0 else .0)
-		a.body.head.rotation.x = -.33
-		a.body.sit()
-		a.body.forearms[0].rotation.x = 1.48
 	if a.jar.visible:
 		a.body.arms[1].rotation.x = .56
 		a.body.forearms[1].rotation.x = 1.12
@@ -1715,6 +1747,13 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	if near:
 		if settled and sleep: point.y -= .47
 		a.body.work(point,focus,_wind.elapsed,dt,false,false,true)
+		if not settled and p.z>1.49 and not a.jar.visible and not a.package:
+			var clearance := 1.-smoothstep(.0,.68,absf(p.z-2.14))
+			a.body.head.rotation.x -= .17*clearance
+			a.body.chest.rotation.x -= .09*clearance
+			var side := 0 if p.x<0. else 1
+			a.body.arms[side].rotation.x += .48*clearance
+			a.body.forearms[side].rotation.x += .62*clearance
 		if settled:
 			var breath := sin(_wind.elapsed*1.94*a.rhythm.pace+a.id)
 			a.body.chest.rotation.x = -.19+.036*breath
@@ -1781,6 +1820,10 @@ func _call_on(a: Local) -> bool:
 			if gap>5. and gap<52.: score += .46*a.rhythm.care
 		if a.rhythm.given_by==id and a.rhythm.carried: score += .37
 		if flower_affinity.is_valid(): score += float(flower_affinity.call(a,host))
+		if host.room.built_with.has(a.id):
+			var age := _clock-host.room.built_with[a.id]
+			var season := Year.weights(_clock).dot(Year.weights(host.room.built_with[a.id]))
+			score += (.09+.24*season)*smoothstep(9.,32.,age)*a.rhythm.care
 		if a.seed>=0 and host.room.seed<0: score += .29
 		if a.source_bed>=0 and host.room.seed>=0: score += .47
 		if host.social.feeling(a.id,_clock)<.06 and a.host!=id: continue

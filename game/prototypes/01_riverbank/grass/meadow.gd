@@ -13,6 +13,8 @@ const GRASS_SHADER := preload("res://prototypes/01_riverbank/grass/grass.gdshade
 
 var sample_roots := PackedVector3Array()
 var _material := ShaderMaterial.new()
+var _full: ArrayMesh
+var _light: ArrayMesh
 
 
 func _ready() -> void:
@@ -67,28 +69,42 @@ func _ready() -> void:
 		preload("seed_heads.gd").scatter(self,_material,sample_roots)
 
 
-func _make_tuft() -> ArrayMesh:
+func _make_tuft(simple := false) -> ArrayMesh:
+	if simple and _light: return _light
+	if not simple and _full: return _full
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(_material)
-	for i in 7:
+	for i in (5 if simple else 7):
 		var outward := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
 		var across := outward.cross(Vector3.UP)
 		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
 		var height := .61+.33*absf(sin(i*3.93))
 		var reach := .19+.26*absf(cos(i*2.26))
 		var width := .011+.009*absf(sin(i*5.1))
+		if simple: width *= 1.36
 		var tip := root+Vector3.UP*height+outward*reach
 		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
 		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54
 		var points := [root-across*width,root+across*width,mid-across*width*.86,mid+across*width*.86,shoulder-across*width*.48,shoulder+across*width*.48,tip]
+		if simple:
+			for j: int in [0,1,2,3,6]:
+				surface.set_uv(Vector2(float(j%2),minf(1.,floorf(j*.5)*.57)))
+				surface.set_normal(Vector3.UP)
+				surface.add_vertex(points[j])
+			for index: int in [0,1,2,2,1,3,2,3,4]:
+				surface.add_index(i*5+index)
+			continue
 		for j in 7:
 			surface.set_uv(Vector2(float(j%2),[0.,0.,.57,.57,.85,.85,1.][j]))
 			surface.set_normal(Vector3.UP)
 			surface.add_vertex(points[j])
 		for index: int in [0,1,2,2,1,3,2,3,4,4,3,5,4,5,6]:
 			surface.add_index(i*7+index)
-	return surface.commit()
+	var mesh := surface.commit()
+	if simple: _light = mesh
+	else: _full = mesh
+	return mesh
 
 
 func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGenerator) -> void:
@@ -154,11 +170,13 @@ func border(points: PackedVector3Array) -> void:
 		_add_chunk(tuft,roots,rng)
 
 
-func set_density(fraction: float,reach: float) -> void:
+func set_density(fraction: float,reach: float,simple := false) -> void:
+	var blades := _make_tuft(simple)
 	for child in get_children():
 		var chunk := child as MultiMeshInstance3D
 		if not chunk: continue
 		var batch := chunk.multimesh
+		batch.mesh = blades
 		batch.visible_instance_count = ceili(batch.instance_count*fraction)
 		chunk.visibility_range_end = reach
 		chunk.visibility_range_end_margin = 2.

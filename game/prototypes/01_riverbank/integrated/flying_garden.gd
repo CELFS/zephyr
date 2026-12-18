@@ -37,6 +37,7 @@ class Fall:
 	var root: Root
 	var age := .0
 
+signal splash(point: Vector3,root: Root)
 var roots: Array[Root] = []
 var falling: Array[Fall] = []
 var art := Art.new()
@@ -301,6 +302,7 @@ func _fall(dt: float) -> void:
 		if f.p.y>maxf(ground.y,land.waterline(f.p.z) if river else -INF) and f.age<60.: continue
 		falling.remove_at(j)
 		if river:
+			splash.emit(f.p,f.root)
 			var pool := _days.gardens.nearest(f.p,9.)
 			if pool: pool.debris = minf(1.,pool.debris+.018)
 			continue

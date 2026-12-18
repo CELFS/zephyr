@@ -99,10 +99,9 @@ func setup(days: Days,verge: Verge,post: Post,pen: Pen,control: ControlWind) -> 
 		bed.root.add_child(bed.flowers)
 		bed.flowers.position = Vector3.UP*.39
 		bed.flowers.visibility_range_end = 54.
-		var shelf := Tables.Supper.new()
+		var shelf := Tables.Supper.new(bed.root)
 		shelf.route = bed.route
 		shelf.local = [1,0,3,2][bed.kind]
-		shelf.root = bed.root
 		shelf.hook = Vector3(.32,.49,.09)
 		shelves.append(shelf)
 	_start = _trade.goods.size()

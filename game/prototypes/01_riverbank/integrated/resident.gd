@@ -88,6 +88,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		coat = dye
 		hair = BOOT.lerp(hair,.43)
 	_phase = fposmod(coat.r*19.+coat.g*7.+coat.b*13.,TAU)
+	coat = coat.darkened(.087)
 	var lining := coat.lerp(Color("f4c780"),.51)
 	var vest := Shapes.new()
 	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
@@ -113,6 +114,20 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	for k in 9:
 		var a := Vector3(-.134+k*.024,.082,-.153)
 		vest.rod(a,a+Vector3(.011,.013,-.004),.0028,lining,.82,3)
+	# A diagonal strap and folded pocket read from either bank.
+	for side: int in [-1,1]:
+		var strap := PackedVector3Array([Vector3(-.19,.054,side*.076),Vector3(-.143,.107,side*.132),
+			Vector3(-.067,.189,side*.164),Vector3(.014,.27,side*.181),
+			Vector3(.094,.353,side*.148),Vector3(.137,.403,side*.111),Vector3(.16,.435,0)])
+		var hem := Vector3(.018,-.014,0)
+		for k in range(1,strap.size()):
+			var a := strap[k-1]
+			var b := strap[k]
+			vest.quad(a-hem,a+hem,b+hem,b-hem,Color("835135"))
+			vest.rod(a+hem,b+hem,.0027,lining,.85,3)
+	vest.box(Vector3(-.197,.022,.029),Vector3(.081,.16,.164),Color("70462c"))
+	vest.box(Vector3(-.203,.068,.029),Vector3(.088,.073,.173),Color("a56537"))
+	vest.oval(Vector3(-.248,.055,.029),Vector3(.008,.014,.014),Tailoring.STITCH,0,6)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
 	if mender:
@@ -130,6 +145,11 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	elif keeper:
 		portrait.oval(Vector3(0,.816,0),Vector3(.168,.095,.177),coat)
 		portrait.oval(Vector3(0,.784,-.141),Vector3(.139,.022,.116),BOOT)
+		portrait.oval(Vector3(0,.794,-.148),Vector3(.142,.018,.119),coat.lightened(.11))
+		for k in 12:
+			var rim := Vector3(.164,.804,0).rotated(Vector3.UP,k*TAU/12.)
+			portrait.rod(rim,rim.rotated(Vector3.UP,TAU/12.),.008,lining,1.,4)
+		portrait.oval(Vector3(0,.91,0),Vector3(.023,.011,.023),lining,0.,6)
 		portrait.oval(Vector3(0,.565,-.087),Vector3(.098,.062,.07),hair)
 		for j in 4:
 			vest.oval(Vector3(0,.149+j*.064,-.162),Vector3.ONE*.012,Color("cb9352"),0,6)
@@ -188,7 +208,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	position = position.move_toward(point,travel)
 	stride += travel*TAU/1.06
 	var step := sin(stride)*pace
-	chest.rotation.z = .038*cos(stride)*pace
+	chest.rotation.z = .038*cos(stride)*pace+.017*(1.-pace)*sin(t*.91+_phase)
 	chest.rotation.y = -.094*step
 	chest.position.x = .022*cos(stride)*pace
 	var breath := sin(t*(1.74+.082*_phase)+_phase)
@@ -207,7 +227,8 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	_gaze = lerp_angle(_gaze,glance,1.-exp(-delta*6.1))
 	head.rotation.y = _gaze
 	head.rotation.z = -.046*step+.024*sin(t*.75+_phase)
-	head.rotation.x = .12 if waving else -.087-.047*cos(t*1.43)
+	var pitch := clampf(atan2(focus.y-1.42,maxf(.15,Vector2(focus.x,focus.z).length())),-.32,.26)
+	head.rotation.x = .12 if waving else lerpf(-.087,pitch,.59*(1.-pace))-.037*cos(t*1.43+_phase)
 	for i in 2:
 		var gait := step*(1. if i else -1.)
 		Gait.pose(legs[i],stride+PI*i,pace,.79,1.06,.028*step*step)

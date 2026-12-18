@@ -52,6 +52,9 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 	var mesh := SurfaceTool.new()
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const CUTS := 156
+	const CHANNEL_CUTS := 52
+	var previous := 0
+	var first := 0
 	var row := 0
 	var z := -half_length
 	while z<=2600.:
@@ -68,8 +71,9 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 			left = -Valley.HALF_WIDTH-38.
 			right = Valley.HALF_WIDTH+38.
 		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
-		for col in CUTS+1:
-			var x := lerpf(left,right,float(col)/CUTS)
+		var cuts := CUTS if z>=174. else CHANNEL_CUTS
+		for col in cuts+1:
+			var x := lerpf(left,right,float(col)/cuts)
 			if z>=176.:
 				x = lerpf(left,right,float(col-1)/(CUTS-2))
 				if col==0 or col==CUTS:
@@ -81,11 +85,21 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
 			mesh.set_normal(Vector3(0,1,grade).normalized())
 			mesh.add_vertex(Vector3(x,base,z))
-			if row and col:
-				var idx := row*(CUTS+1)+col
-				var a := idx-CUTS-2
-				for vertex: int in [a,a+1,idx,a,idx,idx-1]:
-					mesh.add_index(vertex)
+		# Join the narrow channel to the wider bay without a seam.
+		if row>0:
+			var ratio := cuts/previous
+			for col in previous:
+				var a := first-previous-1+col
+				var b := first+col*ratio
+				mesh.add_index(a)
+				mesh.add_index(a+1)
+				mesh.add_index(b+ratio)
+				for k in ratio:
+					mesh.add_index(a)
+					mesh.add_index(b+k+1)
+					mesh.add_index(b+k)
+		previous = cuts
+		first += cuts+1
 		row += 1
 		z += 88. if z>=420. else (.25 if absf(z)<112. else spacing)
 	return mesh.commit()

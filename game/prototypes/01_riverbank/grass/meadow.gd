@@ -77,7 +77,7 @@ func _make_tuft() -> ArrayMesh:
 		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
 		var height := .61+.33*absf(sin(i*3.93))
 		var reach := .19+.26*absf(cos(i*2.26))
-		var width := .021+.015*absf(sin(i*5.1))
+		var width := .015+.012*absf(sin(i*5.1))
 		var tip := root+Vector3.UP*height+outward*reach
 		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
 		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54
@@ -107,6 +107,11 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 			sample_roots.append(point)
 		var variation := sin(point.x * 1.3) * cos(point.z * 1.7)
 		var height := rng.randf_range(0.35, 0.72) + 0.12 * variation
+		if both_banks and valley.braided:
+			# The worn lip of the fishing spot opens a sightline to the eddy.
+			var bank := Vector2(point.x,point.z)
+			var foot := Geometry2D.get_closest_point_to_segment(bank,Vector2(-4.72,.31),Vector2(-4.27,2.82))
+			height *= lerpf(.42,1.,smoothstep(.21,.94,foot.distance_to(bank)+variation*.086))
 		if both_banks and point.x < -14.0:
 			var clearing := Vector2(point.x, point.z - 1.0).distance_to(Valley.WOODLAND)
 			height *= lerpf(0.23, 1.0, smoothstep(2.6, 4.3, clearing))

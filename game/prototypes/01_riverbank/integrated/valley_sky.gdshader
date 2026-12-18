@@ -67,11 +67,11 @@ vec3 companion(vec3 sky, vec3 ray) {
 void sky() {
 	vec3 ray = EYEDIR;
 	float h = clamp(ray.y, 0.0, 1.0);
-	vec3 horizon = mix(vec3(.69,.824,.88),vec3(1.,.36,.135),amber);
+	vec3 horizon = mix(vec3(.64,.817,.887),vec3(1.,.36,.135),amber);
 	vec3 top = mix(vec3(.026,.225,.462),vec3(.111,.095,.29),amber);
 	horizon = mix(horizon,vec3(.033,.078,.152),night);
 	top = mix(top,vec3(.002,.005,.029),night);
-	vec3 air = mix(horizon,top,pow(h,.52));
+	vec3 air = mix(horizon,top,pow(h,.41));
 	if (night > .01 && h > .0) {
 		vec2 uv = ray.xz / (1. + h);
 		float across = dot(ray,normalize(vec3(.34,-.38,.86)));
@@ -96,7 +96,7 @@ void sky() {
 	if (h > 0.) {
 		vec2 cloud_uv = ray.xz / (.18 + h) * vec2(1.28,2.25) + vec2(drift*.0021,0.);
 		float vapour = layers(cloud_uv);
-		float mass = smoothstep(.604-.24*overcast,.744-.18*overcast,vapour) * smoothstep(.0,.135,h);
+		float mass = smoothstep(.581-.22*overcast,.728-.16*overcast,vapour) * smoothstep(.0,.135,h);
 		vec3 lit = mix(vec3(.98,.95,.83),vec3(1.,.58,.37),amber);
 		vec3 cloud = mix(mix(vec3(.51,.66,.74),vec3(.35,.23,.39),amber),lit,smoothstep(.55,.72,vapour) + solar*.14);
 		cloud *= mix(vec3(1.),vec3(.54,.63,.73),overcast);

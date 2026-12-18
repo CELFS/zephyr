@@ -40,8 +40,8 @@ func _ready() -> void:
 	environment.fog_density = .00151
 	environment.fog_sun_scatter = .19
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.055
-	environment.adjustment_saturation = 1.015
+	environment.adjustment_contrast = 1.104
+	environment.adjustment_saturation = 1.09
 	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
@@ -50,6 +50,10 @@ func _ready() -> void:
 	_cover = ImageTexture.create_from_image(_powder)
 	hills.set_shader_parameter("powder",_cover)
 	valley.terrain.material_override = hills
+	_shadow_relief()
+	daylight.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	daylight.sun.directional_shadow_split_1 = .26
+	daylight.sun.directional_shadow_max_distance = 64.
 	Valley.Country.horizon(self,valley.perimeter(),hills)
 	foliage.shader = FOLIAGE
 	fabric.shader = FOLIAGE
@@ -95,7 +99,7 @@ func _process(_delta: float) -> void:
 	meadow.morning(dew)
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
-	var haze := .00068+.00047*low+.00048*dew*low
+	var haze := .00042+.00039*low+.00062*dew*low
 	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
@@ -104,8 +108,8 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("amber", amber)
 	environment.fog_light_color = Color("9dbfd2").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = .317-night*.104+sky.cover*.044
-	environment.tonemap_exposure = .97+.056*daylight.twilight+.044*night
+	environment.ambient_light_energy = .282-night*.069+sky.cover*.049
+	environment.tonemap_exposure = 1.065+.04*daylight.twilight-.051*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", nearby)
@@ -120,12 +124,41 @@ func reflect_rings(amount: float) -> void:
 	_sky.set_shader_parameter("echo",amount)
 
 
+# Sample existing ground vertices for the sun. Keep the complete mesh for flight,
+# contacts, planting and grazing angles along the water.
+func _shadow_relief() -> void:
+	var columns := valley._profile().size()+1
+	var rows := valley._rows().size()
+	var source: PackedVector3Array = valley.terrain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var width := ceili((columns-1)/3.)+1
+	var height := ceili((rows-1)/3.)+1
+	for bank in 2:
+		for y in height:
+			var start := (bank*rows+mini(y*3,rows-1))*columns
+			for x in width:
+				mesh.add_vertex(source[start+mini(x*3,columns-1)]-Vector3.UP*.064)
+				if x==0 or y==0: continue
+				var n := (bank*height+y)*width+x
+				var a := n-width-1
+				for index: int in [a,n-width,n,a,n,n-1]: mesh.add_index(index)
+	var relief := MeshInstance3D.new()
+	relief.mesh = mesh.commit()
+	relief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var mat := StandardMaterial3D.new()
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	relief.material_override = mat
+	valley.terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(relief)
+
+
 func _canopies() -> void:
 	var crowns: Array[ArrayMesh] = []
 	var sprays: Array[ArrayMesh] = []
 	var twigs := RandomNumberGenerator.new()
 	twigs.seed = 520
-	for shade: Color in [Color("1d4333"), Color("436432"), Color("759334"), Color("ca7332")]:
+	for shade: Color in [Color("163e32"), Color("365e34"), Color("648937"), Color("ca7332")]:
 		var leaves := Shapes.new()
 		for i in 27:
 			var t := float(i) / 27.0
@@ -172,6 +205,7 @@ func _canopies() -> void:
 	var frame := bark.finish(Surfaces.paint(Surfaces.Kind.BARK))
 	var trees := valley.get_node("Vegetation").get_children()
 	trees.append($"../Plants/NearTree")
+	Arbor.overhang($"../Plants/NearTree",leaf_paint,Surfaces.paint(Surfaces.Kind.BARK))
 	for tree in trees:
 		(tree.get_node("Trunk") as MeshInstance3D).hide()
 		(tree.get_node("Branch") as MeshInstance3D).hide()
@@ -205,13 +239,18 @@ func _borders() -> void:
 	var meshes: Array[ArrayMesh] = []
 	for color: Color in [Color("ffb740"), Color("fff7e3"), Color("fa7564"), Color("a98adf")]:
 		var flower := Shapes.new()
-		var tip := Vector3(.082,.69,0.)
+		var tip := Vector3(.082,.56,0.)
+		for k in 4:
+			var p := tip*(.14+.111*k)
+			var blade := Vector3(.14,.09,0).rotated(Vector3.UP,k*2.4)
+			var side := blade.cross(Vector3.UP)*.22
+			flower.quad(p,p+blade*.42+side,p+blade,p+blade*.55-side,Color("61933e"))
 		flower.rod(Vector3.ZERO, tip, 0.014, Color("548235"), 0.55, 3)
 		for i in 6:
 			var d := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6.0)
-			var edge := d.cross(Vector3.UP) * 0.067
+			var edge := d.cross(Vector3.UP) * .034
 			var mid := tip + d * 0.084 + Vector3.UP * 0.02
-			flower.quad(tip, mid - edge, tip + d * 0.15 + Vector3.UP * 0.065, mid + edge, color)
+			flower.quad(tip, mid - edge, tip + d * .113 + Vector3.UP * .041, mid + edge, color)
 			flower.triangle(tip, tip + d * 0.048, tip + Vector3.UP * 0.06, Color("e28d16"))
 		meshes.append(flower.finish(foliage))
 	var rush := Shapes.new()
@@ -220,7 +259,10 @@ func _borders() -> void:
 		var wide := axis.cross(Vector3.UP) * 0.046
 		var root := axis * 0.07
 		var tip := axis * 0.39 + Vector3.UP * rng.randf_range(0.38, 1.2)
-		rush.triangle(root - wide, root + wide, tip, Color("729545").lightened(i * 0.022))
+		var joint := root.lerp(tip,.59)-axis*.143+Vector3.UP*.082
+		var shade := Color("476d37").lightened(i*.021)
+		rush.quad(root-wide,root+wide,joint+wide*.67,joint-wide*.67,shade.darkened(.23))
+		rush.triangle(joint-wide*.67,joint+wide*.67,tip,shade)
 	rush.rod(Vector3.ZERO, Vector3.UP, 0.015, Color("79913e"))
 	rush.rod(Vector3.UP * 0.85, Vector3.UP * 1.09, 0.047, Color("954d28"))
 	meshes.append(rush.finish(foliage))

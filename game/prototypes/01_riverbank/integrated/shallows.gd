@@ -14,6 +14,7 @@ const ADULTS := 7
 # Main-channel schools can travel past the forks. Side-channel schools stay in cover.
 const RUNS := {4:54.,7:79.,8:101.,10:112.,11:164.}
 const GARDEN := 64
+var drift_target: Callable
 signal followed
 signal water_garden
 signal frogs_returned
@@ -309,6 +310,12 @@ func _swim(i: int,t: float,delta: float) -> void:
 				target = part.pose.origin
 				best = d
 				school.visitor = true
+		if drift_target.is_valid():
+			var petal: Vector3 = drift_target.call(p,home,best)
+			if petal.is_finite():
+				school.visitor = true
+				target = petal
+				best = p.distance_squared_to(petal)
 		if school.visitor:
 			target += Vector3(cos(t*1.12+i)*.64,0,sin(t*1.12+i)*.64)
 			if best<1.3 and school.wait<=0.:

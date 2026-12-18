@@ -206,9 +206,15 @@ func fly(field: Wind,dt: float,rain: float) -> float:
 
 func angle_line(field: Wind,target: Vector3,t: float,bite: float,dt: float) -> void:
 	_begin()
-	body.arms[1].rotation.x = .72
-	body.forearms[1].rotation.x = .84
-	body.head.rotation.x = -.2
+	var lift := smoothstep(.02,.81,bite)
+	var check := smoothstep(.68,1.,sin(t*.73+body.position.x))
+	body.arms[1].rotation.x = .72+.21*lift+.035*sin(t*1.66)
+	body.forearms[1].rotation.x = .84+.27*lift+.063*check
+	body.arms[0].rotation.x = .18+.43*check+.36*lift
+	body.forearms[0].rotation.x = .62+.78*check+.51*lift
+	body.chest.rotation.x = -.12-.051*check+.14*lift
+	body.head.rotation.x = -.17-.094*check+.145*lift
+	body.head.rotation.z += .063*check
 	var hand := _hand()
 	var air := field.sample_at(target)
 	var bob := target+Vector3(air.x*.21,.025*sin(t*3.)-.14*bite,air.z*.21).limit_length(.69)

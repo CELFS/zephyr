@@ -98,6 +98,7 @@ func _process(_delta: float) -> void:
 		_index = (_index + 1) % _trail.size()
 		_material.set_shader_parameter("trail", _trail)
 	_material.set_shader_parameter("hull", Vector2(point.x, point.z))
+	_material.set_shader_parameter("hull_motion",Vector2(boat.linear_velocity.x,boat.linear_velocity.z))
 	_material.set_shader_parameter("speed", current_speed)
 	_material.set_shader_parameter("elapsed", field.elapsed)
 	_material.set_shader_parameter("source_count", field.count)

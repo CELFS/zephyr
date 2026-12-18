@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.32.0 · Spring inside you** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.33.0 · A picture at rest** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## A picture at rest
+
+**Stay by the bend.** The journey begins just above a worn patch of grass beside the angler. Hold **X** to brake and make fine adjustments with the mouse. Let go once the frame feels right. **F2** hides the interface. Watch the light break behind the paper boat and listen for a wash of water at the bow.
+
+**Draw on the stream.** Aim low over the water. Hold **U** and trace a curve, or return to the start to make a loop. Petals follow the stroke. A passing boat parts them and a strong gust pulls them free. See how far a school of fish will follow before it turns back. A breeze can also carry flowers off the bank without a drawing.
+
+**A seed on the line.** Release a flowering garden above the stream. Try blowing a floating seed towards a bare bank or past an angler’s float. Someone with empty hands may take a seed home. A drawing that reaches a float can travel further through the people who remember it.
 
 ## Spring inside you
 
@@ -293,7 +301,7 @@ The same boundary returns a lost paper boat to its starting eddy. Pieces still o
 | W / A / S / D | Fly forward, left, backward or right. Tap to nudge closer. Release at speed for a longer glide. |
 | Space / Ctrl | Ascend or descend. |
 | Hold Shift | Accelerate from a 6 m/s cruise to 24 m/s. Release Shift while still moving to return to cruise speed. |
-| Hold X | Brake to a hover. |
+| Hold X | Brake to a hover and turn more slowly for fine framing. |
 | K / Shift + K | Add one piece under the cursor / release the last piece. |
 | L | Cycle weave effects over the current outline. |
 | I | Inspect a belonging, step to the next one or close the card. |

@@ -15,7 +15,7 @@ const ORIGINS := [0,1,4,4,4,0,0,2,3,0,4,1,3]
 const WRAPS := [&"SeedRafts",&"SilkBands",&"ClayBottles",&"BarkFans"]
 
 class Supper:
-	var root := Node3D.new()
+	var root: Node3D
 	var route: int
 	var at: float
 	var local: int
@@ -37,6 +37,9 @@ class Supper:
 	var painted := -1.
 	var cover := .0
 	var steam := .0
+
+	func _init(anchor: Node3D = null) -> void:
+		root = anchor if anchor else Node3D.new()
 
 var currents := preload("workshop_air.gd").new()
 var places: Array[Supper] = []

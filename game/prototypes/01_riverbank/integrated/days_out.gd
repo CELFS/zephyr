@@ -74,6 +74,7 @@ class Local:
 	var news := -1
 	var heard := -20.
 	var bite := .0
+	var float_scan := .0
 	var returning := false
 	var catch_at := .0
 	var pause := .0
@@ -138,6 +139,7 @@ class Local:
 	var utensil := MeshInstance3D.new()
 
 var flower_affinity: Callable
+signal float_near(person: Local,point: Vector3,hour: float)
 signal passing(person: Local,previous: float,hour: float)
 signal flower_visit(person: Local,room: Hearths.Room,hour: float)
 signal encounter(a: Local,b: Local,hour: float)
@@ -711,6 +713,10 @@ func _fish(a: Local,target: Vector3,dt: float) -> void:
 	a.gear.angle_line(_wind,target,_wind.elapsed,a.bite,dt)
 	# A floating belonging can snag the line. Draw it in while it remains free.
 	var cork := a.gear.float_tip.position
+	a.float_scan -= dt
+	if a.float_scan<=.0:
+		a.float_scan = .24
+		float_near.emit(a,cork,_clock)
 	for part in trade._river.floating_parts():
 		if part.current or not trade.registry.has(part) or part.pose.origin.distance_squared_to(cork)>1.37: continue
 		var item: Trade.Belonging = trade.registry[part]

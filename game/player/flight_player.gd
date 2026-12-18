@@ -18,6 +18,8 @@ extends CharacterBody3D
 var free_flight := false
 var lift_flow := Vector3.ZERO
 var wing := 0.
+var _turn_lean := .0
+var _settle := .0
 var riding := false
 var passage := Vector3.ZERO
 var body_load := 0.
@@ -99,6 +101,8 @@ func start_at(marker: Marker3D) -> void:
 	_look_latched = free_flight
 	lift_flow = Vector3.ZERO
 	wing = 0.
+	_turn_lean = .0
+	_settle = .0
 	_dragging = false
 	_update_look()
 	heading_locked = false
@@ -127,6 +131,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif looking and event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		var change := motion.screen_relative * deg_to_rad(degrees_per_pixel)
+		if free_flight:
+			if Input.is_action_pressed(&"brake"): change *= .38
+			_turn_lean = clampf(_turn_lean+change.x*.23,-.088,.088)
 		camera.rotation.y = wrapf(camera.rotation.y - change.x, -PI, PI)
 		camera.rotation.x = clampf(camera.rotation.x - change.y, deg_to_rad(-89), deg_to_rad(89))
 
@@ -178,8 +185,11 @@ func _physics_process(delta: float) -> void:
 
 	if free_flight:
 		var cruise := smoothstep(1.,cruise_speed,velocity.length())
+		_turn_lean *= exp(-delta*4.8)
+		_settle = move_toward(_settle,1. if not moving and velocity.length_squared()<.04 and not riding else .0,delta*(3.4 if braking else 1.63))
 		velocity *= exp(-delta*brush_drag*.87)
-		wing = lerpf(wing,banking+touch_roll-planar.x*cruise*.047,1.-exp(-4.8*delta))
+		var roll := banking+touch_roll-cruise*(planar.x*.047+_turn_lean)
+		wing = lerpf(wing,roll*(1.-_settle),1.-exp(-(8.2 if braking else 4.8)*delta))
 		camera.rotation.z = wing
 	move_and_slide()
 	if free_flight:
@@ -197,6 +207,8 @@ func _physics_process(delta: float) -> void:
 		if glide_seconds > 0.0:
 			glide_rate = maxf(glide_rate, velocity.length() / glide_seconds)
 		glide_rate *= 1.+body_load*.36-body_glide*.36
+		if free_flight and not riding and velocity.length()<pace*2.1:
+			glide_rate = maxf(glide_rate,velocity.length()/.095)
 
 
 func _steer(direction: Vector3, speed: float, delta: float) -> void:

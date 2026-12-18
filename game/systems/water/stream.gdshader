@@ -24,6 +24,7 @@ uniform int source_count;
 uniform int swirl_count;
 uniform vec4 trail[12];
 uniform vec2 hull;
+uniform vec2 hull_motion;
 uniform vec3 backwater;
 varying vec2 water_xz;
 varying vec2 gust;
@@ -79,13 +80,13 @@ void fragment() {
 	vec2 ripples = sin(phase - sign(direction) * elapsed * 13.0);
 	float ripple = dot(ripples, direction * direction);
 	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
-	vec2 slope = vec2(sin(across + wave),wave)*.037;
+	vec2 slope = vec2(sin(across + wave),wave)*.022;
 	slope += .012*vec2(sin(27.*drift+wave),sin(15.*drift-2.*wave));
 	slope *= 1.0 - 0.55 * shelter;
 	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
-	vec3 water = mix(vec3(.006,.052,.054), vec3(.023,.147,.114),pools);
+	vec3 water = mix(vec3(.005,.043,.042), vec3(.017,.127,.089),pools);
 	water = mix(water,vec3(.165,.33,.241), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
 	water += light * lace_edge * vec3(.058,.082,.049) * (.54 + .34 * sin(wave));
@@ -169,9 +170,28 @@ void fragment() {
 	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
 	float reach = smoothstep(.29,.89,grazing)*(1.-smoothstep(.6,1.,bank));
 	ALBEDO = mix(ALBEDO,vec3(.29,.55,.65),.38*gap_light*reach);
-	EMISSION += vec3(1.92,1.43,.72)*gap_light*glitter;
+	float shards = smoothstep(.32,.97,crest)*smoothstep(-.25,.87,sin(12.*drift+wave*2.));
+	EMISSION += vec3(1.56,1.21,.63)*gap_light*glitter*(.17+.83*shards);
+	// A short broken reflection follows the paper hull at grazing angles.
+	vec2 to_boat = hull-water_xz;
+	vec2 sight = (CAMERA_POSITION_WORLD.xz-hull)/max(.001,length(CAMERA_POSITION_WORLD.xz-hull));
+	float reach_hull = -dot(to_boat,sight);
+	float side_hull = dot(to_boat,vec2(-sight.y,sight.x))+.043*crest;
+	float fold = (1.-smoothstep(.19,.47,abs(side_hull)))*smoothstep(.02,.17,reach_hull)*(1.-smoothstep(.18,.72,reach_hull));
+	ALBEDO = mix(ALBEDO,vec3(.86,.71,.43),fold*(.21+.28*shards)*light);
+	if (dot(to_boat,to_boat)<10.) {
+		float pace = length(hull_motion);
+		vec2 heading = hull_motion/max(.01,pace);
+		float behind = dot(to_boat,heading);
+		float rail = abs(dot(to_boat,vec2(-heading.y,heading.x)));
+		float open = smoothstep(-.18,.28,behind)*(1.-smoothstep(.56,2.45,behind));
+		float rim = rail-.173-.22*behind+.022*wave;
+		float wash = (1.-smoothstep(.0,.057,abs(rim)))+.45*(1.-smoothstep(.0,.036,abs(rim+.128)));
+		EMISSION += vec3(.52,.72,.68)*wash*open*light*smoothstep(.056,.57,pace)*(.42+.46*shards);
+	}
+	EMISSION += vec3(.52,.73,.66)*shards*gap_light*reach*.16;
 	EMISSION += vec3(.16,.22,.17)*gap_light*filaments*bed_light;
-	ROUGHNESS = mix(.105,.36,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
+	ROUGHNESS = mix(.215,.39,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .76 - .14*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;

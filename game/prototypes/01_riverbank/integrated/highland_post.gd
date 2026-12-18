@@ -91,8 +91,7 @@ func setup(days: Days,note: Callable,sow: Callable) -> void:
 			s.key = spec.key
 			s.root.position = days.paths.ground(spec.at)
 			s.root.rotation.y = spec.bearing
-			s.table = Tables.Supper.new()
-			s.table.root = s.root
+			s.table = Tables.Supper.new(s.root)
 			s.table.local = spec.local
 			s.table.route = route
 			Art.village(s.root,i-1,dye,days.paths)
@@ -106,10 +105,9 @@ func setup(days: Days,note: Callable,sow: Callable) -> void:
 		Art.dock(s.root,dye)
 		s.banner = _trade._porch._story._home._cloth(s.root,Vector3(0,1.98,.06),Vector2(1.49,.89))
 		for j in 4:
-			var shelf := Tables.Supper.new()
+			var shelf := Tables.Supper.new(s.root)
 			shelf.route = route
 			shelf.local = (s.table.local+j)%4
-			shelf.root = s.root
 			shelf.hook = RACK+Vector3.RIGHT*(j-1.5)*.71
 			shelves.append(shelf)
 	days.tables.stock(shelves,2931)

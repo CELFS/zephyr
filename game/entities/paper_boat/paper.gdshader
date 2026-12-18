@@ -18,6 +18,9 @@ void fragment() {
 	float damp = 1.-smoothstep(-.018,.034,paper.y+fibre*.003);
 	ALBEDO *= (1.+fibre*.031)*mix(vec3(1.),vec3(.69,.62,.53),damp);
 	BACKLIGHT = ALBEDO*vec3(.25,.21,.13);
-	EMISSION = ALBEDO * .082;
+	float edge = smoothstep(.04,.21,paper.y);
+	float facing = dot(NORMAL,VIEW);
+	ALBEDO *= mix(vec3(.93,.84,.72),vec3(1.,.99,.92),edge);
+	EMISSION = ALBEDO * (.089+.087*edge+.035*(1.-abs(facing)));
 	ROUGHNESS = 0.92;
 }

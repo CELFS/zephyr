@@ -51,6 +51,36 @@ static func card(surface: SurfaceTool, root: Vector3, outward: Vector3, long_axi
 	surface.add_vertex(end+span)
 
 
+# A low fork over the water, with paired side shoots along each bend.
+static func overhang(tree: Node3D,leaves: ShaderMaterial,bark: Material) -> void:
+	var limb := preload("shapes.gd").new()
+	var spray := SurfaceTool.new()
+	spray.begin(Mesh.PRIMITIVE_TRIANGLES)
+	spray.set_material(leaves)
+	var tip := Vector3(.0,2.59,.0)
+	for k in 7:
+		var end := tip+Vector3(.19*cos(k*.98),.22*cos(k*.61)-.024,-.79)
+		var r := .15-.019*k
+		limb.rod(tip,end,r,Color("553c2a"),.83,7)
+		for j in 3:
+			var start := tip.lerp(end,.31*j+.24)
+			var angle := k*2.4+j*2.094
+			var out := Vector3(cos(angle),.38*sin(angle),-.69).normalized()
+			var bud := start+out*(.59+.19*cos(k+j))
+			limb.rod(start,bud,.031,Color("684630"),.23,4)
+			for l in 7:
+				var dir := Vector3.RIGHT.rotated(Vector3.UP,l*2.4+angle)
+				var span := dir.cross(Vector3.UP).rotated(dir,.52*sin(k*3.+l))
+				var shade := Color("254d29").lerp(Color("8daa37"),.45+.41*sin(l*3.23+j+k))
+				card(spray,bud,dir,dir*(.46+.16*cos(l)) + Vector3.UP*(.32*sin(l*4.2)-.144),span*.218,shade)
+		tip = end
+	limb.place(tree,Vector3.ZERO,bark).visibility_range_end = 56.
+	var fringe := MeshInstance3D.new()
+	fringe.mesh = spray.commit()
+	fringe.visibility_range_end = 56.
+	tree.add_child(fringe)
+
+
 static func crown(shade: Color, rng: RandomNumberGenerator, mat: Material) -> ArrayMesh:
 	var spray := SurfaceTool.new()
 	spray.begin(Mesh.PRIMITIVE_TRIANGLES)

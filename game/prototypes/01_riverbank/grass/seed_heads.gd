@@ -47,6 +47,9 @@ static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3
 		if absf(root.z)>24. or absf(root.x)>28.:
 			continue
 		var patch := sin(root.x*1.16+sin(root.z*.89))+cos(root.z*.92)
+		var verge := Vector2(root.x+4.68,root.z-2.74)
+		if verge.length_squared()<5. and absf(verge.x*.86+verge.y*.5)>.61:
+			patch += 1.28
 		if patch>.47 and points.size()<350:
 			points.append(root)
 	if points.is_empty():

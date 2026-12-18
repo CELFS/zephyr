@@ -4,6 +4,25 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-18
+
+### Added
+
+- Draw over water with U to send petals along a curve or around a loop. Currents, gusts and the paper boat change their course. Fish investigate while the water is calm.
+- Seeds from a wind garden can float, wash ashore, take root in the shallows or reach an angler. Nearby residents can share a moment at the float. Anglers can remember a passing design.
+- Short spatial sounds for water against the hull, reeds in a gust and finches settling. Floating petals, seeds and their links to drawings persist in saves.
+
+### Changed
+
+- Reframed the opening bend around the angler, paper boat and hillside cottage. Added low branches, folded reeds, softer canopy shadows, a broken hull reflection and a wake that follows the boat’s motion.
+- Refined hair, caps, shoulder bags, gaze and weight shifts. Anglers now watch the float, check their line and lift the rod as a fish bites.
+- Hold X to make small camera corrections while braking. Short flight taps settle sooner and the camera levels at rest.
+- Reduced channel geometry and shadow rendering work while retaining the full terrain for collision and planting.
+
+### Fixed
+
+- Reused the existing anchors of flower baskets and highland shelves so leaving the valley no longer strands unused scene nodes.
+
 ## [0.32.0] - 2026-12-18
 
 ### Added

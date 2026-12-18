@@ -43,6 +43,9 @@ var _cloth: AudioStreamPlayer3D
 var _roots := PackedVector3Array()
 var _last_contact := -1.0
 var _last_sample := -1.0
+var _reed_gap := .0
+var _bow_gap := .0
+var _wash := .0
 
 
 func _ready() -> void:
@@ -88,6 +91,9 @@ func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach:
 
 
 func reset_simulation() -> void:
+	_reed_gap = .0
+	_bow_gap = .0
+	_wash = .0
 	# Keep the ambience loops and bus mute state. Drop any contact from the old run.
 	close.reset()
 	_cloth_pull = .0
@@ -255,7 +261,14 @@ func _wind(ear: Vector3, dt: float) -> void:
 	var intensity := minf(1.0, peak / (3.5 + peak) + drift.length() * 0.028)
 	var scale_air := pilot.scale_air
 	_air.pitch_scale = clampf(.87+intensity*.32-.12*log(scale_air),.58,1.58)
-	_level(_air, 0.085 + field.breeze.length() * 0.10 + intensity * 0.47, dt)
+	_wash = lerpf(_wash,intensity,1.-exp(-dt*(6. if intensity>_wash else 2.3)))
+	_level(_air, .049+field.breeze.length()*.087+_wash*.54,dt)
+	_bow_gap -= dt
+	if _bow_gap<=.0 and boat.global_position.distance_squared_to(ear)<81.:
+		var speed := boat.linear_velocity.length()
+		if speed>.17:
+			close.hit(boat.global_position,close.Kind.LAP,minf(.34,.059+.25*speed))
+			_bow_gap = 1.28/(.68+speed)+.17*sin(field.elapsed*3.)
 
 
 func _rustle(ear: Vector3, dt: float) -> void:
@@ -275,6 +288,10 @@ func _rustle(ear: Vector3, dt: float) -> void:
 		_grass.global_position = origin / energy + Vector3.UP * 0.25
 	var brush := (field.player as FlightPlayer).brush_drag
 	var pressure := maxf(brush*.89,peak / (3.0 + peak))
+	_reed_gap -= dt
+	if energy>.13 and _reed_gap<=.0 and pressure>.31:
+		close.hit(_grass.global_position,close.Kind.REEDS,pressure*.33)
+		_reed_gap = 1.35-.59*pressure+.18*cos(ear.x)
 	_grass.pitch_scale = 1.02 + 0.31 * pressure
 	_level(_grass, (0.39 + 0.40 * pressure) * pressure * smoothstep(0.0, 0.6, energy), dt)
 	var canopy := daylight.rustle_speed

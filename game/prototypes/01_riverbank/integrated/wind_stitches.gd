@@ -314,11 +314,15 @@ func _draw_line(line: Stroke,offset: int,t: float) -> int:
 		var basis := Basis.looking_at(axis,up)
 		var pulse := sin(i*.56-t*3.)
 		var width := .086+.026*pulse
+		var water := line.watered and p.y-_paths.land.waterline(p.z)<1.46 and _paths.land.water_distance(p)<-.025
+		if water: width *= .46
 		var breeze := _control.field.disturbance(p) if p.distance_squared_to(eye)<100. else Vector3.ZERO
 		p += breeze.limit_length(3.)*.14+Vector3.UP*(.055*sin(t*2.+i*.31))
 		var stretch := Vector3(width,width,clampf(axis.length()*.38,.115,.44))
 		multimesh.set_instance_transform(offset,Transform3D(basis.scaled_local(stretch),p))
-		multimesh.set_instance_color(offset,line.tone(i).lerp(Art.LINEN,.31+.28*pulse))
+		var hue := line.tone(i).lerp(Art.LINEN,.31+.28*pulse)
+		if water: hue = hue.lerp(Color("69bdb0"),.43).darkened(.16+.42*_control.field.climate.season.w)
+		multimesh.set_instance_color(offset,hue)
 		offset += 1
 	return offset
 

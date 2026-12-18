@@ -63,7 +63,7 @@ void vertex() {
 	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
 	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
 	float meadow = .5 + .23 * sin(root.x * .52 + sin(root.z * .66)) + .27 * cos(root.z * .36 + root.x * .14);
-	vec3 tip = mix(vec3(.078,.246,.084), vec3(.66,.611,.128), meadow * .72 + INSTANCE_CUSTOM.w * .28);
+	vec3 tip = mix(vec3(.056,.249,.092), vec3(.61,.57,.107), meadow * .72 + INSTANCE_CUSTOM.w * .28);
 	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
 	bead = dew*(1.-response)*smoothstep(.82,.97,INSTANCE_CUSTOM.z)*smoothstep(.28,.93,sin(root.x*7.4+root.z*5.1+phase*.34));
 	if (INSTANCE_CUSTOM.w>1.5) {
@@ -73,7 +73,10 @@ void vertex() {
 	float shade = textureLod(overhang,root.xz/overhang_span+.5,0.).r;
 	float dapple = sin(root.x*3.31+phase*.26)*cos(root.z*4.28+sin(phase*.56));
 	float gap = smoothstep(.24,.8,dapple)*shade*smoothstep(.08,.43,sun_ray.y);
-	tip *= mix(vec3(1.),vec3(.58,.76,.72),shade);
+	float pool = smoothstep(.28,.83,.5+.28*sin(root.x*1.24+root.z*.67)+.25*cos(root.z*1.97+root.x*.41));
+	tip *= mix(vec3(1.),vec3(.36,.58,.63),shade);
+	tip *= mix(vec3(.7,.83,.86),vec3(1.16,1.09,.91),pool);
+	base *= 1.-.42*shade;
 	tip += gap*vec3(.28,.22,.041);
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	base = mix(base,vec3(.124,.076,.023),seasons.z*.81);
@@ -90,5 +93,5 @@ void fragment() {
 	BACKLIGHT = blade_color*UV.y*.39;
 	ALBEDO += against_light*vec3(.146,.107,.008)*(.31+lip);
 	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
-	EMISSION = vec3(1.35,1.17,.76)*drop*bead+against_light*lip*vec3(.063,.049,.004);
+	EMISSION = blade_color*vec3(.24,.18,.045)*against_light + vec3(1.35,1.17,.76)*drop*bead+against_light*lip*vec3(.063,.049,.004);
 }

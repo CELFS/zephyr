@@ -8,6 +8,7 @@ class Scent:
 	var life := 6.5
 
 @onready var room: Studio = $"../Studio"
+var bouquets: Parts
 var _scent: Array[Scent] = []
 var _sample := 0.
 var _reached := false
@@ -104,6 +105,10 @@ func _fragrance(delta: float,eye: Vector3) -> void:
 			var sill := room.to_global(Vector3(side*1.85,1.46,2.36))
 			if _lift_scent(sill,eye):
 				break
+		if bouquets:
+			for posy in bouquets.parts:
+				if _scent.size()>=14 or _lift_scent(posy.pose.origin,eye):
+					break
 		for flower in plants.nectar:
 			if _scent.size()>=14 or _lift_scent(flower.global_position,eye):
 				break

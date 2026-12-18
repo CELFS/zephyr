@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode world_vertex_coords, depth_draw_always, cull_disabled;
 
-uniform vec4 fowl[10];
+uniform vec4 fowl[13];
 uniform int bird_count;
 uniform vec4 shoals[12];
 uniform float night;

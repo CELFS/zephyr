@@ -267,12 +267,16 @@ func _water(point: Vector3) -> void:
 		_scan = 0.
 
 
+func receive_pollen(j: int) -> void:
+	_sets[j] = floori((_now()-_dates[j])/48.)
+
+
 func _pollinated(flower: Node3D) -> void:
 	var j := _trees.find(flower.get_parent())
 	if j<0 or j>=_roots.size() or not _trees[j].get_child(0).visible:
 		return
 	_count[j] += 1
-	_sets[j] = floori((_now()-_dates[j])/48.)
+	receive_pollen(j)
 	if _count[j]>=2:
 		_sweet = true
 		home.honey = true
@@ -286,7 +290,7 @@ func _pollinate(piece: Parts.Part,_support: CollisionObject3D) -> void:
 		if j==source or not _trees[j].get_child(0).visible:
 			continue
 		if point.distance_squared_to(_roots[j])<2.56:
-			_sets[j] = floori((_now()-_dates[j])/48.)
+			receive_pollen(j)
 			if home.system.camera.global_position.distance_squared_to(point)<49.:
 				_note.call("PEAR_WIND")
 			piece.regrow()

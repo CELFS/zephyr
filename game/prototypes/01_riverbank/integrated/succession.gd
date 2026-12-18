@@ -35,6 +35,7 @@ class Colony:
 @onready var pools: Pools = $"../Shallows"
 @onready var ferry: Garden = $"../FerryGarden"
 var relay := preload("relay.gd").new()
+var traffic := preload("river_trade.gd").new()
 var porch := preload("porch_life.gd").new()
 var home := Life.new()
 var passage := preload("passage.gd").new()
@@ -69,6 +70,8 @@ func setup(journal: Callable) -> void:
 	passage.setup(home,_note)
 	add_child(porch)
 	porch.setup(passage,_soil)
+	add_child(traffic)
+	traffic.setup(porch,_colonise)
 	plants.planted.connect(_new_seed)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4171
@@ -118,6 +121,7 @@ func reset_simulation() -> void:
 	home.reset()
 	passage.reset_simulation()
 	porch.reset_simulation()
+	traffic.reset()
 	clock = _now()
 
 
@@ -136,7 +140,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot()}
+		"porch":porch.snapshot(),"traffic":traffic.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -167,6 +171,7 @@ func restore(data: Dictionary) -> void:
 	sky._update_time()
 	passage.restore(data.get("passage",{}))
 	porch.restore(data.get("porch",{}))
+	traffic.restore(data.get("traffic",{}))
 	_pending = true
 
 
@@ -195,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	if before!=_turn or _pending:
 		_pending = false
 		home.catch_up(now)
+	traffic.advance(delta,now)
 	relay.advance(delta)
 	wings.advance(system.field,delta)
 	home.advance(delta)

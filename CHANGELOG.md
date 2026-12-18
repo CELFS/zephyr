@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-18
+
+### Added
+
+- Meet five skippers between the cottage and the harbour. Rowing, fatigue, heat, thirst and past meetings influence what they notice, borrow and pass along.
+- Lift folding fans, wildflower bundles, water gourds and kerchiefs from boats or striped landings. Follow a wet piece through the estuary or blow it out of a second pair of hands.
+- Leave a wind drawing on a kerchief. Its pattern can travel to the dye table, a boat or a riverside stall. Leave posies above soil to sow a trail and watch butterflies carry pollen to pear blossom.
+- Find lit paper lanterns after dusk, moving awnings, painted hulls, oar strokes and wakes. Nearby conversations and journal entries are available in English and Simplified Chinese.
+
+### Changed
+
+- The child's loose hat can stay away indefinitely. It shares the same drift, pickup and exchange rules as the new belongings. The mender can still repair it in the yard.
+- Existing journey slots retain boat traffic, acquaintances, recent handlers and cloth patterns. Waiting and time away advance traffic and floating belongings.
+
 ## [0.14.0] - 2026-12-18
 
 ### Added

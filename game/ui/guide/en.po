@@ -1319,3 +1319,72 @@ msgstr "The left petal"
 
 msgid "TEXT_SISTERS"
 msgstr "Two sisters drew the same flower.\nOne kept a needle by the river.\nOne keeps a light at sea.\n\nNow I know how to read\nthe name on the letter."
+
+msgid "MAT_Fans"
+msgstr "Folding fan"
+
+msgid "MAT_Posies"
+msgstr "Wildflower bundle"
+
+msgid "MAT_Flasks"
+msgstr "Water gourd"
+
+msgid "MAT_Kerchiefs"
+msgstr "Striped kerchief"
+
+msgid "SAY_FOUND_MINE"
+msgstr "Skipper   ·   There’s my old knot!"
+
+msgid "SAY_PASS_ALONG"
+msgstr "Skipper   ·   I’ll take it a little farther."
+
+msgid "SAY_KNOW_MARK"
+msgstr "Skipper   ·   I know that mark."
+
+msgid "SAY_WHOSE_MARK"
+msgstr "Skipper   ·   Who’s been missing this, I wonder?"
+
+msgid "SAY_MET_BEFORE"
+msgstr "Skipper   ·   You again! How’s the water up ahead?"
+
+msgid "SAY_FIRST_PASS"
+msgstr "Skipper   ·   Room for two if we draw in the oars."
+
+msgid "SAY_LEFT_DRY"
+msgstr "Skipper   ·   It’ll be safe under here."
+
+msgid "SAY_FAN_AIR"
+msgstr "Skipper   ·   Ah, a breeze of my own."
+
+msgid "SAY_SAVE_SEED"
+msgstr "Skipper   ·   A few seeds for this bank, too."
+
+msgid "SAY_SIP"
+msgstr "Skipper   ·   Still cool from the morning."
+
+msgid "SAY_DRY_CLOTH"
+msgstr "Skipper   ·   That’s better round my neck."
+
+msgid "TITLE_RIVER_FIND"
+msgstr "At the end of an oar"
+
+msgid "TEXT_RIVER_FIND"
+msgstr "Someone stopped rowing to fish something out.\nFor a moment we were looking at the same thing."
+
+msgid "TITLE_CHANGED_HANDS"
+msgstr "Between two boats"
+
+msgid "TEXT_CHANGED_HANDS"
+msgstr "The boats barely slowed.\nSomething crossed the water between them\nand went on in another direction."
+
+msgid "TITLE_ON_THE_STEP"
+msgstr "Under the awning"
+
+msgid "TEXT_ON_THE_STEP"
+msgstr "A small thing stayed behind on the landing.\nThe boat was already turning away."
+
+msgid "TITLE_CLOTH_WIND"
+msgstr "A fold of wind"
+
+msgid "TEXT_CLOTH_WIND"
+msgstr "A kerchief caught the shape of the wind.\nI wonder where I’ll see that pattern again."

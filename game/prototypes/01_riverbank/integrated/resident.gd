@@ -44,12 +44,15 @@ func feel(air: Vector3,delta: float) -> bool:
 	return noticed
 
 
-func dress(keeper: bool,mender := false) -> void:
+func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT) -> void:
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
 	if mender:
 		hair = Color("c2b8a3")
 		coat = Color("98462c")
+	if dye.a>0.:
+		coat = dye
+		hair = BOOT.lerp(hair,.43)
 	var vest := Shapes.new()
 	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
 	if not keeper:
@@ -57,6 +60,13 @@ func dress(keeper: bool,mender := false) -> void:
 	Tailoring.garment(vest,[Vector4(.049,.201,.159,0),Vector4(.107,.192,.148,0)],BOOT,.0)
 	vest.rod(Vector3.UP*.405,Vector3.UP*.556,.104,SKIN,1.,10)
 	vest.rod(Vector3.UP*.411,Vector3.UP*.48,.175,SHIRT,.79,12)
+	if dye.a>0.:
+		for j in 3:
+			var collar := Vector3(0,.442+j*.024,-.014)
+			vest.rod(collar,collar+Vector3.UP*.026,.169-j*.009,dye.lightened(.21+.12*(j%2)),.97,14)
+		for j in 7:
+			var tip := Vector3(-.151+.014*j,.38,-.129)
+			vest.rod(tip,tip+Vector3(.05,-.19,.093),.009,SHIRT,.43)
 	var portrait := Shapes.new()
 	Tailoring.face(portrait,SKIN,hair,keeper)
 	if mender:

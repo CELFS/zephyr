@@ -173,6 +173,14 @@ func _rinse(point: Vector3) -> void:
 		washed.emit()
 
 
+func receive_print(pattern: PackedByteArray) -> void:
+	_cloth = Image.create_from_data(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8,pattern)
+	ink = 1
+	_dirty = true
+	_fresh = true
+	imprinted.emit()
+
+
 func _press(part: Parts.Part,_support: CollisionObject3D,leaf: bool) -> void:
 	if not _on_table(part.pose.origin):
 		return

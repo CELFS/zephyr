@@ -108,6 +108,7 @@ func _make_hat() -> void:
 	rng.seed = 141
 	_hat.attach(_child._coat,Transform3D(Basis.IDENTITY,Vector3.UP*.74),Color.WHITE,rng)
 	_hat.parts[0].sensitivity = 1.
+	_hat.parts[0].lasting = true
 	_hat.prepare(_held.mesh,_story._home.system.field.player)
 	var patch := Shapes.new()
 	patch.box(Vector3(.0,.794,-.219),Vector3(.109,.061,.014),JADE)
@@ -206,6 +207,8 @@ func _wear() -> void:
 	_child.hat.show()
 	_stitch.visible = _patched
 	_held.hide()
+	_hat.parts[0].carrier = _child._coat
+	_hat.parts[0].attachment = Transform3D(Basis.IDENTITY,Vector3.UP*.74)
 	_hat.parts[0].regrow()
 	_hat.parts[0].dormant = true
 	_hat.hide()
@@ -213,10 +216,9 @@ func _wear() -> void:
 
 
 func snapshot() -> Dictionary:
-	var piece := _hat.parts[0]
-	var loose: bool = _state==State.LOOSE and (piece.placed or (piece.current and piece.current.anchored))
+	var loose := _state==State.LOOSE
 	return {"nest":eaves.snapshot(),"garden":garden.snapshot(),"gain":_gain,"stop":_stop,"perched":_perched,"returns":_returns,"patched":_patched,"loose":loose,"lost":_lost,
-		"meal":_meal_time,"day":_meal_day,"visitor":_visitor,"reply":_reply,"answer":_answered,
+		"repair":[_state,_age,_elder.position,_held.position],"meal":_meal_time,"day":_meal_day,"visitor":_visitor,"reply":_reply,"answer":_answered,
 		"milled":_milled,"rise":_rise,"harvest":_harvest,"last":_last,"hot":_hot}
 
 
@@ -243,7 +245,15 @@ func restore(data: Dictionary) -> void:
 	_last = data.last
 	_hot = data.hot
 	_stitch.visible = _patched
-	if data.loose:
+	var repair: Array = data.get("repair",[])
+	if not repair.is_empty() and repair[0]>=State.LIFT:
+		_state = repair[0]
+		_age = repair[1]
+		_elder.position = repair[2]
+		_held.position = repair[3]
+		_held.show()
+		_child.hat.hide()
+	elif data.loose:
 		_state = State.LOOSE
 		_child.hat.hide()
 		_hat.show()
@@ -309,7 +319,7 @@ func _hat_story(delta: float) -> bool:
 		_hat.advance(_story._home.system.field,delta)
 		var point := part.pose.origin
 		var local := yard.to_local(point)
-		if part.current:
+		if part.current or part.state==Parts.State.ATTACHED:
 			return false
 		if part.state==Parts.State.REGROWING:
 			_wear()
@@ -327,8 +337,6 @@ func _hat_story(delta: float) -> bool:
 		var by_desk := absf(local.x-1.7)<1. and absf(local.z-4.4)<.56
 		var reachable := local.z>4.95 and local.z<7.5 and local.x>-.18 and local.x<5.9 and absf(local.y)<.33
 		if not (by_desk or reachable) or not _elder.visible:
-			if not part.placed and _story._now()-_lost>6.:
-				_wear()
 			return false
 		if _age<2.6 or (not by_desk and part.placed):
 			return false

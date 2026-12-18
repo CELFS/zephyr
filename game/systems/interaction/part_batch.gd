@@ -9,6 +9,7 @@ enum State { ATTACHED, AIRBORNE, RESTING, REGROWING }
 signal settled(part: Part, support: CollisionObject3D)
 
 class Part:
+	var lasting := false
 	var current: Current
 	var dormant := false
 	var placed := false

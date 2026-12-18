@@ -47,7 +47,7 @@ func advance(field: WindSystem, delta: float) -> void:
 		if part.dormant:
 			continue
 		# Distant attached heads can sleep until a moving source approaches.
-		if part.state == State.ATTACHED:
+		if part.state == State.ATTACHED and not part.lasting:
 			var distance := eye.distance_squared_to(part.pose.origin)
 			if distance > 625.0 or (distance > 144.0 and (i + _frame) % 5 != 0):
 				continue
@@ -83,7 +83,7 @@ func advance(field: WindSystem, delta: float) -> void:
 					part.age = 0.0
 					part.velocity = wind.limit_length(7.0) * 0.46 + Vector3.UP * response.lift_speed / part.sensitivity
 					part.velocity += Vector3(cos(part.phase), 0.0, sin(part.phase)) * response.scatter_speed
-				elif part.state == State.RESTING and not part.placed:
+				elif part.state == State.RESTING and not part.placed and not part.lasting:
 					var delay := rest_seconds + part.phase
 					scale_factor = 1.0 - smoothstep(delay, delay + 1.0, part.age)
 					if part.age >= delay + 1.0:

@@ -26,7 +26,7 @@ var _note: Callable
 func setup(node: Node3D, system: Interaction, note: Callable) -> void:
 	_system = system
 	_note = note
-	for batch: String in ["Seeds","Leaves","Petals","Litter","Samaras","Spray"]:
+	for batch: String in ["Seeds","Leaves","Petals","Litter","Samaras","Spray","Fans","Posies","Flasks","Kerchiefs","StrawHat"]:
 		_groups.append(system.plants.get_node(batch))
 	var fleck := Shapes.new()
 	fleck.quad(Vector3.FORWARD*.117,Vector3.RIGHT*.019,Vector3.BACK*.074,Vector3.LEFT*.019,Color("fff1b6"))

@@ -161,9 +161,12 @@ func set_post_lights(boat_point: Vector3, lamp: Vector3, afloat: bool, lit: bool
 
 
 var sail_wake := Vector4.ZERO
+var punts := PackedVector4Array()
 
 
 func set_waterfowl(points: PackedVector4Array) -> void:
+	if not punts.is_empty():
+		points = points+punts
 	if sail_wake.w>0.:
 		points = points.duplicate()
 		points.append(sail_wake)
@@ -185,7 +188,7 @@ func reset_simulation() -> void:
 func _settled(part: Parts.Part, support: CollisionObject3D, water: StaticBody3D) -> void:
 	if part.dormant:
 		return
-	if support == water:
+	if support == water and part not in _floating:
 		_floating.append(part)
 	elif support == boat:
 		_on_board[part] = boat.global_transform.affine_inverse() * part.pose
@@ -220,15 +223,38 @@ func _drift(delta: float) -> void:
 		if part.state != Parts.State.RESTING:
 			_floating.remove_at(i)
 			continue
-		var point := part.pose.origin
-		var target := point + current_at(point) * delta
-		target.y = height_at(target) + 0.018
-		_obstacle.from = point
-		_obstacle.to = target
-		if absf(across_at(target)) >= 1.0 or not get_world_3d().direct_space_state.intersect_ray(_obstacle).is_empty():
+		if not drift_piece(part,delta):
 			_floating.remove_at(i)
-		else:
-			part.pose.origin = target
+
+
+func drift_piece(part: Parts.Part,delta: float,waiting := false) -> bool:
+	var point := part.pose.origin
+	var velocity := current_at(point)
+	if part.lasting:
+		# The flood runs along the eastern channel. An ebb can miss the harbour entirely.
+		if point.z>184. and point.z<289.:
+			var tide := .5+.5*sin(_tide_hour*TAU/12.42)
+			var track := trade_lane(point.z)
+			var tangent := trade_lane(point.z+.5)-trade_lane(point.z-.5)
+			var flood := tangent*.87+Vector3.RIGHT*clampf((track.x-point.x)*.14,-.48,.48)
+			velocity = velocity.lerp(flood,smoothstep(184.,217.,point.z)*smoothstep(.16,.71,tide))
+		if not waiting:
+			velocity += field.disturbance(point)*Vector3(.19,0,.19)
+	var target := point+velocity*delta
+	target.y = height_at(target)+.018
+	_obstacle.from = point
+	_obstacle.to = target
+	if absf(across_at(target))>=1. or not get_world_3d().direct_space_state.intersect_ray(_obstacle).is_empty():
+		return false
+	part.pose.origin = target
+	return true
+
+
+var _tide_hour := 0.
+
+
+func trade_lane(z: float) -> Vector3:
+	return Vector3(lerpf(valley.stream_x(z),41.7,smoothstep(220.,280.,z)),valley.waterline(z),z)
 
 
 func _return_boat() -> void:

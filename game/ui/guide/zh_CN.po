@@ -1319,3 +1319,72 @@ msgstr "往左歪的花"
 
 msgid "TEXT_SISTERS"
 msgstr "姐妹俩画过同一朵花。\n一个留在河边穿针引线，\n一个去海上守灯。\n\n现在我也认得\n那封信上的署名了。"
+
+msgid "MAT_Fans"
+msgstr "折扇"
+
+msgid "MAT_Posies"
+msgstr "野花束"
+
+msgid "MAT_Flasks"
+msgstr "水葫芦"
+
+msgid "MAT_Kerchiefs"
+msgstr "条纹手巾"
+
+msgid "SAY_FOUND_MINE"
+msgstr "船家　这结是我打的呀！"
+
+msgid "SAY_PASS_ALONG"
+msgstr "船家　我再捎它一段吧。"
+
+msgid "SAY_KNOW_MARK"
+msgstr "船家　这个记号我认得。"
+
+msgid "SAY_WHOSE_MARK"
+msgstr "船家　不知道谁正找着呢。"
+
+msgid "SAY_MET_BEFORE"
+msgstr "船家　又碰见你啦。前头的水好走吗？"
+
+msgid "SAY_FIRST_PASS"
+msgstr "船家　收一收桨，咱俩都过得去。"
+
+msgid "SAY_LEFT_DRY"
+msgstr "船家　先搁在棚子底下吧。"
+
+msgid "SAY_FAN_AIR"
+msgstr "船家　我也有一阵风了。"
+
+msgid "SAY_SAVE_SEED"
+msgstr "船家　也给这边岸上留几粒。"
+
+msgid "SAY_SIP"
+msgstr "船家　还带着早上的凉气呢。"
+
+msgid "SAY_DRY_CLOTH"
+msgstr "船家　围在脖子上暖和多了。"
+
+msgid "TITLE_RIVER_FIND"
+msgstr "桨尖那头"
+
+msgid "TEXT_RIVER_FIND"
+msgstr "有人停了桨，俯身去捞。\n那一刻，我们看的是同一样东西。"
+
+msgid "TITLE_CHANGED_HANDS"
+msgstr "两船之间"
+
+msgid "TEXT_CHANGED_HANDS"
+msgstr "两只船稍稍慢了下来。\n有样东西越过中间那段水，换了个方向走了。"
+
+msgid "TITLE_ON_THE_STEP"
+msgstr "篷下"
+
+msgid "TEXT_ON_THE_STEP"
+msgstr "船头已经转过去了。\n小小的一件东西留在了埠头。"
+
+msgid "TITLE_CLOTH_WIND"
+msgstr "把风叠起来"
+
+msgid "TEXT_CLOTH_WIND"
+msgstr "手巾上留下了一阵风的形状。\n下次看见这幅花样，会是在哪里呢？"

@@ -6,6 +6,8 @@ const DEEP := Color("102e3a")
 const PAPER := Color("fff1cb")
 var _sky := GradientTexture2D.new()
 var _water := GradientTexture2D.new()
+var _dusk := GradientTexture2D.new()
+var _mist := GradientTexture2D.new()
 var _shade := GradientTexture2D.new()
 
 
@@ -21,7 +23,39 @@ func _wash(tex: GradientTexture2D,colors: PackedColorArray,axis: Vector2) -> voi
 func _init() -> void:
 	_wash(_sky,[SKY,Color("efab89")],Vector2.DOWN)
 	_wash(_water,[Color("c89178"),Color("1c4554")],Vector2.DOWN)
+	_wash(_dusk,[Color("081d30"),Color("143848"),Color("28585b"),Color("608581"),Color("224e58"),Color("0c2938")],Vector2.DOWN)
+	_dusk.gradient.offsets = PackedFloat32Array([.0,.31,.52,.68,.78,1.])
+	_wash(_mist,[Color("ffc98993"),Color("f8ce9b00")],Vector2(.98,.5))
+	_mist.fill = GradientTexture2D.FILL_RADIAL
+	_mist.fill_from = Vector2(.5,.5)
 	_wash(_shade,[Color("082532f5"),Color("072b3b00")],Vector2.RIGHT)
+
+
+func ripples(c: Control,center: Vector2,t: float,opacity: float) -> void:
+	for j in 3:
+		var u := fposmod(t*.32+j/3.,1.)
+		var alpha := sin(u*PI)*opacity
+		var radius := 9.+74.*u
+		var points := PackedVector2Array()
+		for k in 57:
+			var angle := TAU*k/56.
+			points.append(center+Vector2(cos(angle),.116*sin(angle))*radius)
+		c.draw_polyline(points,Color(LIGHT,alpha*.63),1.2,true)
+	c.draw_circle(center,2.4+sin(t*2.)*.55,Color(PAPER,opacity))
+
+
+func prologue(c: Control,rect: Rect2,t: float,answer: float,veil: float) -> void:
+	c.draw_texture_rect(_dusk,rect,false,Color(Color.WHITE,veil))
+	var center := rect.get_center()
+	var horizon := center+Vector2(rect.size.x*(.19+.027*sin(t*.32)),rect.size.y*.18)
+	var glow := rect.size*Vector2(1.13,.39)
+	c.draw_texture_rect(_mist,Rect2(horizon-glow*.5,glow),false,Color(Color.WHITE,veil))
+	for j in 46:
+		var seed := float(j)*7.31
+		var p := horizon+Vector2(sin(seed)*rect.size.x*.39+sin(t*.38+seed)*13.,cos(seed*2.74)*16.+j*1.6)
+		var glint := .5+.5*sin(t*.91+seed)
+		c.draw_line(p,p+Vector2(6.+24.*glint,0),Color(LIGHT,veil*glint*.28),1.2,true)
+	ripples(c,center+Vector2(0.,46.+answer*76.),t,veil*smoothstep(.55,1.22,t)*(1.-.68*answer))
 
 
 func _bank(c: Control,points: PackedVector2Array,base: float,tint: Color) -> void:

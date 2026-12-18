@@ -6,7 +6,7 @@ Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatte
 
 ## Getting started
 
-Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). Click or press Space, Enter or Esc to skip the opening. Choose **New journey** and a slot to start above the grass on the near bank. **Continue** opens the most recent save. **Load journey** shows all three slots by day and save date. The first slot uses your existing riverbank save.
+Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose **Run Project** (F5). Choose **New journey** and a slot. Click or press Space or Enter after the opening line. A second line appears before the riverbank comes into view. Only a new journey shows this introduction. **Continue** opens the most recent save. **Load journey** shows all three slots by day and save date. The first slot uses your existing riverbank save.
 
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 

@@ -1105,7 +1105,7 @@ msgid "FRONT_WINDOW"
 msgstr "窗口"
 
 msgid "FRONT_ENTER"
-msgstr "河面起风了……"
+msgstr "河面泛起了风……"
 
 msgid "FRONT_REPLACE"
 msgstr "之后保存将覆盖这段旅程。"
@@ -1130,9 +1130,6 @@ msgstr "设置保存失败"
 
 msgid "FRONT_HINT"
 msgstr "回车　选择　　　 Esc　返回"
-
-msgid "FRONT_SKIP"
-msgstr "跳过"
 
 msgid "FRONT_SLOT"
 msgstr "旅程 %d"

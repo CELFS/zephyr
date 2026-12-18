@@ -1105,7 +1105,7 @@ msgid "FRONT_WINDOW"
 msgstr "Windowed"
 
 msgid "FRONT_ENTER"
-msgstr "The river stirs…"
+msgstr "A breeze ripples across the river…"
 
 msgid "FRONT_REPLACE"
 msgstr "Saving here will replace this journey."
@@ -1130,9 +1130,6 @@ msgstr "Could not save settings"
 
 msgid "FRONT_HINT"
 msgstr "Enter  ·  Select         Esc  ·  Back"
-
-msgid "FRONT_SKIP"
-msgstr "Skip"
 
 msgid "FRONT_SLOT"
 msgstr "Journey %d"

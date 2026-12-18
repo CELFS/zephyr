@@ -9,7 +9,10 @@ const LANG := ["","en","zh_CN"]
 const TYPE := ["Baskerville","Georgia","Songti SC","SimSun","serif"]
 const FACE := ["Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","sans-serif"]
 enum Page { INTRO, HOME, LOAD, NEW, REPLACE, OPTIONS, RETURN, LOADING }
-var _page := Page.INTRO
+var _page := Page.HOME
+var _intro_time := .0
+var _reply := -1.
+var _reveal := -1.
 var _art := Art.new()
 var _face := SystemFont.new()
 var _type := SystemFont.new()
@@ -46,7 +49,7 @@ func _ready() -> void:
 	_speed = clampi(int(_config.get_value("play","look",100)),30,250)
 	_full = bool(_config.get_value("play","fullscreen",false))
 	_apply()
-	_scan()
+	_show(Page.HOME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -166,7 +169,17 @@ func _choose(step := 1) -> void:
 
 
 func _enter(fresh: bool) -> void:
+	if fresh:
+		_intro_time = .0
+		_reply = -1.
+		_reveal = -1.
+		_show(Page.INTRO)
+		return
 	_show(Page.LOADING)
+	_load_world(false)
+
+
+func _load_world(fresh: bool) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var world := load(GAME) as PackedScene
@@ -187,7 +200,18 @@ func _enter(fresh: bool) -> void:
 		await get_tree().process_frame
 	if not _guide:
 		return
+	if fresh:
+		get_tree().paused = true
+		_guide.set_physics_process(false)
+		_reveal = .0
+		return
+	_play()
+
+
+func _play() -> void:
 	_guide.entering = false
+	_guide.set_physics_process(true)
+	get_tree().paused = false
 	hide()
 	if not get_window().has_focus():
 		_guide._set_open(true)
@@ -228,8 +252,20 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_clock += delta
-	if _page==Page.INTRO and _clock>=6.3:
-		_show(Page.HOME)
+	if _page==Page.INTRO:
+		var step := minf(delta,.08)
+		_intro_time += step
+		if _reply>=.0:
+			var before := _reply
+			_reply += step
+			if before<1.12 and _reply>=1.12:
+				_load_world(true)
+		if _reveal>=.0:
+			_reveal += step
+			_guide.modulate.a = smoothstep(1.62,2.26,_reveal)
+			if _reveal>=2.26:
+				_play()
+				return
 	queue_redraw()
 
 
@@ -250,9 +286,8 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	var pressed := click and click.pressed and click.button_index==MOUSE_BUTTON_LEFT
 	if _page==Page.INTRO:
-		if pressed or (key and key.pressed and not key.echo and key.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE]):
-			_clock = 6.3
-			_show(Page.HOME)
+		if _reply<.0 and (pressed or (key and key.pressed and not key.echo and key.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE])):
+			_reply = .0
 		return
 	if _page==Page.LOADING:
 		return
@@ -291,20 +326,26 @@ func _option(key: String) -> String:
 
 
 func _draw() -> void:
-	var fade := smoothstep(3.9,6.25,_clock)
-	_art.paint(self,_clock,fade)
+	if _page!=Page.INTRO:
+		_art.paint(self,_clock,1.)
 	var z := _zoom()
 	draw_set_transform(Vector2(0,(size.y-z*720.)*.5),0.,Vector2.ONE*z)
 	var width := size.x/z
 	if _page==Page.INTRO:
-		draw_rect(Rect2(-size/z,size*3./z),Color("081e29",1.-fade))
-		var alpha := smoothstep(.25,1.65,_clock)*(1.-smoothstep(3.85,5.25,_clock))
-		_text(tr("FRONT_QUOTE"),Vector2(0,363.+7.*(1.-alpha)),25,Color(Art.PAPER,alpha),_type,width)
-		_text(tr("FRONT_SKIP"),Vector2(width-116.,673.),15,Color(Art.PAPER,.61),_face)
+		var veil := 1.-smoothstep(.48,1.86,_reveal)
+		var ink := 1.-smoothstep(.13,1.13,_reveal)
+		var quote := smoothstep(.0,.84,_intro_time)
+		var answer := smoothstep(.03,1.1,_reply)
+		_art.prologue(self,Rect2(0.,(720.-size.y/z)*.5,width,size.y/z),_intro_time,answer,veil)
+		var line := tr("FRONT_QUOTE")
+		var px := mini(28,floori(28.*(width-116.)/maxf(1.,_type.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,28).x)))
+		_text(line,Vector2(0,339.+6.*(1.-quote)),px,Color(Art.PAPER,quote*ink),_type,width)
+		if answer>.0:
+			_text(tr("FRONT_ENTER"),Vector2(0,406.+8.*(1.-answer)),21,Color(Art.LIGHT,answer*ink),_type,width)
 		return
 	if _page==Page.LOADING:
 		draw_rect(Rect2(-size/z,size*3./z),Color(Art.DEEP,.77))
-		_text(tr("FRONT_ENTER"),Vector2(0,364),28,Art.PAPER,_type,width)
+		_art.ripples(self,Vector2(width*.5,365.),_clock,1.)
 		return
 	var title := "NAME"
 	match _page:

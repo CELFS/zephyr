@@ -19,6 +19,7 @@ var pace := 0.
 var _pause := 0.
 var _breath := 0.
 var _rest := 0.
+var _shawl: MeshInstance3D
 var _scarf: MeshInstance3D
 var _swing := Vector2.ZERO
 var _push := Vector2.ZERO
@@ -77,6 +78,16 @@ func inhale(remaining: float,holding: bool) -> void:
 		if ease>.12:
 			lid.visible = true
 			lid.scale.y = ease
+
+
+func wrap_up(cold: float,t: float) -> void:
+	_scarf.scale.y = 1.
+	_shawl.visible = cold>.39
+	if not _shawl.visible: return
+	var tug := pow(maxf(.0,sin(t*.93+_phase)),8.)
+	_shawl.position.y = .012*tug
+	_shawl.rotation.z = .039*sin(t*1.7+_phase)
+	_scarf.scale.y = 1.+.27*minf(1.,cold)
 
 
 func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT,identity := -1) -> void:
@@ -208,6 +219,16 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		arms.append(shoulder)
 		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
 	chest = vest.place(self,Vector3.UP*.83)
+	var shawl := Shapes.new()
+	var wool := coat.lerp(Color("8a372b"),.42)
+	Tailoring.garment(shawl,[Vector4(.21,.264,.188,-.01),Vector4(.34,.272,.176,-.01),Vector4(.45,.178,.158,0),Vector4(.51,.16,.149,0)],wool,.027)
+	for j in 13:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP,TAU*j/13.)
+		var knot := Vector3(0,.215,-.01)+ray*Vector3(.26,0,.19)
+		shawl.rod(knot,knot-Vector3.UP*(.047+.018*cos(j)),.009,lining,.63,4)
+	_shawl = shawl.place(chest)
+	_shawl.visibility_range_end = 29.
+	_shawl.hide()
 	head = portrait.place(chest)
 	var strip := Shapes.new()
 	for k in 6:

@@ -381,7 +381,7 @@ func advance(dt: float,hour: float) -> void:
 		var push := _field.sample_at(b.tip())
 		leaf.rotation.z = lerpf(leaf.rotation.z,-.12*push.dot(b.root.basis.x),minf(1.,elapsed*6.))
 		leaf.rotation.x = lerpf(leaf.rotation.x,.12*push.dot(b.root.basis.z),minf(1.,elapsed*6.))
-		leaf.scale = Vector3(.54+.46*b.open,.42+.59*b.full,.54+.46*b.open)
+		leaf.scale = Vector3(.54+.46*b.open,.42+.59*b.full,.54+.46*b.open)*(1.-.74*_field.climate.season.w)
 	homes.draw(elapsed,eye)
 	_trail_time -= elapsed
 	trails.advance(elapsed,_trail_time<=.0,eye)
@@ -397,7 +397,7 @@ func pass_time(hour: float) -> void:
 		b.open = Scent.opening(b.kind,hour)*(1.-pool.frost*.87)
 		var water := minf(pool.water,.024*(1.-pool.frost))
 		pool.water -= water
-		b.full = clampf(b.full+water*(4.+pool.cover*2.)+.026*pool.fungus-.038-.06*pool.salt,.04,1.)
+		b.full = clampf(b.full+water*(4.+pool.cover*2.)+.026*pool.fungus-.038-.06*pool.salt-.14*_field.climate.season.w,.04,1.)
 		var other := Scent.dominant(b.mixing)
 		if other>=0 and other!=b.kind and b.mixing[other]>.32 and b.full<.53 and pool.water>.22:
 			b.kind = other

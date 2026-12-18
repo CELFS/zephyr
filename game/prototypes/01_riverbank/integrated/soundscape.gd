@@ -11,6 +11,7 @@ const Days := preload("days_out.gd")
 var days: Days
 var close := preload("close_sounds.gd").new()
 var _indoors := false
+var _crackle := .0
 var _cloth_pull := .0
 var _rain: AudioStreamPlayer3D
 var _fabric: AudioStreamPlayer3D
@@ -144,9 +145,13 @@ func _physics_process(_delta: float) -> void:
 		_rain.global_position = ear+Vector3.UP*1.8
 		_rain.pitch_scale = .63 if _indoors else 1.74
 		_level(_rain,wet*(.21 if _indoors else .34),dt)
+		_crackle -= dt
 		var flutter := .0
 		for r in days.hearths.rooms:
 			if r.root.global_position.distance_squared_to(ear)>64.: continue
+			if r.fire>.12 and _crackle<=.0:
+				close.hit(r.flame.global_position,close.Kind.EMBERS,.43*r.fire)
+				_crackle = .56+.47*(1.+sin(field.elapsed*3.41))
 			var strength := r.stir/(1.+.11*r.curtain.global_position.distance_squared_to(ear))
 			if strength>flutter:
 				flutter = strength
@@ -158,7 +163,7 @@ func _physics_process(_delta: float) -> void:
 		_level(_fabric,.46*flutter,dt)
 		for a in days.people:
 			if a.body.visible and a.body.global_position.distance_squared_to(ear)<49. and not a.gear.bicycle.visible:
-				close.foot(a.body,a.body.stride,a.body.pace)
+				close.foot(a.body,a.body.stride,a.body.pace,.0 if a.indoors else field.climate.snow[field.climate.slot(a.body.position)])
 	_stream(ear, dt)
 	var hull := post.skiff
 	if hull.visible:

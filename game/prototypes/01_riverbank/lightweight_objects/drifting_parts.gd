@@ -128,7 +128,8 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 	part.velocity = part.velocity.lerp(target, 1.0 - exp(-drag * delta))
 	var spin := part.age * response.tumble * part.sensitivity
 	var attitude := Basis(Vector3.UP, part.phase + spin) * Basis(Vector3.RIGHT, sin(phase) * response.tumble * 0.36)
-	part.pose.basis = part.pose.basis.slerp(attitude, 1.0 - exp(-7.0 * delta))
+	# A shrinking flower head passes its scale to the petal until it comes loose.
+	part.pose.basis = part.pose.basis.orthonormalized().slerp(attitude, 1.0 - exp(-7.0 * delta))
 
 	# Sweep only moving pieces against the world and passing bodies.
 	_ray.from = part.pose.origin

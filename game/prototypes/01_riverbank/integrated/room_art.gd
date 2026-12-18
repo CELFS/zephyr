@@ -101,6 +101,43 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color) -> void:
 	s.place(root).visibility_range_end = 42.
 
 
+static func brazier() -> Mesh:
+	var s := Shape.new()
+	s.rod(Vector3.ZERO,Vector3.UP*.12,.18,INK,.74,10)
+	s.rod(Vector3.UP*.12,Vector3.UP*.29,.14,Color("813f32"),1.68,14)
+	s.rod(Vector3.UP*.29,Vector3.UP*.32,.245,INK,1.,14)
+	for j in 5:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,j*2.4)
+		var mid := Vector3.UP*(.32+.014*j)
+		s.rod(mid-axis*.17,mid+axis*.17,.034,OAK.darkened(.42),.86)
+	return s.finish()
+
+
+static func coals() -> Mesh:
+	var s := Shape.new()
+	for j in 12:
+		var p := Vector3(.047*sqrt(j),.0,0).rotated(Vector3.UP,2.4*j)
+		var side := Vector3.RIGHT.rotated(Vector3.UP,j)*.046
+		var tip := p*.61+Vector3.UP*(.14+.094*cos(j*4.3))
+		s.triangle(p-side,p+side,tip,Color("ff6923"))
+		s.triangle(p-side*.7,p+side*.7,tip*.63,Color("ffe98c"))
+	var glow := StandardMaterial3D.new()
+	glow.vertex_color_use_as_albedo = true
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return s.finish(glow)
+
+
+static func winter_store() -> Mesh:
+	var s := Shape.new()
+	s.rod(Vector3.ZERO,Vector3.UP*.072,.156,HONEY,1.23,12)
+	for j in 9:
+		var p := Vector3(.048*sqrt(j),.17-.009*j,0).rotated(Vector3.UP,j*2.4)
+		s.oval(p,Vector3(.055,.061,.056),Color("da5623").lerp(HONEY,j*.083),.0,6)
+		s.rod(p,p+Vector3(.02,.083,0),.007,OAK)
+	return s.finish()
+
+
 static func cat() -> Mesh:
 	var s := Shape.new()
 	var fur := Color("ce7940")

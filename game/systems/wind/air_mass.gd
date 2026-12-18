@@ -98,11 +98,14 @@ func evolve(hour: float,dt: float) -> void:
 		var wet := a.w
 		var evaporate := minf(wet,dt*(.0008+.0038*sun)*(1.-t.y)*(1.-season.w*.8))
 		var vapour := incoming.y+evaporate+dt*(.009*t.y*(.42+sun)+.0006*front)
-		var limit := .37+.43*temp-.085*lift
+		# Moist summer updrafts cool and condense over a moving front.
+		var squall := season.y*day_heat*smoothstep(.54,.92,sin(angle*.37+hour*.68))*smoothstep(.38,.68,vapour)
+		velocity[i].y += squall*1.8
+		var limit := .37+.43*temp-.085*lift-.27*squall
 		var condense := (vapour-limit)*(1.-exp(-dt*.27))
 		condense = clampf(condense,-incoming.z,vapour)
 		var cloud := incoming.z+condense
-		var fall := maxf(.0,cloud-.235)*(.052+.03*lift)
+		var fall := maxf(.0,cloud-.235)*(.052+.03*lift+.09*squall)
 		var drops := minf(cloud,fall*dt)
 		var frozen := cold(temp)
 		var condensed := cloud-drops
@@ -115,6 +118,13 @@ func evolve(hour: float,dt: float) -> void:
 	var old := state
 	state = _next
 	_next = old
+
+
+# Coastal water buffers the daily swing. Exposed slopes flower later.
+func growing_season(p: Vector3,hour: float) -> Vector4:
+	var site := terrain[slot(p)]
+	var lag := clampf(.21*p.y+3.6*site.z-3.2*site.w+2.1*site.y,-4.,13.)
+	return Year.weights(hour-lag)
 
 
 func cold(temp: float) -> float:

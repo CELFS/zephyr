@@ -23,6 +23,12 @@ class Room extends Tables.Supper:
 	var company := PackedInt32Array()
 	var drying := .0
 	var warmth := .0
+	var stores := 0
+	var pickers := PackedInt32Array()
+	var fire := .0
+	var vent := .5
+	var basket: MeshInstance3D
+	var flame: MeshInstance3D
 	var page := .0
 	var stir := .0
 	var flutter := .0
@@ -58,6 +64,9 @@ var tables: Tables
 var looms: Looms
 var _delay := .0
 var _light := OmniLight3D.new()
+var _basket := Art.winter_store()
+var _stove := Art.brazier()
+var _flame := Art.coals()
 var _cat := Art.cat()
 var _leaf := Art.leaf()
 var _dishes: Array[Mesh] = []
@@ -102,6 +111,10 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	Art.furnish(r.root,r.width,r.local,dye)
 	var x := r.width*.61
 	r.desk = Vector3(-x,.825,1.42)
+	r.basket = _prop(r,_basket,Vector3(-r.width+.39,.706,-.58))
+	var hearth := Vector3(r.width-.39,.04,-.48)
+	_prop(r,_stove,hearth)
+	r.flame = _prop(r,_flame,hearth+Vector3.UP*.345)
 	r.hook = Vector3(-r.width+.39,.706,-.36)
 	var home := tables._trade._porch._story._home
 	r.curtain = home._cloth(r.root,Vector3(-x-.31,1.64,1.956),Vector2(.42,1.24))
@@ -185,6 +198,10 @@ func reset() -> void:
 		r.stocked = -24.
 		r.drying = .36
 		r.warmth = .28
+		r.stores = 0
+		r.pickers.clear()
+		r.fire = .0
+		r.vent = .5
 		r.stir = .0
 		r.flutter = .0
 		r.flick = .0
@@ -214,7 +231,16 @@ func pass_time(hour: float) -> void:
 		var t := tables.places[r.route]
 		var rain := tables._trade._wind.climate.rainfall(r.root.global_position)
 		r.drying = clampf(r.drying+rain*.36-.13-r.warmth*.16,.0,1.)
-		r.warmth *= .68
+		r.fire *= .54
+		r.warmth = maxf(r.fire,r.warmth*.68)
+		var sky := tables._trade._wind.climate
+		var local := sky.growing_season(r.root.global_position,hour)
+		var warm := smoothstep(.37,.86,sky.sample(r.root.global_position).x)
+		r.vent = clampf(.39+.41*local.y+.31*warm-.59*local.w-.48*rain,.08,1.)
+		if r.stores>0 and local.x>.72:
+			r.stores -= 1
+			r.pickers.remove_at(0)
+			r.soil = minf(3.,r.soil+.23)
 		var decay := minf(r.soil,(.12+r.drying*.19)*(1.-season.w*.74))
 		r.soil -= decay
 		t.soil = minf(3.,t.soil+decay)
@@ -247,7 +273,7 @@ func drift(point: Vector3,wind: Vector3) -> Vector3:
 		var p := r.root.to_local(point)
 		if absf(p.z)<3.1 and absf(p.x+r.width*.61)<.54 and absf(p.y-1.59)<.64:
 			var axis := r.root.global_basis.z
-			return wind.lerp(axis*clampf(wind.dot(axis)*1.46,-4.,4.)+Vector3.UP*r.warmth,.65)
+			return wind.lerp(axis*clampf(wind.dot(axis)*(.34+1.61*r.vent),-4.,4.)+Vector3.UP*r.warmth,.65)
 	return wind
 
 
@@ -313,6 +339,11 @@ func advance(dt: float,hour: float) -> void:
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
 		if not r.root.visible: continue
+		r.basket.visible = r.stores>0
+		r.basket.scale = Vector3.ONE*(.57+.16*r.stores)
+		r.flame.visible = r.fire>.12
+		r.flame.scale.y = .16+r.fire*(.91+.19*sin(t*11.+r.route)+.09*sin(t*19.))
+		r.curtain.position.x = -r.width*.61-.31+.26*(1.-r.vent)
 		r.plant.visible = r.seed>=0
 		r.plant.scale = Vector3.ONE*(.09+.56*r.sprout)
 		if dist>18.*18.: continue
@@ -320,11 +351,15 @@ func advance(dt: float,hour: float) -> void:
 			closest = dist
 			_light.show()
 			_light.global_position = r.root.to_global(Vector3(-.37,1.93,.77))
-			_light.light_color = Color("ffbd75") if r.lamp.visible else Color("ffdf9f")
-			_light.light_energy = (1.04+.16*r.warmth+.038*sin(t*5.1)+.12*r.stir) if r.lamp.visible else .62*sun
+			_light.light_color = Color("ffbd75") if r.lamp.visible or r.fire>.12 else Color("ffdf9f")
+			_light.light_energy = (1.04+.16*r.warmth+.038*sin(t*5.1)+.12*r.stir) if r.lamp.visible else .62*sun+r.fire*(.76+.09*sin(t*9.))
 		if _delay<=0.:
 			for flow in wind.currents:
 				if flow.releasing or not flow.breath.alive: continue
+				if r.fire>.12 and flow.center.distance_squared_to(r.flame.global_position)<1.:
+					var heat := minf(r.fire*.04,maxf(.0,1.-flow.breath.warmth))
+					flow.breath.warmth += heat
+					r.fire -= heat
 				if flow.center.distance_squared_to(r.plant.global_position)<1.44:
 					var drink := minf(flow.breath.water,minf(.031,1.-r.drying))
 					r.drying += drink
@@ -340,7 +375,7 @@ func advance(dt: float,hour: float) -> void:
 		var pull := clampf(gust.dot(r.root.global_basis.z),-2.,2.)
 		r.stir = lerpf(r.stir,minf(1.,gust.length()*.48),minf(1.,dt*5.))
 		r.drying = maxf(.0,r.drying-dt*r.stir*.044)
-		r.curtain.rotation.x = PI*.5-.42*pull+.055*sin(t*2.1+r.route)
+		r.curtain.rotation.x = PI*.5-.42*pull*r.vent+.055*sin(t*2.1+r.route)
 		r.curtain.position.z = 1.956+sin(r.curtain.rotation.x-PI*.5)*.61
 		r.curtain.position.y = 2.26-sin(r.curtain.rotation.x)*.62
 		var turn := -wind.disturbance(r.leaf.global_position).dot(r.root.global_basis.x)
@@ -383,7 +418,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent])
 	return rows
 
 
@@ -415,6 +450,11 @@ func restore(rows: Array,album: Array) -> void:
 			r.tea_for = row[23]
 			r.brewer = row[24]
 			r.poured = row[25]
+		if row.size()>29:
+			r.stores = row[26]
+			r.pickers = row[27]
+			r.fire = row[28]
+			r.vent = row[29]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

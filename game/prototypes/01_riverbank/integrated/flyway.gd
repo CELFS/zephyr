@@ -96,7 +96,10 @@ func pass_time(hour: float,food: float,lake: float,marsh: float) -> int:
 		_cycle = year
 		young = 0
 		eggs = 0
-		nursery = 6 if lake+.24*cos(year*2.4)>marsh else 7
+		var air := _field.climate
+		var lake_ice := air.snow[air.slot(_paths.water[6])]
+		var marsh_ice := air.snow[air.slot(_paths.water[7])]
+		nursery = 6 if lake+.24*cos(year*2.4)-lake_ice>marsh-marsh_ice else 7
 		_stop = -1
 	var stage := PackedFloat32Array([12.,19.,35.,62.,105.,122.,134.]).bsearch(h,false)
 	if stage==_stop: return -1
@@ -110,7 +113,9 @@ func pass_time(hour: float,food: float,lake: float,marsh: float) -> int:
 			eggs = clampi(roundi(food*2.),0,3)
 			return nursery*4
 		4:
-			young = mini(eggs,ceili(food*2.))
+			var pond := _paths.water[nursery]
+			var shelter := 1.-.36*_field.climate.rainfall(pond)
+			young = mini(eggs,ceili(food*2.*shelter))
 			eggs = 0
 		5: return nursery*4
 		7: return 16

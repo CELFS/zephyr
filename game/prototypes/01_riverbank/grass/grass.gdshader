@@ -79,9 +79,13 @@ void vertex() {
 	base *= 1.-.42*shade;
 	tip += gap*vec3(.28,.22,.041);
 	float sheen = response * height * (0.58 + 0.14 * tremor);
+	float flush = smoothstep(.21,.78,meadow*.58+pool*.42);
+	tip *= mix(vec3(.77,1.09,.84),vec3(1.21,1.14,.71),flush)*seasons.x + vec3(1.-seasons.x);
+	tip *= mix(vec3(1.),vec3(.55,.82,.89),seasons.y*(1.-pool*.73));
 	base = mix(base,vec3(.124,.076,.023),seasons.z*.81);
-	tip = mix(tip,vec3(.71,.359,.065),seasons.z*.76);
-	tip = mix(tip,vec3(.77,.84,.87),min(1.,seasons.w*.76+depth_snow));
+	tip = mix(tip,mix(vec3(.52,.18,.031),vec3(.91,.59,.126),flush),seasons.z*.84);
+	base = mix(base,vec3(.29,.26,.21),seasons.w*.72);
+	tip = mix(tip,vec3(.77,.84,.87),min(1.,seasons.w*(.66+.32*pool)+depth_snow));
 	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
 }
 

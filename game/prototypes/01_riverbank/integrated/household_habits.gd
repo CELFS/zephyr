@@ -242,6 +242,15 @@ func _pause(a: Days.Local,hour: float) -> void:
 	if gust.length_squared()>2.25:
 		point -= gust.normalized()
 		task = Gesture.SHADE
+	elif days._season.w>.51 and a.body._shawl.visible:
+		point += days._wind.breeze
+		task = Gesture.WARM
+	elif days._season.y>.42 and a.tired>.23:
+		var index := days.grove.nearby(a.route,a.at)
+		if index>=0 and days.grove.plots[index].growth>.56:
+			point = days.grove.plots[index].position+Vector3.UP*1.4
+			a.tired *= .61
+			task = Gesture.SHADE
 	elif days._wind.climate.sun>.59 and a.tired>.44 and h.patience>.45:
 		point += Vector3.UP*.5+days._wind.breeze
 		task = Gesture.SHADE

@@ -191,9 +191,9 @@ func need(route: int) -> float:
 
 func pass_time(hour: float) -> void:
 	var sky := _trade._wind.climate
-	var seasons := Year.weights(hour)
 	for y in yards:
 		var p := y.root.position
+		var seasons := sky.growing_season(p,hour)
 		var wet := sky.sample(p).w
 		var wind := sky.flow(p).length()
 		var dry := 1.-wet
@@ -203,7 +203,8 @@ func pass_time(hour: float) -> void:
 			Craft.SALT: power = dry*.87+seasons.y*.62
 			Craft.CLAY: power = dry*.62+wind*.17
 			Craft.TEA: power = wet*.63+seasons.x*.52
-		var made := minf(2.,(power+y.help)*y.labour*(1.-seasons.w*.66))
+		var exposure := sky.rainfall(p) if y.kind in [Craft.SALT,Craft.CLAY] else .0
+		var made := minf(2.,(power+y.help)*y.labour*(1.-seasons.w*.66)*(1.-exposure*.81))
 		y.stock = clampf(y.stock+made-.32,.0,6.)
 		y.reaped = clampf(y.reaped+made*.13-.055-wet*.06,0.,1.)
 		y.labour *= .28

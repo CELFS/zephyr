@@ -337,7 +337,7 @@ func pass_time(hour: float) -> void:
 		t.soil -= decay
 		t.cover = clampf(t.cover+decay*.49+b.damp*.034-season.w*.102-.042,.0,1.)
 		t.bloom = clampi(floori(t.cover*4.9),0,4)
-		if t.bloom>1 and season.w<.34 and not b.visited:
+		if t.bloom>1 and b.buds>.21 and not b.visited:
 			b.visited = true
 			b.fruit = minf(1.,b.fruit+.09*t.bloom)
 			if b.position.distance_squared_to(_trade._wind.player.position)<100.: _note.call("AFTER_CRUMBS")

@@ -393,7 +393,9 @@ func _way(a: Local) -> int:
 		score += villages.need(dest)*.61+a.hunger*tables.supply(dest)*.54
 		var home_table := tables.places[a.route]
 		if home_table.pantry[home_table.local]>=1.45 or a.route>=Hills.FIRST:
-			score += tables.desire(dest,home_table.local)*.49
+			score += tables.desire(dest,home_table.local)*(.49+.45*_season.w+.23*_season.z)
+		var pass_point := link.lane.sample_baked(link.lane.get_baked_length()*.5)
+		score -= .42*_wind.climate.snow[_wind.climate.slot(pass_point)]
 		if a.host>=0 and _clock-a.invited<28. and people[a.host].home==dest: score += 1.24
 		score += a.social.pull(dest,_clock)
 		var contact := a.social.introduced
@@ -467,7 +469,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		a.homeward = true
 		return
 	var habit := a.rhythm
-	if a.route==a.home and habit.bundle>=0:
+	if a.route==a.home and (habit.bundle>=0 or habit.harvest>0):
 		_begin(a,Hobby.REST)
 		a.homeward = true
 		return
@@ -553,7 +555,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 			action = k
 	if a.route==a.home and _clock-a.rested>2.3:
 		var r := a.room
-		var pull := rain*.96+a.tired*.83+r.drying*.38-absf(a.at-_gate(a))*.006
+		var pull := _season.w*(.34+r.fire*.31)+rain*.96+a.tired*.83+r.drying*.38-absf(a.at-_gate(a))*.006
 		if r.saved_for==a.id: pull += .79
 		for member in r.company: pull += a.heart.pull(member)
 		if habit.carried: pull += .29*habit.care
@@ -983,11 +985,16 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	var near := not away and position_now.distance_squared_to(_wind.player.position)<85.*85.
 	a.body.visible = near
 	a.jar.visible = near and a.source_bed>=0 and not a.package and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST,Hobby.VISIT] and not a.thread.visible
-	if near: a.body.forearms[1].rotation.z = .0
+	if near:
+		a.body.forearms[1].rotation.z = .0
+		a.body.wrap_up(_season.w+rain*.51-(a.room.warmth*.74 if a.indoors else .0),_wind.elapsed)
 	a.gear.visible = near
 	a.hunger = minf(1.,a.hunger+dt*(.0011 if night else .0032 if a.action in [Hobby.TEND,Hobby.RIDE] else .0024))
 	if a.host>=0 and _clock-a.invited>28.: a.host = -1
 	a.lonely = minf(1.,a.lonely+dt*.004)
+	if not a.indoors and _season.y>.32:
+		var heat := smoothstep(.67,1.08,_wind.climate.sample(position_now).x)
+		a.tired += dt*.006*heat*(1.-smoothstep(.5,3.,flow.length()))
 	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
 	a.pause = maxf(.0,a.pause-dt)
@@ -1114,6 +1121,14 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not night and not visiting and (gathering or sewing or a.action==Hobby.WALK):
 		if not sewing and not a.homeward and not a.returning and not a.package:
 			passing.emit(a,old,_clock)
+		if not sewing and a.route==a.home and _season.z>.31 and a.rhythm.harvest<2 and not a.package and not a.homeward:
+			var patch := grove.nearby(a.route,a.at)
+			if patch>=0 and a.room.stores+a.rhythm.harvest<3 and _clock-a.picked>.17 and grove.plots[patch].fruit>.54:
+				if grove.exchange(patch,-1,_season):
+					a.rhythm.harvest += 1
+					a.picked = _clock
+					a.pause = 1.86
+					a.glance = grove.plots[patch].position+Vector3.UP
 		_basket(a,near)
 		if a.pause<=0. and _clock>=a.work and not a.package: _tend_garden(a,near)
 	if not night and (gathering or (a.seed>=0 and a.action==Hobby.WALK)) and _clock-a.picked>.17:
@@ -1213,7 +1228,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.arms[0].rotation.x = swing
 		a.body.arms[1].rotation.x = -swing
 		a.body.chest.rotation.z = swing*.1
-	a.gear.basket.visible = gathering
+	a.gear.basket.visible = gathering or (a.rhythm.harvest>0 and not a.package)
 	a.utensil.visible = not walking and ((dining and a.dish>=0) or tending)
 	if a.package:
 		a.body.forearms[0].rotation.x = 1.28
@@ -1250,7 +1265,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		for j in 2:
 			a.body.arms[j].rotation.x = .43+.12*sin(_wind.elapsed*3.+PI*j)
 			a.body.forearms[j].rotation.x = 1.13+.26*sin(_wind.elapsed*4.+PI*j)
-	elif gathering:
+	elif gathering or a.rhythm.harvest>0:
 		a.body.forearms[0].rotation.x = 1.22
 		if a.pause>0.:
 			a.body.chest.rotation.x = -.52
@@ -1517,6 +1532,22 @@ func _enter(a: Local) -> void:
 
 func _keep_house(a: Local,r: Hearths.Room) -> void:
 	flower_visit.emit(a,r,_clock)
+	var local := _wind.climate.growing_season(r.root.global_position,_clock)
+	if a.rhythm.harvest>0 and a.room==r:
+		var stored := mini(3-r.stores,a.rhythm.harvest)
+		for j in stored: r.pickers.append(a.id)
+		r.stores += stored
+		r.soil = minf(3.,r.soil+.19*(a.rhythm.harvest-stored))
+		a.rhythm.harvest = 0
+	if local.w>.27:
+		r.fire = maxf(r.fire,.56+.43*local.w)
+		r.warmth = maxf(r.warmth,r.fire)
+		if r.stores>0 and a.hunger>.38 and r.pantry.x<1.32 and _clock-a.last_meal>2.1:
+			r.stores -= 1
+			r.pantry.x += .37
+			r.donors[0] = r.pickers[0]
+			r.pickers.remove_at(0)
+			tables._show(r)
 	var public_table := tables.places[r.route]
 	if a.source_bed>=0 and (r.seed>=0 or r.drying<.34 or a.social.visit>=0):
 		r.drying = minf(1.,r.drying+a.rain_jar.x)
@@ -1642,6 +1673,8 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		target = Vector3(.16,.03,.77)
 		if (a.seed>=0 and r.seed<0 or a.seed<0 and r.sprout>.67) and a.picked<a.arrived:
 			target = Vector3(r.width*.61-.51,.03,1.36)
+	if not guest and not sleep and r.fire>.31 and a.place>0 and r.seed<0:
+		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
 	if sleep: target = Vector3(offset*(r.width-.19),.28,-1.46)
 	var landing := Vector3(0,.03,1.54)
 	if a.heading_out:
@@ -1653,6 +1686,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var settled := step.distance_squared_to(target)<.004 and target!=landing and not a.heading_out
 	var focus := r.leaf.global_position if a.place==0 else r.root.to_global(Vector3(-.9,1.21,.62))
 	if settled:
+		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
 		if _clock>=a.work and (not sleep or _clock-a.arrived<.74):

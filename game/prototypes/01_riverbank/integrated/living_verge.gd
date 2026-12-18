@@ -20,6 +20,8 @@ class Patch:
 	var wet := .0
 	var bloom := .0
 	var pollen := .0
+	var seed_head := .0
+	var buried := .0
 	var tip := Vector3.ZERO
 	var petal := Vector3.ZERO
 	var delay := .0
@@ -167,6 +169,8 @@ func reset() -> void:
 		h.wet = .24+.23*cos(j*2.4)
 		h.bloom = .61+.33*sin(j*1.7)
 		h.pollen = .0
+		h.seed_head = .0
+		h.buried = .0
 		h.visits = 0
 	for j in insects.size():
 		var b := insects[j]
@@ -205,10 +209,16 @@ func season(hour: float) -> void:
 		var h := patches[j]
 		h.pollen = minf(1.,h.pollen+drift[j])
 		var air := sky.sample(h.base)
-		var frost := sky.cold(air.x)
+		var local := sky.growing_season(h.base,hour)
+		var frost := maxf(sky.cold(air.x),local.w)
+		h.seed_head = clampf(h.seed_head+local.y*(.027+.14*h.pollen)*h.bloom+.051*local.z*h.bloom-.16*frost,.0,1.)
+		if h.buried>.0 and local.x>.47 and h.wet>.17:
+			var sprouting := minf(.12,h.buried)
+			h.bloom = minf(1.,h.bloom+sprouting)
+			h.buried -= sprouting
 		var dawn := 1.-smoothstep(.0,3.8,absf(fposmod(hour,24.)-6.))
 		h.wet = clampf(h.wet+.38*dawn+.48*sky.rainfall(h.base)+air.w*.085-.17*sky.sun-.047,.0,1.)
-		h.bloom = clampf(h.bloom+.14*h.wet+.16*h.pollen-.058-.12*frost,.08,1.)
+		h.bloom = clampf(h.bloom+.14*h.wet+.16*h.pollen+.09*local.x-.058-.13*local.z-.31*frost,.08,1.)
 		if h.bloom>.54 and h.wet>.21 and h.pollen>.33 and frost<.4:
 			var inland := signf(h.base.x-_paths.land.stream_x(h.base.z))
 			var offset := Vector2(inland*(.8+h.visits*.07),.58*sin(j+hour))
@@ -392,7 +402,7 @@ func advance(delta: float) -> void:
 			if k==0: h.tip = stalk*Vector3(.24,.86,0)
 		for k in FLOWERS:
 			var pose := frame*Basis(Vector3.UP,k*2.4+j)*Basis(Vector3.RIGHT,.43*sin(j+k))
-			var size := (.58+.47*h.bloom+.13*cos(k*4.))*(1.-season.w*.76)
+			var size := (.29+.86*h.bloom+.09*cos(k*4.))*(1.-season.w*.92)*(1.-season.z*.56)
 			var stalk := Transform3D(pose.scaled_local(Vector3.ONE*size),h.roots[TIPS+k])
 			_flowers.set_instance_transform(j*FLOWERS+k,stalk)
 			_flowers.set_instance_color(j*FLOWERS+k,tint)
@@ -406,6 +416,10 @@ func advance(delta: float) -> void:
 				if _touching.has(id): continue
 				_touching[id] = j
 				if _last_flower.get(id,-1)==j: continue
+				if flow.breath.water>.16 and h.wet<.51:
+					var drip := minf(.09,flow.breath.water)
+					flow.breath.water -= drip
+					h.wet += drip
 				if flow.breath.pollen>=0:
 					h.pollen = minf(1.,h.pollen+.17)
 					flow.breath.pollen = -1
@@ -415,7 +429,7 @@ func advance(delta: float) -> void:
 		if gap.length_squared()<.39 and not _pilot.listening:
 			var touch := (1.-smoothstep(.06,.62,gap.length()))*smoothstep(.16,3.,_pilot.velocity.length())
 			if touch>_pilot.brush_drag:
-				_pilot.brush_drag = touch
+				_pilot.brush_drag = touch*(1.-.24*season.w+.12*h.wet)
 				_pilot.touch_roll = .064*touch*clampf(gap.dot(_pilot.camera.global_basis.x)*4.,-1.,1.)
 			h.rate += Vector3.UP.cross(_pilot.velocity.limit_length(5.))*touch*dt*2.4
 			if touch>.53 and h.wet>.085 and h.delay<=.0: _release(h,_pilot.velocity)
@@ -440,15 +454,17 @@ func advance(delta: float) -> void:
 
 func snapshot() -> Array:
 	var rows := []
-	for h in patches: rows.append(Vector4(h.wet,h.pollen,h.bloom,h.visits))
+	for h in patches: rows.append([Vector4(h.wet,h.pollen,h.bloom,h.visits),h.seed_head,h.buried])
 	return rows
 
 
 func restore(rows: Array) -> void:
 	reset()
 	for j in mini(rows.size(),patches.size()):
-		var v: Vector4 = rows[j]
+		var v: Vector4 = rows[j][0] if rows[j] is Array else rows[j]
 		patches[j].wet = v.x
 		patches[j].pollen = v.y
 		patches[j].bloom = v.z
-		patches[j].visits = int(v.w)
+		patches[j].visits = floori(v.w)
+		patches[j].seed_head = rows[j][1] if rows[j] is Array else .0
+		if rows[j] is Array and rows[j].size()>2: patches[j].buried = rows[j][2]

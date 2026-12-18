@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-18
+
+### Added
+
+- Gusts and wind drawings lift blossoms, drops, winged seeds and snow from the riverbank. Blossoms can pollinate nearby plants or float away. Seeds that settle among the stems can help the next spring bloom.
+- Walkers gather fruit on their way home. Baskets keep track of who brought each helping, and winter meals can prompt a thank-you. Leftovers enrich the soil in spring.
+- Winter shawls, glowing braziers, the sound of snow underfoot and the crackle of embers mark the cold months. A passing current can borrow heat from a fire.
+- Journeys retain buds, winter dormancy, scattered material in flight, harvests in transit and household stores. Earlier journeys remain readable.
+
+### Changed
+
+- Elevation, woodland and proximity to water shift local growing seasons. Shrubs flower and shed their crowns, grass changes colour in patches and the riverbank flowers die back in winter.
+- Humid summer updrafts encourage showers. Rain slows salt and clay work, snow influences route choices and nesting sites, and household ventilation responds to rain and warmth.
+
 ## [0.36.0] - 2026-12-18
 
 ### Added

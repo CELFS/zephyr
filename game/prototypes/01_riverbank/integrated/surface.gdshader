@@ -34,7 +34,10 @@ void fragment() {
 		tint = mix(tint,copper,seasons.z*(.61+.28*veins));
 		tint *= vec3(1.,1.,1.) + seasons.x*vec3(.21,.18,.0) + seasons.y*vec3(-.09,.0,.12);
 		tint = mix(tint,mix(vec3(.085,.115,.109),vec3(.73,.81,.79),smoothstep(.13,.86,direction.y)),seasons.w*.84);
-		BACKLIGHT = tint*.36;
+		float rim = pow(1.-abs(dot(NORMAL,VIEW)),3.);
+		tint *= mix(vec3(.83,.94,.96),vec3(1.18,1.11,.87),veins);
+		BACKLIGHT = tint*(.32+.33*rim+.12*seasons.x);
+		EMISSION = tint*rim*crown_light*.094;
 	} else if (finish_kind == 2) {
 		float nap = texture(grain,local.xz*.73+local.yz*vec2(2.9,.34)).r;
 		float hair = texture(grain,vec2(local.x+local.y,local.z)*vec2(9.6,1.54)+nap*.073).r;

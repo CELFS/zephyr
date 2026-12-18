@@ -21,7 +21,7 @@ static func samara() -> Mesh:
 	return wings.finish()
 
 
-static func tree(kind: int,berries := true) -> Mesh:
+static func tree(kind: int,berries := true,flowering := false,bare := false) -> Mesh:
 	var stem := Shapes.new()
 	var crown := Shapes.new()
 	var rng := RandomNumberGenerator.new()
@@ -41,7 +41,17 @@ static func tree(kind: int,berries := true) -> Mesh:
 			var dir := axis.rotated(Vector3.UP,1.12 if l%2 else -1.31)
 			var tip := start+dir*.28+Vector3.UP*rng.randf_range(.16,.44)
 			stem.rod(start,tip,.014,WOOD,.25,4)
-			for k in 11:
+			if bare: continue
+			if flowering:
+				for bud in 3:
+					var heart := tip+side*(bud-1)*.125+axis*.078+Vector3.UP*.046*sin(j+bud)
+					for petal in 5:
+						var ray := axis.rotated(Vector3.UP,petal*TAU/5.)
+						var rim := ray.cross(Vector3.UP)*.045
+						var edge := heart+ray*.095+Vector3.UP*(.036+.018*sin(j+petal))
+						crown.quad(heart,edge-rim-ray*.032,edge,edge+rim-ray*.032,MILK.lerp(ROSE,.09+.09*kind))
+					crown.oval(heart+Vector3.UP*.022,Vector3.ONE*.024,BLOOM,.0,4)
+			for k in (6 if flowering else 11):
 				var ray := Vector3.RIGHT.rotated(Vector3.UP,2.4*k+j)
 				var root := start.lerp(tip,.36+.061*k)
 				var edge := ray.cross(Vector3.UP)*rng.randf_range(.069,.113)
@@ -55,6 +65,7 @@ static func tree(kind: int,berries := true) -> Mesh:
 					var p := tip+axis*.046*k-Vector3.UP*.093
 					crown.oval(p,Vector3.ONE*.043,FRUIT.lightened(.06*k),0,5)
 	var mesh := stem.finish(Surfaces.paint(Surfaces.Kind.BARK))
+	if bare: return mesh
 	crown.surface.generate_normals()
 	crown.surface.set_material(Surfaces.paint(Surfaces.Kind.CANOPY))
 	crown.surface.commit(mesh)

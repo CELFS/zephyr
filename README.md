@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.36.0 · Things left unsaid** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.37.0 · Signs of the seasons** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -11,6 +11,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click to lift a piece, reclaim a nearby swirl or release what you carry. **H** opens the guide and **J** opts into contextual hints. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+
+## Signs of the seasons
+
+**Return to the same bend.** Open the clock with **C**, press **Y** and confirm with **Enter**. Watch the same stretch of river at the same hour two days later. A hillside can still be budding when the trees below have opened.
+
+**Brush the tips.** Blow across the flowers beside the paper boat or hold **U** to draw a curve from one clump to another. A blossom can carry pollen across the gap or land on the stream. Try the same sweep over wet summer grass, autumn seed heads and fresh snow. A dry stem has no drops to spare.
+
+**Follow a basket home.** In autumn, look for someone stopping beside a fruiting shrub. Follow them back to the little chest by the bed. A hungry visitor may share that harvest in winter. What lasts until spring goes back into the soil.
+
+**Borrow a little heat.** Listen for footsteps in the snow and the crackle of a brazier. Take **G → 1** close to the flame, then out across a snowy patch. Come back in summer and try sending the same breeze through the curtains.
 
 ## Things left unsaid
 

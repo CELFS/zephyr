@@ -26,6 +26,8 @@ class Bed:
 	var next_line := PackedInt32Array()
 	var parent := -1
 	var visited := false
+	var buds := .0
+	var chill := .0
 	var tree := MeshInstance3D.new()
 	var floor_cover := MeshInstance3D.new()
 	var wet := false
@@ -51,6 +53,8 @@ func setup(paths: Paths,field: Wind,note: Callable) -> void:
 	for k in 3:
 		_trees.append(Art.tree(k,false))
 		_trees.append(Art.tree(k,true))
+		_trees.append(Art.tree(k,false,true))
+		_trees.append(Art.tree(k,false,false,true))
 		_floor.append(Art.patch(false,k))
 	_floor.append(Art.patch(true,0))
 	_floor.append(Art.mushrooms())
@@ -155,6 +159,8 @@ func reset() -> void:
 		b.fruit = .55 if j%2==0 else .1
 		b.visited = false
 		b.damp = .57
+		b.buds = .68 if j%3!=1 else .22
+		b.chill = .0
 		_paint(b,_field.climate.season)
 	_flush(_field.climate.season)
 	_cargo.clear()
@@ -162,7 +168,8 @@ func reset() -> void:
 
 
 func _paint(b: Bed,s: Vector4) -> void:
-	b.tree.mesh = _trees[b.variety*2+int(b.fruit>.31)]
+	var stage := 3 if b.chill>.72 else (2 if b.buds>.36 else int(b.fruit>.31))
+	b.tree.mesh = _trees[b.variety*4+stage]
 	b.tree.scale = Vector3.ONE*(.19+1.22*b.growth)
 	var fungus := b.litter>.36 and b.damp>.33 and s.z>.23
 	b.floor_cover.mesh = _floor[4 if fungus else 3 if b.wet else b.variety]
@@ -238,8 +245,8 @@ func brush_goods(trade: Trade,hour: float) -> void:
 
 
 func pass_time(hour: float) -> void:
-	var s := Year.weights(hour)
 	for b in plots:
+		var s := _field.climate.growing_season(b.position,hour)
 		if fposmod(hour,Year.YEAR)<3.:
 			b.years += 1
 			if b.years>=3 or b.growth<.12:
@@ -249,6 +256,10 @@ func pass_time(hour: float) -> void:
 				b.years = 0
 		var soil := _field.climate.sample(b.position)
 		b.damp = clampf(.19+soil.w*.57+s.x*.21-s.y*.13+(.27 if b.wet else .0),.06,1.)
+		var snow := _field.climate.snow[_field.climate.slot(b.position)]
+		b.chill = move_toward(b.chill,minf(1.,s.w+.28*snow),.19)
+		var opening := s.x*smoothstep(.13,.51,b.growth)*(.49+.51*b.damp)*(1.-b.chill)
+		b.buds = move_toward(b.buds,opening,.11+.082*b.damp)
 		var mulch := minf(b.litter,.098*b.damp*(1.-s.w))
 		b.litter = minf(1.,b.litter-mulch+s.z*.082*b.growth)
 		b.loam = minf(1.,b.loam+mulch+.012)
@@ -268,7 +279,7 @@ func pass_time(hour: float) -> void:
 		var gain := minf(b.loam,.119*b.damp*(s.x+s.y))
 		b.growth = clampf(b.growth+gain-.026*s.w-.012*s.z,.035,1.)
 		b.loam -= gain*.54
-		var yield_rate := b.growth*(s.y+s.z*.47)*b.damp
+		var yield_rate := b.growth*(s.y+s.z*.47)*b.damp*(1.-b.chill)
 		b.fruit = clampf(b.fruit+yield_rate*(.22 if b.visited else .077)-s.w*.12,0.,1.)
 		if b.fruit>.72 and s.z>.31:
 			b.seeds = mini(6,b.seeds+1)
@@ -276,6 +287,7 @@ func pass_time(hour: float) -> void:
 			b.litter = minf(1.,b.litter+.15)
 		if s.w>.7: b.visited = false
 		_paint(b,s)
+	var s := Year.weights(hour)
 	_flush(s)
 	var nest := plots[flock.nursery*CLUMPS]
 	var food := .74*nest.fruit+.54*nest.damp+.092*nest.seeds
@@ -304,13 +316,13 @@ func advance(dt: float,hour: float) -> void:
 				var slot := _field.climate.slot(b.position)
 				_field.climate.state[slot].w = minf(1.,_field.climate.state[slot].w+.09)
 				_paint(b,_field.climate.season)
-			if air.pollen>=0 and air.pollen!=b.variety and not b.visited and _field.climate.season.w<.55:
+			if air.pollen>=0 and air.pollen!=b.variety and not b.visited and b.buds>.21:
 				b.visited = true
 				b.fruit = minf(1.,b.fruit+.22)
 				air.pollen = -1
 				_paint(b,_field.climate.season)
 				if b.position.distance_squared_to(_field.player.position)<64.: _note.call("BERRY_WIND")
-			elif air.pollen<0 and b.growth>.39 and _field.climate.season.x>.24:
+			elif air.pollen<0 and b.growth>.39 and b.buds>.32:
 				air.pollen = b.variety
 			break
 
@@ -318,7 +330,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot() -> Dictionary:
 	var rows: Array = []
 	for b in plots:
-		rows.append([b.variety,b.seeds,b.loam,b.litter,b.growth,b.fruit,b.damp,b.visited,b.years,b.heir,b.origin,b.generation,b.next_line,b.parent])
+		rows.append([b.variety,b.seeds,b.loam,b.litter,b.growth,b.fruit,b.damp,b.visited,b.years,b.heir,b.origin,b.generation,b.next_line,b.parent,b.buds,b.chill])
 	return {"cargo":_cargo,"beds":rows,"flight":flock.snapshot()}
 
 
@@ -344,6 +356,8 @@ func restore(data: Dictionary) -> void:
 			b.generation = row[11]
 			b.next_line = row[12]
 			b.parent = row[13]
+		b.buds = row[14] if row.size()>15 else _field.climate.season.x*b.growth
+		b.chill = row[15] if row.size()>15 else _field.climate.season.w
 		_paint(b,_field.climate.season)
 	_flush(_field.climate.season)
 	flock.restore(data.flight)

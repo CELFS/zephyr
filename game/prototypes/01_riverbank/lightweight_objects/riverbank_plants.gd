@@ -17,6 +17,7 @@ class Stem:
 	var bend := Vector3.ZERO
 	var rate := Vector3.ZERO
 	var growth := 1.0
+	var flower := false
 
 class Bloom:
 	var stem: Stem
@@ -104,6 +105,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		if stem.growth >= 1.0 and stem.pivot.position.distance_squared_to(field.player.position) > 625.0 and stem.bend.length_squared() < 0.0001 and not _links.has(stem):
 			continue
+		var size := stem.growth
+		if stem.flower:
+			var season := field.climate.season
+			size *= 1.-season.w*.84-season.z*.38
 		var tip := stem.pivot.global_position + stem.pivot.global_basis.y * stem.length
 		var wind := field.sample_at(tip)
 		var target := stem.rest.y.cross(wind).limit_length(5.0) * 0.095
@@ -111,7 +116,7 @@ func _physics_process(delta: float) -> void:
 			target = _links[stem]+target*.06
 		stem.rate += ((target - stem.bend) * 100.0 - stem.rate * 9.0) * delta
 		stem.bend += stem.rate * delta
-		stem.pivot.basis = (Basis.from_euler(stem.bend) * stem.rest).scaled(Vector3.ONE * stem.growth)
+		stem.pivot.basis = (Basis.from_euler(stem.bend) * stem.rest).scaled(Vector3.ONE * size)
 	for batch: Parts in [seeds, petals, leaves]:
 		batch.advance(field, delta)
 
@@ -208,6 +213,7 @@ func _flower(base: Vector3, height: float, color: Color) -> void:
 	var head := _head(base, height, 0.037, Color("e88b11"))
 	nectar.append(head)
 	_heads[head] = _stems.back()
+	_heads[head].flower = true
 	head.rotation_degrees = Vector3(_rng.randf_range(18, 46), _rng.randf_range(-60, 15), 0.0)
 	for i in 9:
 		var basis := Basis(Vector3.UP, i * TAU / 9.0)

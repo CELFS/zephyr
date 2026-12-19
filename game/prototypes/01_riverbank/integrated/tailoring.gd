@@ -34,8 +34,10 @@ static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 	var width := .137+.008*sin(identity*2.81)
 	var rings: Array[Vector4] = [
 		Vector4(.498,.018,.031,-.069),Vector4(.518,.064,.083,-.053),
-		Vector4(.555,jaw,.117,-.034),Vector4(.592,.122,.139,-.022),
-		Vector4(.627,width,.147,-.019),Vector4(.668,.139,.146,-.022),
+		Vector4(.538,jaw*.87,.106,-.042),Vector4(.555,jaw,.117,-.034),
+		Vector4(.578,.116,.134,-.025),Vector4(.592,.122,.139,-.022),
+		Vector4(.613,width*.96,.141,-.022),Vector4(.627,width,.147,-.019),
+		Vector4(.649,width,.148,-.019),Vector4(.668,.139,.146,-.022),
 		Vector4(.701,.138,.15,-.014),Vector4(.749,width,.14,-.011),
 		Vector4(.797,.109,.104,.004),Vector4(.836,.031,.054,.02)]
 	for j in rings.size()-1:
@@ -48,7 +50,10 @@ static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 				var p := _hem(section,b if corner==1 or corner==2 else a,0.)
 				var offset := Vector2((absf(p.x)-.078)/.051,(p.y-.628)/.037)
 				var glow := maxf(0.,1.-offset.length_squared())*smoothstep(.02,.09,-p.z)
-				var tint := skin.lerp(Color("df7758"),.41*glow)
+				var socket := Vector2((absf(p.x)-.053)/.041,(p.y-.667)/.029)
+				var recess := maxf(.0,1.-socket.length_squared())*smoothstep(.08,.14,-p.z)
+				p.z += .005*recess-.006*glow
+				var tint := skin.lerp(Color("df7758"),.43*glow).darkened(.103*recess)
 				body.surface.set_color(tint.darkened(.18*(1.-smoothstep(.5,.606,p.y))))
 				body.surface.add_vertex(p)
 
@@ -89,8 +94,20 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 	_portrait(body,skin,identity)
 	var capped := keeper and not mender
 	body.oval(center+Vector3(0,.068,.043),Vector3(.149,.104 if capped else .151,.15),hair,.14,16)
-	body.rod(center+Vector3(0,.021,-.141),center+Vector3(0,-.026,-.156),.012,skin.lightened(.051),1.32,8)
-	body.oval(center+Vector3(0,-.027,-.156),Vector3(.019,.013,.015),skin.lerp(Color("d98765"),.28))
+	# A narrow bridge widens into the tip, blending back into the cheeks.
+	var nose: Array[Vector4] = [Vector4(.69,.008,-.166,-.165),Vector4(.653,.012,-.181,-.164),
+		Vector4(.635,.019,-.192,-.164),Vector4(.628,.021,-.188,-.165),Vector4(.621,.012,-.166,-.163)]
+	for i in nose.size()-1:
+		var a := nose[i]
+		var b := nose[i+1]
+		for side: int in [-1,1]:
+			var tint := skin.lerp(Color("d97958"),.07*i).darkened(.14 if i==3 else .0)
+			var top := Vector3(0,a.x,a.z)
+			var base := Vector3(0,b.x,b.z)
+			var ridge := Vector3(side*a.y*.46,a.x,lerpf(a.z,a.w,.26))
+			var tip := Vector3(side*b.y*.46,b.x,lerpf(b.z,b.w,.26))
+			body.quad(top,ridge,tip,base,tint.lightened(.034))
+			body.quad(ridge,Vector3(side*a.y,a.x,a.w),Vector3(side*b.y,b.x,b.w),tip,tint)
 	var part := -1. if identity%2==0 else 1.
 	for j in 9:
 		var u := (j-4)*.026
@@ -123,14 +140,18 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 			var x := .064+fleck*.009
 			var z := -.019-.147*sqrt(1.-pow(x/(.137+.008*sin(identity*2.81)),2.))
 			var mark := Vector3(sign_x*x,.628+.004*sin(fleck*3.8),z)
-			body.oval(mark,Vector3.ONE*.0018,skin.darkened(.23),0,4)
+			mark.z -= .006*maxf(0.,1.-pow((x-.078)/.051,2.))
+			body.triangle(mark+Vector3.UP*.002,mark-Vector3(.002,.001,0),mark+Vector3(.002,-.001,.001),skin.darkened(.31))
 		body.rod(eye+Vector3(-.013,.009,-.008),eye+Vector3(.015,.013,-.005),.003,INK,.65,4)
 		if not expressive:
 			body.oval(eye+Vector3(.004,.005,-.014),Vector3.ONE*.005,STITCH,0,6)
 			body.rod(eye+Vector3(-sign_x*.019,.029,.001),eye+Vector3(sign_x*.029,.033,.013),.006,hair,.65)
 			body.rod(lip,lip+Vector3(sign_x*.032,.006,.004),.004,Color("854534"),.51,4)
 		body.oval(center+Vector3(sign_x*.137,-.004,.008),Vector3(.028,.042,.023),skin)
-		body.oval(center+Vector3(sign_x*.146,-.003,-.007),Vector3(.013,.023,.009),skin.darkened(.2))
+		body.oval(center+Vector3(sign_x*.146,-.003,-.007),Vector3(.013,.023,.009),skin.lerp(Color("a44e38"),.38),0,6)
+		var helix := center+Vector3(sign_x*.15,.0,-.015)
+		body.rod(helix+Vector3(-sign_x*.011,.016,0),helix+Vector3(sign_x*.005,.018,0),.005,skin,.81,5)
+		body.rod(helix+Vector3(sign_x*.005,.018,0),helix+Vector3(sign_x*.004,-.009,0),.004,skin,.61,5)
 		body.oval(center+Vector3(sign_x*.121,.055,-.041),Vector3(.031,.074,.055),hair,.23)
 		if not keeper:
 			body.oval(center+Vector3(sign_x*.142,-.046,-.004),Vector3.ONE*.014,STITCH,0,6)

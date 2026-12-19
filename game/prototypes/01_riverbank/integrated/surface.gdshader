@@ -7,6 +7,7 @@ uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform sampler2D finishes : repeat_enable,filter_linear_mipmap;
 uniform int finish_kind;
 uniform bool river_stone = false;
+uniform bool simple_canopy = false;
 varying vec3 local;
 varying vec3 direction;
 void vertex() {
@@ -75,10 +76,10 @@ void fragment() {
 		tint *= mix(vec3(.76,.89,1.02),vec3(1.04,1.14,.91),smoothstep(1.,7.,local.y));
 		tint = mix(tint,vec3(.69,.79,.8),.71*frost);
 	} else if (finish_kind == 1) {
-		vec3 weights = pow(abs(normalize(direction)),vec3(3.));
-		weights /= max(.001,weights.x+weights.y+weights.z);
 		float dapple = texture(grain,plane*.139).r;
-		if (length(VERTEX)<43.) {
+		if (!simple_canopy && length(VERTEX)<43.) {
+			vec3 weights = abs(direction*direction*direction);
+			weights /= max(.001,weights.x+weights.y+weights.z);
 			float detail = dot(weights,vec3(texture(grain,local.zy*.139).r,texture(grain,local.xz*.139).r,texture(grain,local.xy*.139).r));
 			dapple = mix(detail,dapple,smoothstep(26.,43.,length(VERTEX)));
 		}

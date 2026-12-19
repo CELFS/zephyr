@@ -3,6 +3,27 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec3 linen : source_color;
 uniform vec3 cuff : source_color;
 uniform vec3 skin_tone : source_color;
+uniform float seated = 0.;
+
+void vertex() {
+	// Correct the apron over both knees after skinning. The back folds onto the seat.
+	if (seated>0. && UV2.x>3.5 && UV2.x<4.5) {
+		float along = clamp((.9-UV.y)/.58,0.,1.);
+		float front = -UV2.y;
+		float span = UV.x;
+		float lip = smoothstep(.69,1.,along);
+		float top = smoothstep(.08,.56,front);
+		float fluting = .011*cos(span*18.)*along;
+		float depth = mix(.163,.47,smoothstep(0.,.84,along));
+		float y = mix(.9,.706,along)+top*(.21*along-.17*lip+fluting);
+		float z = -front*mix(.16,depth,smoothstep(-.4,.23,front));
+		z *= 1.+.38*span*span;
+		vec3 lap = vec3(span*(.21+.076*along),y,z);
+		VERTEX = mix(VERTEX,lap,seated);
+		vec3 drape = vec3(span,.16+top*(1.-lip),-front*(.18+lip));
+		NORMAL = normalize(mix(NORMAL,normalize(drape),seated));
+	}
+}
 
 void fragment() {
 	float drop = UV.y;
@@ -34,6 +55,8 @@ void fragment() {
 	} else if (UV2.x>.5) {
 		float seam = smoothstep(.19,.34,abs(fract(UV.x*3.183)-.5));
 		tint = drop>.34 ? mix(linen,cuff,.29) : cuff;
+		float binding = smoothstep(.331,.336,drop)-smoothstep(.343,.348,drop);
+		tint = mix(tint,linen,binding*.48);
 		if (abs(drop-.318)<.0028) tint = mix(tint,linen,seam*.62);
 	} else {
 		tint *= 1.-.22*smoothstep(.197,.281,drop)+UV2.y*2.;

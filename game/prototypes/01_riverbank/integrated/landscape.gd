@@ -74,6 +74,7 @@ func _ready() -> void:
 	fabric.set_shader_parameter("fabric", true)
 	leaf_paint.shader = preload("leaf_spray.gdshader")
 	leaf_paint.set_shader_parameter("branch",Arbor.texture())
+	leaf_paint.set_shader_parameter("grain",preload("grain.tres"))
 	_canopies()
 	_borders()
 
@@ -114,6 +115,8 @@ func _process(_delta: float) -> void:
 		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
 	leaf_paint.set_shader_parameter("elapsed",field.elapsed)
+	leaf_paint.set_shader_parameter("cloud_cover",sky.cover)
+	leaf_paint.set_shader_parameter("advection",advection)
 	leaf_paint.set_shader_parameter("breeze",nearby)
 	leaf_paint.set_shader_parameter("eye",field.player.position)
 	leaf_paint.set_shader_parameter("eye_wind",field.sample_at(field.player.position,false))
@@ -141,6 +144,7 @@ func _process(_delta: float) -> void:
 	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
 	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
+	leaf_paint.set_shader_parameter("moisture",maxf(wetness,dew*.58)*(1.-sky.season.w))
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
 	var haze := .00068+.00048*low+.00082*dew*low
@@ -346,6 +350,8 @@ func _canopies() -> void:
 
 
 func canopy_distance(detail: float,forest: float,simple := false) -> void:
+	leaf_paint.set_shader_parameter("simple",simple)
+	Surfaces.paint(Surfaces.Kind.CANOPY).set_shader_parameter("simple_canopy",simple)
 	for batch in _stones: batch.mesh = _stone_meshes[int(simple)]
 	for patch in _banks: patch.visibility_range_end = detail+24.
 	for i in _crowns.size():

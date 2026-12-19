@@ -3905,3 +3905,12 @@ msgstr "An exclamation mark floated up beside my question mark. For a moment the
 
 msgid "SAY_OUT_REST_HERE"
 msgstr "Let’s catch our breath. We can take the rest of the hill slowly."
+
+msgid "SAY_OUT_BENCH_AHEAD"
+msgstr "There’s a bench just ahead. Shall we sit for a bit?"
+
+msgid "SAY_OUT_BREEZE_THANKS"
+msgstr "That’s better. Thanks for the breeze!"
+
+msgid "SAY_OUT_STILL_AIR"
+msgstr "Not a breath of air. A little breeze would be nice."

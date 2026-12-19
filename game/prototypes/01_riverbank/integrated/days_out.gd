@@ -184,6 +184,9 @@ var _season := Vector4.ZERO
 var _clock := .0
 var _meet := .0
 var _quiet := .0
+var _reply_from: Local
+var _reply_line := ""
+var _reply_left := .0
 var _note: Callable
 
 
@@ -268,6 +271,7 @@ func reset(hour: float) -> void:
 	senders.clear()
 	_meet = 0.
 	_quiet = 0.
+	_reply_from = null
 	for a in people:
 		a.social = Memory.new(a.id)
 		a.heart = Heart.new()
@@ -639,6 +643,25 @@ func _say(a: Local,key: String,note := "") -> void:
 	if _quiet<=.0 and story.caption_time<=.0:
 		story.say(a.body,"OUT_"+key)
 		_quiet = 5.8
+
+
+# A short answer to the player can wait for the current caption to finish.
+func reply(a: Local,key: String) -> void:
+	_reply_from = a
+	_reply_line = key
+	_reply_left = 6.1
+	_answer(.0)
+
+
+func _answer(dt: float) -> void:
+	_reply_left -= dt
+	var a := _reply_from
+	if _reply_left<=.0 or not a.body.visible or a.indoors or a.body.position.distance_squared_to(_wind.player.position)>124.:
+		_reply_from = null
+		return
+	if _quiet>.0 or _homes._trade._porch._story.caption_time>.0: return
+	_say(a,_reply_line)
+	_reply_from = null
 
 
 func _talk(a: Local,b: Local) -> void:
@@ -1060,6 +1083,7 @@ func _bench_pose(a: Local,dt: float,rising: bool) -> void:
 		a.bench_side = side
 	var x := .41*a.bench_side
 	var front := seat*Vector3(x,0,-.57)
+	front.y = paths.ground(Vector2(front.x,front.z)).y
 	var here := a.body.position
 	if a.bench<=.0 and here.distance_squared_to(front)>.004:
 		var step := here.move_toward(front,dt*1.35)
@@ -1067,16 +1091,33 @@ func _bench_pose(a: Local,dt: float,rising: bool) -> void:
 		if (here-front).slide(Vector3.UP).length_squared()>.004:
 			a.body.work(step,front,_wind.elapsed,dt,false,false,true,paths.ground)
 			return
+	var facing := seat.basis.get_euler().y
+	var turn := wrapf(facing-a.body.rotation.y,-PI,PI)
+	if a.bench<=.0 and absf(turn)>.13:
+		var step_angle := clampf(turn,-dt*5.4,dt*5.4)
+		a.body.work(front,front-seat.basis.z+Vector3.UP,_wind.elapsed,dt,false,false,true)
+		a.body.rotation.y = facing-turn+step_angle
+		a.body.stride += absf(step_angle)*3.6
+		for i in 2:
+			var lift := maxf(.0,sin(a.body.stride+PI*i))*.056
+			Body.Gait.plant(a.body.legs[i],Vector4(.0,lift,.0,.0),.018)
+		return
 	a.bench = move_toward(a.bench,.0 if rising else 1.,dt*1.62)
 	var u := smoothstep(.0,1.,a.bench)
+	# Move the hips back before settling. On the way up the feet take the load first.
 	var point := front.lerp(seat*Vector3(x,-.266,-.14),u)
-	var facing := seat.basis.get_euler().y+(.32*a.bench_side if neighbour>=0 else .0)
+	point.y = lerpf(front.y,seat.origin.y-.266,smoothstep(.11,1.,a.bench))
 	a.body.position = point
 	a.body.work(point,point,_wind.elapsed,dt,false,false,true)
-	a.body.rotation.y = lerp_angle(a.body.rotation.y,facing,1.-exp(-dt*9.))
+	a.body.rotation.y = facing
+	if neighbour>=0: a.body.chest.rotation.y = .29*a.bench_side*u
 	a.body.head.rotation.x = -.33*u
 	a.body.sit(u)
-	a.body.forearms[0].rotation.x = lerpf(.31,1.48,u)
+	var foot := a.body.to_local(front)
+	for i in 2:
+		var planted := Vector4(foot.z,foot.y,.0,.0)
+		Body.Gait.plant(a.body.legs[i],planted,.018*(1.-u))
+	a.body.forearms[0].rotation.x = lerpf(a.body.forearms[0].rotation.x,1.48,u)
 
 
 func _advance(a: Local,dt: float,away: bool) -> void:
@@ -1106,7 +1147,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not a.indoors and _season.y>.32:
 		var heat := smoothstep(.67,1.08,_wind.climate.sample(position_now).x)
 		a.tired += dt*.006*heat*(1.-smoothstep(.5,3.,flow.length()))
-	a.tired = clampf(a.tired+dt*(-.027 if a.action==Hobby.REST else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
+	var resting_here := a.action==Hobby.REST and not a.homeward and (a.indoors or absf(a.at-a.spot)<.05)
+	a.tired = clampf(a.tired+dt*(-.027 if resting_here else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
 	a.pause = maxf(.0,a.pause-dt)
 	a.greeting = maxf(.0,a.greeting-dt)
@@ -1473,6 +1515,7 @@ func advance(dt: float,hour: float) -> void:
 	grove.advance(dt,hour)
 	looms.advance(dt,hour)
 	_quiet -= dt
+	if _reply_from: _answer(dt)
 	walks.advance(_wind,dt)
 	for a in people:
 		a.wait += dt
@@ -1519,6 +1562,7 @@ func snapshot() -> Dictionary:
 
 func restore(data: Dictionary) -> void:
 	if data.is_empty(): return
+	_reply_from = null
 	_clock = data.hour
 	tables.restore(data.get("tables",[]))
 	for a in people:
@@ -2045,18 +2089,19 @@ func _walk_together(a: Local,b: Local) -> void:
 	if a.body.visible: _say(a,"TAKE_TIME","SAME_ROAD")
 
 
-func _part(a: Local) -> void:
+func _part(a: Local,farewell := true) -> void:
 	var b := people[a.social.partner]
 	for person: Local in [a,b]:
 		var other := b if person==a else a
 		person.social.partner = -1
 		person.thread.hide()
 		person.thread.rotation.x = PI*.5
+		if not farewell: continue
 		person.social.goodbye = _clock+.052
 		person.social.remember(other.id,Moment.PARTING,a.route,_clock,.03)
 		person.glance = other.body.position+Vector3.UP
 		person.pause = 1.17
-	if a.body.visible and a.body.position.distance_squared_to(b.body.position)<16.: _say(a,"SEE_YOU")
+	if farewell and a.body.visible and a.body.position.distance_squared_to(b.body.position)<16.: _say(a,"SEE_YOU")
 
 
 func _pigment(point: Vector3) -> Color:

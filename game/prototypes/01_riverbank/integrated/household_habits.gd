@@ -7,7 +7,7 @@ const Sounds := preload("close_sounds.gd")
 const Pastime := Days.Hobby
 const Moment := Memory.Moment
 const FOOD := [Rooms.Tables.CRAFT.MILL,Rooms.Tables.CRAFT.SALT,Rooms.Tables.CRAFT.TEA]
-enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED, CATCH_BREATH }
+enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED, CATCH_BREATH, FAN }
 
 var days: Days
 var sound: Sounds
@@ -37,6 +37,7 @@ func _hand(a: Days.Local,task: Gesture,duration := 2.7) -> void:
 	if not a.body.visible or a.package or a.hook or a.source_bed>=0: return
 	if a.action in [Pastime.RIDE,Pastime.KITE,Pastime.TEND] and not a.indoors: return
 	a.rhythm.task = task
+	a.rhythm.gesture_age = .0
 	a.rhythm.gesture = duration
 
 
@@ -141,6 +142,7 @@ func _bench(a: Days.Local,hour: float) -> void:
 		person.glance = friend.body.position+Vector3.UP
 		person.pause = 2.7
 		_hand(person,Gesture.LISTEN)
+	_exchange(a,b,hour)
 	_share(a,b,hour)
 	_share(b,a,hour)
 	days._talk(a,b)
@@ -293,6 +295,35 @@ func _exchange(a: Days.Local,b: Days.Local,hour: float) -> void:
 	b.heart.converse(a.id,hour,true)
 
 
+# Take an empty bench along the path without breaking a later appointment.
+func _offer_seat(walker: Days.Local,friend: Days.Local,hour: float) -> bool:
+	if walker.tired<.51 or friend.rhythm.care<.42: return false
+	var route := walker.route
+	var spot := walker.spot
+	for p: Days.Local in [walker,friend]:
+		var ahead := (spot-p.at)*p.direction
+		if ahead<.0 or ahead>12. or p.rhythm.expected>=0 or p.rhythm.harvest>0: return false
+		if p.source_bed>=0 or p.rhythm.bundle>=0 or days._bedtime(p) or p.route!=p.home: return false
+	if days.walks.sheltered[route]==0 and days._wind.climate.rainfall(days.walks.rests[route])>.36: return false
+	for p in days.people:
+		if p.route!=route: continue
+		if p.rhythm.expected>=0 and p.rhythm.rendezvous<hour+.36 and p.rhythm.part_at>=hour: return false
+		if p.bench>.0 or (not p.indoors and not p.homeward and p.action==Pastime.REST): return false
+	days._part(walker,false)
+	for p: Days.Local in [walker,friend]:
+		days._begin(p,Pastime.REST)
+		p.spot = spot
+		p.rhythm.expected = friend.id if p==walker else walker.id
+		p.rhythm.rendezvous = hour
+		p.rhythm.part_at = hour+.72
+		p.stop = p.rhythm.part_at
+		p.pause = 1.32
+		p.glance = days.walks.rests[route]+Vector3.UP*.65
+	_hand(friend,Gesture.WAVE,1.28)
+	days._say(friend,"BENCH_AHEAD")
+	return true
+
+
 # A pair can take a breather on a climb, even outside the camera's draw range.
 func _climb(a: Days.Local,hour: float) -> void:
 	var id := a.social.partner
@@ -311,7 +342,9 @@ func _climb(a: Days.Local,hour: float) -> void:
 	var lane := days.paths.tracks[walker.route] as Curve3D
 	var here := lane.sample_baked(walker.at)
 	var ahead := lane.sample_baked(clampf(walker.at+walker.direction*2.,0.,lane.get_baked_length()))
-	if ahead.y-here.y<.26 or days._wind.climate.rainfall(here)>.53: return
+	if days._wind.climate.rainfall(here)>.53: return
+	if _offer_seat(walker,friend,hour): return
+	if ahead.y-here.y<.26: return
 	var duration := 2.8+1.46*friend.rhythm.patience
 	_bond(a,b,hour,Moment.CARE,.069)
 	for person: Days.Local in [a,b]:
@@ -332,14 +365,20 @@ func _climb(a: Days.Local,hour: float) -> void:
 
 func _pause(a: Days.Local,hour: float) -> void:
 	var h := a.rhythm
-	if a.pause>.0 or a.social.partner>=0 or hour-h.last_pause<1.3 or a.homeward: return
+	if a.pause>.0 or h.gesture>.0 or a.social.partner>=0 or hour-h.last_pause<1.3 or a.homeward: return
+	if a.action==Pastime.REST and (a.bench<.96 or h.expected>=0 or a.dish>=0 or hour-h.thanked_at<.65): return
 	if a.package or a.crossing or a.hook or a.hunger>.76 or a.heading_out: return
 	if a.action not in [Pastime.WALK,Pastime.GATHER,Pastime.REST]: return
 	var p := a.body.position+Vector3.UP*1.28
 	var gust := days._wind.disturbance(p)
 	var point := p
 	var task := Gesture.NONE
-	if gust.length_squared()>2.25:
+	var free := a.bench>.96 and a.tired>.22 and a.source_bed<0 and h.harvest==0
+	var warm := days._season.w<.48 and days._wind.climate.sun>.46
+	if free and warm and days._wind.climate.rainfall(p)<.12 and days._wind.sample_at(p).length_squared()<.49:
+		point += days._wind.breeze
+		task = Gesture.FAN
+	elif gust.length_squared()>2.25:
 		point -= gust.normalized()
 		task = Gesture.SHADE
 	elif days._season.w>.51 and a.body._shawl.visible:
@@ -373,6 +412,46 @@ func _pause(a: Days.Local,hour: float) -> void:
 	a.glance = point
 	a.tired = maxf(.0,a.tired-.04*h.patience)
 	_hand(a,task,a.pause)
+	if task==Gesture.FAN: days._say(a,"STILL_AIR")
+
+
+# Only a direct puff that reaches the resting walker counts. A passing wake
+# or a gust from another resident must not start a chain of acknowledgements.
+func _cool_down(a: Days.Local,hour: float) -> void:
+	if a.indoors or a.crossing or a.homeward or a.heading_out or a.dish>=0: return
+	var h := a.rhythm
+	if hour-h.thanked_at<.65 or h.expected>=0 or a.source_bed>=0 or h.harvest>0: return
+	var seated := a.bench>.96 and a.action==Pastime.REST
+	var resting := a.pause>=1.5 and h.gesture>.0 and h.task in [Gesture.SHADE,Gesture.CATCH_BREATH]
+	if not seated and not resting: return
+	if seated and a.stop-hour<.04: return
+	if seated and (h.gesture>.0 or a.pause>.0) and not (h.gesture>.0 and h.task==Gesture.FAN): return
+	if a.tired<.06 or a.hunger>.81 or a.jar.visible or a.thread.visible or h.bundle>=0 or a.package or a.hook: return
+	var point := a.body.position+Vector3.UP*(1.14 if seated else 1.38)
+	var breeze := days._wind.sample_at(point,false,true,true,true)
+	if breeze.length_squared()<.09 or breeze.length_squared()>6.25: return
+	if days._wind.climate.rainfall(point)>.41 or days._season.w>.48: return
+	if seated and h.old_friend>=0:
+		var neighbour := days.people[h.old_friend]
+		if neighbour.route==a.route and neighbour.bench>.96 and hour-neighbour.rhythm.thanked_at<.03:
+			a.heart.regard(neighbour.id,hour,.68)
+			h.thanked_at = hour
+			return
+	h.thanked_at = hour
+	a.tired = maxf(.0,a.tired-.09-.06*h.patience)
+	a.glance = point-breeze.normalized()*2.
+	a.heart.smile = .93
+	a.heart.seen = hour
+	a.heart.attention = -1
+	_hand(a,Gesture.WAVE,1.48)
+	if not seated:
+		var friend := days.people[a.social.partner] if a.social.partner>=0 else null
+		if friend and friend.social.partner==a.id and friend.pause>.0 and friend.rhythm.task==Gesture.LISTEN:
+			_bond(a,friend,hour,Moment.BREEZE,.048)
+			friend.pause = minf(friend.pause,1.53)
+			friend.rhythm.gesture = minf(friend.rhythm.gesture,friend.pause)
+		a.pause = minf(a.pause,1.53)
+	days.reply(a,"BREEZE_THANKS")
 
 
 func advance(dt: float,hour: float) -> void:
@@ -389,17 +468,28 @@ func advance(dt: float,hour: float) -> void:
 			a.rhythm.gesture = .0
 			continue
 		if scan and not a.indoors: _pause(a,hour)
+		if (a.pause>.0 or a.bench>.96) and days._wind.count>days._wind.swirl_count and _near(a.body.position):
+			_cool_down(a,hour)
 		if a.rhythm.gesture<=.0: continue
 		var h := a.rhythm
+		h.gesture_age += dt
 		h.gesture = maxf(.0,h.gesture-dt)
 		if a.package or a.hook or a.jar.visible or a.tending_until>hour or a.action in [Pastime.RIDE,Pastime.KITE]: continue
 		if a.indoors and (a.bed_step>0 or days._bedtime(a)): continue
-		var u := smoothstep(.0,.38,h.gesture)
+		var u := smoothstep(.0,.38,h.gesture)*smoothstep(.0,.24,h.gesture_age)
 		var t := days._wind.elapsed*h.pace
 		var upper := a.body.arms[0]
 		var lower := a.body.forearms[0]
 		var head := a.body.head
 		match h.task:
+			Gesture.FAN:
+				var fan := sin(t*8.6)
+				upper.rotation.x = lerp_angle(upper.rotation.x,1.08+.12*fan,u)
+				lower.rotation.x = lerp_angle(lower.rotation.x,1.77+.19*fan,u)
+				var palm := a.body.wrists[0]
+				palm.rotation = palm.rotation.lerp(Vector3(-.35+.48*fan,-1.24,.19),u)
+				a.body._skeleton.grip.x *= 1.-u
+				head.rotation.x = lerp_angle(head.rotation.x,.12+.031*fan,u)
 			Gesture.CATCH_BREATH:
 				var breath := sin(t*3.4)
 				a.body.chest.rotation.x = lerpf(a.body.chest.rotation.x,-.23+.048*breath,u)
@@ -420,6 +510,12 @@ func advance(dt: float,hour: float) -> void:
 				upper.rotation.x = lerpf(upper.rotation.x,1.47,flinch)
 				lower.rotation.x = lerpf(lower.rotation.x,1.06,flinch)
 			Gesture.WAVE:
+				if hour-h.thanked_at<.03:
+					var local := a.body.to_local(a.glance)
+					var turn := clampf(atan2(-local.x,-local.z),-.84,.84)
+					head.rotation.y = lerp_angle(head.rotation.y,turn,u)
+					head.rotation.x = lerpf(head.rotation.x,.06-.14*sin(PI*minf(1.,h.gesture_age/.74)),u)
+					a.body.chest.rotation.y = lerp_angle(a.body.chest.rotation.y,turn*.29,u)
 				upper.rotation.x = lerp_angle(upper.rotation.x,1.88,u)
 				lower.rotation.x = lerp_angle(lower.rotation.x,.81+.13*sin(t*6.),u)
 				a.body.wave(0,t,u)
@@ -427,24 +523,25 @@ func advance(dt: float,hour: float) -> void:
 			Gesture.SERVE,Gesture.FOLD:
 				a.body.chest.rotation.x = lerpf(a.body.chest.rotation.x,-.27,u)
 				for j in 2:
-					a.body.arms[j].rotation.x = .68+.15*sin(t*3.7+PI*j)
-					a.body.forearms[j].rotation.x = 1.14+.24*cos(t*3.+PI*j)
-					a.body.wrists[j].rotation = Vector3(-.33+.12*cos(t*3.+PI*j),.81 if j else -.81,.0)*u
-				head.rotation.x = -.41
+					a.body.arms[j].rotation.x = lerp_angle(a.body.arms[j].rotation.x,.68+.15*sin(t*3.7+PI*j),u)
+					a.body.forearms[j].rotation.x = lerp_angle(a.body.forearms[j].rotation.x,1.14+.24*cos(t*3.+PI*j),u)
+					var wrist := a.body.wrists[j]
+					wrist.rotation = wrist.rotation.lerp(Vector3(-.33+.12*cos(t*3.+PI*j),.81 if j else -.81,.0),u)
+				head.rotation.x = lerp_angle(head.rotation.x,-.41,u)
 			Gesture.WARM:
-				upper.rotation.x = .66
-				lower.rotation.x = 1.74+.27*sin(t*2.)
-				head.rotation.x = -.21+.06*cos(t)
+				upper.rotation.x = lerp_angle(upper.rotation.x,.66,u)
+				lower.rotation.x = lerp_angle(lower.rotation.x,1.74+.27*sin(t*2.),u)
+				head.rotation.x = lerp_angle(head.rotation.x,-.21+.06*cos(t),u)
 			Gesture.SHADE:
-				upper.rotation.x = 1.23+.16*sin(t)
-				lower.rotation.x = 1.47
-				head.rotation.x = -.17
+				upper.rotation.x = lerp_angle(upper.rotation.x,1.23+.16*sin(t),u)
+				lower.rotation.x = lerp_angle(lower.rotation.x,1.47,u)
+				head.rotation.x = lerp_angle(head.rotation.x,-.17,u)
 			Gesture.LISTEN:
 				head.rotation.z = lerpf(head.rotation.z,.137,u)
 				head.rotation.x = lerpf(head.rotation.x,-.094+.061*sin(t),u)
 			Gesture.EXAMINE:
-				var inspect := smoothstep(.0,.35,h.gesture)
-				upper.rotation.x = lerpf(.39,.72,inspect)
-				lower.rotation.x = lerpf(2.01,1.57+.09*sin(t),inspect)
-				head.rotation.x = -.27+.05*cos(t)
+				var inspect := u
+				upper.rotation.x = lerpf(upper.rotation.x,.72,inspect)
+				lower.rotation.x = lerpf(lower.rotation.x,1.57+.09*sin(t),inspect)
+				head.rotation.x = lerp_angle(head.rotation.x,-.27+.05*cos(t),u)
 				head.rotation.y = lerpf(head.rotation.y,.27,inspect)

@@ -11,12 +11,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Give each hand five jointed fingers with different grips for tools, parcels, handlebars and greetings.
 - Let companions stop together on steep paths when one tires, remember the kindness and take turns speaking and listening.
 - Carry moving cloud shadows from the hills across the water, softening sunlight while preserving reflections of the sky.
+- Let tired companions choose a free bench nearby, sit together and talk without giving up existing appointments.
+- Let resting neighbours fan themselves on still days and acknowledge a cooling puff from the player. Remember the last response across saves.
+- Shade leaf sprays under passing clouds and let rain and dew weigh down the tips and catch the light.
 
 ### Changed
 
 - Adjust stride, foot placement and breathing to the slope and the walker's fatigue.
 - Refine hair, eyelids, apron trim and cuffs up close, and simplify distant portraits and hand animation.
 - Halve the triangles in solid tree crowns on the Economy profile while keeping the same branch positions and close-up leaf sprays.
+- Turn and plant both feet before sitting down, shift weight on rising and drape the apron over the knees.
+- Refine cheeks, noses, eyelids and speech shapes, and blend sleeves and trousers into the torso at moving joints.
+- Keep the close foliage on the Performance profile while reducing the shading cost of the canopy.
+- Let a nearby resident finish a caption before thanking the player. Walking to a bench no longer counts as resting.
 
 ## [0.51.0] - 2026-12-20
 

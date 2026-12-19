@@ -45,14 +45,16 @@ func _face(a: Days.Local,t: float,asleep: bool,detail: bool) -> void:
 	var joy := h.expression.x
 	var tense := h.expression.y
 	var soft := h.expression.z
-	var look := -.017*a.body._attention.x+.0023*sin(t*1.81+a.id)
+	var glance := smoothstep(.08,.24,h.speech+h.nod)
+	var look := -.017*a.body._attention.x+.0023*sin(t*1.81+a.id)*(1.-glance)
 	var up := .012*a.body._attention.y
 	var iris := Color("663e2b").lerp(Color("365047"),.5+.48*sin(a.id*2.13))
 	var close := 1. if asleep else clampf(.26*maxf(joy,.0)+soft*.71+.16*a.tired,.0,.96)
 	close = maxf(close,.86*a.body._squint)
-	var lip := Vector3(0,.592-.004*joy,-.164)
+	var lip := Vector3(0,.592-.004*joy,-.166)
 	if h.speech>.05 and detail:
-		_dot(x*lip,x.basis,Vector3(.022,.012*h.speech,.004),Color("522e26"))
+		var roundness := .5+.5*sin(t*13.+a.id)
+		_dot(x*lip,x.basis,Vector3(.024-.009*roundness,(.009+.006*roundness)*h.speech,.004),Color("522e26"))
 		lip.y -= .009*h.speech
 	for j in 2:
 		var side := 2.*j-1.
@@ -61,11 +63,12 @@ func _face(a: Days.Local,t: float,asleep: bool,detail: bool) -> void:
 			var blink := lid.scale.y if lid.visible else .0
 			lid.visible = true
 			lid.scale.y = maxf(blink,close)
-		var eye := Vector3(side*.053+look,.67+tense*.002+up,-.171)
+		var eye := Vector3(side*.053+look,.67+tense*.002+up+.002*h.nod,-.171)
+		var openness := 1.-.67*maxf(close,lid.scale.y if lid.visible else .0)
 		if not asleep and (not lid.visible or lid.scale.y<.72):
-			_dot(x*eye,x.basis,Vector3(.014,.015*(1.-close*.65),.004),iris)
+			_dot(x*eye,x.basis,Vector3(.014,.015*openness,.004),iris)
 			if detail:
-				_dot(x*(eye+Vector3.FORWARD*.003),x.basis,Vector3(.008,.01*(1.-close*.65),.003),INK)
+				_dot(x*(eye+Vector3.FORWARD*.003),x.basis,Vector3(.008,.01*openness,.003),INK)
 				_dot(x*(eye+Vector3(.004,.005,-.006)),x.basis,Vector3.ONE*.0038,Color("ffe4bb"))
 		var inner := Vector3(side*.027,.705+.013*tense+.003*joy,-.169)
 		var arch := Vector3(side*.056,.708+.004*joy+.004*tense,-.159)
@@ -74,11 +77,12 @@ func _face(a: Days.Local,t: float,asleep: bool,detail: bool) -> void:
 			_stroke(x*inner,x*outer,.005,INK)
 			_stroke(x*lip,x*(lip+Vector3(side*.033,.004+.013*joy,.008)),.005,LIP)
 			continue
-		arch.y += .004*h.speech+.006*h.nod
+		arch.y += (.004+.002*side)*h.speech+.006*h.nod
+		inner.y += .006*a.tired-.003*h.speech
 		_stroke(x*inner,x*arch,.0056,INK)
 		_stroke(x*arch,x*outer,.0047,INK)
-		var mid := lip+Vector3(side*.021,.002+.004*joy,.003)
-		var corner := lip+Vector3(side*(.034+.006*joy),.004+.013*joy-.009*tense,.008)
+		var mid := lip+Vector3(side*(.021-.004*h.speech),.002+.004*joy+.002*h.speech,.003)
+		var corner := lip+Vector3(side*(.034+.006*joy-.005*h.speech),.004+.013*joy-.009*tense+.004*h.speech,.008)
 		_stroke(x*lip,x*mid,.0046,LIP)
 		_stroke(x*mid,x*corner,.0041,LIP)
 
@@ -104,7 +108,8 @@ func _turn(days: Days,a: Days.Local,hour: float) -> void:
 	var body := a.body
 	var local := body.to_local(other.body.head.to_global(Vector3.UP*.66))
 	var angle := clampf(atan2(-local.x,-local.z),-.73,.73)
-	var pitch := clampf(atan2(local.y-1.46,maxf(.3,Vector2(local.x,local.z).length())),-.32,.24)
+	var eye_height := body.to_local(body.head.to_global(Vector3.UP*.66)).y
+	var pitch := clampf(atan2(local.y-eye_height,maxf(.3,Vector2(local.x,local.z).length())),-.32,.24)
 	var ease := smoothstep(.0,.34,age)*(1.-smoothstep(1.95,2.38,age))
 	body.head.rotation.y = lerp_angle(body.head.rotation.y,angle,ease*.79)
 	body.head.rotation.x = lerpf(body.head.rotation.x,pitch-.14*h.nod+.03*h.speech,ease*.84)

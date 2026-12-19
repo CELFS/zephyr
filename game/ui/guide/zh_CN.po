@@ -3905,3 +3905,12 @@ msgstr "问号身边多了一个感叹号。它们并排停了一会儿，像是
 
 msgid "SAY_OUT_REST_HERE"
 msgstr "歇口气吧。剩下这段坡，咱们慢慢走。"
+
+msgid "SAY_OUT_BENCH_AHEAD"
+msgstr "前面有张长椅，咱们去坐会儿吧。"
+
+msgid "SAY_OUT_BREEZE_THANKS"
+msgstr "这阵风来得正好。谢谢你呀！"
+
+msgid "SAY_OUT_STILL_AIR"
+msgstr "树叶都不动了。要是有阵小风就好了。"

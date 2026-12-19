@@ -29,6 +29,8 @@ var _near := false
 var portrait: Mesh
 var silhouette: Mesh
 var reclining := false
+var seated := .0
+var _last_seat := .0
 var grip := Vector2(.21,.21)
 var _curl := Vector2.ZERO
 var _last_curl := Vector2.INF
@@ -116,6 +118,9 @@ func _process(delta: float) -> void:
 		_costume.visible = close
 		for i in _covered.size(): _covered[i].layers = 0 if close else _layers[i]
 	if not close: return
+	if _skirt and not is_equal_approx(_last_seat,seated):
+		_last_seat = seated
+		(_costume.material_override as ShaderMaterial).set_shader_parameter("seated",seated)
 	var pelvis := (_controls[LEG].position+_controls[LEG+LINKS].position)*.5
 	var chest := _controls[SPINE].transform
 	var back := chest.orthonormalized()
@@ -152,8 +157,14 @@ static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vect
 			var end_weight := .0
 			if cloth==2: end_weight = smoothstep(.498,.548,section.x)*.68
 			if cloth==3: end_weight = smoothstep(.68,.755,section.x)*.51
-			tool.set_bones(PackedInt32Array([bone,bone+1,bone+2,0]))
-			tool.set_weights(PackedFloat32Array([1.-section.w,section.w-end_weight,end_weight,0.]))
+			# Anchor the inside of the sleeve to the chest and the trouser waist to the hips.
+			var anchor := .0
+			if cloth==0:
+				anchor = (1.-smoothstep(-.05,.092,section.x))*(.39-.27*axis.x*signf(origin.x))
+			elif cloth==3:
+				anchor = .69*(1.-smoothstep(-.049,.087,section.x))
+			tool.set_bones(PackedInt32Array([bone,bone+1,bone+2,PELVIS if cloth==3 else SPINE]))
+			tool.set_weights(PackedFloat32Array([1.-section.w-anchor,section.w-end_weight,end_weight,anchor]))
 			tool.set_uv(Vector2(angle,section.x))
 			tool.set_uv2(Vector2(cloth,pleat))
 			tool.set_normal(axis)
@@ -167,7 +178,7 @@ static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vect
 
 static func _apron(tool: SurfaceTool,offset: int) -> void:
 	const STEPS := 32
-	var rows: Array[Vector4] = [Vector4(.90,.206,.169,0),Vector4(.77,.244,.2,.1),Vector4(.64,.258,.225,.52),Vector4(.46,.284,.258,.87),Vector4(.32,.308,.282,1.)]
+	var rows: Array[Vector4] = [Vector4(.90,.206,.169,0),Vector4(.77,.244,.2,.1),Vector4(.64,.258,.225,.52),Vector4(.53,.271,.244,.74),Vector4(.46,.284,.258,.87),Vector4(.39,.297,.271,.95),Vector4(.32,.308,.282,1.)]
 	for row in rows.size():
 		var section := rows[row]
 		for i in STEPS:

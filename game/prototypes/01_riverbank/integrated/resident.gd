@@ -111,9 +111,13 @@ func wrap_up(cold: float,t: float) -> void:
 
 
 func sit(amount := 1.) -> void:
+	_skeleton.seated = amount
 	_skeleton.grip = _skeleton.grip.lerp(Vector2(.14,.14),amount)
 	pace *= 1.-amount
-	chest.rotation.x -= .31*sin(amount*PI)
+	var brace := sin(amount*PI)
+	chest.rotation.x -= .34*brace
+	head.rotation.x += .21*brace
+	chest.position.z = -.048*brace
 	for i in 2:
 		var shin := legs[i].get_child(0) as Node3D
 		var boot := shin.get_child(0) as Node3D
@@ -123,7 +127,8 @@ func sit(amount := 1.) -> void:
 		boot.rotation = Vector3(-legs[i].rotation.x-shin.rotation.x,0,0)
 		# Rest the palms above the thighs before a meal or a gesture takes over.
 		var side := float(2*i-1)
-		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,.23,amount)
+		arms[i].position = chest.transform*Vector3(.205*side,.36,.0)
+		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,.23+.33*brace,amount)
 		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,1.31,amount)
 		forearms[i].rotation.y = lerp_angle(forearms[i].rotation.y,.18*side,amount)
 		wrists[i].rotation = wrists[i].rotation.lerp(Vector3(-.17,.94*side,0.),amount)
@@ -314,7 +319,10 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	for side: int in [-1,1]:
 		var lid := Shapes.new()
 		lid.oval(Vector3.ZERO,Vector3(.029,.019,.013),complexion,0,8)
-		lid.rod(Vector3(-.02,-.002,-.01),Vector3(.02,-.002,-.01),.003,hair)
+		for arc in 4:
+			var from := (arc-2)*.011
+			var to := from+.011
+			lid.rod(Vector3(from,from*from*11.-.005,-.012),Vector3(to,to*to*11.-.005,-.012),.0027,hair,.92,4)
 		var eyelid := lid.place(head,Vector3(.053*side,.67,-.169))
 		eyelid.visibility_range_end = 25.
 		_lids.append(eyelid)
@@ -335,6 +343,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 
 
 func recline(amount: float,t: float,side: float) -> void:
+	_skeleton.seated = .0
 	_skeleton.grip = Vector2(.24,.31)
 	if _rest_head:
 		_skeleton.reclining = amount>.08
@@ -367,6 +376,7 @@ func recline(amount: float,t: float,side: float) -> void:
 # A route already supplies the next root position. Free walkers still approach
 # their destination here, using the same distance for shoulders and footsteps.
 func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, loaded: bool, following := false, ground := Callable()) -> void:
+	_skeleton.seated = .0
 	_skeleton.grip = Vector2.ONE*(.69 if loaded else .19+.13*pace)
 	var nodding := waving and loaded
 	if nodding: waving = false
@@ -400,6 +410,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 		Gait.plant(legs[1],right,sink)
 	chest.rotation.z = _bank*pace-.041*shift+.017*(1.-pace)*sin(t*.91*tempo+_phase)
 	chest.rotation.y = -.094*step
+	chest.position.z = .0
 	chest.position.x = -.029*shift
 	var breath := sin(t*(1.74+.082*_phase+.54*fatigue)+_phase)
 	chest.position.y = .83-sink+(.007+.006*fatigue)*breath

@@ -18,9 +18,13 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **A pause on the hill.** Follow two walkers up a steep path. When one starts to tire, a companion may stop to let them catch their breath. Watch who speaks first and who nods in reply. A hungry walker or someone on an errand will keep moving.
 
+**Room for two.** A tired walker and a friend may head for an empty bench along their path. Watch them turn, settle in and look at each other. If they have already made plans to meet someone else, they will keep that appointment.
+
+**A little breeze.** On a warm, still day, look for someone fanning their face. Hover a few steps away, aim at their shoulders and click once. A tired neighbour may wave back and thank you. Give two walkers a cooling puff during a break on a climb and they may set off again a little sooner.
+
 **Hands at work.** Fly alongside a cyclist to see fingers curl around the handlebars. Follow a neighbour carrying a basket home, then watch how the same hand opens for a wave.
 
-**Between clouds.** Look across the stream towards the hillside. In daylight, the bright streaks on the current soften as the same cloud shadow passes over the bank.
+**Between clouds.** Look across the stream towards the hillside. In daylight, the bright streaks on the current soften as the same cloud shadow passes over the bank and through the leaves. In the morning, look for dew catching the sun at the tips of the branches.
 
 ## The riverbank I remember
 

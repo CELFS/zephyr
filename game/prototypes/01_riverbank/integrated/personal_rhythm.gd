@@ -23,6 +23,8 @@ var meetings := 0
 var missed := 0
 var offered := -48.
 var gesture := .0
+var gesture_age := .0
+var thanked_at := -48.
 var task := 0
 var alone := .0
 var last_pause := -12.
@@ -96,7 +98,7 @@ func remember(id: int,hour: float) -> void:
 func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
-		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with]
+		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with,thanked_at,gesture_age]
 
 
 func restore(row: Array) -> void:
@@ -135,4 +137,6 @@ func restore(row: Array) -> void:
 	harvest = row[30] if row.size()>30 else 0
 	task = row[31] if row.size()>32 else 0
 	sharing_with = row[33] if row.size()>33 else -1
+	gesture_age = row[35] if row.size()>35 else .0
+	thanked_at = row[34] if row.size()>34 else -48.
 	gesture = row[32] if row.size()>32 else .0

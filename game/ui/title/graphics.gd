@@ -23,6 +23,7 @@ static func apply(scene: Node,quality: int,resolution: int) -> void:
 	scene.get_viewport().scaling_3d_scale = SCALES[resolution]
 	(world.get_node("Meadow") as Meadow).set_density(profile.grass,profile.detail,quality==0)
 	land.canopy_distance(profile.detail,profile.forest)
+	scene.get_node("Guide/FieldGuide").memory.life.weather._silk.volume.simple = quality==0
 	land._sky.set_shader_parameter("simple_clouds",quality==0)
 	(world.get_node("Habitat") as Habitat).set_distance(profile.forest,profile.detail)
 	land.river._material.set_shader_parameter("simple_water",quality==0)

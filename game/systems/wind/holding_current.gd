@@ -33,7 +33,18 @@ const MAX_SAMPLES := 80
 enum Form { FREE, WREATH, FISH, SPIRAL, WHALE, BLOSSOM, SWALLOW, RAY, DRAGONFLY, FEATHER, LANTERN, HELIX, WAVE, MAPLE }
 # Each line keeps its own local coordinates, motion and preferred material.
 enum Motion { STILL, SWAY, BEAT, BLOOM }
-var design: Array = []
+const Rig := preload("wind_rig.gd")
+var rig := Rig.new()
+var span := .0
+var design: Array = []:
+	set(value):
+		design = value
+		Rig.prepare(design)
+		rig.solve(design,_pulse,true)
+		span = .0
+		for part: Array in design:
+			for p: Vector3 in part[0]:
+				span = maxf(span,absf(p.x)+part[Rig.RADIUS])
 var form := Form.FREE
 var drawing := false
 var _orientation := Basis.IDENTITY
@@ -213,7 +224,8 @@ func spine(phase: float) -> Vector3:
 		var cursor := clampf(phase/TAU*design.size(),.0,design.size()-.00001)
 		var line: Array = design[floori(cursor)]
 		var u := cursor-floorf(cursor)
-		offset = animate(_along(line[0],u*TAU),line[1],u,_pulse)
+		rig.solve(design,_pulse)
+		offset = rig.frames[floori(cursor)]*Rig.sample(line[0],u)
 		offset.x *= 1.-.73*breath.squeeze
 		offset = _orientation*offset.rotated(Vector3.BACK,breath.tilt)
 	if breath.folded and not layers.is_empty():
@@ -261,7 +273,11 @@ func sample(point: Vector3, phase: float, elapsed: float) -> Vector3:
 	var angle := phase + (breath.angle if breath.alive else elapsed * SPIN)
 	var ring := radius * breath.extent() * (0.71 + 0.28 * sin(phase * 3.0))
 	var offset := Vector3(cos(angle) * ring, 0.10 * breath.extent() * sin(angle + phase), sin(angle) * ring)
-	if form!=Form.FREE or not design.is_empty():
+	if not design.is_empty():
+		var slot := clampi(floori(phase/TAU*design.size()),0,design.size()-1)
+		var shell: float = design[slot][Rig.RADIUS]*magnification*breath.extent()
+		offset = _orientation*Vector3(cos(angle),sin(angle),sin(angle*2.))*.79*shell
+	elif form!=Form.FREE:
 		offset *= .16
 	elif _stroke.size() > 1 or not layers.is_empty():
 		offset *= 0.34

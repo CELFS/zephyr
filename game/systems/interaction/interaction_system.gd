@@ -377,6 +377,12 @@ func _make(action: StringName) -> void:
 		if slots.is_empty():
 			for j in count: slots.append(j)
 		var group: Array = stock[kind]
+		for slot in slots:
+			var line: Array = active.design[slot]
+			if line[2]==kind:
+				var colour := Color(0,0,0,0)
+				for piece: Parts.Part in group: colour += piece.color
+				line[Current.Rig.TINT] = colour/float(group.size())
 		for i in group.size():
 			var t := (i+.5)*slots.size()/group.size()
 			group[i].phase = (slots[floori(t)]+fposmod(t,1.))*TAU/count

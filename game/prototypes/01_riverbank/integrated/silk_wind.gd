@@ -9,6 +9,7 @@ const PEARL := Color("fff3c5")
 const BLUE := Color("82d9ee")
 const ROSE := Color("fba274")
 const PALE := Color("a4f1cf")
+var volume := preload("wind_volume.gd").new()
 var road: Callable
 var _wind: Wind
 var _cursor := 0
@@ -21,6 +22,7 @@ var _step := 0.
 
 func setup(field: Wind) -> void:
 	_wind = field
+	add_child(volume)
 	var quill := Art.Shapes.new()
 	for axis: Vector3 in [Vector3.UP,Vector3.RIGHT]:
 		quill.quad(Vector3.FORWARD*.53,axis*.5,Vector3.BACK*.47,-axis*.5,Color.WHITE)
@@ -41,6 +43,8 @@ func setup(field: Wind) -> void:
 
 func reset() -> void:
 	_edges.clear()
+	volume.begin()
+	if volume.multimesh: volume.finish()
 	_rain.clear()
 	_ground.clear()
 	_ages.clear()
@@ -68,7 +72,7 @@ func _mark(point: Vector3,axis: Vector3,width: float,tint: Color) -> void:
 func _outline(flow: Flow,near: bool,base: Color) -> void:
 	var scale_m := flow.breath.extent()*flow.magnification
 	var n := flow.design.size()
-	var samples := clampi((136 if near else 48)/n,6,32)
+	var samples := clampi((96 if volume.simple else 150)/n,7,38) if near else clampi(48/n,5,16)
 	var edge := Color("114944")
 	var fade := flow.support
 	for j in n:
@@ -79,7 +83,9 @@ func _outline(flow: Flow,near: bool,base: Color) -> void:
 			var q := flow.spine(TAU*(j+minf(.9999,float(k)/samples))/n)
 			var axis := q-p
 			var center := (p+q)*.5
-			if near: _mark(center,axis*1.27,.051*scale_m,Color(edge,fade*.78))
+			if near:
+				volume.stroke(flow,j,p,q,tint,float(k)/samples)
+			else: _mark(center,axis*1.27,.051*scale_m,Color(edge,fade*.78))
 			_mark(center,axis*1.21,.027*scale_m,Color(tint,fade*.96))
 			p = q
 
@@ -209,10 +215,12 @@ func advance(delta: float) -> void:
 			_ground.remove_at(j)
 			_ages.remove_at(j)
 	_step = 0.
+	volume.begin()
 	for flow in _wind.currents:
 		if not flow.breath.alive:
 			continue
 		var distance := flow.center.distance_squared_to(_wind.player.position)
 		if distance<8100.:
 			_stream(flow,t,distance<784.)
+	volume.finish()
 	multimesh.visible_instance_count = _cursor

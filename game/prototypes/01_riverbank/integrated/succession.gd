@@ -116,6 +116,7 @@ func setup(journal: Callable) -> void:
 	habits.setup(outings,sound.close)
 	add_child(company)
 	company.setup(outings,habits)
+	self_wind.companion = company.visit
 	add_child(papers)
 	papers.setup(outings,habits)
 	add_child(trails)

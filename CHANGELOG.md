@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-19
+
+### Added
+
+- Draw from four views, bend a part in depth, adjust its thickness and link it to another part. Record a path to move a body or swing a joint.
+- Let a shape remember where it took flight and who first greeted it. Reunions can leave a page in the journal.
+
+### Changed
+
+- Use the width of a drawing to sense narrow gaps. Gathered materials follow the surface and colour their own parts.
+- Share a mesh across nearby strokes, reduce samples on Performance and keep distant shapes as outlines. Older drawings open with independent parts.
+
 ## [0.43.0] - 2026-12-19
 
 ### Added

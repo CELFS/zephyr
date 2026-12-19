@@ -16,6 +16,7 @@ var player: Flight
 var serial := 0
 var slipstream: Callable
 var pattern: Callable
+var companion: Callable
 var _pressure := .0
 var _wake_clock := .0
 var _plunge := .0
@@ -173,10 +174,11 @@ func _choose(action: StringName) -> void:
 			flow.breath.finish(flow.center)
 			flow.breath.path.clear()
 			flow.breath.roaming = true
+			flow.breath.roost = flow.center
 			flow.anchored = true
 			flow.seasons = 0
 			control._let_go()
-			message.emit("WIND_RELEASED")
+			message.emit("WIND_RELEASED" if flow.design.is_empty() else "SH_NEARBY")
 			observed.emit("WILD_HALF")
 		return
 	if not flow:
@@ -549,7 +551,10 @@ func _advance(delta: float) -> void:
 		air.strength = lerpf(air.strength,.87+.14*air.warmth,1.-exp(-delta*.17))
 		if flow.anchored and air.roaming:
 			if check:
-				air.drift = _ride(flow.center,flow)*(.46+.24*air.strength)
+				var breeze := _ride(flow.center,flow)*(.46+.24*air.strength)
+				if not flow.design.is_empty() and companion.is_valid():
+					air.drift = companion.call(flow,breeze,control.field.elapsed)
+				else: air.drift = breeze
 			var to := flow.center+(air.drift+air.impulse*.43)*delta
 			flow.advance(_path.constrain(space,flow.center,to,flow.radius),delta)
 		elif flow.anchored and air.path.size()>1:
@@ -575,7 +580,8 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	for line: Array in flow.design:
 		if line[1]==Flow.Motion.BEAT: winged = true
 	player.scale_air = flow.breath.extent()
-	var width := player.scale_air*flow.magnification*(1.56 if winged or flow.form==Flow.Form.WHALE else .86)
+	var reach := maxf(.24,flow.span) if not flow.design.is_empty() else (1.56 if winged or flow.form==Flow.Form.WHALE else .86)
+	var width := player.scale_air*flow.magnification*reach
 	if check:
 		_resistance = 0.
 		for piece: Parts.Part in control._groups[flow]:

@@ -38,6 +38,8 @@ func alternate(other: PackedVector3Array) -> void:
 func extent() -> float:
 	return pow(2.0,size_step)
 
+var roost := Vector3.INF
+var familiar := -1
 var roaming := false
 var alive := false
 var identity := 0
@@ -117,7 +119,7 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"nursery":nursery.snapshot(),"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
+	return {"nursery":nursery.snapshot(),"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roost":roost,"familiar":familiar,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
@@ -128,6 +130,8 @@ func restore(data: Dictionary) -> void:
 	folded = data.get("folded",false)
 	tint = data.get("tint",Color.WHITE)
 	weave = data.get("weave",0)
+	roost = data.get("roost",Vector3.INF)
+	familiar = data.get("familiar",-1)
 	roaming = data.get("roaming",false)
 	alive = data.alive
 	identity = data.id

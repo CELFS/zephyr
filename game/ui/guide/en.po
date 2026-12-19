@@ -3010,7 +3010,7 @@ msgid "SH_TITLE"
 msgstr "Shape the wind"
 
 msgid "SH_HELP"
-msgstr "Draw on the canvas. Drag a line to move it. Scroll to resize."
+msgstr "Draw or drag · Scroll to resize · Ctrl / ⌘ + drag to bend"
 
 msgid "SH_START"
 msgstr "Start with"
@@ -3031,10 +3031,10 @@ msgid "SH_UNDO"
 msgstr "Undo"
 
 msgid "SH_PART"
-msgstr "Line %d of %d"
+msgstr "Part %d of %d"
 
 msgid "SH_NEXT"
-msgstr "Next line"
+msgstr "Next part"
 
 msgid "SH_STILL"
 msgstr "Motion · Still"
@@ -3052,10 +3052,10 @@ msgid "SH_MIX"
 msgstr "All materials"
 
 msgid "SH_REMOVE"
-msgstr "Remove line"
+msgstr "Delete"
 
 msgid "SH_FLIP"
-msgstr "Mirror line"
+msgstr "Flip"
 
 msgid "SH_SAVE"
 msgstr "Keep pattern"
@@ -3067,7 +3067,7 @@ msgid "SH_EMPTY"
 msgstr "Draw a line or choose a shape first."
 
 msgid "SH_TIP"
-msgstr "Select a line to change its motion or material. Try drawing ears on a fish."
+msgstr "Switch views at top left. Select the tail, press Record motion, then draw its swing."
 
 msgid "SH_LIMIT"
 msgstr "Twelve lines already. Remove one to draw another."
@@ -3119,3 +3119,54 @@ msgstr "For a moment I had edges. I turned, and the air turned with me."
 
 msgid "NO_MORE"
 msgstr "No more pieces nearby. Move closer to another flower."
+
+msgid "SH_FRONT"
+msgstr "View · Front"
+
+msgid "SH_SIDE"
+msgstr "View · Side"
+
+msgid "SH_TOP"
+msgstr "View · Top"
+
+msgid "SH_ANGLE"
+msgstr "View · Angled"
+
+msgid "SH_RECORD"
+msgstr "Record motion"
+
+msgid "SH_REPLAY"
+msgstr "Playing your motion. Record again or click the motion on the right for a preset."
+
+msgid "SH_CUSTOM"
+msgstr "Motion · Drawn"
+
+msgid "SH_PARENT"
+msgstr "Follow part %d"
+
+msgid "SH_FREE"
+msgstr "Independent"
+
+msgid "SH_ROOT"
+msgstr "Body"
+
+msgid "SH_THIN"
+msgstr "Thin"
+
+msgid "SH_THICK"
+msgstr "Thicken"
+
+msgid "SH_DRAW_MOVE"
+msgstr "Drag on the canvas. Free parts travel along the stroke. Linked parts pivot at their first point."
+
+msgid "SAY_OUT_FAMILIAR"
+msgstr "Back to see me again?"
+
+msgid "TITLE_WIND_FRIEND"
+msgstr "A familiar breeze"
+
+msgid "TEXT_WIND_FRIEND"
+msgstr "A hand rose in greeting and the little shape circled back.\nOnce its friend was gone, it drifted home to where I let it go."
+
+msgid "SH_NEARBY"
+msgstr "It will stay nearby   ·   Move close and press F to bring it back"

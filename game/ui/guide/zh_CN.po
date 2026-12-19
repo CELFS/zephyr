@@ -3010,7 +3010,7 @@ msgid "SH_TITLE"
 msgstr "风的形状"
 
 msgid "SH_HELP"
-msgstr "在空白处画一笔，拖动线条改变位置，滚轮调整大小。"
+msgstr "空白处画一笔，拖动移位，滚轮缩放，按住 Ctrl 或 ⌘ 拖动可弯折。"
 
 msgid "SH_START"
 msgstr "从这里开始"
@@ -3031,10 +3031,10 @@ msgid "SH_UNDO"
 msgstr "撤销"
 
 msgid "SH_PART"
-msgstr "第 %d 笔，共 %d 笔"
+msgstr "部件 %d / %d"
 
 msgid "SH_NEXT"
-msgstr "选下一笔"
+msgstr "下一个部件"
 
 msgid "SH_STILL"
 msgstr "动作 · 静止"
@@ -3052,10 +3052,10 @@ msgid "SH_MIX"
 msgstr "混合材料"
 
 msgid "SH_REMOVE"
-msgstr "移除这一笔"
+msgstr "删除"
 
 msgid "SH_FLIP"
-msgstr "左右翻转"
+msgstr "镜像"
 
 msgid "SH_SAVE"
 msgstr "记住形状"
@@ -3067,7 +3067,7 @@ msgid "SH_EMPTY"
 msgstr "先画一笔，或从左侧选一个形状。"
 
 msgid "SH_TIP"
-msgstr "选中一笔，改变它的动作或材料。试试给小鱼添一对耳朵。"
+msgstr "点左上角切换视角。选中尾巴，点「录动作」，再画出它摆动的方向。"
 
 msgid "SH_LIMIT"
 msgstr "已有十二笔。移除一笔就能接着画。"
@@ -3119,3 +3119,54 @@ msgstr "有那么一会儿，我也有了轮廓。我转过身，那几道弧线
 
 msgid "NO_MORE"
 msgstr "周围没有更多了，带着风靠近另一朵花。"
+
+msgid "SH_FRONT"
+msgstr "视角 · 正面"
+
+msgid "SH_SIDE"
+msgstr "视角 · 侧面"
+
+msgid "SH_TOP"
+msgstr "视角 · 俯视"
+
+msgid "SH_ANGLE"
+msgstr "视角 · 斜看"
+
+msgid "SH_RECORD"
+msgstr "录动作"
+
+msgid "SH_REPLAY"
+msgstr "正在回放。点击右侧动作可换回预设，或再录一次。"
+
+msgid "SH_CUSTOM"
+msgstr "动作 · 自绘"
+
+msgid "SH_PARENT"
+msgstr "跟随部件 %d"
+
+msgid "SH_FREE"
+msgstr "独立活动"
+
+msgid "SH_ROOT"
+msgstr "主体"
+
+msgid "SH_THIN"
+msgstr "变细"
+
+msgid "SH_THICK"
+msgstr "变粗"
+
+msgid "SH_DRAW_MOVE"
+msgstr "在画布上拖一下。独立部件沿笔迹移动，跟随的部件绕起笔处摆动。"
+
+msgid "SAY_OUT_FAMILIAR"
+msgstr "又来找我啦？"
+
+msgid "TITLE_WIND_FRIEND"
+msgstr "认得路的风"
+
+msgid "TEXT_WIND_FRIEND"
+msgstr "那人一抬手，它就绕了回来。\n等人走远，它又在放飞的地方兜起了圈。"
+
+msgid "SH_NEARBY"
+msgstr "它会在附近等你   ·   靠近按 F 接回"

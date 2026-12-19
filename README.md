@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.43.0 · The first time you become the wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.44.0 · Bring your imagination to life** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -14,11 +14,19 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
 
+## Bring your imagination to life
+
+**Teach a cat to flick its tail.** Press **1**, choose the cat and click its tail. Switch from Front to Side at the top left. Hold **Ctrl** or **⌘** and drag the tip towards you. Switch to Angled to see the bend. Use Thin and Thicken to change the width of the stroke.
+
+**Record motion.** Drag a curve on the canvas and release to play it back. A free part travels along the curve. A linked part swings from its first point and inherits its parent's movement. Click the link button to cycle through earlier parts or move independently. The motion button replaces the recording with a preset.
+
+**Make a friend.** Let the shape roam by a quiet path. It stays near the spot and can follow the first walker who waves to it. Come back to see them greet each other. Approach and press **F** to bring it with you again.
+
 ## The first time you become the wind
 
 **Give a fish a pair of ears.** Press **1** or click the middle of the **Tab** wheel. Choose the fish and draw two ears above its head. Drag a line to move it, scroll over the canvas to resize the selected line and right-click to undo. Try different motions for the two ears. Each of the twelve lines can have its own motion and a preferred material from your current.
 
-**Fly as your drawing.** Choose **Fly as this shape** and rise above the grass with **Space**. A fluttering line gives the wind lift as it moves. Try the same outline with a swaying tail. Open **1** again to change it. Choose **Let it roam** or press **N** to send it with the weather. A walker who sees it may stop, wave and remember the pattern for a kite or a length of cloth.
+**Fly as your drawing.** Choose **Fly as this shape** and rise above the grass with **Space**. A fluttering line gives the wind lift as it moves. Try the same outline with a swaying tail. Open **1** again to change it. Choose **Let it roam** or press **N** to set it free nearby. A walker who sees it may stop, wave and remember the pattern for a kite or a length of cloth.
 
 **Keep the shape.** Choose one of three numbered slots and use **Keep pattern**. Click a filled slot to recall it. Shift-click a slot to select it without loading its contents. Save the journey with **H → S** before leaving. To leave the whole creation in the valley with its materials, press **F** first. The latest sketch also appears in **C**, the river journal.
 

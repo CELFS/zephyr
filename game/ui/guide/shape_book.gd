@@ -2,6 +2,8 @@ extends Control
 
 const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const Flow := preload("res://systems/wind/holding_current.gd")
+const Rig := Flow.Rig
+const VIEWS := ["SH_FRONT","SH_SIDE","SH_TOP","SH_ANGLE"]
 const INK := Color("103335")
 const PAPER := Color("fffaea")
 const MINT := Color("95e5c3")
@@ -26,8 +28,27 @@ var _drag := -1
 var _drag_started := false
 var _from := Vector2.ZERO
 var _clock := .0
+var _rig := Rig.new()
+var _view := 0
+var _record := false
+var _bend := -1
+var _gesture := PackedVector3Array()
+var _colours := {}
 var _notice := ""
 var _history: Array = []
+var _canvas := Node2D.new()
+
+
+func _ready() -> void:
+	var mask := Control.new()
+	mask.position = PAD.position
+	mask.size = PAD.size
+	mask.clip_contents = true
+	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mask)
+	mask.add_child(_canvas)
+	_canvas.position = -PAD.position
+	_canvas.draw.connect(_preview)
 
 
 func open(system: Interaction,face: Font) -> void:
@@ -36,7 +57,17 @@ func open(system: Interaction,face: Font) -> void:
 	position = (get_parent() as Control).size*.5-Vector2(480,280)
 	size = Vector2(960,560)
 	_stock = [&""]
-	for kind: StringName in control.materials(): _stock.append(kind)
+	var materials := control.materials()
+	_colours.clear()
+	for kind: StringName in materials:
+		_stock.append(kind)
+		var colour := Color(0,0,0,0)
+		for piece: Interaction.Parts.Part in materials[kind]: colour += piece.color
+		_colours[kind] = colour/float(materials[kind].size())
+	_record = false
+	_gesture.clear()
+	_view = 0
+	_bend = -1
 	lines = system.active.design.duplicate(true) if system.active else []
 	_history.clear()
 	_path.clear()
@@ -49,9 +80,11 @@ func open(system: Interaction,face: Font) -> void:
 			for i in 65: points.append(system.active._figure(TAU*i/64.)*.82)
 			_stroke(points,Flow.Motion.STILL)
 		else: _preset(0)
+	Rig.prepare(lines)
 	selected = 0
 	show()
 	queue_redraw()
+	_canvas.queue_redraw()
 
 
 func _keep() -> void:
@@ -60,16 +93,10 @@ func _keep() -> void:
 
 
 func _stroke(points: PackedVector3Array,motion: int) -> void:
-	var path := Curve2D.new()
-	path.bake_interval = .018
-	for p in points: path.add_point(Vector2(p.x,p.y))
-	var shape := PackedVector3Array()
-	var length := path.get_baked_length()
-	if length<.024: return
-	for i in 48:
-		var p := path.sample_baked(length*i/47.)
-		shape.append(Vector3(p.x,p.y,0.))
+	var shape := Rig.resample(points,48)
+	if shape.is_empty(): return
 	lines.append([shape,motion,&""])
+	Rig.prepare(lines)
 	selected = lines.size()-1
 
 
@@ -91,7 +118,7 @@ func _preset(index: int) -> void:
 		for side: float in [-1.,1.]:
 			var wing := PackedVector3Array()
 			for i in 65:
-				var a := TAU*i/64.
+				var a := PI+TAU*i/64.
 				var reach := .59+.46*cos(a)+.14*sin(2.*a)-.22*pow(maxf(.0,cos(a)),8.)
 				wing.append(Vector3(side*reach,.7*sin(a)*(.74+.42*cos(a)),0.))
 			_stroke(wing,Flow.Motion.BEAT)
@@ -100,11 +127,44 @@ func _preset(index: int) -> void:
 			_stroke([Vector3(.49*side,.21,0),Vector3(.54*side,.73,0),Vector3(.14*side,.41,0)],Flow.Motion.STILL)
 			_stroke([Vector3(.33*side,.02,0),Vector3(.21*side,.02,0)],Flow.Motion.STILL)
 		_stroke([Vector3(.49,-.42,0),Vector3(.91,-.54,0),Vector3(1.12,-.28,0),Vector3(1.09,.14,0),Vector3(.92,.16,0)],Flow.Motion.SWAY)
+	for i in lines.size():
+		lines[i][Rig.RADIUS] = .095 if i==0 else .054
+		if i>0: lines[i][Rig.PARENT] = 0
+		var points: PackedVector3Array = lines[i][0]
+		for k in points.size():
+			var u := k/47.
+			if i==0: points[k].z = .17*sin(u*TAU*2.)
+			elif index==2 and i in [2,4]: points[k].z = .23
+			elif index==1: points[k].z = .23*sin(PI*u)
 	selected = 0
 
 
+func _basis() -> Basis:
+	match _view:
+		1: return Basis(Vector3.UP,PI*.5)
+		2: return Basis(Vector3.RIGHT,-PI*.5)
+		3: return Basis(Vector3.UP,.64)*Basis(Vector3.RIGHT,-.37)
+	return Basis.IDENTITY
+
+
 func _point(p: Vector2) -> Vector3:
-	return Vector3((p.x-CENTER.x)/SCALE,(CENTER.y-p.y)/SCALE,0.)
+	return _basis()*Vector3((p.x-CENTER.x)/SCALE,(CENTER.y-p.y)/SCALE,0.)
+
+
+func _bounded(p: Vector2) -> Vector3:
+	return _point(p).clamp(Vector3(-1.58,-.91,-.91),Vector3(1.58,.91,.91))
+
+
+func _project(p: Vector3) -> Vector2:
+	var q := _basis().transposed()*p
+	return CENTER+Vector2(q.x,-q.y)*SCALE
+
+
+func _pull(delta: Vector3) -> void:
+	var points: PackedVector3Array = lines[selected][0]
+	for k in points.size():
+		var weight := 1.-smoothstep(.0,10.,absf(k-_bend))
+		points[k] = (points[k]+delta*weight).clamp(Vector3(-1.58,-.91,-.91),Vector3(1.58,.91,.91))
 
 
 func _transform(factor: float,delta: Vector3) -> void:
@@ -114,7 +174,7 @@ func _transform(factor: float,delta: Vector3) -> void:
 	center /= points.size()
 	for j in points.size():
 		var q := center+(points[j]-center)*factor+delta
-		if absf(q.x)>1.58 or absf(q.y)>.91: return
+		if absf(q.x)>1.58 or absf(q.y)>.91 or absf(q.z)>.91: return
 	for j in points.size(): points[j] = center+(points[j]-center)*factor+delta
 
 
@@ -128,18 +188,32 @@ func handle(event: InputEvent) -> void:
 	if not event is InputEventMouse: return
 	var p := get_global_transform_with_canvas().affine_inverse()*(event as InputEventMouse).position
 	if event is InputEventMouseMotion:
-		if not _path.is_empty():
-			var next := _point(p)
+		if not _gesture.is_empty():
+			if _gesture.size()<240: _gesture.append((_point(p)-_point(_from)).limit_length(.88))
+		elif not _path.is_empty():
+			var next := _bounded(p)
 			if PAD.grow(-10.).has_point(p) and _path.size()<320 and next.distance_to(_path[-1])>.022: _path.append(next)
 		elif _drag>=0:
 			if not _drag_started:
 				_keep()
 				_drag_started = true
-			_transform(1.,_point(p)-_point(_from))
+			var delta := _rig.frames[selected].basis.inverse()*(_point(p)-_point(_from))
+			if _bend>=0: _pull(delta)
+			else: _transform(1.,delta)
 			_from = p
 	elif event is InputEventMouseButton:
+		if event.pressed and (_drag>=0 or not _gesture.is_empty() or not _path.is_empty()): return
 		if not event.pressed:
 			if event.button_index==MOUSE_BUTTON_LEFT:
+				if not _gesture.is_empty():
+					var path := Rig.resample(_gesture,32)
+					if not path.is_empty():
+						_keep()
+						lines[selected][1] = Flow.Motion.STILL
+						lines[selected][Rig.GESTURE] = path
+						_record = false
+						_notice = "SH_REPLAY"
+					_gesture.clear()
 				if _path.size()>1:
 					_keep()
 					_stroke(_path,Flow.Motion.STILL)
@@ -156,26 +230,46 @@ func handle(event: InputEvent) -> void:
 					_click(key)
 					return
 			if not PAD.grow(-10.).has_point(p): return
+			if _record and selected>=0:
+				_from = p
+				_gesture = PackedVector3Array([Vector3.ZERO])
+				return
 			var best := 15.
+			_bend = -1
 			for j in lines.size():
-				for q in _screen(lines[j]):
+				var stroke := _screen(lines[j])
+				for k in stroke.size():
+					var q := stroke[k]
 					if q.distance_to(p)<best:
 						best = q.distance_to(p)
 						_drag = j
+						_bend = k if event.ctrl_pressed or event.meta_pressed else -1
 			if _drag>=0:
 				selected = _drag
 				_drag_started = false
 				_from = p
-			elif lines.size()<LIMIT: _path.append(_point(p))
+			elif lines.size()<LIMIT: _path.append(_bounded(p))
 			else: _notice = "SH_LIMIT"
 		elif event.button_index==MOUSE_BUTTON_RIGHT: _click("SH_UNDO")
 		elif selected>=0 and PAD.has_point(p) and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			_keep()
-			_transform(1.09 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.09,Vector3.ZERO)
+			if event.shift_pressed:
+				_thicken(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
+			else: _transform(1.09 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.09,Vector3.ZERO)
+
+
+func _thicken(direction: int) -> void:
+	var part: Array = lines[selected]
+	part[Rig.RADIUS] = clampf(part[Rig.RADIUS]+.018*direction,Rig.THIN,Rig.THICK)
 
 
 func _click(key: String) -> void:
-	if key=="CLOSE":
+	if key!="SH_RECORD": _record = false
+	if key=="SH_VIEW":
+		_view = (_view+1)%VIEWS.size()
+	elif key=="SH_RECORD" and selected>=0:
+		_record = not _record
+	elif key=="CLOSE":
 		closed.emit()
 	elif key in ["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"]:
 		_keep()
@@ -198,6 +292,7 @@ func _click(key: String) -> void:
 		if slot<control.patterns.size() and not control.patterns[slot].is_empty():
 			_keep()
 			lines = control.patterns[slot].duplicate(true)
+			Rig.prepare(lines)
 			selected = 0
 	elif key in ["SH_APPLY","SH_FLY","SH_SEND"]:
 		if lines.is_empty():
@@ -212,11 +307,22 @@ func _click(key: String) -> void:
 			"SH_NEXT": selected = (selected+1)%lines.size()
 			"SH_REMOVE":
 				lines.remove_at(selected)
+				for part: Array in lines:
+					if part[Rig.PARENT]==selected: part[Rig.PARENT] = -1
+					elif part[Rig.PARENT]>selected: part[Rig.PARENT] -= 1
 				selected = mini(selected,lines.size()-1)
-			"SH_MOVE": lines[selected][1] = (int(lines[selected][1])+1)%MOVES.size()
+			"SH_MOVE":
+				lines[selected][Rig.GESTURE] = PackedVector3Array()
+				lines[selected][1] = (int(lines[selected][1])+1)%MOVES.size()
+			"SH_LINK":
+				var parent: int = lines[selected][Rig.PARENT]+1
+				lines[selected][Rig.PARENT] = parent if parent<selected else -1
+			"SH_LESS": _thicken(-1)
+			"SH_MORE": _thicken(1)
 			"SH_MAT":
 				if _stock.size()==1: _notice = "SH_COLLECT"
 				lines[selected][2] = _stock[(_stock.find(lines[selected][2])+1)%_stock.size()]
+				lines[selected][Rig.TINT] = _colours.get(lines[selected][2],Color.TRANSPARENT)
 			"SH_FLIP":
 				var points: PackedVector3Array = lines[selected][0]
 				for j in points.size(): points[j].x *= -1.
@@ -224,18 +330,17 @@ func _click(key: String) -> void:
 
 func _process(delta: float) -> void:
 	if visible:
-		_clock += delta
+		if _drag<0: _clock += delta
 		queue_redraw()
+		_canvas.queue_redraw()
 
 
 func _screen(line: Array) -> PackedVector2Array:
 	var result := PackedVector2Array()
-	var points: PackedVector3Array = line[0]
-	for i in points.size():
-		var p := Flow.animate(points[i],line[1],float(i)/(points.size()-1),_clock)
-		p.y = clampf(p.y,-.94,.94)
-		p.x = clampf(p.x,-1.59,1.59)
-		result.append(CENTER+Vector2(p.x,-p.y)*SCALE)
+	_rig.solve(lines,_clock)
+	var frame := _rig.frames[lines.find(line)]
+	for point: Vector3 in line[0]:
+		result.append(_project(frame*point))
 	return result
 
 
@@ -269,27 +374,24 @@ func _draw() -> void:
 	_box(PAD,Color("09272e"))
 	for x in range(222,750,32):
 		for y in range(106,404,32): draw_circle(Vector2(x,y),1.1,Color("375457"))
-	for j in lines.size():
-		var points := _screen(lines[j])
-		var tint := SUN if j==selected else MINT
-		draw_polyline(points,Color(tint,.1),10.,true)
-		draw_polyline(points,tint,2.,true)
-		for k in range(0,points.size(),4): draw_circle(points[k],2.75,PAPER,true,-1.,true)
-	for j in range(1,_path.size()):
-		draw_line(CENTER+Vector2(_path[j-1].x,-_path[j-1].y)*SCALE,CENTER+Vector2(_path[j].x,-_path[j].y)*SCALE,SUN,2.,true)
-	_text(Vector2(26,102),tr("SH_START"),148,15,FOG)
-	for j in 4: _button(["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"][j],26,130+j*53,148)
-	_button("SH_UNDO",26,372,148)
+	_button("SH_VIEW",26,83,148,tr(VIEWS[_view]),true)
+	for j in 4: _button(["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"][j],26,130+j*48,148)
+	_button("SH_UNDO",26,322,148)
+	_button("SH_RECORD",26,372,148,"",_record)
 	_text(Vector2(780,102),tr("SH_PART")%[selected+1,lines.size()],153,15,FOG)
 	_button("SH_NEXT",780,130,153)
 	if selected>=0:
-		_button("SH_MOVE",780,183,153,tr(MOVES[lines[selected][1]]))
+		_button("SH_MOVE",780,178,153,tr(MOVES[lines[selected][1]]) if lines[selected][Rig.GESTURE].is_empty() else tr("SH_CUSTOM"))
 		var material: StringName = lines[selected][2]
 		if not _stock.has(material): material = &""
-		_button("SH_MAT",780,236,153,tr("SH_MIX") if material==&"" else tr("MAT_"+String(material)))
-		_button("SH_FLIP",780,289,153)
-		_button("SH_REMOVE",780,372,153)
-	_text(Vector2(36,446),tr(_notice if _notice!="" else "SH_TIP"),888,16,SUN if _notice!="" else FOG)
+		_button("SH_MAT",780,226,153,tr("SH_MIX") if material==&"" else tr("MAT_"+String(material)))
+		var parent: int = lines[selected][Rig.PARENT]
+		_button("SH_LINK",780,274,153,tr("SH_ROOT") if selected==0 else (tr("SH_FREE") if parent<0 else tr("SH_PARENT")%(parent+1)))
+		_button("SH_LESS",780,322,72,tr("SH_THIN"))
+		_button("SH_MORE",861,322,72,tr("SH_THICK"))
+		_button("SH_FLIP",780,372,72)
+		_button("SH_REMOVE",861,372,72)
+	_text(Vector2(36,446),tr("SH_DRAW_MOVE" if _record else (_notice if _notice!="" else "SH_TIP")),888,16,SUN if _notice!="" else FOG)
 	for j in 3:
 		var filled: bool = j<control.patterns.size() and not control.patterns[j].is_empty()
 		_button("slot"+str(j),26+j*52,485,44,str(j+1)+(" •" if filled else ""),slot==j)
@@ -297,3 +399,25 @@ func _draw() -> void:
 	_button("SH_APPLY",394,485,167)
 	_button("SH_SEND",573,485,163)
 	_button("SH_FLY",748,485,185,"",true)
+
+
+func _preview() -> void:
+	_rig.solve(lines,_clock,true)
+	for j in lines.size():
+		var points := _screen(lines[j])
+		var view := Transform3D(_basis().transposed(),Vector3.ZERO)*_rig.frames[j]
+		var tint := SUN if j==selected else MINT
+		var colour: Color = lines[j][Rig.TINT]
+		if colour.a>.0: tint = colour.lerp(tint,.48)
+		var width: float = lines[j][Rig.RADIUS]*SCALE*2.
+		for k in range(1,points.size()):
+			var depth: float = (view*lines[j][0][k]).z
+			var tone := tint.darkened(clampf(.35-depth*.31,.0,.76))
+			_canvas.draw_line(points[k-1],points[k],tone,width,true)
+			_canvas.draw_circle(points[k],width*.5,tone)
+		_canvas.draw_polyline(points,tint,2.,true)
+		for k in range(0,points.size(),4): _canvas.draw_circle(points[k],2.75,PAPER,true,-1.,true)
+	for j in range(1,_path.size()):
+		_canvas.draw_line(_project(_path[j-1]),_project(_path[j]),SUN,2.,true)
+	for j in range(1,_gesture.size()):
+		_canvas.draw_line(_from+_project(_gesture[j-1])-CENTER,_from+_project(_gesture[j])-CENTER,SUN,3.,true)

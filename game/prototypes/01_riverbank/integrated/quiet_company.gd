@@ -1,5 +1,6 @@
 extends Node3D
 
+const Flow := preload("res://systems/wind/holding_current.gd")
 const Days := preload("days_out.gd")
 const Habits := preload("household_habits.gd")
 const Pen := preload("wind_stitches.gd")
@@ -452,12 +453,34 @@ func _float(k: Knot,dt: float,hour: float) -> bool:
 
 
 # Stop to watch a passing creation only when there is a clear view and a free moment.
+func _available(a: Days.Local) -> bool:
+	return a.body.visible and not (a.indoors or a.homeward or a.crossing or a.package or a.hook) and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST] and not days._bedtime(a)
+
+
+func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
+	var air := flow.breath
+	if not air.roost.is_finite(): air.roost = flow.center
+	var phase := time*.74+air.identity
+	var orbit := Vector3(cos(phase),.29*sin(phase*2.),sin(phase))
+	var goal := air.roost+orbit*1.48
+	var distance := flow.center.distance_to(air.roost)
+	if distance>8.: return (air.roost-flow.center).normalized()*2.
+	if air.familiar>=0 and air.familiar<days.people.size() and flow.center.distance_squared_to(_ear)<625.:
+		var friend := days.people[air.familiar]
+		var eye := friend.body.position+Vector3.UP*1.48
+		if eye.distance_squared_to(air.roost)<36. and _available(friend):
+			var ray := PhysicsRayQueryParameters3D.create(flow.center,eye,Mask.WORLD_MASK)
+			if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				goal = eye+orbit*1.25
+	var wind := breeze.limit_length(1.6)*(1.-smoothstep(4.,8.,distance))
+	return ((goal-flow.center)*1.35+wind).limit_length(2.35)
+
+
 func _watch_shape(hour: float) -> void:
 	for flow in days._wind.currents:
 		if flow.design.is_empty() or flow.releasing or flow.center.distance_squared_to(_ear)>625.: continue
 		for a in days.people:
-			if not a.body.visible or a.indoors or a.homeward or a.crossing or a.package or a.hook: continue
-			if a.action not in [Hobby.WALK,Hobby.GATHER,Hobby.REST] or a.pause>.0 or days._bedtime(a): continue
+			if a.pause>.0 or not _available(a): continue
 			if hour-a.heart.last_line<.56 or a.social.quiet_until>hour: continue
 			var eye := a.body.position+Vector3.UP*1.42
 			if eye.distance_squared_to(flow.center)>42.25: continue
@@ -469,7 +492,12 @@ func _watch_shape(hour: float) -> void:
 			a.heart.smile = .74
 			days._learn(a,days.stitches.portrait(flow.design),hour)
 			habits._hand(a,Habits.Gesture.WAVE,a.pause)
-			days._say(a,"SKETCH","SEEN_STITCH")
+			var air := flow.breath
+			if air.roaming and air.familiar==a.id:
+				days._say(a,"FAMILIAR","WIND_FRIEND")
+			else:
+				if air.roaming and air.familiar<0: air.familiar = a.id
+				days._say(a,"SKETCH","SEEN_STITCH")
 			return
 
 

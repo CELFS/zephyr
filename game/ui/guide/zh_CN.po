@@ -3170,3 +3170,153 @@ msgstr "那人一抬手，它就绕了回来。\n等人走远，它又在放飞�
 
 msgid "SH_NEARBY"
 msgstr "它会在附近等你   ·   靠近按 F 接回"
+
+msgid "THREAD_OPEN"
+msgstr "Tab   沿风寻迹"
+
+msgid "THREAD_BOOK"
+msgstr "Tab   回到手记"
+
+msgid "THREAD_HEADING"
+msgstr "想去看看，后来呢？"
+
+msgid "THREAD_ACTIVE"
+msgstr "正在跟随"
+
+msgid "THREAD_PIN"
+msgstr "回车   跟着这条线索"
+
+msgid "THREAD_STOP"
+msgstr "回车   自由探索"
+
+msgid "THREAD_OFFER"
+msgstr "C → Tab   沿风寻迹"
+
+msgid "THREAD_DISTANCE"
+msgstr "%d 米"
+
+msgid "THREAD_SKETCH"
+msgstr "画在谁家窗前"
+
+msgid "THREAD_BOAT"
+msgstr "第二只纸船"
+
+msgid "THREAD_SEED"
+msgstr "一朵花的去处"
+
+msgid "THREAD_SKETCH_0"
+msgstr "按 1 画个形状，带到路人身旁，看谁会停下来向你招手。"
+
+msgid "THREAD_SKETCH_1"
+msgstr "有人记下了你的画。跟着走一段，或按 Y 等到傍晚再找。"
+
+msgid "THREAD_SKETCH_2"
+msgstr "图案挂到了窗前。循金点找到那块布，按住左键吹一吹。"
+
+msgid "THREAD_SKETCH_3"
+msgstr "窗前的布回应了风。朋友们也可能把这幅画带回家。"
+
+msgid "THREAD_MAKE"
+msgstr "按 1 选一种形状，点「托在身前」，再去找路人。"
+
+msgid "THREAD_SHOW"
+msgstr "飞近金点旁的路人，让对方看清你的作品。"
+
+msgid "THREAD_QUIET"
+msgstr "附近没人得空。沿路再飞一段，或按 Y 等到白天。"
+
+msgid "THREAD_BOAT_0"
+msgstr "找到浅滩的白纸船。从船尾按住左键，把它吹出回水湾。"
+
+msgid "THREAD_BOAT_1"
+msgstr "跟着金点去岸边，给孩子一点时间把小船放进水里。"
+
+msgid "THREAD_BOAT_2"
+msgstr "孩子留了一架纸风车。去桌边，按住左键让它转起来。"
+
+msgid "THREAD_BOAT_3"
+msgstr "两只纸鸟在风车下打转。再吹一阵，看看它们怎样飞。"
+
+msgid "THREAD_SEED_0"
+msgstr "循金点找蒲公英，靠近白绒球，点右键带走种子。"
+
+msgid "THREAD_SOW"
+msgstr "飞到平缓的草地上方，按 Shift + R 放下种子。"
+
+msgid "THREAD_SEED_1"
+msgstr "种子落地了。跟着金点找到它，等花瓣舒展开。"
+
+msgid "THREAD_SEED_2"
+msgstr "对准花心按住左键，试试让风把种子送到旁边的空地。"
+
+msgid "THREAD_SEED_3"
+msgstr "花已经散了种。附近有空地的话，过一会儿再来看看。"
+
+msgid "TITLE_THREAD_SEEN"
+msgstr "有人记住了它"
+
+msgid "TEXT_THREAD_SEEN"
+msgstr "那人看了好一会儿，伸手在空中描了一遍。\n\n等人回了家，再去看看窗前吧。"
+
+msgid "TITLE_THREAD_HUNG"
+msgstr "窗前新挂的布"
+
+msgid "TEXT_THREAD_HUNG"
+msgstr "我在河岸画过的线条，出现在一户人家的窗前。\n\n布角还垂着。轻轻吹一下呢？"
+
+msgid "TITLE_THREAD_REPLY"
+msgstr "风又穿过那幅画"
+
+msgid "TEXT_THREAD_REPLY"
+msgstr "布角往上翻，露出一小片天。\n原来吹走的东西，还能这样再见。"
+
+msgid "TITLE_THREAD_NEIGHBOUR"
+msgstr "另一扇窗"
+
+msgid "TEXT_THREAD_NEIGHBOUR"
+msgstr "隔了一段路，另一扇窗前也挂出了同样的图案。"
+
+msgid "TITLE_THREAD_LAUNCH"
+msgstr "纸船有了伴"
+
+msgid "TEXT_THREAD_LAUNCH"
+msgstr "小船也下水了。孩子折纸的桌边，还有一架风车。"
+
+msgid "TITLE_THREAD_WHEEL"
+msgstr "风车下的纸鸟"
+
+msgid "TEXT_THREAD_WHEEL"
+msgstr "风车转了，两只折纸鸟从杆边荡开。\n它们没有落进水里。"
+
+msgid "TITLE_THREAD_ROOT"
+msgstr "落脚的种子"
+
+msgid "TEXT_THREAD_ROOT"
+msgstr "带来的种子在草地上扎了根。\n\n等它开花，还能再送它一程。"
+
+msgid "TITLE_THREAD_BLOOM"
+msgstr "又一阵风"
+
+msgid "TEXT_THREAD_BLOOM"
+msgstr "我在自己带来的花边停了一会儿。\n风穿过花心，下一朵会在哪里呢？"
+
+msgid "THREAD_LATE"
+msgstr "孩子已经进屋了。按 Y 等到白天，再去岸边看看。"
+
+msgid "THREAD_BUSY"
+msgstr "船已离开回水湾。孩子忙完手里的事就会来。"
+
+msgid "THREAD_WRONG"
+msgstr "这一把没有种子。点右键放下，再对准金点处的白绒球采集。"
+
+msgid "THREAD_WAIT"
+msgstr "蒲公英暂时没有绒球。稍等，或去别处看看。"
+
+msgid "THREAD_FULL"
+msgstr "草地已开满花。跟着金点找到一朵，按住左键送出花粉。"
+
+msgid "TITLE_THREAD_ALBUM"
+msgstr "重新认识生活"
+
+msgid "TEXT_THREAD_ALBUM"
+msgstr "风车下有纸鸟，草地上有花，窗前有我画过的线。\n\n有些东西，松开手才知道它会去哪里。"

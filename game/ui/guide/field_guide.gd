@@ -61,6 +61,8 @@ var _wind_values := Vector2.ZERO
 var _guide_button := Rect2()
 var _resume_button := Rect2()
 var _hint_button := Rect2()
+var _threads_button := Rect2()
+var _map_before := false
 var _drawing := false
 var _caption := ""
 
@@ -86,6 +88,7 @@ func _ready() -> void:
 	add_child(chart)
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
+	hours.following.connect(_follow)
 	add_child(card)
 	card.setup(control,memory.life.traffic,_font)
 	memory.life.self_wind.message.connect(rose.notice)
@@ -109,6 +112,7 @@ func _resize() -> void:
 	studio.position = size*.5-Vector2(480,280)
 	card.position = Vector2(size.x-410.,82.)
 	chart.position = Vector2(size.x-221.,size.y-226.)
+	_threads_button = Rect2(Vector2(size.x*.5-125.,22.),Vector2(250.,38.))
 	_title = Rect2(size*.5+Vector2(305,-278),Vector2(165,45))
 	_save = Rect2(size*.5+Vector2(58,-278),Vector2(235,45))
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
@@ -122,6 +126,8 @@ func reset_simulation() -> void:
 		hours.reset_book()
 		memory.life.reset_simulation()
 		chart.restore(PackedByteArray())
+		chart.destination = Vector3.INF
+		chart.enabled = _map_before
 		card.hide()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
@@ -140,6 +146,17 @@ func reset_simulation() -> void:
 
 var _figure_until := 0.
 var _figure_label := ""
+
+
+func _follow(index: int) -> void:
+	if index>=0:
+		chart.enabled = true
+		chart._veil.update(chart._visited)
+	else:
+		chart.enabled = _map_before
+	chart.destination = Vector3.INF
+	_age = .0
+	_tick = .0
 
 
 func _made(flow: Interaction.Current) -> void:
@@ -179,6 +196,7 @@ func _notification(what: int) -> void:
 
 func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
+		if hours.threads.selected<0: _map_before = chart.enabled
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
 	_quiet_view = false
@@ -250,6 +268,7 @@ func _input(event: InputEvent) -> void:
 			return
 		if event.is_action_pressed(&"pocket_map"):
 			chart.enabled = not chart.enabled
+			_map_before = chart.enabled
 			if chart.enabled: chart._veil.update(chart._visited)
 			chart.visible = chart.enabled
 			get_viewport().set_input_as_handled()
@@ -297,7 +316,10 @@ func _input(event: InputEvent) -> void:
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
-		if not _open and not player.looking and hours.over_clock(point):
+		if not _open and _enabled and not player.looking and _threads_button.has_point(point):
+			_set_open(true,true,true)
+			hours.choose(true)
+		elif not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
 		elif _open and Rect2(size*.5+Vector2(-444,-231),Vector2(888,42)).has_point(point):
 			_chapter = int(point.x>=size.x*.5)
@@ -340,6 +362,7 @@ func _physics_process(delta: float) -> void:
 		if FileAccess.file_exists(memory.path):
 			if memory.restore():
 				_first_flight = false
+				if hours.threads.selected>=0: _follow(hours.threads.selected)
 				rose.notice("RESTORED_WORLD")
 			else:
 				rose.notice("LOAD_FAILED")
@@ -348,6 +371,8 @@ func _physics_process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.18
+	hours.threads.advance(.18,player.global_position)
+	chart.destination = hours.threads.target
 	var story := memory.life.passage
 	var line := ""
 	if story.caption_time>0. and story.speaker.global_position.distance_to(player.global_position)<18.:
@@ -383,6 +408,7 @@ func _context() -> String:
 	var eye := player.global_position
 	if _until > wind.field.elapsed and not control.active and not hours.dial:
 		return _notice
+	if hours.threads.selected>=0: return tr(hours.threads.hint())
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
 	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
@@ -498,7 +524,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -529,13 +555,23 @@ func _draw() -> void:
 		var at := Vector2((size.x-span)*.5,size.y-153.)
 		_pill(Rect2(at,Vector2(span,42)),Dark)
 		_line(_caption,at+Vector2(0,28),18,Paper,span)
+	if _enabled:
+		var choice := hours.threads.selected
+		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
+		_pill(_threads_button,Dark)
+		_line(title,_threads_button.position+Vector2(0,25),16,Gold,_threads_button.size.x)
+		if choice>=0 and chart.visible and chart.destination.is_finite():
+			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
 	if _enabled and not _hint.is_empty() and _opacity > 0.0:
-		var width := _font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 56
+		var px := 19
+		var room := size.x-(474. if chart.visible else 52.)
+		while px>12 and _font.get_string_size(_hint,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+56.>room: px -= 1
+		var width := minf(room,_font.get_string_size(_hint,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+56)
 		var corner := Vector2((size.x - width) * 0.5, size.y - 96)
 		_pill(Rect2(corner, Vector2(width, 51)), Color(Dark, Dark.a * _opacity), 25)
-		_line(_hint, corner + Vector2(0, 33), 19, Color(Paper, _opacity), width)
+		_line(_hint, corner + Vector2(0, 33), px, Color(Paper, _opacity), width)
 
 
 func _book() -> void:
@@ -577,3 +613,26 @@ func _cell(value: String,at: Vector2,width: float,tint: Color) -> void:
 		px -= 1
 		height = _font.get_multiline_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,flags).y
 	draw_multiline_string(_font,at+Vector2(0,_font.get_ascent(px)-height*.5),value,HORIZONTAL_ALIGNMENT_LEFT,width,px,-1,tint,flags)
+
+
+func _bearing(destination: Vector3) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera: return
+	var offset := camera.global_basis.inverse()*(destination-camera.global_position)
+	if offset.length_squared()<2.25: return
+	var bearing := atan2(offset.x,-offset.z)
+	var center := size*.5
+	if absf(bearing)<.65 and not camera.is_position_behind(destination):
+		var p := get_global_transform_with_canvas().affine_inverse()*camera.unproject_position(destination)
+		if Rect2(Vector2(50,125),size-Vector2(100,294)).has_point(p):
+			p.y -= 32.
+			var points := PackedVector2Array([p+Vector2(-7,-5),p,p+Vector2(7,-5)])
+			draw_polyline(points,Dark,6.,true)
+			draw_polyline(points,Gold,2.6,true)
+			return
+	var direction := Vector2(signf(bearing),0.)
+	if absf(bearing)<.65: direction = Vector2(0.,-signf(offset.y))
+	var tip := center+direction*(size*.5-Vector2(62,165))
+	var crossbar := direction.orthogonal()*8.
+	draw_circle(tip,17.,Dark,true,-1.,true)
+	draw_polyline(PackedVector2Array([tip-direction*4.+crossbar,tip+direction*5.,tip-direction*4.-crossbar]),Gold,2.4,true)

@@ -13,6 +13,8 @@ const LIFETIME := 36.
 const LIMIT := 18
 const Mask := preload("res://systems/interaction/carry_path.gd")
 
+signal sketched(person: Days.Local)
+
 class Knot:
 	var maker := -1
 	var to := -1
@@ -491,6 +493,7 @@ func _watch_shape(hour: float) -> void:
 			a.heart.last_line = hour
 			a.heart.smile = .74
 			days._learn(a,days.stitches.portrait(flow.design),hour)
+			if a.learned==hour: sketched.emit(a)
 			habits._hand(a,Habits.Gesture.WAVE,a.pause)
 			var air := flow.breath
 			if air.roaming and air.familiar==a.id:

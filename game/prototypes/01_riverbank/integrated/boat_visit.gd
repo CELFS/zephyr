@@ -31,6 +31,7 @@ signal launched
 var errand := false
 var greeting := 0.
 var stage := Stage.WAIT
+var cleared_bend := false
 var _clock := 0.0
 var _stride := 0.0
 var _start: Vector3
@@ -122,6 +123,7 @@ func reset_simulation() -> void:
 	errand = false
 	greeting = 0.
 	stage = Stage.WAIT
+	cleared_bend = false
 	_clock = 0.0
 	_stride = 0.0
 	_coat.position.y = 0.51
@@ -144,6 +146,10 @@ func reset_simulation() -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	# Remember a departure while the child is indoors or collecting mail.
+	if stage==Stage.WAIT and not cleared_bend:
+		var offset := river.boat.global_position-river.backwater.global_position
+		cleared_bend = offset.slide(Vector3.UP).length()>=river.backwater_radius*1.6
 	chime.advance(river.field.sample_at(chime.global_position-Vector3.UP*.61,false),delta)
 	mailbox.advance(delta)
 	if errand:
@@ -173,7 +179,7 @@ func _physics_process(delta: float) -> void:
 			greeting = maxf(0.,greeting-delta)
 			for arm in _arms:
 				arm.rotation.x = 2.54+.3*sin(_clock*5.)
-		if stage == Stage.WAIT and river.boat.position.distance_to(river.backwater.global_position) >= 3.9:
+		if stage == Stage.WAIT and cleared_bend:
 			_coat.rotation.y = 0.0
 			_next(Stage.WALK)
 	if stage >= Stage.WATCH and _paper.visible and river.valley.outside(_paper.position):

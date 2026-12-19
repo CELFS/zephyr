@@ -42,6 +42,7 @@ var _wet_soil: Dictionary[Vector2i, float] = {}
 @onready var leaves: Parts = $Leaves
 @onready var near_tree: StaticBody3D = $NearTree
 
+signal rooted(part: Parts.Part, index: int)
 signal paired
 signal descendant
 var _heads: Dictionary[Node3D,Stem] = {}
@@ -334,6 +335,7 @@ func _sow(seed_part: Parts.Part, support: CollisionObject3D) -> void:
 		if bloom.stem.pivot.position.distance_squared_to(root) < 0.085:
 			return
 	_germinate(root, _wet_soil.get(_cell(root), -1.0) >= field.elapsed)
+	rooted.emit(seed_part,sprouts.size()-1)
 	seed_part.regrow()
 
 

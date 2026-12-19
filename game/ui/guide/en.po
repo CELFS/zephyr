@@ -3170,3 +3170,153 @@ msgstr "A hand rose in greeting and the little shape circled back.\nOnce its fri
 
 msgid "SH_NEARBY"
 msgstr "It will stay nearby   ·   Move close and press F to bring it back"
+
+msgid "THREAD_OPEN"
+msgstr "Tab   Follow the wind"
+
+msgid "THREAD_BOOK"
+msgstr "Tab   Back to journal"
+
+msgid "THREAD_HEADING"
+msgstr "What happened next?"
+
+msgid "THREAD_ACTIVE"
+msgstr "Following"
+
+msgid "THREAD_PIN"
+msgstr "Enter   Follow this thread"
+
+msgid "THREAD_STOP"
+msgstr "Enter   Explore freely"
+
+msgid "THREAD_OFFER"
+msgstr "C → Tab   Follow the wind"
+
+msgid "THREAD_DISTANCE"
+msgstr "%d m"
+
+msgid "THREAD_SKETCH"
+msgstr "A drawing at the window"
+
+msgid "THREAD_BOAT"
+msgstr "The second paper boat"
+
+msgid "THREAD_SEED"
+msgstr "Where a flower lands"
+
+msgid "THREAD_SKETCH_0"
+msgstr "Press 1 to make a shape. Show it to a walker and see who waves."
+
+msgid "THREAD_SKETCH_1"
+msgstr "A walker remembers your drawing. Follow them or use Y to wait until evening."
+
+msgid "THREAD_SKETCH_2"
+msgstr "Find the cloth at the gold dot. Hold the left button to lift its hem."
+
+msgid "THREAD_SKETCH_3"
+msgstr "Your drawing caught the wind. Friends may carry it to more homes."
+
+msgid "THREAD_MAKE"
+msgstr "Press 1, choose a shape and carry it in front. Find a walker."
+
+msgid "THREAD_SHOW"
+msgstr "Fly close to the walker at the gold dot. Let them see your work."
+
+msgid "THREAD_QUIET"
+msgstr "No one nearby is free. Follow the path or use Y to wait for daylight."
+
+msgid "THREAD_BOAT_0"
+msgstr "Hold the left button behind the white boat to blow it out of the eddy."
+
+msgid "THREAD_BOAT_1"
+msgstr "Follow the gold dot to the bank. Give the child time to launch the boat."
+
+msgid "THREAD_BOAT_2"
+msgstr "Find the paper wheel by the desk. Hold the left button to spin it."
+
+msgid "THREAD_BOAT_3"
+msgstr "Two paper birds dance below the wheel. Blow again to turn them."
+
+msgid "THREAD_SEED_0"
+msgstr "Find a dandelion at the gold dot. Right-click its white tuft to gather seeds."
+
+msgid "THREAD_SOW"
+msgstr "Hover low over level grass. Press Shift + R to drop the seeds."
+
+msgid "THREAD_SEED_1"
+msgstr "A seed took root. Follow the gold dot and wait for the petals to open."
+
+msgid "THREAD_SEED_2"
+msgstr "Hold the left button over the flower to scatter seeds onto nearby soil."
+
+msgid "THREAD_SEED_3"
+msgstr "The flower scattered its seeds. Come back to look for new shoots."
+
+msgid "TITLE_THREAD_SEEN"
+msgstr "Someone remembered"
+
+msgid "TEXT_THREAD_SEEN"
+msgstr "A hand traced my drawing in the air.\nI wonder what will be at the window when they get home."
+
+msgid "TITLE_THREAD_HUNG"
+msgstr "A cloth by the window"
+
+msgid "TEXT_THREAD_HUNG"
+msgstr "Lines I drew by the river have appeared at a window.\nWhat if I lift a corner with a breath?"
+
+msgid "TITLE_THREAD_REPLY"
+msgstr "My drawing stirred"
+
+msgid "TEXT_THREAD_REPLY"
+msgstr "The hem lifted and a sliver of sky showed through.\nI found something I thought I had blown away."
+
+msgid "TITLE_THREAD_NEIGHBOUR"
+msgstr "Another window"
+
+msgid "TEXT_THREAD_NEIGHBOUR"
+msgstr "Further along the road, the same drawing appeared at another window."
+
+msgid "TITLE_THREAD_LAUNCH"
+msgstr "Two boats"
+
+msgid "TEXT_THREAD_LAUNCH"
+msgstr "The little boat is afloat. A paper wheel waits beside the folding table."
+
+msgid "TITLE_THREAD_WHEEL"
+msgstr "Under the wheel"
+
+msgid "TEXT_THREAD_WHEEL"
+msgstr "The wheel turned and two paper birds swung out from the post.\nThey stayed above the water."
+
+msgid "TITLE_THREAD_ROOT"
+msgstr "A seed settles"
+
+msgid "TEXT_THREAD_ROOT"
+msgstr "One seed I carried has taken root.\nOnce it flowers, I can send its seeds further."
+
+msgid "TITLE_THREAD_BLOOM"
+msgstr "Another breeze"
+
+msgid "TEXT_THREAD_BLOOM"
+msgstr "I paused by the flower I had carried here.\nA breeze passed through it. Where will the next one grow?"
+
+msgid "THREAD_LATE"
+msgstr "The child is indoors. Use Y to wait for daylight and return to the bank."
+
+msgid "THREAD_BUSY"
+msgstr "The boat is clear. The child will come after finishing an errand."
+
+msgid "THREAD_WRONG"
+msgstr "No seeds yet. Right-click to release, then gather the white seed head at the dot."
+
+msgid "THREAD_WAIT"
+msgstr "The seed heads are bare. Wait a moment or explore elsewhere."
+
+msgid "THREAD_FULL"
+msgstr "The meadow is full. Follow the gold dot and hold the left button to spread pollen."
+
+msgid "TITLE_THREAD_ALBUM"
+msgstr "Seeing life anew"
+
+msgid "TEXT_THREAD_ALBUM"
+msgstr "Paper birds by a wheel, a flower in the grass, my lines at a window.\nI had to let go to see where they would land."

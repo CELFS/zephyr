@@ -396,9 +396,12 @@ func _draw() -> void:
 		label = tr("ROSE_SWIPE")
 	elif control.carrying and press.call():
 		label = tr("ROSE_PRINT")
-	var length := face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
+	var px := 16
+	var available := size.x*.5-247.
+	while px>11 and face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>available: px -= 1
+	var length := face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 	draw_line(Vector2(85,57),Vector2(101+length,57),INK,34.)
 	draw_circle(Vector2(101+length,57),17.,INK)
-	_text(Vector2(94+length*.5,57),label,16,FOAM)
+	_text(Vector2(94+length*.5,57),label,px,FOAM)
 	if label!=tr("ROSE_TAB"):
 		_text(pos+Vector2.DOWN*43.,tr("ROSE_SHORT"),14,FOAM)

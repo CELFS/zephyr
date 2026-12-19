@@ -23,6 +23,7 @@ func setup(hours: Hours, system: Interaction) -> void:
 	garden = control.get_node("../FerryGarden") as Garden
 	control.get_parent().add_child(life)
 	life.setup(book.remember)
+	book.threads.setup(life,book.village.child,book.remember)
 
 
 func _picture(image: Image) -> PackedByteArray:
@@ -85,6 +86,7 @@ func save() -> bool:
 	snapshot["life"] = life.snapshot()
 	snapshot["patterns"] = control.patterns
 	snapshot["keepsake"] = book.keepsake
+	snapshot["threads"] = book.threads.snapshot()
 	if chart: snapshot["visited"] = chart._visited.get_data()
 	var data := var_to_bytes(snapshot)
 	var temp := path+".new"
@@ -182,6 +184,7 @@ func restore() -> bool:
 		post._card.show()
 		post._card.parts[0].dormant = false
 	life.restore(data.get("life",{}))
+	book.threads.restore(data.get("threads",{}),book.notes)
 	if chart: chart.restore(data.get("visited",PackedByteArray()))
 	_restore_objects(data)
 	return true

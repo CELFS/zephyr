@@ -22,7 +22,14 @@ var house: House
 var font: Font
 var dial := false
 var reading := false
+var threads := preload("res://prototypes/01_riverbank/integrated/wind_returns.gd").new()
 var _switch := Rect2()
+var choosing := false
+var _paths_button := Rect2()
+var _choices: Array[Rect2] = []
+var _pin := Rect2()
+var _cursor := 0
+signal following(index: int)
 var _minute := -1
 var show_notices := true
 var offset := 0
@@ -109,6 +116,11 @@ func resize_book(bounds: Vector2) -> void:
 	_center = size * 0.5 + Vector2(0, -6)
 	_return = Rect2(size * 0.5 + Vector2(207, -252), Vector2(145, 38))
 	_switch = Rect2(size*.5+Vector2(-352,-252),Vector2(166,38))
+	_paths_button = Rect2(size*.5+Vector2(-133,-252),Vector2(266,38))
+	_choices.clear()
+	for i in threads.Paths.size():
+		_choices.append(Rect2(size*.5+Vector2(-322,-148+i*96),Vector2(644,84)))
+	_pin = Rect2(size*.5+Vector2(-146,182),Vector2(292,46))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
 	_less = Rect2(_center + Vector2(-160, 198), Vector2(48, 39))
@@ -138,6 +150,7 @@ func remember(key: String) -> void:
 
 
 func reset_book() -> void:
+	threads.reset()
 	keepsake = []
 	notes.clear()
 	times.clear()
@@ -172,6 +185,7 @@ func over_clock(point: Vector2) -> bool:
 
 
 func expand(value: bool,journal := false) -> void:
+	choosing = false
 	reading = value and journal
 	if reading: page = maxi(0,notes.size()-1)
 	dial = value
@@ -185,6 +199,22 @@ func handle(event: InputEvent) -> bool:
 	if click and _return.has_point(get_local_mouse_position()): return true
 	if click and _switch.has_point(get_local_mouse_position()):
 		expand(true,not reading)
+		return false
+	if reading and ((click and _paths_button.has_point(get_local_mouse_position())) or (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB)):
+		choose(not choosing)
+		return false
+	if choosing:
+		if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_left"): _cursor = posmod(_cursor-1,_choices.size())
+		if event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"ui_right"): _cursor = (_cursor+1)%_choices.size()
+		if click:
+			for i in _choices.size():
+				if _choices[i].has_point(get_local_mouse_position()): _cursor = i
+		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
+			threads.selected = -1 if threads.selected==_cursor else _cursor
+			threads.target = Vector3.INF
+			following.emit(threads.selected)
+			return true
+		queue_redraw()
 		return false
 	if reading:
 		var previous := event.is_action_pressed(&"ui_left",true) or event.is_action_pressed(&"ui_up",true)
@@ -275,7 +305,9 @@ func _draw() -> void:
 	_button(_return,tr("CLOSE"))
 	_button(_switch,tr("OPEN_TIME" if reading else "OPEN_BOOK"))
 	if reading:
-		_journal()
+		_button(_paths_button,tr("THREAD_BOOK" if choosing else "THREAD_OPEN"))
+		if choosing: _draw_choices()
+		else: _journal()
 		return
 	var value := fposmod(sky.hour + offset, 24.0)
 	var days := sky.day + floori((sky.hour + offset) / 24.0)
@@ -307,7 +339,7 @@ func _draw() -> void:
 
 func _journal() -> void:
 	var note := size*.5
-	_label(tr("JOURNAL"),note+Vector2(0,-229),20,Brass)
+	_label(tr("JOURNAL"),note+Vector2(0,-186),17,Brass)
 	_label(times[page],note+Vector2(0,-152),16,Silver)
 	var title := tr("TITLE_"+notes[page])
 	var px := 29
@@ -320,6 +352,9 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	if notes[page]=="THREAD_ALBUM":
+		for i in threads.Paths.size():
+			_stamp(i,note+Vector2((i-1)*88,129),Brass)
 	var entry := tr("TEXT_"+notes[page])
 	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
 	px = 21
@@ -328,3 +363,58 @@ func _journal() -> void:
 	_label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
 	_button(_left,tr("EARLIER"))
 	_button(_right,tr("NEXT_NOTE"))
+
+
+func choose(value: bool) -> void:
+	choosing = value
+	_cursor = maxi(0,threads.selected)
+	queue_redraw()
+
+
+func _draw_choices() -> void:
+	_label(tr("THREAD_HEADING"),size*.5+Vector2(0,-184),22,Milk)
+	for i in _choices.size():
+		var box := _choices[i]
+		var point := box.position
+		var stage := threads.stages[i]
+		var key: String = threads.Paths[i]
+		_panel(box,Color("315a58") if i==_cursor else Color("183b43"))
+		var active := i==threads.selected
+		if i==_cursor: draw_line(point+Vector2(2,17),point+Vector2(2,67),Brass,4.,true)
+		_stamp(i,point+Vector2(43,41),Brass if i==_cursor or stage==3 else Silver)
+		draw_string(font,point+Vector2(82,31),tr(key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
+		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,26),15,Brass)
+		for k in 3:
+			var dot := point+Vector2(555+k*25,26)
+			draw_circle(dot,6.,Brass if stage>k else Silver,stage>k,-1. if stage>k else 1.3,true)
+		var line := tr(key+"_"+str(stage))
+		if active and stage<3: line = tr(threads.hint())
+		var px := 16
+		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
+		draw_string(font,point+Vector2(82,62),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
+	_button(_pin,tr("THREAD_STOP" if threads.selected==_cursor else "THREAD_PIN"),true)
+
+
+func _stamp(index: int,p: Vector2,tint: Color) -> void:
+	draw_circle(p,28.,Ink,true,-1.,true)
+	match index:
+		0:
+			for side: float in [-1.,1.]:
+				var wing := PackedVector2Array()
+				for j in 33:
+					var a := TAU*j/32.
+					wing.append(p+Vector2(side*(10.+7.*cos(a)+2.*sin(2.*a)),sin(a)*(11.+5.*cos(a))))
+				draw_polyline(wing,tint,2.,true)
+			draw_line(p-Vector2(0,8),p+Vector2(0,10),tint,2.,true)
+		1:
+			draw_polyline(PackedVector2Array([p+Vector2(-20,-4),p+Vector2(-12,8),p+Vector2(12,8),p+Vector2(20,-4),p+Vector2(0,1),p+Vector2(-20,-4)]),tint,2.,true)
+			draw_polyline(PackedVector2Array([p+Vector2(-9,-2),p+Vector2(1,-14),p+Vector2(9,-2)]),tint,2.,true)
+			draw_line(p+Vector2(-13,13),p+Vector2(13,13),tint,1.5,true)
+		2:
+			var bud := p-Vector2(3,6)
+			draw_line(bud,p+Vector2(4,18),tint,2.,true)
+			for k in 11:
+				var spoke := Vector2.RIGHT.rotated(k*TAU/11.)
+				draw_line(bud,bud+spoke*11.,tint,1.,true)
+				draw_circle(bud+spoke*11.,2.,tint)
+			draw_line(p+Vector2(1,10),p+Vector2(14,4),tint,2.,true)

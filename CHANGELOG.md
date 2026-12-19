@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-19
+
+### Added
+
+- Follow three optional threads from the river journal. Switch between them, watch for a moving marker and return to discoveries after loading a journey.
+- Let walkers turn a drawing into a cloth outside their home. Friends can carry the pattern further. Lift the hem with the wind.
+- Send off the first boat, watch the child launch a second and spin the paper wheel to reveal two folded birds.
+- Follow a seed to its flower. A directed gust lifts pollen and can start a new plant where there is room. Revisit the bloom after six valley hours.
+
+### Changed
+
+- Paint nearby geography first when opening the pocket map. Share repeated window prints in the save file.
+- Keep the boat departure in memory while the child is busy or indoors. Make room for guidance on smaller windows.
+
 ## [0.45.0] - 2026-12-19
 
 ### Added

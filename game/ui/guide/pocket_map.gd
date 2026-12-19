@@ -16,12 +16,16 @@ var _wind: Wind
 var _pilot: Flight
 var _font: Font
 var _row := 0
+var _start_row := 0
+var _column := 0
+var _preview := ImageTexture.new()
 var _visited := Image.create(160,160,false,Image.FORMAT_R8)
 var _veil := ImageTexture.new()
 var _last := Vector2i(-99,-99)
 var _tick := .0
 var radius := 43.
 var enabled := false
+var destination := Vector3.INF
 
 
 func setup(paths: Paths,wind: Wind,font: Font) -> void:
@@ -73,37 +77,59 @@ func _mark() -> void:
 
 func _paint() -> void:
 	var land := _paths.land
+	# Paint the nearby strip first. Distant geography can fill in while flying.
+	if _row==0 and _column==0:
+		_start_row = clampi(roundi((_pilot.position.z+399.)*.5)-32,0,SIZE.y-64)
+		_sheet.fill(Color("95ad90"))
+		_ink.set_shader_parameter("paths",_paths.map_paths)
+	var deadline := Time.get_ticks_usec()+950
 	var stop := mini(SIZE.y,_row+8)
-	for y in range(_row,stop):
+	var sky := _wind.climate
+	for row in range(_row,stop):
+		var y := (_start_row+row)%SIZE.y
 		var z := y*2.-399.
-		for x in SIZE.x:
-			var p := Vector3(x*2.-399.,0,z)
-			var d := land.water_distance(p)
-			var sky := _wind.climate
-			var grid := Vector2(p.x,p.z)/sky.CELL+sky.HALF
-			var i := floori(grid.y)*sky.WIDTH+floori(grid.x)
-			var u := grid.x-floorf(grid.x)
-			var t := sky.terrain[i].lerp(sky.terrain[i+1],u).lerp(sky.terrain[i+sky.WIDTH].lerp(sky.terrain[i+sky.WIDTH+1],u),grid.y-floorf(grid.y))
-			var h := t.x
-			var wood := t.z
-			if z>156. and absf(p.x-land.stream_x(z))>4. and absf(p.x)<374.:
-				d = (_paths.ground(Vector2(p.x,z)).y-land.waterline(z))*4.
-			var tone := Color("a7ba78").lerp(Color("63865e"),wood).lerp(Color("b59369"),smoothstep(13.,66.,h))
+		var river_x := land.stream_x(z)
+		var surface := land.waterline(z)
+		var grid_y := z/sky.CELL+sky.HALF.y
+		var first := floori(grid_y)*sky.WIDTH
+		var v := grid_y-floorf(grid_y)
+		var phase := sin(y*71.61)*48.
+		for x in range(_column,SIZE.x):
+			var px := x*2.-399.
+			var d: float
+			if z>156. and absf(px-river_x)>4. and absf(px)<374.:
+				d = (_paths.ground(Vector2(px,z)).y-surface)*4.
+			else:
+				d = land.water_distance(Vector3(px,0,z))
+			var tone: Color
 			if d<0.:
 				tone = Color("72bfb3").lerp(Color("367e92"),smoothstep(.0,32.,-d))
 			elif d<2.7:
 				tone = Color("e3c98e")
-			var grain := .037*sin(x*62.6+sin(y*71.61)*48.)+.023*cos(x*.43+y*.37)
+			else:
+				var gx := px/sky.CELL+sky.HALF.x
+				var i := first+floori(gx)
+				var u := gx-floorf(gx)
+				var cell := sky.terrain[i].lerp(sky.terrain[i+1],u).lerp(sky.terrain[i+sky.WIDTH].lerp(sky.terrain[i+sky.WIDTH+1],u),v)
+				tone = Color("a7ba78").lerp(Color("63865e"),cell.z).lerp(Color("b59369"),smoothstep(13.,66.,cell.x))
+			var grain := .037*sin(x*62.6+phase)+.023*cos(x*.43+y*.37)
 			_sheet.set_pixel(x,y,tone.lightened(grain))
-	_row = stop
-	if _row==SIZE.y:
-		_paper.texture = ImageTexture.create_from_image(_sheet)
-		_ink.set_shader_parameter("paths",_paths.map_paths)
+			if x%64==63 and Time.get_ticks_usec()>=deadline:
+				_column = x+1
+				return
+		_column = 0
+		_row = row+1
+		if _row==64:
+			_preview = ImageTexture.create_from_image(_sheet)
+			_paper.texture = _preview
+		elif _row%96==0 or _row==SIZE.y:
+			_preview.update(_sheet)
+		if Time.get_ticks_usec()>=deadline: break
 
 
 func _process(delta: float) -> void:
 	if not get_tree().paused: _mark()
-	if enabled and _row<SIZE.y:
+	if visible and enabled and _row<SIZE.y:
 		_paint()
 	if not visible:
 		return
@@ -125,9 +151,9 @@ func _spot(p: Vector3) -> Vector2:
 
 
 func _draw() -> void:
-	if _row<SIZE.y:
+	if _row<64:
 		draw_circle(MID,92.,Color("95ad90"))
-		draw_arc(MID,82.,0,TAU*_row/SIZE.y,48,PAPER,1.5,true)
+		draw_arc(MID,82.,0,TAU*_row/64.,48,PAPER,1.5,true)
 	draw_arc(MID,93.,0,TAU,96,INK,6.,true)
 	draw_arc(MID,92.,0,TAU,96,PAPER,2.,true)
 	draw_string(_font,Vector2(91,19),tr("MAP_NORTH"),HORIZONTAL_ALIGNMENT_CENTER,18,13,INK)
@@ -157,6 +183,20 @@ func _draw() -> void:
 			if at.distance_to(MID)<86.:
 				draw_arc(at,4.,.2,5.7,16,INK,2.,true)
 				draw_circle(at,2.,Color("fffce2"))
+	if destination.is_finite():
+		var offset := _spot(destination)-MID
+		var at := MID+offset.limit_length(76.)
+		var gold := Color("ffcb62")
+		if offset.length()>18.:
+			draw_dashed_line(MID+offset.normalized()*13.,at,INK,2.,4.)
+		draw_circle(at,7.,INK)
+		draw_circle(at,4.5,gold)
+		draw_arc(at,10.,0.,TAU,24,PAPER,1.5,true)
+		var metres := roundi(destination.distance_to(_pilot.position))
+		draw_line(Vector2(72,182),Vector2(128,182),INK,22.)
+		draw_circle(Vector2(72,182),11.,INK)
+		draw_circle(Vector2(128,182),11.,INK)
+		draw_string(_font,Vector2(2,187),tr("THREAD_DISTANCE")%metres,HORIZONTAL_ALIGNMENT_CENTER,196,14,PAPER)
 	var forward := -_pilot.camera.global_basis.z
 	var f := Vector2(forward.x,forward.z).normalized()
 	if f.is_zero_approx(): f = Vector2.UP

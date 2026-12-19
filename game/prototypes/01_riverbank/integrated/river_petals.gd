@@ -286,6 +286,17 @@ func _scatter_bank() -> void:
 			if season==0: f.scent.x = .18
 
 
+# A flower grown by the player shares the same airborne pollen budget as the verge.
+func lift_pollen(head: Vector3,push: Vector3) -> void:
+	for i in mini(7,maxi(0,LIMIT-pieces.size())):
+		var f := _new(head,Herb.HONEY.lerp(Herb.IVORY,.47))
+		f.p = head+Vector3.RIGHT.rotated(Vector3.UP,f.phase)*.074
+		f.v = push.limit_length(4.)+Vector3.UP*(.78+.42*sin(f.phase))
+		f.airborne = true
+		f.scent.x = .18
+	_sound.hit(head,Sounds.Kind.LEAF,.21)
+
+
 func _airborne(f: Fleck,dt: float) -> bool:
 	var river := _pools.river
 	var verge := _garden._air._verge

@@ -1,0 +1,331 @@
+extends RefCounted
+
+const Life := preload("succession.gd")
+const Days := preload("days_out.gd")
+const Visit := preload("boat_visit.gd")
+const Shapes := preload("shapes.gd")
+const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED"]
+const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
+var selected := -1
+var stages := PackedInt32Array([0,0,0])
+var target := Vector3.INF
+var _life: Life
+var _visit: Visit
+var _note: Callable
+var _portrait := PackedByteArray()
+var _witness := -1
+var _prints: Dictionary[Vector2i,PackedByteArray] = {}
+var _remembered: Dictionary[int,int] = {}
+var _garden_full := false
+var _doors: Array[Vector2i] = []
+var _sheets: Array[MeshInstance3D] = []
+var _released := {}
+var _flower := -1
+var _birds: MeshInstance3D
+var _gust := .0
+var _next_pollen := .0
+var _chime := .0
+var _seed_site := Vector3.INF
+var _search := 0.
+var _seed_parts := {}
+var _heads := {}
+var _carrying := false
+
+
+func setup(life: Life,visit: Visit,note: Callable) -> void:
+	_life = life
+	_visit = visit
+	_note = note
+	life.company.sketched.connect(_seen)
+	life.outings.home_arrival.connect(_arrived)
+	life.system.dispersing.connect(_release)
+	life.system.scattered.connect(_scatter)
+	life.plants.rooted.connect(_rooted)
+	visit.launched.connect(_launched)
+	_birds = _folds().place(visit.yard,Vector3(2.47,1.61,4.16))
+	_birds.visibility_range_end = 31.
+	_birds.hide()
+
+
+func reset() -> void:
+	selected = -1
+	stages = PackedInt32Array([0,0,0])
+	target = Vector3.INF
+	_witness = -1
+	_portrait = PackedByteArray()
+	_doors.clear()
+	_prints.clear()
+	_remembered.clear()
+	_garden_full = false
+	for sheet in _sheets:
+		sheet.hide()
+		sheet.queue_free()
+	_sheets.clear()
+	_released.clear()
+	_flower = -1
+	_seed_site = Vector3.INF
+	_search = .0
+	_carrying = false
+	_gust = .0
+	_next_pollen = .0
+	_chime = .0
+	if _birds: _birds.hide()
+
+
+func _step(path: int,value: int) -> void:
+	if value<=stages[path]: return
+	stages[path] = value
+	var entry: String = Notes[path][value]
+	if not entry.is_empty(): _note.call(entry)
+	if stages.count(3)==Paths.size(): _note.call("THREAD_ALBUM")
+
+
+func _seen(a: Days.Local) -> void:
+	_remembered[a.id] = hash(a.print_data)
+	if _witness>=0: return
+	_witness = a.id
+	_portrait = a.print_data
+	_step(0,1)
+
+
+# A sketch may travel through a friend before the original observer gets home.
+func _arrived(a: Days.Local,r: Days.Hearths.Room,_hour: float) -> void:
+	if _portrait.is_empty() or r!=a.room: return
+	var first := a.id==_witness and _sheets.is_empty()
+	var data := _portrait if first else a.print_data
+	if data.is_empty(): return
+	if data!=_portrait and not _remembered.values().has(hash(data)): return
+	var copied := _prints.values().has(data)
+	var door := Vector2i(r.route,r.door)
+	if _prints.has(door) and _prints[door]==data: return
+	_hang(r,data)
+	_step(0,2)
+	if copied: _note.call("THREAD_NEIGHBOUR")
+
+
+func _hang(r: Days.Hearths.Room,data: PackedByteArray) -> void:
+	var door := Vector2i(r.route,r.door)
+	var slot := _doors.find(door)
+	if slot<0:
+		var sheet := _life.home._cloth(r.root,Vector3(r.width*.59,1.79,2.28),Vector2(.78,.468))
+		sheet.visibility_range_end = 42.
+		slot = _sheets.size()
+		_doors.append(door)
+		_sheets.append(sheet)
+	_prints[door] = data
+	var texture := ImageTexture.create_from_image(Image.create_from_data(160,96,false,Image.FORMAT_RGB8,data))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("loom_linen.gdshader")
+	mat.set_shader_parameter("print_map",texture)
+	mat.set_shader_parameter("fibres",preload("grain.tres"))
+	mat.set_shader_parameter("phase",r.route*.51+r.door)
+	_sheets[slot].material_override = mat
+
+
+func _launched() -> void:
+	_step(1,2)
+
+
+func _release(flow: Life.Interaction.Current,_drop: bool) -> void:
+	if _flower>=0: return
+	for part: Life.Parts.Part in _life.system._groups[flow]: _scatter(part)
+
+
+func _scatter(part: Life.Parts.Part) -> void:
+	if _flower<0 and (_seed_parts.has(part) or (_seed_parts.is_empty() and part in _life.plants.seeds.parts)):
+		_released[part] = _life.system.field.elapsed+42.
+
+
+func _rooted(part: Life.Parts.Part,index: int) -> void:
+	if _flower>=0 or _released.get(part,-1.)<_life.system.field.elapsed: return
+	_flower = index
+	_released.clear()
+	_step(2,1)
+
+
+func _folds() -> Shapes:
+	var s := Shapes.new()
+	for side: float in [-1.,1.]:
+		var at := Vector3(.23*side,-.19+.053*side,.018)
+		s.rod(Vector3.ZERO,at,.004,Color("b97739"),1.,4)
+		var paper := Color("ffe7ac") if side>0 else Color("8bd7c8")
+		for k: float in [-1.,1.]:
+			var tip := at+Vector3(.13*k,.082,.0)
+			s.triangle(at,tip,at+Vector3(.055*k,.012,.067),paper)
+			s.triangle(at,at+Vector3(.055*k,.012,.067),at+Vector3(0,-.041,.058),paper.darkened(.22))
+		s.triangle(at,at+Vector3(.0,.051,-.102),at+Vector3(.025,.004,-.047),paper)
+	return s
+
+
+func _near_walker(eye: Vector3) -> Vector3:
+	var best := INF
+	var result := Vector3.INF
+	for a in _life.outings.people:
+		if a.pause>.0 or not _life.company._available(a): continue
+		if _life.outings._clock-a.heart.last_line<.56 or a.social.quiet_until>_life.outings._clock: continue
+		var distance := eye.distance_squared_to(a.body.position)
+		if distance<best:
+			best = distance
+			result = a.body.position+Vector3.UP*1.42
+	return result
+
+
+func _find_seed(eye: Vector3) -> Vector3:
+	_carrying = false
+	if _life.system.active:
+		for part in _life.system._groups[_life.system.active]:
+			if _seed_parts.has(part):
+				_carrying = true
+				return Vector3.INF
+	if _search>_life.system.field.elapsed: return _seed_site
+	_search = _life.system.field.elapsed+.86
+	_seed_site = Vector3.INF
+	var best := INF
+	for head: Node3D in _heads:
+		var p := head.global_position
+		var distance := p.distance_squared_to(eye)
+		if distance>=best: continue
+		for seed: Life.Parts.Part in _heads[head]:
+			if seed.state==Life.Parts.State.ATTACHED and not seed.dormant:
+				_seed_site = p
+				best = distance
+				break
+	return _seed_site
+
+
+func hint() -> String:
+	if selected<0: return ""
+	if selected==0 and stages[0]==0:
+		if _life.system.active and not _life.system.active.design.is_empty():
+			return "THREAD_SHOW" if target.is_finite() else "THREAD_QUIET"
+		return "THREAD_MAKE"
+	if selected==1 and stages[1]==1 and _visit.stage==Visit.Stage.WAIT:
+		return "THREAD_LATE" if _visit.yard.land.daylight.night>=.55 else "THREAD_BUSY"
+	if selected==2 and stages[2]==0:
+		if _garden_full: return "THREAD_FULL"
+		if _carrying: return "THREAD_SOW"
+		if _life.system.active: return "THREAD_WRONG"
+		if not target.is_finite(): return "THREAD_WAIT"
+	return Paths[selected]+"_"+str(stages[selected])
+
+
+func _blowing(eye: Vector3,at: Vector3) -> bool:
+	return eye.distance_squared_to(at)<100. and _life.system.field.exposed(at).length_squared()>.0625
+
+
+func advance(dt: float,eye: Vector3) -> void:
+	if _seed_parts.is_empty() and _life.plants._planted:
+		for seed in _life.plants.seeds.parts:
+			_seed_parts[seed] = true
+			if not _heads.has(seed.carrier): _heads[seed.carrier] = []
+			_heads[seed.carrier].append(seed)
+	var field := _life.system.field
+	var t := field.elapsed
+	target = Vector3.INF
+	if stages[0]>=2 and not _sheets.is_empty():
+		var nearest := INF
+		for sheet in _sheets:
+			var p := sheet.global_position
+			var gap := eye.distance_squared_to(p)
+			if gap<nearest and selected==0:
+				nearest = gap
+				target = p
+			if gap>1764.: continue
+			var answering := _blowing(eye,p)
+			if answering:
+				_step(0,3)
+				if t>=_chime:
+					_life.habits.sound.hit(p,_life.habits.sound.Kind.CLOTH,.34)
+					_chime = t+1.4
+			var mat := sheet.material_override as ShaderMaterial
+			mat.set_shader_parameter("gust",.61 if answering else .05)
+			var tilt := .47 if answering else .055+.044*minf(field.breeze.length(),1.4)
+			var angle := lerpf(PI*.5-sheet.rotation.x,tilt*(1.+.38*sin(t*4.+p.x)),.56)
+			sheet.rotation.x = PI*.5-angle
+			# Keep the sleeve fixed along the lintel while the lower edge lifts.
+			sheet.position.y = 2.024-.234*cos(angle)
+			sheet.position.z = 2.28+.234*sin(angle)
+	elif selected==0:
+		if _witness>=0: target = _life.outings.people[_witness].body.position+Vector3.UP
+		elif _life.system.active and not _life.system.active.design.is_empty(): target = _near_walker(eye)
+	if _visit.cleared_bend or _visit.stage!=Visit.Stage.WAIT: _step(1,1)
+	var wheel := _visit.yard.rotor
+	if stages[1]==2 and _blowing(eye,wheel.global_position):
+		_step(1,3)
+		_birds.show()
+		_life.habits.sound.hit(wheel.global_position,_life.habits.sound.Kind.FOLD,.33)
+		if _visit._child.global_position.distance_squared_to(wheel.global_position)<36.: _visit.greeting = 1.8
+	if _birds.visible and eye.distance_squared_to(wheel.global_position)<1024.:
+		_birds.rotation.y = wheel.rotation.z*.42
+		_birds.rotation.x = .12*sin(t*2.8)
+	if selected==1:
+		target = _visit.river.boat.global_position if stages[1]==0 else (_visit._child.global_position+Vector3.UP if stages[1]==1 else wheel.global_position)
+	if _flower>=0:
+		var bloom := _life.plants.sprouts[_flower]
+		var head := bloom.stem.pivot.to_global(Vector3.UP*bloom.stem.length)
+		if selected==2: target = head
+		if bloom.age>=3.2:
+			_step(2,2)
+			if _life.outings._clock>=_next_pollen and _blowing(eye,head):
+				_gust += dt
+				if _gust>=.36:
+					_next_pollen = _life.outings._clock+6.
+					_gust = .0
+					_life.petals.lift_pollen(head,field.exposed(head))
+					if _life.plants.sprouts.size()<_life.plants.GARDEN_SIZE:
+						_life.plants._spread(bloom.stem.pivot.position)
+					_step(2,3)
+			else: _gust = .0
+	elif selected==2:
+		_garden_full = _life.plants.sprouts.size()>=_life.plants.GARDEN_SIZE
+		if _garden_full:
+			var distance := INF
+			var index := -1
+			for i in _life.plants.sprouts.size():
+				var flower := _life.plants.sprouts[i]
+				if flower.age<3.2: continue
+				var p := flower.stem.pivot.to_global(Vector3.UP*flower.stem.length)
+				if p.distance_squared_to(eye)<distance:
+					distance = p.distance_squared_to(eye)
+					target = p
+					index = i
+			if index>=0 and _blowing(eye,target):
+				_flower = index
+				_step(2,2)
+		else: target = _find_seed(eye)
+
+
+func snapshot() -> Dictionary:
+	# The same cloth can hang in several homes. Store the image only once.
+	var album: Array[PackedByteArray] = []
+	var slots := {}
+	var rows := []
+	for door in _doors:
+		var print_data := _prints[door]
+		var key := hash(print_data)
+		if not slots.has(key):
+			slots[key] = album.size()
+			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
+		rows.append([door,slots[key]])
+	return {"selected":selected,"stages":stages,"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+
+
+func restore(data: Dictionary,notes: Array[String]) -> void:
+	reset()
+	selected = clampi(data.get("selected",-1),-1,2)
+	stages = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
+	if stages[1]==1: _visit.cleared_bend = true
+	_witness = data.get("witness",-1)
+	_portrait = data.get("print",PackedByteArray())
+	_flower = data.get("flower",-1)
+	_next_pollen = data.get("pollen",.0)
+	_remembered.assign(data.get("remembered",{}))
+	var album: Array[PackedByteArray] = []
+	for zipped: PackedByteArray in data.get("album",[]):
+		album.append(zipped.decompress(160*96*3,FileAccess.COMPRESSION_DEFLATE))
+	for row: Array in data.get("sheets",[]):
+		for r in _life.outings.hearths.rooms:
+			if Vector2i(r.route,r.door)==row[0]:
+				_hang(r,album[row[1]])
+				break
+	_birds.visible = stages[1]==3

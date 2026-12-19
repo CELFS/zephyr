@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.45.0 · A place to linger** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.46.0 · Seeing life anew** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,18 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body for the wind. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Seeing life anew
+
+Press **C**, then **Tab** for **Follow the wind**. Choose a thread with the arrow keys and press **Enter**. The gold dot on the pocket map and a small arrow show where to look next. **P** toggles the map. Select the same thread again to explore freely. Events can happen in any order, even without a thread selected.
+
+**The second paper boat.** Fly behind the white boat in the eddy. Aim along the water and hold the left button. Once the boat clears the bend, watch for the child with a smaller one. If it is dark, wait for daylight with **Y**. Then find the paper wheel beside the folding table and give it a spin.
+
+**Where a flower lands.** Right-click a white dandelion head, carry the seeds low over level grass and press **Shift + R**. Wait for a bloom and blow across it. Pollen can reach other plants. Return after six valley hours to try again. If the meadow is full, look for a flower already growing there.
+
+**A drawing at the window.** Press **1**, draw a shape and choose **Carry in front**. Find a walker with time to stop. Once they wave, follow them or use **Y** to wait for their return. Look outside the window and lift the cloth with a breath. A friend may carry the drawing to another house.
+
+**Remember the journey.** The journal keeps a page for all three encounters. Press **H** then **S** to save your place, the windows and your discoveries. You can keep flying after the last page.
 
 ## A place to linger
 

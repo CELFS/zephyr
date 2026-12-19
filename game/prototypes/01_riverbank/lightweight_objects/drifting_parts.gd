@@ -86,6 +86,11 @@ func advance(field: WindSystem, delta: float) -> void:
 				if part.state == State.ATTACHED:
 					var tremor := minf(wind.length() / threshold, 1.0)
 					part.pose.basis = part.pose.basis.rotated(Vector3.RIGHT, sin(phase * 3.0) * tremor * 0.19)
+				if part.state==State.RESTING and part.matter:
+					threshold *= part.matter.resistance()
+				# Check cover only when a resting piece would actually lift.
+				if wind.length() > threshold:
+					wind = field.sample_at(part.pose.origin,true,false,true)
 				if wind.length() > threshold:
 					part.placed = false
 					part.travelled = false
@@ -149,4 +154,11 @@ func _drift(part: Part, wind: Vector3, phase: float, elapsed: float, delta: floa
 		part.placed = normal.y>.85 and hit.collider.is_in_group(&"rest_surface")
 		settled.emit(part, hit.collider)
 	else:
-		part.velocity = part.velocity.slide(normal)
+		var tangent := part.velocity.slide(normal)
+		if part.matter and not part.current:
+			var softness := part.matter.flex
+			var grip := clampf(.12+.42*softness+.31*part.matter.moisture,.0,.85)
+			var rebound := maxf(.0,-part.velocity.dot(normal)-.4)*(.32-.29*softness)
+			part.velocity = tangent*(1.-grip)+normal*rebound
+		else:
+			part.velocity = tangent

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.46.0 · Seeing life anew** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.47.0 · Playing with the wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -14,13 +14,21 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
 
+## Playing with the wind
+
+**Start with one flower.** Tap the left button for a puff. Hold it to build a steady gust. Watch the small ring fill as the petals lift. Hold **X** to stop, slow the camera and narrow the stream of air.
+
+**Catch a petal in flight.** Right-click to carry the pieces around the green ring. Keep **X** down as you right-click to pick just the marked piece. Right-click again to set down a loose handful. Press **F** to leave a current in place. Look for its gold ring to bring it back with a right-click, or press **F** to recall the nearest one.
+
+**Make the petals turn.** Hold **V** and trace a circle over the grass or water. Follow the petals as the air slows, then draw a circle in the other direction. Hold **Alt** while moving the brush to a new starting point.
+
 ## Seeing life anew
 
 Press **C**, then **Tab** for **Follow the wind**. Choose a thread with the arrow keys and press **Enter**. The gold dot on the pocket map and a small arrow show where to look next. **P** toggles the map. Select the same thread again to explore freely. Events can happen in any order, even without a thread selected.
 
 **The second paper boat.** Fly behind the white boat in the eddy. Aim along the water and hold the left button. Once the boat clears the bend, watch for the child with a smaller one. If it is dark, wait for daylight with **Y**. Then find the paper wheel beside the folding table and give it a spin.
 
-**Where a flower lands.** Right-click a white dandelion head, carry the seeds low over level grass and press **Shift + R**. Wait for a bloom and blow across it. Pollen can reach other plants. Return after six valley hours to try again. If the meadow is full, look for a flower already growing there.
+**Where a flower lands.** Right-click a white dandelion head, carry the seeds low over level grass and right-click again. Wait for a bloom and blow across it. Pollen can reach other plants. Return after six valley hours to try again. If the meadow is full, look for a flower already growing there.
 
 **A drawing at the window.** Press **1**, draw a shape and choose **Carry in front**. Find a walker with time to stop. Once they wave, follow them or use **Y** to wait for their return. Look outside the window and lift the cloth with a breath. A friend may carry the drawing to another house.
 

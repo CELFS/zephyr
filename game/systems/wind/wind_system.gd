@@ -23,6 +23,11 @@ var previous_regions := PackedVector4Array()
 var count: int = 0
 var currents: Array[Current] = []
 var swirl_count := 0
+var eddy_center := Vector3.ZERO
+var eddy_time := 0.
+var eddy_spin := .0
+var eddy_radius := .0
+const EDDY_SECONDS := 1.8
 var _flight_wake := PackedByteArray()
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
@@ -39,6 +44,7 @@ class Source:
 	var radius: float
 	var duration: float
 	var age: float = 0.0
+	var stop := INF
 
 
 func _ready() -> void:
@@ -56,10 +62,18 @@ func reset_simulation() -> void:
 	elapsed = 0.0
 	_wake_time = 0.0
 	_sources.clear()
+	eddy_time = 0.
 	currents.clear()
 	# The CPU and both shaders use the counts to delimit the reusable buffers.
 	count = 0
 	swirl_count = 0
+
+
+func turn_air(point: Vector3, radius: float, spin: float) -> void:
+	eddy_center = point
+	eddy_radius = radius
+	eddy_spin = spin
+	eddy_time = EDDY_SECONDS
 
 
 func emit_gust(origin: Vector3, direction: Vector3, strength: float, radius: float) -> Source:
@@ -109,9 +123,19 @@ func _physics_process(delta: float) -> void:
 		for i in steps:
 			var point := current.spine(TAU * i / steps)
 			_swirl(point, current.radius * sqrt(current.breath.extent()) * 3.65, current.support * current.SPIN * current.breath.spin * current.breath.strength * 0.82)
+	eddy_time = maxf(.0,eddy_time-delta)
+	if eddy_time>0. and count<CAPACITY-1:
+		_swirl(eddy_center,eddy_radius,eddy_spin*smoothstep(.0,EDDY_SECONDS,eddy_time))
 	swirl_count = count
 	for i in range(_sources.size() - 1, -1, -1):
 		var source := _sources[i]
+		# Clip each travelling gust once, before sharing its path with grass and water.
+		if source.age==0. and not source.velocity.is_zero_approx():
+			var ray := PhysicsRayQueryParameters3D.create(source.origin,source.origin+source.velocity*source.duration,1)
+			var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+			if not hit.is_empty():
+				source.stop = maxf(.0,source.origin.distance_to(hit.position)-.04)/source.velocity.length()
+				source.duration = minf(source.duration,source.stop+.18)
 		source.age += delta
 		var previous_age := source.age - 0.22
 		if previous_age >= source.duration:
@@ -119,9 +143,9 @@ func _physics_process(delta: float) -> void:
 			continue
 		if count == CAPACITY:
 			continue
-		var center := source.origin + source.velocity * source.age
+		var center := source.origin + source.velocity * minf(source.age,source.stop)
 		var t := source.age / source.duration
-		var previous := source.origin + source.velocity * maxf(previous_age, 0.0)
+		var previous := source.origin + source.velocity * clampf(previous_age,.0,source.stop)
 		var residual := smoothstep(0.0, 0.1, previous_age) * (1.0 - smoothstep(0.0, source.duration, previous_age))
 		previous_regions[count] = Vector4(previous.x, previous.y, previous.z, residual)
 		regions[count] = Vector4(center.x, center.y, center.z, source.radius)
@@ -140,6 +164,7 @@ func _swirl(center: Vector3, radius: float, speed: float) -> void:
 	previous_regions[count] = Vector4(center.x, center.y, center.z, 0.0)
 	flows[count] = Vector4(0.0, 0.0, 0.0, speed)
 	_centers[count] = center
+	_origins[count] = center
 	_radii_squared[count] = radius * radius
 	count += 1
 
@@ -168,7 +193,7 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false, c
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:
 			continue
-		if check_walls and i>=swirl_count and _origins[i].distance_squared_to(point)>.0004:
+		if check_walls and _origins[i].distance_squared_to(point)>.0004:
 			var ray := PhysicsRayQueryParameters3D.create(_origins[i],point,1)
 			ray.hit_back_faces = true
 			if not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): continue

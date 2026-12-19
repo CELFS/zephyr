@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "风力  %.2f     ·     半径  %.2f 米"
 
 msgid "FIRST"
-msgstr "你就是风。按住鼠标左键，吹散眼前的花瓣。"
+msgstr "你就是风。轻点左键吹一口气，按住吹散花瓣。"
 
 msgid "FLY"
 msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
@@ -55,13 +55,13 @@ msgid "FIND"
 msgstr "找找溪边白色的蒲公英，按住 X 悬停。"
 
 msgid "COLLECT"
-msgstr "Q   收拢眼前的东西     ·     E   带着它们飞"
+msgstr "右键收拢并带走    ·    按住 X 只取一片"
 
 msgid "LIFT"
 msgstr "E   带着飞     ·     F   留在这里     ·     R   松开"
 
 msgid "TRAIL"
-msgstr "T 轻点换形，按住描绘    ·    B 撒落    ·    F 留下    ·    R 松开"
+msgstr "右键松开    ·    按 1 化形    ·    按 F 留在这里"
 
 msgid "INK"
 msgstr "飞出一道弧线，松开 T 留下形状。"
@@ -238,7 +238,7 @@ msgid "GUIDE"
 msgstr "手册 / 隐藏或显示界面"
 
 msgid "NEARER"
-msgstr "靠近一点，对准五米内的花朵或落叶。"
+msgstr "靠近花草或落叶，等青色圈出现再点右键。"
 
 msgid "LEFT_KITE"
 msgstr "向左转，寻找草坡上方的红风筝。"
@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "卷起并携带、接回或轻放"
 
 msgid "ROSE_TAB"
-msgstr "Tab   工具    G   化风    Z   随风    I   来历    P   地图"
+msgstr "Tab   工具"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -3085,13 +3085,13 @@ msgid "SH_FLY"
 msgstr "化身飞行"
 
 msgid "SH_INVITE"
-msgstr "按 1 把收集到的东西变成一只小动物。右键轻放。"
+msgstr "带着它飞。右键轻放，或按 1 给风画个身体。"
 
 msgid "SH_PICK"
-msgstr "右键卷起眼前的东西，按 1 给风一个形状。"
+msgstr "对准青色圈，右键卷起一把。按住 X 只取一片。"
 
 msgid "SH_FIND"
-msgstr "按 W 靠近花草，或按 1 给风画一副身体。"
+msgstr "按 W 靠近花草，看到青色圈时点右键。"
 
 msgid "SH_IN_FLIGHT"
 msgstr "WASD 飞行   ·   空格升高   ·   1 重新塑形   ·   N 放它远行"
@@ -3241,7 +3241,7 @@ msgid "THREAD_SEED_0"
 msgstr "循金点找蒲公英，靠近白绒球，点右键带走种子。"
 
 msgid "THREAD_SOW"
-msgstr "飞到平缓的草地上方，按 Shift + R 放下种子。"
+msgstr "贴近平缓的草地，点右键放下种子。"
 
 msgid "THREAD_SEED_1"
 msgstr "种子落地了。跟着金点找到它，等花瓣舒展开。"
@@ -3320,3 +3320,12 @@ msgstr "重新认识生活"
 
 msgid "TEXT_THREAD_ALBUM"
 msgstr "风车下有纸鸟，草地上有花，窗前有我画过的线。\n\n有些东西，松开手才知道它会去哪里。"
+
+msgid "WIND_LOOP"
+msgstr "按住 V 画一个圈，松手看花瓣打旋。"
+
+msgid "WIND_AGAIN"
+msgstr "试试按住 V 绕花瓣画圈，或按 W 飞向河湾。"
+
+msgid "WIND_ONE"
+msgstr "点右键，只带走圈里的这一片。"

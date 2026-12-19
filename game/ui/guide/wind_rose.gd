@@ -178,7 +178,7 @@ func _apply() -> void:
 					impress.call()
 					notice("ROSE_PRINTED")
 				else:
-					control.queue_action(&"anchor" if not control.active and _hover else &"wrap")
+					control.queue_action(&"context" if not control.active and _hover else &"wrap")
 			4:
 				if not control.carrying:
 					control.queue_action(&"wrap")
@@ -203,11 +203,11 @@ func _physics_process(delta: float) -> void:
 	if _power!=Vector2.ZERO and _power!=tuning:
 		notice("POWER")
 	_power = tuning
+	_hover = not control.active and control.recall!=null
 	_scan -= delta
 	if _scan>0.:
 		return
 	_scan = .10
-	_hover = not control.active and control.nearby_current()!=null
 	_floor_hit = false
 	if control.active:
 		var p := control.active.center
@@ -351,6 +351,16 @@ func _draw() -> void:
 		return
 	var camera := control.camera
 	var tone := AMBER if _flash>0. else FOAM
+	var field := control.field
+	if field.eddy_time>0. and not camera.is_position_behind(field.eddy_center):
+		var vortex := camera.unproject_position(field.eddy_center)/get_global_transform().get_scale()
+		for arm in 3:
+			var start := arm*TAU/3.+_time*signf(field.eddy_spin)*4.
+			draw_arc(vortex,21.+arm*4.,start,start+1.5,16,Color(JADE,minf(.85,field.eddy_time)),2.,true)
+	if wind.pressure>0.:
+		draw_arc(center,10.,-PI*.5,TAU*wind.pressure-PI*.5,32,AMBER,2.,true)
+	elif Input.is_action_pressed(&"brake"):
+		draw_arc(center,7.,.0,TAU,24,JADE,1.5,true)
 	draw_circle(center,3.,Color("102e337e"))
 	draw_circle(center,1.7,tone)
 	var i := 0
@@ -360,7 +370,9 @@ func _draw() -> void:
 			var below := camera.unproject_position(_ground)/get_global_transform().get_scale()
 			draw_arc(below,11.,0.,TAU,28,AMBER,1.4,true)
 			draw_circle(below,2.,AMBER)
-	elif _hover:
+	elif _hover and control.recall:
+		var marker := camera.unproject_position(control.recall.center)/get_global_transform().get_scale()
+		draw_arc(marker,19.,.0,TAU,32,AMBER,1.6,true)
 		i = 5
 	elif control.focus and not camera.is_position_behind(control.focus.pose.origin):
 		var target := camera.unproject_position(control.focus.pose.origin)/get_global_transform().get_scale()

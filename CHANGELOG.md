@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-19
+
+### Added
+
+- Build a steady gust from a light puff. Hold X to narrow the breeze and right-click to catch one marked piece.
+- Trace a circle with V to stir a short-lived eddy in either direction.
+
+### Changed
+
+- Face a flower at the riverbank. Introduce the journal after moving or carrying something.
+- Set down loose handfuls with a second right-click. Keep the marked piece in reach as it drifts and avoid recalling currents behind the camera.
+- Stop travelling gusts at solid surfaces. Check shelter before lifting loose objects and vary their grip and rebound with the material.
+
 ## [0.46.0] - 2026-12-19
 
 ### Added

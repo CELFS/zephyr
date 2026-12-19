@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "Strength  %.2f     ·     Radius  %.2f m"
 
 msgid "FIRST"
-msgstr "You are the wind. Hold the left button to scatter the petals."
+msgstr "You are the wind. Tap left to puff. Hold to scatter petals."
 
 msgid "FLY"
 msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
@@ -55,13 +55,13 @@ msgid "FIND"
 msgstr "Try the white seed heads beside the stream. Hold X to hover."
 
 msgid "COLLECT"
-msgstr "Q   Gather what you see     ·     E   Carry it with you"
+msgstr "Right-click to carry a handful    ·    Hold X to pick one"
 
 msgid "LIFT"
 msgstr "E   Carry the swirl     ·     F   Leave it here     ·     R   Let go"
 
 msgid "TRAIL"
-msgstr "T   Change shape or hold to draw    ·    B   Scatter    ·    F   Leave    ·    R   Release"
+msgstr "Right-click to release    ·    1   Shape    ·    F   Leave here"
 
 msgid "INK"
 msgstr "Fly a curve. Release T to keep your stroke."
@@ -238,7 +238,7 @@ msgid "GUIDE"
 msgstr "Guide / hide or show interface"
 
 msgid "NEARER"
-msgstr "Fly closer and face a flower or a loose leaf within five meters."
+msgstr "Face a nearby flower or leaf. Right-click when the green ring appears."
 
 msgid "LEFT_KITE"
 msgstr "Turn left toward the red kite above the meadow."
@@ -700,7 +700,7 @@ msgid "CONTEXT"
 msgstr "Gather and carry, reclaim or release"
 
 msgid "ROSE_TAB"
-msgstr "Tab   Tools    G   Wind    Z   Drift    I   Story    P   Map"
+msgstr "Tab   Tools"
 
 msgid "ROSE_SHORT"
 msgstr "Tab · G"
@@ -3085,13 +3085,13 @@ msgid "SH_FLY"
 msgstr "Fly as this shape"
 
 msgid "SH_INVITE"
-msgstr "Press 1 to make a creature from what you gathered. Right-click to let go."
+msgstr "Fly with it. Right-click to set it down or press 1 to draw a body."
 
 msgid "SH_PICK"
-msgstr "Right-click to gather the petals. Press 1 to give the wind a shape."
+msgstr "Right-click the green ring to gather. Hold X to pick just one."
 
 msgid "SH_FIND"
-msgstr "Fly closer with W, or press 1 to draw a body for the wind."
+msgstr "Fly closer with W. Right-click when the green ring appears."
 
 msgid "SH_IN_FLIGHT"
 msgstr "WASD to fly   ·   Space to rise   ·   1 to reshape   ·   N to let it roam"
@@ -3241,7 +3241,7 @@ msgid "THREAD_SEED_0"
 msgstr "Find a dandelion at the gold dot. Right-click its white tuft to gather seeds."
 
 msgid "THREAD_SOW"
-msgstr "Hover low over level grass. Press Shift + R to drop the seeds."
+msgstr "Hover low over level grass. Right-click to drop the seeds."
 
 msgid "THREAD_SEED_1"
 msgstr "A seed took root. Follow the gold dot and wait for the petals to open."
@@ -3320,3 +3320,12 @@ msgstr "Seeing life anew"
 
 msgid "TEXT_THREAD_ALBUM"
 msgstr "Paper birds by a wheel, a flower in the grass, my lines at a window.\nI had to let go to see where they would land."
+
+msgid "WIND_LOOP"
+msgstr "Hold V and draw a circle. Let go and watch the petals swirl."
+
+msgid "WIND_AGAIN"
+msgstr "Hold V and circle the petals, or fly to the bend with W."
+
+msgid "WIND_ONE"
+msgstr "Right-click to carry the single piece inside the ring."

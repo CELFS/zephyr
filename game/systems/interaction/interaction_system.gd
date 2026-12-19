@@ -36,6 +36,8 @@ var drawing_tool := false
 var sowing := false
 var focus: Parts.Part
 var focus_kind := ""
+var recall: Current
+var _aim := Vector3.ZERO
 var _scan := 0.
 var active: Current
 var carrying := false
@@ -59,6 +61,7 @@ func reset_simulation() -> void:
 	_actions.clear()
 	_groups.clear()
 	focus = null
+	recall = null
 	_scan = 0.
 	drawing_tool = false
 	sowing = false
@@ -80,31 +83,31 @@ func queue_action(action: StringName) -> void:
 func _physics_process(delta: float) -> void:
 	if direct:
 		_scan -= delta
-		if _scan<=0.:
-			_scan = .115
-			focus = null if active else _target(camera.get_viewport().get_visible_rect().size*.5,false)
-			focus_kind = ""
-			if focus:
-				for batch in plants.get_children():
-					if batch is Parts and batch.parts.has(focus):
-						focus_kind = batch.name
-						break
+		if _scan<=0. or _aim.dot(-camera.global_basis.z)<.9986:
+			_refresh_focus()
 	# Selection uses the physics space only during a physics tick.
 	for action in _actions:
 		if action==&"shape" or action==&"fly_shape" or action==&"send_shape":
 			_make(action)
 			continue
-		if action==&"context":
+		if action==&"context" or action==&"single":
 			if active:
-				action = &"release_parts" if carrying else &"wrap"
+				action = &"wrap"
+				if carrying:
+					action = &"drop" if active.form==Current.Form.FREE and active.design.is_empty() else &"release_parts"
 			else:
-				if nearby_current(): action = &"anchor"
+				# Keep the marked petal while it drifts between the preview and the click.
+				if not _marked_in_reach(): _refresh_focus()
+				if recall:
+					_reclaim(recall)
 				else:
-					_select(camera.get_viewport().get_visible_rect().size*.5,false)
+					var single := action==&"single"
+					_take(focus,single)
 					if active:
-						_gather()
+						if not single: _gather()
 						_begin_carry()
-					continue
+				_scan = 0.
+				continue
 		match action:
 			&"pick_part":
 				_select(cursor, true)
@@ -138,6 +141,8 @@ func _physics_process(delta: float) -> void:
 						whale_fell.emit()
 					if action == &"drop":
 						active.support = 0.0
+						for part: Parts.Part in _groups[active]:
+							if part.current==active: part.velocity = Vector3.DOWN*.48
 					_let_go()
 			_:
 				wind_choice.emit(action)
@@ -214,11 +219,14 @@ func _scatter() -> void:
 
 
 func _begin_carry() -> void:
+	focus = null
+	recall = null
 	_path.begin(active.center, pickup_seconds)
 	carrying = true
 
 
 func _let_go() -> void:
+	_scan = 0.
 	embodied = false
 	drawing_tool = false
 	sowing = false
@@ -229,8 +237,8 @@ func _let_go() -> void:
 	carrying = false
 
 
-func _reclaim() -> void:
-	active = nearby_current()
+func _reclaim(chosen: Current = null) -> void:
+	active = chosen if chosen else nearby_current()
 	if not active: feedback.emit("NO_CURRENT")
 	if active != null:
 		active.anchored = false
@@ -238,10 +246,35 @@ func _reclaim() -> void:
 		_begin_carry()
 
 
-func nearby_current() -> Current:
+func _marked_in_reach() -> bool:
+	if not focus or focus.current or focus.dormant or focus.state==Parts.State.REGROWING: return false
+	var offset := focus.pose.origin-camera.global_position
+	if offset.length_squared()>reach*reach or _aim.dot(-camera.global_basis.z)<.9986: return false
+	return -camera.global_basis.z.dot(offset.normalized())>.95 and _visible(focus.pose.origin)
+
+
+func _refresh_focus() -> void:
+	_scan = .09
+	_aim = -camera.global_basis.z
+	focus_kind = ""
+	focus = null
+	recall = null
+	if active: return
+	focus = _target(camera.get_viewport().get_visible_rect().size*.5,false)
+	if not focus:
+		recall = nearby_current(true)
+		return
+	for batch in plants.get_children():
+		if batch is Parts and batch.parts.has(focus):
+			focus_kind = batch.name
+			break
+
+
+func nearby_current(aimed := false) -> Current:
 	var nearest: Current
 	var best := reach
 	for current: Current in _groups:
+		if aimed and _aim.dot(camera.global_position.direction_to(current.center))<.966: continue
 		var distance := camera.global_position.distance_to(current.center)
 		if not current.releasing and distance <= best and _visible(current.center):
 			nearest = current
@@ -266,7 +299,7 @@ func can_gather() -> bool:
 
 func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 	var direction := camera.project_ray_normal(screen)
-	var best := 0.998 if single else 0.85
+	var best := 0.998 if single else (0.965 if direct else 0.85)
 	var selected: Parts.Part
 	for batch in plants.get_children():
 		if not batch is Parts:
@@ -278,8 +311,8 @@ func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 			if offset.length_squared() > reach * reach:
 				continue
 			var score := direction.dot(offset.normalized())
-			if not single and batch.gather_separately and score > 0.93:
-				score += 0.09
+			if not single and batch.gather_separately and score > (0.98 if direct else 0.93):
+				score += .002 if direct else .09
 			if score > best and _visible(part.pose.origin):
 				best = score
 				selected = part
@@ -287,7 +320,10 @@ func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 
 
 func _select(screen: Vector2, single: bool) -> void:
-	var selected := _target(screen, single)
+	_take(_target(screen, single),single)
+
+
+func _take(selected: Parts.Part,single: bool) -> void:
 	if selected == null:
 		nothing_in_reach.emit()
 		return

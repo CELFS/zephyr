@@ -15,7 +15,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if interaction.direct and event.is_action_pressed(&"look"):
-		interaction.queue_action(&"context")
+		interaction.queue_action(&"single" if Input.is_action_pressed(&"brake") else &"context")
 		return
 	for action: StringName in [&"gather", &"wrap", &"anchor", &"release_parts", &"pick_part"]:
 		if event.is_action_pressed(action):

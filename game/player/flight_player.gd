@@ -133,6 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var change := motion.screen_relative * deg_to_rad(degrees_per_pixel)
 		if free_flight:
 			if Input.is_action_pressed(&"brake"): change *= .38
+			elif Input.is_action_pressed(&"wind_hold"): change *= .78
 			_turn_lean = clampf(_turn_lean+change.x*.23,-.088,.088)
 		camera.rotation.y = wrapf(camera.rotation.y - change.x, -PI, PI)
 		camera.rotation.x = clampf(camera.rotation.x - change.y, deg_to_rad(-89), deg_to_rad(89))

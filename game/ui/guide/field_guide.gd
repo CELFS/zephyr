@@ -46,6 +46,7 @@ var _open := false
 var _quiet_view := false
 var _enabled := true
 var _first_flight := true
+var _carried := false
 var _stroke := false
 var _moved := false
 var _looked := false
@@ -132,6 +133,7 @@ func reset_simulation() -> void:
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
 	_first_flight = true
+	_carried = false
 	_moved = false
 	_looked = false
 	_last_count = 0
@@ -316,7 +318,7 @@ func _input(event: InputEvent) -> void:
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
-		if not _open and _enabled and not player.looking and _threads_button.has_point(point):
+		if not _open and _offer_threads() and not player.looking and _threads_button.has_point(point):
 			_set_open(true,true,true)
 			hours.choose(true)
 		elif not _open and not player.looking and hours.over_clock(point):
@@ -387,6 +389,7 @@ func _physics_process(delta: float) -> void:
 		_wind_values = values
 		_notify(tr("POWER") % [wind.strength, wind.radius], 2.4)
 	var count := control.held_count()
+	_carried = _carried or control.carrying
 	if count != _last_count or _drawing != Input.is_action_pressed(&"trace_current"):
 		_last_count = count
 		_drawing = Input.is_action_pressed(&"trace_current")
@@ -411,11 +414,14 @@ func _context() -> String:
 	if hours.threads.selected>=0: return tr(hours.threads.hint())
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
 	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
+	if wind.brush: return tr("WIND_LOOP")
+	if control.recall and not control.active: return tr("RETURN")
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
 		if control.active: return tr("SH_INVITE")
-		if not _stroke: return tr("FIRST")
-		if control.focus: return tr("SH_PICK")
-		return tr("SH_FIND")
+		if _carried and not _moved: return tr("WIND_AGAIN")
+		if not _stroke and not _moved: return tr("FIRST")
+		if control.focus: return tr("WIND_ONE" if Input.is_action_pressed(&"brake") else "SH_PICK")
+		if not _moved: return tr("SH_FIND")
 	var post := memory.life.highlands.hint(eye)
 	if not post.is_empty(): return tr(post)
 	if encounters.kite.celebration > 0.0:
@@ -495,8 +501,6 @@ func _context() -> String:
 	var local := hours.house.to_local(eye)
 	if local.distance_to(House.BOOK) < 1.4 and local.z < 1.94 and not hours.house.pressed:
 		return tr("PRESS_HINT" if hours.house.turned else "BOOK_HINT")
-	if control.nearby_current():
-		return tr("RETURN")
 	if visit.stage == Visit.Stage.WALK:
 		return tr("FOLLOW")
 	if not _stroke and not _moved:
@@ -517,6 +521,10 @@ func _context() -> String:
 	if eye.y > 12.0:
 		return tr("DIVE")
 	return tr("SWITCH") if player.looking else tr("FIND")
+
+
+func _offer_threads() -> bool:
+	return _enabled and (not _first_flight or _moved or _carried or hours.threads.selected>=0)
 
 
 func _process(delta: float) -> void:
@@ -555,7 +563,7 @@ func _draw() -> void:
 		var at := Vector2((size.x-span)*.5,size.y-153.)
 		_pill(Rect2(at,Vector2(span,42)),Dark)
 		_line(_caption,at+Vector2(0,28),18,Paper,span)
-	if _enabled:
+	if _offer_threads():
 		var choice := hours.threads.selected
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
 		_pill(_threads_button,Dark)

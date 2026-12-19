@@ -23,6 +23,9 @@ var ribbon := PackedVector2Array()
 var _segments: Array[Vector4] = []
 var _ink := 0.
 var _pulse := 0.
+var pressure := .0
+var _loop := PackedVector2Array()
+var _turn := Vector3.ZERO
 var _stroke := Vector2.ZERO
 var _length := 0.0
 var _age := 0.0
@@ -151,7 +154,7 @@ func _trace(step: Vector2) -> void:
 
 
 func blow() -> void:
-	_force = 4.6
+	_force = lerpf(2.45,4.6,smoothstep(.0,1.,pressure)) if _holding else 4.6
 	_send(-camera.global_basis.z)
 	_pulse = .11
 
@@ -161,6 +164,10 @@ func _physics_process(delta: float) -> void:
 		_ink -= delta
 		if _ink<=0.:
 			ribbon.clear()
+			_loop.clear()
+		if _turn.z!=0.:
+			_spin_air()
+			_turn = Vector3.ZERO
 		if brush and _length>0.:
 			_age += delta
 			_idle += delta
@@ -172,6 +179,7 @@ func _physics_process(delta: float) -> void:
 		if brush:
 			return
 	if _player.free_flight and _holding:
+		pressure = minf(1.,pressure+delta/.42)
 		_pulse -= delta
 		if _pulse<=0.:
 			blow()
@@ -205,7 +213,7 @@ func _finish_stroke() -> void:
 
 
 func _send(direction: Vector3) -> void:
-	_last_gust = field.emit_gust(_player.global_position if _player.trailing else camera.global_position, direction, _force * strength, radius)
+	_last_gust = field.emit_gust(_player.global_position if _player.trailing else camera.global_position, direction, _force * strength, radius*(.44 if _player.free_flight and Input.is_action_pressed(&"brake") else 1.))
 	if _force >= 0.85:
 		wind_sent.emit()
 
@@ -223,12 +231,15 @@ func _clear_stroke() -> void:
 
 
 func _release_hold() -> void:
+	pressure = .0
 	_holding = false
 	_last_gust = null
 	_force = 0.0
 
 
 func _cancel_input() -> void:
+	_loop.clear()
+	_turn = Vector3.ZERO
 	_tracking = false
 	_clear_stroke()
 	_release_hold()
@@ -249,10 +260,15 @@ func _drag_brush(point: Vector2) -> void:
 	var next := point.clamp(Vector2.ZERO,size)
 	var step := next-nib
 	if Input.is_action_pressed(&"wind_release"):
+		_loop.clear()
 		nib = next
 		return
 	if step.length_squared()<1.:
 		return
+	if _loop.is_empty(): _loop.append(nib)
+	var spacing := size.y*.012
+	if _loop[-1].distance_squared_to(next)>spacing*spacing:
+		_trace_loop(next,size.y)
 	if ribbon.is_empty():
 		ribbon.append(nib)
 	if _length>0. and _stroke.normalized().dot(step.normalized())<TURN_COSINE:
@@ -268,6 +284,37 @@ func _drag_brush(point: Vector2) -> void:
 			ribbon.remove_at(0)
 	if _length>size.y*.07:
 		_flush_brush()
+
+
+# A closed stroke needs area as well as length. A back-and-forth swipe has no winding.
+func _trace_loop(point: Vector2, height: float) -> void:
+	_loop.append(point)
+	if _loop.size()>96: _loop.remove_at(0)
+	if _loop.size()<8: return
+	# Ignore the approach from the previous brush position.
+	var start := _loop.size()-8
+	while start>=0 and point.distance_to(_loop[start])>height*.046:
+		start -= 1
+	if start<0: return
+	var bounds := Rect2(point,Vector2.ZERO)
+	var area := .0
+	for i in range(start+1,_loop.size()):
+		bounds = bounds.expand(_loop[i])
+		area += (_loop[i-1]-point).cross(_loop[i]-point)
+	if minf(bounds.size.x,bounds.size.y)<height*.085 or absf(area)<bounds.get_area()*.9: return
+	var middle := bounds.get_center()
+	_turn = Vector3(middle.x,middle.y,signf(area))
+	_loop.clear()
+
+
+func _spin_air() -> void:
+	var eye := camera.global_position
+	var ray := camera.project_ray_normal(Vector2(_turn.x,_turn.y))
+	var probe := PhysicsRayQueryParameters3D.create(eye,eye+ray*9.,5)
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(probe)
+	var center: Vector3 = eye+ray*4.2 if hit.is_empty() else hit.position+hit.normal*.36
+	field.turn_air(center,radius,_turn.z*7.5*strength/radius)
+	wind_sent.emit()
 
 
 func _flush_brush() -> void:

@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-19
+
+### Added
+
+- Released drawings find a favourite place, recognise a familiar walker, watch the heron and remember a partner they circled with.
+- Teach a companion a turn by drawing two circles in the same direction. Call it with a puff and watch it return after time apart.
+- Open Companions from the journal to see recent memories and follow a drawing on the map. Names and learned turns travel with roaming drawings in saved journeys.
+
+### Changed
+
+- Slow down distant decisions and share resident observations between drawings.
+- Aim circular strokes at the depth of a nearby drawing and distinguish calls from other gusts.
+
 ## [0.48.0] - 2026-12-19
 
 ### Added

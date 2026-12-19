@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.48.0 · Any shape I can imagine** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.49.0 · A mind of its own** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body for the wind. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A mind of its own
+
+**Meet a companion.** Press **1** and make a butterfly or a fish. Name it in **Collection**, keep the pattern and choose **Let it roam**. You can also press **N** while carrying a drawing. Try a bank with water on one side and meadow on the other. Fins favour shallows, wings seek height and feet favour low ground. Moisture and silt can influence that choice.
+
+**Teach a turn.** Face the drawing, hold **V** and trace a circle around it. Repeat in the same direction. Look for the turn it learned when it comes to greet you. A light puff calls it closer. A strong sustained gust can make it shy away.
+
+**Watch a meeting.** Release another drawing nearby. The two can circle together and recognise each other later. Watch for a quiet heron or a walker who has waved before. After dark or in heavy rain, look near the release point.
+
+**Find each other again.** Open **C**, then press **F** for Companions. Use the left and right arrows to choose a drawing and read its six most recent memories. Press **Enter** to follow the gold marker, or select the same companion again to stop. In flight, press **F** nearby to bring a current back. Leave the drawing roaming and save with **H** then **S** to revisit it on another day.
 
 ## Any shape I can imagine
 

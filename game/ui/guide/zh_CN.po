@@ -3169,7 +3169,7 @@ msgid "TEXT_WIND_FRIEND"
 msgstr "那人一抬手，它就绕了回来。\n等人走远，它又在放飞的地方兜起了圈。"
 
 msgid "SH_NEARBY"
-msgstr "它会在附近等你   ·   靠近按 F 接回"
+msgstr "C → F   寻找伙伴"
 
 msgid "THREAD_OPEN"
 msgstr "Tab   沿风寻迹"
@@ -3452,3 +3452,81 @@ msgstr "把水化成细雾，给滑翔的翅膀添一点升力。"
 
 msgid "SH_RiverSilt"
 msgstr "河泥让身体更重，足爪也更容易攀住岩壁。"
+
+msgid "PAL_BACK"
+msgstr "F   回到手记"
+
+msgid "PAL_OPEN"
+msgstr "F   放飞的伙伴"
+
+msgid "PAL_NAME"
+msgstr "风之友 %d"
+
+msgid "PAL_WANDER"
+msgstr "在附近兜风"
+
+msgid "PAL_HOME"
+msgstr "正在回家"
+
+msgid "PAL_LAUNCH"
+msgstr "从这里出发"
+
+msgid "PAL_VISIT"
+msgstr "拜访老朋友"
+
+msgid "PAL_WAVE"
+msgstr "第一次有人向它招手"
+
+msgid "PAL_PAIR"
+msgstr "与另一阵风共舞"
+
+msgid "PAL_HERON"
+msgstr "在苍鹭身旁停留"
+
+msgid "PAL_PLACE"
+msgstr "在喜欢的地方玩耍"
+
+msgid "PAL_SLEEP"
+msgstr "回家过夜"
+
+msgid "PAL_RAIN"
+msgstr "回家等雨停"
+
+msgid "PAL_FOLLOW"
+msgstr "在你身旁盘旋"
+
+msgid "PAL_SHY"
+msgstr "躲开了强风"
+
+msgid "PAL_REUNION"
+msgstr "飞回来迎接你"
+
+msgid "PAL_CLOCKWISE"
+msgstr "学会了顺时针绕圈"
+
+msgid "PAL_COUNTER"
+msgstr "学会了逆时针绕圈"
+
+msgid "PAL_LEARN"
+msgstr "按住 V 在它身边同向画两次圈，教它打旋。"
+
+msgid "PAL_PREV"
+msgstr "←   上一位"
+
+msgid "PAL_NEXT"
+msgstr "下一位   →"
+
+msgid "PAL_FIND"
+msgstr "回车   去找它"
+
+msgid "PAL_CALL"
+msgstr "轻点左键招呼它，按住 V 画圈，靠近按 F 接回。"
+
+msgid "PAL_ROUTE"
+msgstr "沿着金色标记，找你放飞的伙伴。"
+
+msgid "PAL_AGAIN"
+msgstr "再沿同一方向画一个圈，它正跟着学。"
+
+msgid "PAL_GREET"
+msgstr "轻吹招呼它，靠近按 F 接回。"

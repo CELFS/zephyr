@@ -74,6 +74,8 @@ func _outline(flow: Flow,near: bool,base: Color) -> void:
 	var n := flow.design.size()
 	# Reserve a few segments per joint, then spend the rest on long curves.
 	var budget := (96 if volume.simple else 150) if near else 48
+	if flow.breath.roaming and near:
+		budget = mini(budget,maxi(48,(288 if volume.simple else 480)/maxi(1,_wind.currents.size())))
 	var minimum := 4 if near else 3
 	var spare := maxi(0,budget-minimum*n)
 	var edge := Color("114944")
@@ -226,6 +228,9 @@ func advance(delta: float) -> void:
 			continue
 		var distance := flow.center.distance_squared_to(_wind.player.position)
 		if distance<8100.:
+			if viewer and flow.breath.roaming and not flow.design.is_empty():
+				var reach := 2.8*flow.breath.extent()*flow.magnification
+				if viewer.global_basis.z.dot(flow.center-viewer.global_position)>reach: continue
 			_stream(flow,t,distance<784.)
 	volume.finish()
 	multimesh.visible_instance_count = _cursor

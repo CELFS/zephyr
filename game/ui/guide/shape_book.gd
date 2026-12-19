@@ -22,6 +22,7 @@ var _orbit := Basis.IDENTITY
 var _rotating := false
 var _append := false
 var _overwrite := -1
+var _title := ""
 const MOVES := ["SH_STILL","SH_SWAY","SH_BEAT","SH_BLOOM"]
 const FINISH := [&"shape",&"fly_shape",&"send_shape"]
 signal closed
@@ -91,6 +92,7 @@ func open(system: Interaction,face: Font) -> void:
 	_view = 0
 	_bend = -1
 	lines = system.active.design.duplicate(true) if system.active else []
+	_title = system.active.breath.companion.title if system.active else ""
 	_history.clear()
 	_path.clear()
 	_drag = -1
@@ -123,7 +125,7 @@ func open(system: Interaction,face: Font) -> void:
 
 func _keep() -> void:
 	if _history.size()>=18: _history.pop_front()
-	_history.append([lines.duplicate(true),selected])
+	_history.append([lines.duplicate(true),selected,_title])
 
 
 func _stroke(points: PackedVector3Array,motion: int) -> void:
@@ -266,6 +268,7 @@ func _save_pattern() -> void:
 	if _library:
 		control.pattern_names[slot] = _name_field.text.strip_edges()
 		_shelf(false)
+	_title = control.pattern_names.get(slot,"")
 	_notice = "SH_SAVED"
 
 
@@ -443,6 +446,7 @@ func _click(key: String) -> void:
 		closed.emit()
 	elif key in ["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"]:
 		_keep()
+		_title = ""
 		if key=="SH_CLEAR":
 			lines = []
 			selected = -1
@@ -452,6 +456,7 @@ func _click(key: String) -> void:
 			var previous: Array = _history.pop_back()
 			lines = previous[0]
 			selected = previous[1]
+			_title = previous[2]
 	elif key=="SH_SAVE":
 		_save_pattern()
 	elif key.begins_with("slot"):
@@ -459,6 +464,7 @@ func _click(key: String) -> void:
 		if slot<control.patterns.size() and not control.patterns[slot].is_empty():
 			_keep()
 			lines = control.patterns[slot].duplicate(true)
+			_title = control.pattern_names.get(slot,"")
 			Rig.prepare(lines)
 			selected = 0
 	elif key in ["SH_APPLY","SH_FLY","SH_SEND"]:
@@ -466,6 +472,7 @@ func _click(key: String) -> void:
 			_notice = "SH_EMPTY"
 			return
 		control.draft = lines.duplicate(true)
+		control.draft_title = _title
 		control.queue_action(FINISH[["SH_APPLY","SH_FLY","SH_SEND"].find(key)])
 		closed.emit()
 	elif selected>=0:

@@ -154,6 +154,7 @@ func _trace(step: Vector2) -> void:
 
 
 func blow() -> void:
+	field.last_blow = field.elapsed
 	_force = lerpf(2.45,4.6,smoothstep(.0,1.,pressure)) if _holding else 4.6
 	_send(-camera.global_basis.z)
 	_pulse = .11
@@ -214,6 +215,7 @@ func _finish_stroke() -> void:
 
 func _send(direction: Vector3) -> void:
 	_last_gust = field.emit_gust(_player.global_position if _player.trailing else camera.global_position, direction, _force * strength, radius*(.44 if _player.free_flight and Input.is_action_pressed(&"brake") else 1.))
+	_last_gust.call_from_player = _player.free_flight
 	if _force >= 0.85:
 		wind_sent.emit()
 
@@ -313,6 +315,16 @@ func _spin_air() -> void:
 	var probe := PhysicsRayQueryParameters3D.create(eye,eye+ray*9.,5)
 	var hit := camera.get_world_3d().direct_space_state.intersect_ray(probe)
 	var center: Vector3 = eye+ray*4.2 if hit.is_empty() else hit.position+hit.normal*.36
+	# A flying drawing has no solid collider. Put a loop drawn around it at its depth.
+	var best := 9.
+	for flow in field.currents:
+		if not flow.breath.roaming or flow.releasing or flow.design.is_empty(): continue
+		var offset := flow.center-eye
+		var depth := offset.dot(ray)
+		if depth<.3 or depth>=best or (not hit.is_empty() and depth>eye.distance_to(hit.position)): continue
+		if (offset-ray*depth).length()>maxf(.54,depth*.18): continue
+		best = depth
+		center = eye+ray*depth
 	field.turn_air(center,radius,_turn.z*7.5*strength/radius)
 	wind_sent.emit()
 

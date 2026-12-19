@@ -90,9 +90,12 @@ func _ready() -> void:
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
 	hours.following.connect(_follow)
+	hours.seeking.connect(_seek)
 	add_child(card)
 	card.setup(control,memory.life.traffic,_font)
 	memory.life.self_wind.message.connect(rose.notice)
+	memory.life.self_wind.released.connect(func(_flow: Interaction.Current) -> void: _notify(tr("PAL_LEARN"),6.))
+	memory.life.company.response.connect(func(key: String) -> void: _notify(tr(key),2.6))
 	rose.press = hours.village.can_print
 	rose.impress = hours.village.imprint
 	wind.wind_sent.connect(_on_stroke)
@@ -150,6 +153,11 @@ var _figure_until := 0.
 var _figure_label := ""
 
 
+func _seek() -> void:
+	_follow(0 if hours.tracking else -1)
+	if hours.tracking: chart.destination = hours.tracking.center
+
+
 func _follow(index: int) -> void:
 	if index>=0:
 		chart.enabled = true
@@ -198,7 +206,7 @@ func _notification(what: int) -> void:
 
 func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
-		if hours.threads.selected<0: _map_before = chart.enabled
+		if hours.threads.selected<0 and not hours.tracking: _map_before = chart.enabled
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
 	_quiet_view = false
@@ -376,6 +384,11 @@ func _physics_process(delta: float) -> void:
 	_tick = 0.18
 	hours.threads.advance(.18,player.global_position)
 	chart.destination = hours.threads.target
+	if hours.tracking:
+		if not hours.tracking.breath.roaming or hours.tracking.releasing or not wind.field.currents.has(hours.tracking):
+			hours.tracking = null
+			_seek()
+		else: chart.destination = hours.tracking.center
 	var story := memory.life.passage
 	var line := ""
 	if story.caption_time>0. and story.speaker.global_position.distance_to(player.global_position)<18.:
@@ -412,11 +425,16 @@ func _context() -> String:
 	var eye := player.global_position
 	if _until > wind.field.elapsed and not control.active and not hours.dial:
 		return _notice
+	if hours.tracking:
+		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
+		return tr("PAL_ROUTE")
 	if hours.threads.selected>=0: return tr(hours.threads.hint())
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
 	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
 	if wind.brush: return tr("WIND_LOOP")
-	if control.recall and not control.active: return tr("RETURN")
+	if control.recall and not control.active:
+		if control.recall.breath.roaming and not control.recall.design.is_empty(): return tr("PAL_CALL")
+		return tr("RETURN")
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
 		if control.active: return tr("SH_INVITE")
 		if _carried and not _moved: return tr("WIND_AGAIN")
@@ -525,7 +543,7 @@ func _context() -> String:
 
 
 func _offer_threads() -> bool:
-	return _enabled and (not _first_flight or _moved or _carried or hours.threads.selected>=0)
+	return _enabled and (hours.tracking or not _first_flight or _moved or _carried or hours.threads.selected>=0)
 
 
 func _process(delta: float) -> void:
@@ -533,7 +551,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if hours.tracking or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -567,9 +585,10 @@ func _draw() -> void:
 	if _offer_threads():
 		var choice := hours.threads.selected
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
+		if hours.tracking: title = tr("PAL_"+hours.tracking.breath.companion.mood)
 		_pill(_threads_button,Dark)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,_threads_button.size.x)
-		if choice>=0 and chart.visible and chart.destination.is_finite():
+		if (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)

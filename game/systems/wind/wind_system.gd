@@ -23,12 +23,16 @@ var previous_regions := PackedVector4Array()
 var count: int = 0
 var currents: Array[Current] = []
 var swirl_count := 0
+var _swirl_bounds := AABB()
 var eddy_center := Vector3.ZERO
 var eddy_time := 0.
+var eddy_serial := 0
+var last_blow := -INF
 var eddy_spin := .0
 var eddy_radius := .0
 const EDDY_SECONDS := 1.8
 var _flight_wake := PackedByteArray()
+var _calls := PackedByteArray()
 var _wake_time: float = 0.0
 var _sources: Array[Source] = []
 var _origins := PackedVector3Array()
@@ -45,11 +49,13 @@ class Source:
 	var duration: float
 	var age: float = 0.0
 	var stop := INF
+	var call_from_player := false
 
 
 func _ready() -> void:
 	regions.resize(CAPACITY)
 	_flight_wake.resize(CAPACITY)
+	_calls.resize(CAPACITY)
 	flows.resize(CAPACITY)
 	previous_regions.resize(CAPACITY)
 	_origins.resize(CAPACITY)
@@ -63,6 +69,7 @@ func reset_simulation() -> void:
 	_wake_time = 0.0
 	_sources.clear()
 	eddy_time = 0.
+	last_blow = -INF
 	currents.clear()
 	# The CPU and both shaders use the counts to delimit the reusable buffers.
 	count = 0
@@ -70,6 +77,7 @@ func reset_simulation() -> void:
 
 
 func turn_air(point: Vector3, radius: float, spin: float) -> void:
+	eddy_serial += 1
 	eddy_center = point
 	eddy_radius = radius
 	eddy_spin = spin
@@ -114,11 +122,16 @@ func _physics_process(delta: float) -> void:
 	# Persistent currents take the first slots so a gust cannot evict them.
 	count = 0
 	for current in currents:
-		_swirl(current.center, current.radius * sqrt(current.breath.extent()) * 3.0, current.support * current.SPIN * current.breath.spin * current.breath.strength)
+		var radius := current.radius*sqrt(current.breath.extent())*3.
+		# Free companions share one envelope per body. Keep stroke samples for the player's work.
+		if current.breath.roaming and not current.design.is_empty():
+			radius = maxf(radius,minf(radius*1.65,current.span*current.magnification*current.breath.extent()+.35))
+		_swirl(current.center,radius,current.support*current.SPIN*current.breath.spin*current.breath.strength)
 	# Let a drawn curve brush grass and water while keeping room for live strokes.
 	for current in currents:
 		if count >= CAPACITY - 8:
 			break
+		if current.breath.roaming and not current.design.is_empty(): continue
 		var steps := mini(current.trail_samples(), CAPACITY - 8 - count)
 		for i in steps:
 			var point := current.spine(TAU * i / steps)
@@ -154,12 +167,17 @@ func _physics_process(delta: float) -> void:
 		_centers[count] = center
 		_origins[count] = source.origin
 		_flight_wake[count] = int(source.velocity.is_zero_approx())
+		_calls[count] = int(source.call_from_player)
 		_velocities[count] = source.wind * flows[count].w
 		_radii_squared[count] = source.radius * source.radius
 		count += 1
 
 
 func _swirl(center: Vector3, radius: float, speed: float) -> void:
+	# The same bounds serve all plant and water samples until the next physics tick.
+	var extent := Vector3.ONE*radius
+	var region := AABB(center-extent,extent*2.)
+	_swirl_bounds = region if count==0 else _swirl_bounds.merge(region)
 	regions[count] = Vector4(center.x, center.y, center.z, radius)
 	previous_regions[count] = Vector4(center.x, center.y, center.z, 0.0)
 	flows[count] = Vector4(0.0, 0.0, 0.0, speed)
@@ -179,7 +197,7 @@ func exposed(point: Vector3) -> Vector3:
 	return sample_at(point,false,true,true)
 
 
-func sample_at(point: Vector3, include_breeze := true, directed_only := false, check_walls := false) -> Vector3:
+func sample_at(point: Vector3, include_breeze := true, directed_only := false, check_walls := false, calls_only := false) -> Vector3:
 	var wind := Vector3.ZERO
 	if include_breeze:
 		if quiet_flight:
@@ -187,8 +205,10 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false, c
 			if climate.ready:
 				wind += climate.velocity[climate.slot(point)]*.19
 		wind += breeze * (0.75 + 0.25 * sin(elapsed * 1.7 + point.x * 0.42 + point.z * 0.31))
-	for i in count:
-		if directed_only and (i<swirl_count or _flight_wake[i]!=0):
+	var first := swirl_count if directed_only or (swirl_count>0 and not _swirl_bounds.has_point(point)) else 0
+	if first==count: return wind
+	for i in range(first,count):
+		if directed_only and (_flight_wake[i]!=0 or (calls_only and _calls[i]==0)):
 			continue
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:

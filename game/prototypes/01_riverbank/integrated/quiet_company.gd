@@ -14,6 +14,7 @@ const LIMIT := 18
 const Mask := preload("res://systems/interaction/carry_path.gd")
 
 signal sketched(person: Days.Local)
+signal response(key: String)
 
 class Knot:
 	var maker := -1
@@ -28,6 +29,10 @@ class Knot:
 	func pack() -> Array:
 		return [maker,to,route,born,tint,p,v,air]
 
+const Birds := preload("river_birds.gd")
+const Valley := preload("../flight/valley.gd")
+var birds: Birds
+var land: Valley
 var days: Days
 var habits: Habits
 var faces := Face.new()
@@ -47,6 +52,7 @@ var drunk := 0
 var woven := 0
 var _hour := .0
 var _ear: Vector3
+var _watch_cursor := 0
 var _breath := .0
 var _delay := .0
 var _step := .0
@@ -68,6 +74,7 @@ func setup(outings: Days,manners: Habits) -> void:
 
 func reset() -> void:
 	_hour = days._clock
+	_watch_cursor = 0
 	knots.clear()
 	waits = 0
 	doubts = 0
@@ -459,27 +466,216 @@ func _available(a: Days.Local) -> bool:
 	return a.body.visible and not (a.indoors or a.homeward or a.crossing or a.package or a.hook) and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST] and not days._bedtime(a)
 
 
-func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
+func released(flow: Flow) -> void:
+	var mind := flow.breath.companion
+	mind.released(days._clock)
+	mind.last_loop = days._wind.eddy_serial
+	if mind.favourite.distance_squared_to(flow.center)>49.: mind.favourite = Vector3.INF
+
+
+func _clear_path(a: Vector3,b: Vector3) -> bool:
+	if a.distance_squared_to(b)<.001: return true
+	var ray := PhysicsRayQueryParameters3D.create(a,b,Mask.WORLD_MASK)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _notice_player(flow: Flow,time: float) -> void:
+	var wind := days._wind
+	var mind := flow.breath.companion
+	var gap := flow.center.distance_squared_to(wind.player.global_position)
+	if gap>256.:
+		mind.away = true
+		return
+	if gap>49.: return
+	if mind.away and _clear_path(flow.center,wind.player.global_position):
+		mind.away = false
+		mind.remember("REUNION",days._clock)
+		response.emit("PAL_REUNION")
+		mind.follow_until = time+3.+mind.trust
+		mind.next_thought = .0
+	if wind.eddy_time>0. and mind.last_loop!=wind.eddy_serial and flow.center.distance_to(wind.eddy_center)<wind.eddy_radius+.7 and _clear_path(flow.center,wind.eddy_center):
+		# Count a closed stroke once, regardless of its duration or frame rate.
+		mind.last_loop = wind.eddy_serial
+		var direction := int(signf(wind.eddy_spin))
+		mind.turns = clampi(mind.turns+direction,-3,3) if signi(mind.turns)==direction else direction
+		mind.follow_until = time+4.
+		mind.shy_until = .0
+		mind.next_thought = .0
+		mind.trust = mini(4,mind.trust+1)
+		if absi(mind.turns)==2:
+			var turn := "CLOCKWISE" if direction>0 else "COUNTER"
+			mind.remember(turn,days._clock)
+			response.emit("PAL_"+turn)
+		elif absi(mind.turns)==1: response.emit("PAL_AGAIN")
+	# Brush strokes and autonomous wakes are not a call from the player.
+	if time-wind.last_blow>1.1: return
+	var gust := wind.sample_at(flow.center,false,true,true,true).length_squared()
+	if gust>24. and time>mind.shy_until:
+		mind.shy_until = time+3.
+		mind.trust = maxi(0,mind.trust-1)
+		mind.next_thought = .0
+		mind.remember("SHY",days._clock)
+		response.emit("PAL_SHY")
+	elif gust>.38 and gust<10. and time>mind.shy_until and time-mind.last_call>1.5:
+		mind.last_call = time
+		mind.follow_until = time+3.+mind.trust
+		mind.trust = mini(4,mind.trust+1)
+		mind.next_thought = .0
+
+
+func _place(flow: Flow) -> Vector3:
+	var home := flow.breath.roost
+	var wet := flow.fins+flow.coatings.y*flow.breath.water
+	var high := flow.wings+flow.coatings.x*flow.breath.water
+	var low := flow.foothold+flow.coatings.z*flow.breath.silt
+	var choice := home
+	var best := -INF
+	for j in 8:
+		var point := home+Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+flow.breath.identity)*4.3
+		var water := land.water_distance(point)<-.25
+		var score := .0
+		if water:
+			point.y = land.waterline(point.z)+.86
+			score = wet*3.-low
+		else:
+			var ground := days.paths.ground(Vector2(point.x,point.z))
+			if not ground.is_finite(): continue
+			point.y = ground.y+1.1+high*2.1
+			score = high+low
+		if absf(point.y-home.y)>4.: continue
+		score += .23*sin(j*1.74+flow.breath.identity)
+		if score>best and _clear_path(home,point):
+			best = score
+			choice = point
+	return choice
+
+
+func _company(flow: Flow) -> Vector3:
 	var air := flow.breath
-	if not air.roost.is_finite(): air.roost = flow.center
-	var phase := time*.74+air.identity
-	var orbit := Vector3(cos(phase),.29*sin(phase*2.),sin(phase))
-	var goal := air.roost+orbit*1.48
-	var distance := flow.center.distance_to(air.roost)
-	if distance>8.: return (air.roost-flow.center).normalized()*2.
-	if air.familiar>=0 and air.familiar<days.people.size() and flow.center.distance_squared_to(_ear)<625.:
+	var mind := air.companion
+	var partner: Flow
+	var best := 16.
+	for other in days._wind.currents:
+		if other==flow or other.releasing or not other.breath.roaming or other.design.is_empty(): continue
+		var peer := other.breath.companion
+		if peer.mood in ["SLEEP","RAIN","SHY","FOLLOW"] or (peer.mood=="PAIR" and peer.partner!=air.identity): continue
+		if other.center.distance_squared_to(air.roost)>30. or flow.center.distance_squared_to(other.breath.roost)>30.: continue
+		var distance := other.center.distance_squared_to(flow.center)
+		if mind.partner==other.breath.identity: distance *= .66
+		if distance<best and _clear_path(flow.center,other.center):
+			best = distance
+			partner = other
+	if not partner: return Vector3.INF
+	var peer := partner.breath.companion
+	var center := (partner.center+flow.center)*.5
+	if mind.partner!=partner.breath.identity or peer.partner!=air.identity:
+		mind.partner = partner.breath.identity
+		peer.partner = air.identity
+		mind.remember("PAIR",days._clock)
+		peer.remember("PAIR",days._clock)
+	mind.mood = "PAIR"
+	peer.mood = "PAIR"
+	peer.destination = center
+	peer.next_thought = days._wind.elapsed+1.2
+	return center
+
+
+func _decide(flow: Flow,time: float,near: bool) -> Vector3:
+	var air := flow.breath
+	var mind := air.companion
+	var wind := days._wind
+	var sky := wind.climate
+	var home := air.roost
+	var player := wind.player.global_position
+	var hour := fposmod(days._clock,24.)
+	var raining := sky.rain[sky.slot(flow.center)]>.09
+	if time<mind.shy_until:
+		mind.mood = "SHY"
+		return home+(flow.center-player).normalized()*2.
+	if near and time<mind.follow_until and player.distance_squared_to(home)<42. and _clear_path(flow.center,player):
+		mind.mood = "FOLLOW"
+		var eye := (wind.player as FlightPlayer).camera
+		var ahead := eye.global_position-eye.global_basis.z*clampf(2.75+flow.span*flow.magnification,3.,5.)
+		if _clear_path(flow.center,ahead): return ahead
+		return home
+	if raining or hour<5. or hour>20.5:
+		mind.mood = "RAIN" if raining else "SLEEP"
+		return home
+	var phase := posmod(floori(time/5.)+air.identity,4)
+	if near and phase!=3 and air.familiar>=0 and air.familiar<days.people.size() and days._clock-mind.last_meeting>.25:
 		var friend := days.people[air.familiar]
 		var eye := friend.body.position+Vector3.UP*1.48
-		if eye.distance_squared_to(air.roost)<36. and _available(friend):
-			var ray := PhysicsRayQueryParameters3D.create(flow.center,eye,Mask.WORLD_MASK)
-			if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-				goal = eye+orbit*1.25
+		if eye.distance_squared_to(home)<36. and _available(friend) and _clear_path(flow.center,eye):
+			mind.mood = "VISIT"
+			return eye
+	if near and phase<2:
+		var pair := _company(flow)
+		if pair.is_finite(): return pair
+	if near and phase!=1 and birds.heron.visible and birds.wing_wake.length_squared()<.1:
+		var perch := birds.heron.global_position+Vector3.UP*1.24
+		if perch.distance_squared_to(home)<36. and _clear_path(flow.center,perch):
+			mind.mood = "HERON"
+			return perch+(home-perch).normalized()*1.65
+	if not mind.favourite.is_finite(): mind.favourite = _place(flow)
+	mind.mood = "WANDER" if phase==3 else "PLACE"
+	return home if phase==3 else mind.favourite
+
+
+func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
+	var air := flow.breath
+	var mind := air.companion
+	if not air.roost.is_finite(): air.roost = flow.center
+	var distance := flow.center.distance_to(air.roost)
+	if distance>8.:
+		mind.mood = "HOME"
+		mind.next_thought = .0
+		return (air.roost-flow.center).normalized()*2.
+	var near := flow.center.distance_squared_to(_ear)<625.
+	_notice_player(flow,time)
+	if time>=mind.next_thought or not mind.destination.is_finite():
+		mind.destination = _decide(flow,time,near)
+		mind.next_thought = time+(.48 if near else 2.4)
+	var spin := signi(mind.turns) if absi(mind.turns)>=2 else 1
+	var phase := time*(.74+.36*flow.wings)*spin+air.identity
+	var orbit := Vector3(cos(phase),(.28+.35*flow.wings)*sin(phase*2.),sin(phase))
+	var radius := 1.22
+	match mind.mood:
+		"SLEEP","RAIN":
+			radius = .19
+			breeze = Vector3.ZERO
+		"HERON": radius = .38
+		"FOLLOW":
+			var basis := (days._wind.player as FlightPlayer).camera.global_basis
+			orbit = basis.x*cos(phase)-basis.y*sin(phase)*.62
+			radius = .92
+			breeze *= .18
+		"PAIR":
+			phase = time*1.16+(.0 if air.identity<mind.partner else PI)
+			orbit = Vector3(cos(phase),sin(phase)*.36,sin(phase))
+			radius = 1.68
+			breeze *= .25
+		"PLACE":
+			radius = .81
+			if flow.fins>0.: orbit.y *= .23
+	if flow.center.distance_squared_to(mind.destination)<2.56 and mind.mood in ["HERON","PLACE","SLEEP","RAIN"]:
+		mind.remember(mind.mood,days._clock)
+	var goal := mind.destination+orbit*radius
+	if near:
+		var eye := (days._wind.player as FlightPlayer).camera.global_position
+		var offset := goal-eye
+		var clearance := clampf(1.55+flow.span*flow.magnification,2.,3.6)
+		if offset.length_squared()<clearance*clearance:
+			goal = eye+offset.normalized()*clearance
 	var wind := breeze.limit_length(1.6)*(1.-smoothstep(4.,8.,distance))
 	return ((goal-flow.center)*1.35+wind).limit_length(2.35)
 
 
 func _watch_shape(hour: float) -> void:
-	for flow in days._wind.currents:
+	# Share one resident scan across all nearby drawings per observation tick.
+	var currents := days._wind.currents
+	for j in currents.size():
+		_watch_cursor = (_watch_cursor+1)%currents.size()
+		var flow := currents[_watch_cursor]
 		if flow.design.is_empty() or flow.releasing or flow.center.distance_squared_to(_ear)>625.: continue
 		for a in days.people:
 			if a.pause>.0 or not _available(a): continue
@@ -497,11 +693,16 @@ func _watch_shape(hour: float) -> void:
 			habits._hand(a,Habits.Gesture.WAVE,a.pause)
 			var air := flow.breath
 			if air.roaming and air.familiar==a.id:
+				air.companion.last_meeting = hour
+				air.companion.remember("VISIT",hour)
 				days._say(a,"FAMILIAR","WIND_FRIEND")
 			else:
-				if air.roaming and air.familiar<0: air.familiar = a.id
+				if air.roaming and air.familiar<0:
+					air.familiar = a.id
+					air.companion.remember("WAVE",hour)
 				days._say(a,"SKETCH","SEEN_STITCH")
 			return
+		break
 
 
 func advance(dt: float,hour: float) -> void:

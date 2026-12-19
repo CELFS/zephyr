@@ -25,6 +25,15 @@ var reading := false
 var threads := preload("res://prototypes/01_riverbank/integrated/wind_returns.gd").new()
 var _switch := Rect2()
 var choosing := false
+const Flow := preload("res://systems/wind/holding_current.gd")
+const Wind := preload("res://systems/wind/wind_system.gd")
+var field: Wind
+var tracking: Flow
+var _friends: Array[Flow] = []
+var _friend := 0
+var _visiting := false
+var _friends_button := Rect2()
+signal seeking
 var _paths_button := Rect2()
 var _choices: Array[Rect2] = []
 var _pin := Rect2()
@@ -53,6 +62,7 @@ var _season: Rect2
 
 func setup(world: Node, face: Font) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field = world.get_node("WindSystem")
 	sky = world.get_node("Daylight") as Daylight
 	post = world.get_node("NightPost") as NightPost
 	house = world.get_node("Homestead") as House
@@ -116,7 +126,8 @@ func resize_book(bounds: Vector2) -> void:
 	_center = size * 0.5 + Vector2(0, -6)
 	_return = Rect2(size * 0.5 + Vector2(207, -252), Vector2(145, 38))
 	_switch = Rect2(size*.5+Vector2(-352,-252),Vector2(166,38))
-	_paths_button = Rect2(size*.5+Vector2(-133,-252),Vector2(266,38))
+	_paths_button = Rect2(size*.5+Vector2(-176,-252),Vector2(185,38))
+	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_choices.clear()
 	for i in threads.Paths.size():
 		_choices.append(Rect2(size*.5+Vector2(-322,-148+i*96),Vector2(644,84)))
@@ -151,6 +162,9 @@ func remember(key: String) -> void:
 
 func reset_book() -> void:
 	threads.reset()
+	tracking = null
+	_friends.clear()
+	_visiting = false
 	keepsake = []
 	notes.clear()
 	times.clear()
@@ -187,7 +201,13 @@ func over_clock(point: Vector2) -> bool:
 func expand(value: bool,journal := false) -> void:
 	choosing = false
 	reading = value and journal
-	if reading: page = maxi(0,notes.size()-1)
+	_visiting = false
+	_friends.clear()
+	if reading:
+		page = maxi(0,notes.size()-1)
+		for flow in field.currents:
+			if flow.breath.roaming and not flow.releasing and not flow.design.is_empty(): _friends.append(flow)
+		_friend = maxi(0,_friends.find(tracking))
 	dial = value
 	offset = 0
 	_toast = 0.0
@@ -200,8 +220,24 @@ func handle(event: InputEvent) -> bool:
 	if click and _switch.has_point(get_local_mouse_position()):
 		expand(true,not reading)
 		return false
+	if reading and not _friends.is_empty() and ((click and _friends_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"anchor")):
+		_visiting = not _visiting
+		choosing = false
+		queue_redraw()
+		return false
 	if reading and ((click and _paths_button.has_point(get_local_mouse_position())) or (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB)):
 		choose(not choosing)
+		return false
+	if _visiting:
+		if event.is_action_pressed(&"ui_left") or (click and _left.has_point(get_local_mouse_position())): _friend = posmod(_friend-1,_friends.size())
+		if event.is_action_pressed(&"ui_right") or (click and _right.has_point(get_local_mouse_position())): _friend = (_friend+1)%_friends.size()
+		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
+			tracking = null if tracking==_friends[_friend] else _friends[_friend]
+			threads.selected = -1
+			threads.target = Vector3.INF
+			seeking.emit()
+			return true
+		queue_redraw()
 		return false
 	if choosing:
 		if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_left"): _cursor = posmod(_cursor-1,_choices.size())
@@ -210,6 +246,7 @@ func handle(event: InputEvent) -> bool:
 			for i in _choices.size():
 				if _choices[i].has_point(get_local_mouse_position()): _cursor = i
 		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
+			tracking = null
 			threads.selected = -1 if threads.selected==_cursor else _cursor
 			threads.target = Vector3.INF
 			following.emit(threads.selected)
@@ -306,7 +343,9 @@ func _draw() -> void:
 	_button(_switch,tr("OPEN_TIME" if reading else "OPEN_BOOK"))
 	if reading:
 		_button(_paths_button,tr("THREAD_BOOK" if choosing else "THREAD_OPEN"))
-		if choosing: _draw_choices()
+		if not _friends.is_empty(): _button(_friends_button,tr("PAL_BACK" if _visiting else "PAL_OPEN"))
+		if _visiting: _draw_friend()
+		elif choosing: _draw_choices()
 		else: _journal()
 		return
 	var value := fposmod(sky.hour + offset, 24.0)
@@ -365,7 +404,40 @@ func _journal() -> void:
 	_button(_right,tr("NEXT_NOTE"))
 
 
+func _friend_pin() -> Rect2:
+	return Rect2(size*.5+Vector2(-127,192),Vector2(254,39))
+
+
+func _draw_friend() -> void:
+	var flow := _friends[_friend]
+	var mind := flow.breath.companion
+	var center := size*.5
+	var title := mind.title if not mind.title.is_empty() else tr("PAL_NAME")%flow.breath.identity
+	var heading := title+"    %d / %d"%[_friend+1,_friends.size()]
+	var px := 21
+	while px>13 and font.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>670.: px -= 1
+	_label(heading,center+Vector2(0,-170),px,Brass)
+	for part: Array in flow.design:
+		var path := PackedVector2Array()
+		for p: Vector3 in part[0]: path.append(center+Vector2(-200,-44)+Vector2(p.x,-p.y)*78.)
+		draw_polyline(path,Brass if part[1]==0 else Silver,3.,true)
+	_label(tr("PAL_"+mind.mood),center+Vector2(-200,63),16,Milk)
+	var row := 0
+	for j in range(mind.memories.size()-1,-1,-1):
+		var event: Array = mind.memories[j]
+		var hour: float = event[1]
+		var at := center+Vector2(-56,-110+row*34)
+		draw_string(font,at,tr("DATE")%(floori(hour/24.)+1)+"  "+Daylight.stamp(fposmod(hour,24.)),HORIZONTAL_ALIGNMENT_LEFT,146,14,Silver)
+		draw_string(font,at+Vector2(150,0),tr("PAL_"+event[0]),HORIZONTAL_ALIGNMENT_LEFT,262,15,Milk)
+		row += 1
+	_label(tr("PAL_LEARN" if absi(mind.turns)<2 else "PAL_GREET"),center+Vector2(0,133),16,Brass)
+	_button(_left,tr("PAL_PREV"))
+	_button(_right,tr("PAL_NEXT"))
+	_button(_friend_pin(),tr("THREAD_STOP" if tracking==flow else "PAL_FIND"),true)
+
+
 func choose(value: bool) -> void:
+	_visiting = false
 	choosing = value
 	_cursor = maxi(0,threads.selected)
 	queue_redraw()

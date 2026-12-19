@@ -38,6 +38,55 @@ func alternate(other: PackedVector3Array) -> void:
 func extent() -> float:
 	return pow(2.0,size_step)
 
+# Retain experiences in valley hours. Short reactions use the live simulation clock.
+class Companion:
+	var favourite := Vector3.INF
+	var partner := -1
+	var turns := 0
+	var trust := 0
+	var memories: Array = []
+	var mood := "WANDER"
+	var next_thought := .0
+	var destination := Vector3.INF
+	var away := false
+	var last_loop := -1
+	var follow_until := .0
+	var shy_until := .0
+	var last_call := -INF
+	var last_meeting := -INF
+	var title := ""
+
+	func remember(event: String,hour: float) -> void:
+		for previous: Array in memories:
+			if hour-previous[1]<6. and previous[0]==event and event in ["PLACE","SLEEP","RAIN","SHY","HERON"]: return
+		if not memories.is_empty() and memories.back()[0]==event and hour-memories.back()[1]<.25: return
+		memories.append([event,hour])
+		if memories.size()>6: memories.pop_front()
+
+	func released(hour: float) -> void:
+		destination = Vector3.INF
+		next_thought = .0
+		mood = "WANDER"
+		away = false
+		follow_until = .0
+		shy_until = .0
+		last_call = -INF
+		remember("LAUNCH",hour)
+
+	func snapshot() -> Dictionary:
+		return {"place":favourite,"partner":partner,"turns":turns,"trust":trust,"notes":memories,"away":away,"meeting":last_meeting,"title":title}
+
+	func restore(data: Dictionary) -> void:
+		favourite = data.get("place",Vector3.INF)
+		partner = data.get("partner",-1)
+		turns = data.get("turns",0)
+		trust = data.get("trust",0)
+		memories = data.get("notes",[])
+		away = data.get("away",false)
+		last_meeting = data.get("meeting",-INF)
+		title = data.get("title","")
+
+var companion := Companion.new()
 var roost := Vector3.INF
 var familiar := -1
 var roaming := false
@@ -119,7 +168,7 @@ func travel(dt: float,pressure: float) -> Vector3:
 
 
 func snapshot() -> Dictionary:
-	return {"nursery":nursery.snapshot(),"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"roost":roost,"familiar":familiar,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
+	return {"nursery":nursery.snapshot(),"scent":scent,"rhythm":rhythm,"beat":beat,"size":size_step,"folded":folded,"tint":tint,"weave":weave,"companion":companion.snapshot(),"roost":roost,"familiar":familiar,"roaming":roaming,"alive":alive,"id":identity,"twin":twin,"water":water,"spores":spores,"silt":silt,"pollen":pollen,"warmth":warmth,
 		"spin":spin,"power":strength,"mirror":mirror,"path":path,"cursor":cursor,"step":step,"last":last,"angle":angle}
 
 
@@ -130,6 +179,7 @@ func restore(data: Dictionary) -> void:
 	folded = data.get("folded",false)
 	tint = data.get("tint",Color.WHITE)
 	weave = data.get("weave",0)
+	companion.restore(data.get("companion",{}))
 	roost = data.get("roost",Vector3.INF)
 	familiar = data.get("familiar",-1)
 	roaming = data.get("roaming",false)

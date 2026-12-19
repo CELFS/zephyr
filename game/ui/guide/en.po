@@ -3169,7 +3169,7 @@ msgid "TEXT_WIND_FRIEND"
 msgstr "A hand rose in greeting and the little shape circled back.\nOnce its friend was gone, it drifted home to where I let it go."
 
 msgid "SH_NEARBY"
-msgstr "It will stay nearby   ·   Move close and press F to bring it back"
+msgstr "C → F   Find companions"
 
 msgid "THREAD_OPEN"
 msgstr "Tab   Follow the wind"
@@ -3452,3 +3452,81 @@ msgstr "Mist the wings with droplets for a little more lift while gliding."
 
 msgid "SH_RiverSilt"
 msgstr "Silt adds weight and helps feet grip steep rock."
+
+msgid "PAL_BACK"
+msgstr "F   Back to journal"
+
+msgid "PAL_OPEN"
+msgstr "F   Companions"
+
+msgid "PAL_NAME"
+msgstr "Wind friend %d"
+
+msgid "PAL_WANDER"
+msgstr "Exploring nearby"
+
+msgid "PAL_HOME"
+msgstr "Heading home"
+
+msgid "PAL_LAUNCH"
+msgstr "Set out from here"
+
+msgid "PAL_VISIT"
+msgstr "Visiting a friend"
+
+msgid "PAL_WAVE"
+msgstr "A first wave from a walker"
+
+msgid "PAL_PAIR"
+msgstr "Dancing with a companion"
+
+msgid "PAL_HERON"
+msgstr "Watching the heron"
+
+msgid "PAL_PLACE"
+msgstr "At a favourite spot"
+
+msgid "PAL_SLEEP"
+msgstr "Home for the night"
+
+msgid "PAL_RAIN"
+msgstr "Waiting out the rain"
+
+msgid "PAL_FOLLOW"
+msgstr "Circling near you"
+
+msgid "PAL_SHY"
+msgstr "Shying away from a gust"
+
+msgid "PAL_REUNION"
+msgstr "Came to greet you"
+
+msgid "PAL_CLOCKWISE"
+msgstr "Learned a clockwise turn"
+
+msgid "PAL_COUNTER"
+msgstr "Learned a counterclockwise turn"
+
+msgid "PAL_LEARN"
+msgstr "Hold V and circle it twice in the same direction to teach it a turn."
+
+msgid "PAL_PREV"
+msgstr "←   Previous"
+
+msgid "PAL_NEXT"
+msgstr "Next   →"
+
+msgid "PAL_FIND"
+msgstr "Enter   Find them"
+
+msgid "PAL_CALL"
+msgstr "Tap left to call, hold V to circle, or move close and press F to recall."
+
+msgid "PAL_ROUTE"
+msgstr "Follow the gold marker to your companion."
+
+msgid "PAL_AGAIN"
+msgstr "Draw one more circle the same way. Your companion is learning."
+
+msgid "PAL_GREET"
+msgstr "Tap left to say hello. Come close and press F to recall."

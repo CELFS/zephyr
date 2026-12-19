@@ -17,6 +17,7 @@ var serial := 0
 var slipstream: Callable
 var pattern: Callable
 var companion: Callable
+signal released(flow: Flow)
 var _pressure := .0
 var _wake_clock := .0
 var _plunge := .0
@@ -175,6 +176,7 @@ func _choose(action: StringName) -> void:
 			flow.breath.path.clear()
 			flow.breath.roaming = true
 			flow.breath.roost = flow.center
+			if not flow.design.is_empty(): released.emit(flow)
 			flow.anchored = true
 			flow.seasons = 0
 			control._let_go()
@@ -550,11 +552,15 @@ func _advance(delta: float) -> void:
 				air.wake = maxf(air.wake,.45)
 		air.strength = lerpf(air.strength,.87+.14*air.warmth,1.-exp(-delta*.17))
 		if flow.anchored and air.roaming:
-			if check:
-				var breeze := _ride(flow.center,flow)*(.46+.24*air.strength)
-				if not flow.design.is_empty() and companion.is_valid():
+			if not flow.design.is_empty() and companion.is_valid():
+				# Stagger sight and shelter probes while keeping collision sweeps at the physics rate.
+				var far := flow.center.distance_squared_to(player.global_position)>625.
+				var interval := 32 if far else 8
+				if (Engine.get_physics_frames()+air.identity)%interval==0 or not air.companion.destination.is_finite():
+					var breeze := control.field.breeze if far else _ride(flow.center,flow)*(.46+.24*air.strength)
 					air.drift = companion.call(flow,breeze,control.field.elapsed)
-				else: air.drift = breeze
+			elif check:
+				air.drift = _ride(flow.center,flow)*(.46+.24*air.strength)
 			var to := flow.center+(air.drift+air.impulse*.43)*delta
 			flow.advance(_path.constrain(space,flow.center,to,flow.radius),delta)
 		elif flow.anchored and air.path.size()>1:

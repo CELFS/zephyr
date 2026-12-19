@@ -33,6 +33,7 @@ var patterns: Array = []
 var pattern_names: Dictionary = {}
 var favourites: Dictionary = {}
 var draft: Array = []
+var draft_title := ""
 var direct := false
 var drawing_tool := false
 var sowing := false
@@ -60,6 +61,7 @@ func reset_simulation() -> void:
 	pattern_names.clear()
 	favourites.clear()
 	draft = []
+	draft_title = ""
 	if active != null:
 		_let_go()
 	_actions.clear()
@@ -396,6 +398,8 @@ func _make(action: StringName) -> void:
 	wind_choice.emit(&"awaken_form")
 	active.choose(Current.Form.FREE,camera.global_basis)
 	active.design = draft.duplicate(true)
+	active.breath.companion.title = draft_title
+	draft_title = ""
 	active.breath.weave = 0
 	active.breath.mirror = false
 	active.breath.settle = 1.2

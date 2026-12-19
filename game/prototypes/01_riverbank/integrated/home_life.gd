@@ -49,6 +49,18 @@ class Room extends Tables.Supper:
 	var sprout := .0
 	var plant: MeshInstance3D
 	var desk: Vector3
+	const BOARD := preload("room_art.gd").BOARD
+	var wind_knot: MeshInstance3D
+	var wind_date := -96.
+	var answered := false
+	var at_board := -1
+
+	func stand() -> Vector3:
+		return desk+BOARD+Vector3(0,-.795,-.424)
+
+	func board() -> Vector3:
+		return root.to_global(desk+BOARD+Vector3.UP*.013)
+
 	var saved_for := -1
 	var cook := -1
 	var dish := -1
@@ -63,6 +75,7 @@ class Room extends Tables.Supper:
 	func peg() -> Vector3:
 		return root.to_global(Vector3(-width*.61+.29,2.24,2.22))
 
+signal knot_stirred(room: Room,hour: float)
 signal leaf_fell(point: Vector3)
 signal letter_at_desk(room: Room,item: Tables.Trade.Belonging,hour: float)
 
@@ -123,6 +136,10 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	r.beds = Bedrooms.furnish(r.root,r.width,house.get_meta(&"height"),count,dye)
 	var x := r.width*.61
 	r.desk = Vector3(-x,.825,1.42)
+	if route>=Tables.FIRST:
+		r.wind_knot = _prop(r,tables._hills._knot,Vector3(-x-.294,1.33,1.876))
+		r.wind_knot.scale = Vector3.ONE*1.21
+		r.wind_knot.hide()
 	r.basket = _prop(r,_basket,Vector3(-r.width+.39,.706,chest_z-.22))
 	var hearth := Vector3(r.width-.39,.04,-.48)
 	_prop(r,_stove,hearth)
@@ -210,6 +227,10 @@ func reset() -> void:
 		r.served = 0
 		r.last = -48.
 		r.stocked = -24.
+		r.at_board = -1
+		r.wind_date = -96.
+		r.answered = false
+		if r.wind_knot: r.wind_knot.hide()
 		r.drying = .36
 		r.warmth = .28
 		r.stores = 0
@@ -353,6 +374,7 @@ func advance(dt: float,hour: float) -> void:
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
 		if not r.root.visible: continue
+		if r.wind_knot: r.wind_knot.visible = hour>=r.wind_date and hour-r.wind_date<48.
 		r.basket.visible = r.stores>0
 		r.basket.scale = Vector3.ONE*(.57+.16*r.stores)
 		r.flame.visible = r.fire>.12
@@ -392,6 +414,12 @@ func advance(dt: float,hour: float) -> void:
 		r.curtain.rotation.x = PI*.5-.42*pull*r.vent+.055*sin(t*2.1+r.route)
 		r.curtain.position.z = 1.956+sin(r.curtain.rotation.x-PI*.5)*.61
 		r.curtain.position.y = 2.26-sin(r.curtain.rotation.x)*.62
+		if r.wind_knot and r.wind_knot.visible:
+			r.wind_knot.position = r.curtain.position+Vector3(.0,-.29,.074)
+			r.wind_knot.rotation.z = (.11+.41*r.stir)*sin(t*3.2+r.route)*r.vent
+			if not r.answered and not r.company.is_empty() and gust.length_squared()>.09 and hour-r.wind_date>.12:
+				if wind.sample_at(r.wind_knot.global_position,false,true,true,true).length_squared()>.09:
+					knot_stirred.emit(r,hour)
 		var turn := -wind.exposed(r.leaf.global_position).dot(r.root.global_basis.x)
 		var previous := r.page
 		r.page = clampf(r.page+dt*(turn*1.7-.94*cos(r.page)),.0,PI)
@@ -432,7 +460,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered])
 	return rows
 
 
@@ -469,6 +497,8 @@ func restore(rows: Array,album: Array) -> void:
 			r.pickers = row[27]
 			r.fire = row[28]
 			r.vent = row[29]
+		if row.size()>30: r.wind_date = row[30]
+		if row.size()>31: r.answered = row[31]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

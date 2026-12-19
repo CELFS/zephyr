@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Shift := preload("workshop_shift.gd")
 const Days := preload("days_out.gd")
 const Rooms := preload("home_life.gd")
 const Memory := preload("social_memory.gd")
@@ -19,11 +20,35 @@ func setup(walks: Days,voices: Sounds) -> void:
 	days = walks
 	sound = voices
 	days.encounter.connect(_meet)
+	days.elapsed_step.connect(_elapsed_step)
+	days.hearths.knot_stirred.connect(_answer_knot)
 	days.flower_visit.connect(_housework)
 	days.at_bench.connect(_bench)
 	days.at_table.connect(_wrap)
 	days.home_arrival.connect(_arrival)
 	days.after_meal.connect(_pack)
+
+
+func _answer_knot(room: Rooms.Room,hour: float) -> void:
+	if room.answered or days._quiet>.0 or days._homes._trade._porch._story.caption_time>.0: return
+	for id in room.company:
+		var a := days.people[id]
+		if a.room!=room or not a.body.visible or a.heading_out or a.lying>.0 or a.bed_step>0 or days._bedtime(a): continue
+		if a.freight or a.unpacking or a.rhythm.gesture>.0 or a.source_bed>=0 or a.dish>=0 or a.social.quiet_until>hour: continue
+		if not _near(a.body.position): continue
+		room.answered = true
+		a.glance = room.wind_knot.global_position
+		a.pause = 2.4
+		a.heart.attention = -1
+		a.heart.smile = .89
+		a.heart.seen = hour
+		_hand(a,Gesture.WAVE,2.32)
+		days._say(a,"KNOT_HELLO")
+		return
+
+
+func _elapsed_step(seconds: float,hour: float) -> void:
+	Shift.advance(days,seconds,hour,true)
 
 
 func reset() -> void:
@@ -501,7 +526,9 @@ func advance(dt: float,hour: float) -> void:
 	if scan:
 		_delay = .39
 		for room in days.hearths.rooms: _expire(room,hour)
+	Shift.advance(days,dt,hour,scan)
 	for a in days.people:
+		if a.freight or a.unpacking: continue
 		if a.social.partner<0 and a.seat<0: a.rhythm.alone = minf(60.,a.rhythm.alone+dt)
 		else: a.rhythm.alone = .0
 		if scan and a.social.partner>=0: _climb(a,hour)

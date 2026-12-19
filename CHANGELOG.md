@@ -17,6 +17,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Let neighbours reach for a wrapped meal, pass it across a bench and draw it back before eating.
 - Keep packed portions for the intended family member and let someone at a warm hearth cook stored fruit for the picker.
 - Remember a cooling puff at a bench or help at a working sail across days and saves. A return visit uses up the preference.
+- Let neighbours share a workshop counter, wrap goods together and carry a portion of the workshop stock home for the family to unpack.
+- Trace a helpful gust from the sails to a bundle and on to a green knot at the family window. A neighbour can greet the player there once per delivery.
 
 ### Changed
 
@@ -29,6 +31,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Let a nearby resident finish a caption before thanking the player. Walking to a bench no longer counts as resting.
 - Vary shoulder width, torso depth and sleeve and trouser cuts. Align hands with scoops, rakes, pots and tea baskets and give sewing its own motion.
 - Show the actual harvest in a shared set of baskets. Separate goods from the working area on timber counters and vary the shape and colour of hillside crops with the local season.
+- Give each worker a place at the counter and make room for deliveries on a woven runner beside the family table.
+- Preserve handovers, journeys and unpacking across saves and advance deliveries when time passes quickly.
 
 ## [0.51.0] - 2026-12-20
 

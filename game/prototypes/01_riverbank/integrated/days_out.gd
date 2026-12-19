@@ -61,6 +61,8 @@ class Local:
 	var colour: Color
 	var body := Body.new()
 	var gear := Gear.new()
+	var freight: Hills.Yard
+	var unpacking: Hills.Yard
 	var id: int
 	var route: int
 	var heart := Heart.new()
@@ -156,6 +158,7 @@ class Local:
 var flower_affinity: Callable
 signal float_near(person: Local,point: Vector3,hour: float)
 signal travelled(person: Local,previous: float,hour: float,rain: float)
+signal elapsed_step(seconds: float,hour: float)
 signal after_meal(person: Local,hour: float)
 signal reconsider(person: Local,hour: float)
 signal missed(person: Local,other: Local,hour: float)
@@ -276,6 +279,8 @@ func reset(hour: float) -> void:
 	_reply_from = null
 	for a in people:
 		a.social = Memory.new(a.id)
+		a.freight = null
+		a.unpacking = null
 		a.heart = Heart.new()
 		a.greeting = .0
 		a.bench = .0
@@ -443,6 +448,7 @@ func _way(a: Local) -> int:
 
 
 func _begin(a: Local,choice: int) -> void:
+	if a.action==Hobby.TEND and a.route>=Hills.FIRST: villages.yards[a.route-Hills.FIRST].leave(a.id)
 	if a.social.partner>=0: _part(a)
 	if a.seat>=0:
 		a.leaving_table = a.dish>=0 or a.body.position.distance_squared_to(tables.position_at(tables.places[a.route],a.seat))<.16
@@ -610,7 +616,12 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				score += .24+rain*.59-absf(a.at-porch.at)*.009
 				if porch.date!=a.learned: score += .64
 			Hobby.TEND:
+				var yard := villages.yards[a.route-Hills.FIRST]
+				if not yard.crew.has(-1) and not yard.crew.has(a.id): continue
 				var need := villages.need(a.route)
+				if yard.crew.count(-1)==2 and yard.stock>=1. and habit.expected<0 and a.route==a.home and a.room.pantry[yard.kind]<1.45 and a.tired<.62 and a.hunger<.61:
+					score += .44*habit.care+.31
+
 				score += .53*(1.-tables.supply(a.route))+.35+need-a.tired*.47-rain*.29
 				if rain<.43 and a.tired<.68 and a.hunger<.66 and habit.expected<0:
 					score += habit.familiar_work(a.route,_clock)*need*(.49+.34*habit.care)
@@ -779,7 +790,7 @@ func _gather(away := false) -> void:
 	var outdoors: Array[Local] = []
 	for person in people: person.wait_behind = -1
 	for a in people:
-		if a.indoors or a.doorstep>0. or _bedtime(a): continue
+		if a.indoors or a.freight or a.doorstep>0. or _bedtime(a): continue
 		for b in outdoors:
 			if b.body.position.distance_squared_to(a.body.position)<10.24:
 				if absf(a.body.position.y-b.body.position.y)>1.29: continue
@@ -1169,6 +1180,12 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		var other := people[a.social.partner]
 		if night or _clock>=a.social.together_until or a.social.quiet_until>_clock or a.route!=other.route or absf(a.at-other.at)>6.:
 			_part(a)
+	if a.freight and a.freight.stage==Hills.Stage.LIFT:
+		var yard := a.freight
+		if near:
+			a.body.work(yard.pickup,yard.root.to_global(Vector3(0,.84,3.36)),_wind.elapsed,dt,false,false,true)
+		else: a.body.position = yard.pickup
+		return
 	if a.indoors:
 		a.thread.hide()
 		_inside(a,dt,night,near)
@@ -1290,11 +1307,13 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if walking and absf(a.at-destination)<.05 and a.action==Hobby.FISH:
 		a.catch_at = _clock+.072+.016*(a.id%6)
 	var point := _position(a)
+	if a.freight and a.freight.elapsed<1.8:
+		point = position_now.move_toward(point,dt*1.66)
 	if a.homeward and absf(a.at-home_gate)<.12:
 		if _residence(a).door>=0 and a.doorstep<6.4:
 			a.doorstep = minf(6.4,a.doorstep+1.17*dt)
 			point = _position(a)
-			a.body.work(point,point,_wind.elapsed,dt,false,false,true)
+			a.body.work(point,point,_wind.elapsed,dt,false,a.freight!=null,true)
 			a.body.position = point
 			return
 		a.body.position = point
@@ -1381,7 +1400,11 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if t.painted>a.learned and not t.pattern.is_empty(): _learn(a,t.pattern,t.painted)
 	if tending and not walking:
 		var yard := villages.yards[a.route-Hills.FIRST]
-		var station := yard.worker+yard.root.basis.x*.67*(a.id%3-1)
+		var slot := yard.join(a.id)
+		if slot<0:
+			_begin(a,Hobby.WALK)
+			return
+		var station := yard.station(slot)
 		focus = station-yard.root.basis.z*.62+Vector3.UP*.84
 		point = position_now.move_toward(station,dt*1.17)
 		if point.distance_squared_to(yard.worker)<1.2:
@@ -1419,12 +1442,12 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			surface = paths.deck
 		elif a.crossing or len_m-a.at>3.:
 			surface = paths.ground
-	var hand_free := not a.jar.visible and not a.thread.visible and not riding and not a.hook and a.action not in [Hobby.KITE,Hobby.FISH,Hobby.TEND,Hobby.SEW]
+	var hand_free := not a.freight and not a.jar.visible and not a.thread.visible and not riding and not a.hook and a.action not in [Hobby.KITE,Hobby.FISH,Hobby.TEND,Hobby.SEW]
 	var resting := not walking and a.action==Hobby.REST and not a.homeward and not a.package
 	if resting:
 		_bench_pose(a,dt,false)
 	else:
-		a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,false,true,surface)
+		a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,a.freight!=null,true,surface)
 	a.gear.basket.visible = (gathering or a.rhythm.harvest>0) and not a.package and not tending and not dining and not riding
 	if tending or sewing:
 		var arrived := not walking and point.distance_squared_to(position_now)<.0001
@@ -1454,8 +1477,13 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 				a.utensil.rotation = Vector3(-1.69-sip*.96,0,0)
 	elif tending and not walking and a.work_pose>.0:
 		var craft := villages.yards[a.route-Hills.FIRST].kind
-		a.utensil.mesh = tables.tools[craft]
-		Tasks.craft(a.body,a.utensil,craft,_wind.elapsed*a.rhythm.pace+a.id,smoothstep(.0,1.,a.work_pose))
+		var yard := villages.yards[a.route-Hills.FIRST]
+		if yard.packer==a.id:
+			a.utensil.mesh = villages.twine
+			Tasks.bind_wrap(a.body,a.utensil,_wind.elapsed*a.rhythm.pace,smoothstep(.0,1.,a.work_pose))
+		else:
+			a.utensil.mesh = tables.tools[craft]
+			Tasks.craft(a.body,a.utensil,craft,_wind.elapsed*a.rhythm.pace+a.id,smoothstep(.0,1.,a.work_pose))
 	elif sewing and not walking:
 		Tasks.stitch(a.body,_wind.elapsed*a.rhythm.pace+a.id,smoothstep(.0,1.,a.work_pose))
 	elif gathering or a.rhythm.harvest>0:
@@ -1510,7 +1538,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		a.body.forearms[1].rotation.z = .39*sin(_wind.elapsed*6.)
 	else:
 		a.body.forearms[1].rotation.z = .0
-	if not walking or a.pause>0.:
+	if not a.freight and (not walking or a.pause>0.):
 		_recognise(a,point)
 	if a.body.feel(_wind.exposed(a.body.head.to_global(Vector3.UP*.66)),dt,hand_free):
 		_say(a,"COOL")
@@ -1526,6 +1554,7 @@ func catch_up(hour: float) -> void:
 			_clock += span
 			_season = Year.weights(_clock)
 			for a in people: _advance(a,span*60.,true)
+			elapsed_step.emit(span*60.,_clock)
 			if i%3==0: _gather(true)
 		_clock = hour
 
@@ -1588,6 +1617,8 @@ func restore(data: Dictionary) -> void:
 	_clock = data.hour
 	tables.restore(data.get("tables",[]))
 	for a in people:
+		a.freight = null
+		a.unpacking = null
 		if a.id<data.rows.size() and a.seat>=0:
 			tables.places[a.route].seats[a.seat] = -1
 			a.seat = -1
@@ -1708,6 +1739,18 @@ func restore(data: Dictionary) -> void:
 		if a.indoors:
 			_residence(a).company.append(a.id)
 			a.gear.clear()
+
+
+	for yard in villages.yards:
+		if yard.stage==Hills.Stage.FREE: continue
+		var porter := people[yard.carrier]
+		if yard.stage!=Hills.Stage.TABLE:
+			porter.freight = yard
+			if not porter.indoors: porter.body.position = yard.pickup if yard.stage==Hills.Stage.LIFT else data.rows[porter.id][56]
+		if yard.stage in [Hills.Stage.HOME,Hills.Stage.LOWER]: porter.room.at_board = porter.id
+		if yard.unpacker>=0:
+			people[yard.unpacker].unpacking = yard
+			porter.room.at_board = yard.unpacker
 
 
 func _gate(a: Local) -> float:
@@ -1938,7 +1981,10 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 					a.stop = _clock+.19
 					break
 	var p := r.root.to_local(a.body.position)
-	var sleep := night and not guest and (a.bed_step>0 or _clock-a.arrived>.46+.055*a.place)
+	if a.freight or a.unpacking:
+		a.heading_out = false
+		a.stop = maxf(a.stop,_clock+.08)
+	var sleep := night and not a.freight and not a.unpacking and not guest and (a.bed_step>0 or _clock-a.arrived>.46+.055*a.place)
 	if sleep and a.bed_step==0 and r.beds.size()>1:
 		for id in r.company:
 			var kin := people[id]
@@ -1959,6 +2005,10 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 			target = Vector3(r.width*.61-.51,.03,1.36)
 	if not guest and not sleep and r.fire>.31 and a.place>0 and r.seed<0:
 		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
+	if a.freight or a.unpacking:
+		target = r.stand()
+	elif r.at_board>=0 and target.distance_squared_to(r.stand())<.69:
+		target = Vector3(-.78,.03,-.47)
 	var landing := Vector3(0,.03,1.54)
 	if a.heading_out:
 		target = landing if p.z<1.49 else r.root.to_local(_position(a))
@@ -1972,7 +2022,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
-		if _clock>=a.work:
+		if _clock>=a.work and not a.freight and not a.unpacking:
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
@@ -1982,7 +2032,9 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if a.pause>0.: focus = a.glance
 	var point := r.root.to_global(step)
 	if near:
-		a.body.work(point,focus,_wind.elapsed,dt,false,false,true)
+		if a.freight or a.unpacking: focus = r.board()
+		a.body.work(point,focus,_wind.elapsed,dt,false,a.freight!=null,true)
+		if a.freight or a.unpacking: return
 		if not settled and p.z>1.49 and not a.jar.visible and not a.package:
 			var clearance := 1.-smoothstep(.0,.68,absf(p.z-2.14))
 			a.body.head.rotation.x -= .17*clearance

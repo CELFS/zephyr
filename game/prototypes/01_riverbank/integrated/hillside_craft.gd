@@ -160,7 +160,7 @@ static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
 	table.support(root,Surfaces.paint(Surfaces.Kind.TIMBER))
 	for k in 6:
 		var load := Shape.new()
-		var p := Vector3(-1.36+.54*k,.756,2.96)
+		var p := Vector3.ZERO
 		match kind:
 			Craft.CLAY:
 				load.rod(p,p+Vector3.UP*.29,.14,Art.CLAY,1.45,10)
@@ -172,7 +172,36 @@ static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
 			_:
 				load.rod(p,p+Vector3.UP*.195,.173,Art.REED,1.25,10)
 				load.clump(p+Vector3.UP*.216,Vector3(.21,.128,.21),Art.LEAF if kind==Craft.TEA else CREAM,k)
-		var node := load.place(root,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.WEAVE if kind==Craft.MILL else Surfaces.Kind.COAT))
+		var node := load.place(root,Vector3(-1.36+.54*k,.756,2.96),Surfaces.paint(Surfaces.Kind.WEAVE if kind==Craft.MILL else Surfaces.Kind.COAT))
 		node.visibility_range_end = 67.
 		stock.append(node)
 	return stock
+
+
+# The same leaf knot marks a wind-assisted load and the sail it came from.
+static func wind_knot() -> Mesh:
+	var tie := Shape.new()
+	var green := Color("439c86")
+	for side: int in [-1,1]:
+		var edge := Vector3(.114*side,.064,.0)
+		var fold := Vector3(.086*side,.011,.036)
+		tie.triangle(Vector3.ZERO,edge,fold,green)
+		tie.triangle(fold,edge,Vector3(.147*side,.021,.0),Color("a9d659"))
+		tie.rod(Vector3.ZERO,edge,.008,CREAM,.39,4)
+		var end := Vector3(side*.057,-.11,.013)
+		tie.quad(Vector3.ZERO,Vector3.RIGHT*.04*side,end+Vector3.RIGHT*.023*side,end,green)
+	tie.oval(Vector3.ZERO,Vector3(.028,.025,.023),Color("ffcb54"),0.,6)
+	return tie.finish()
+
+
+static func twine() -> Mesh:
+	var roll := Shape.new()
+	var left := Vector3.LEFT*.093
+	var right := -left
+	roll.rod(left,right,.076,CREAM,1.,10)
+	for j in 7:
+		var x := left+Vector3.RIGHT*(.018+.024*j)
+		roll.rod(x,x+Vector3.RIGHT*.014,.081,Art.REED if j%3 else Color("e8bc64"),1.,9)
+	for end: Vector3 in [left,right]:
+		roll.rod(end,end*1.13,.089,Art.OAK,1.,9)
+	return roll.finish(Surfaces.paint(Surfaces.Kind.WEAVE))

@@ -28,6 +28,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Wind at work.** Look for the sails above the mill, salt pans, pottery yard and tea terraces. Aim at the moving blades while someone is working and give them a puff. On a later day, a worker who remembers your help may come back when supplies run low. A walker who cooled off on a bench may seek out the same seat in warm weather.
 
+**From the workshop to the kitchen.** When two neighbours work together and the cupboards at home are running low, watch for one of them to start winding twine. Follow the bundle home. Someone in the family may come over to unpack it, even if the neighbour who carried it in has already gone out again.
+
+**Follow the green knot.** Give a working sail a puff and look for the little green knot. You may spot it on a bundle leaving the counter, then at the window once the goods are put away. It stays there for two days. Aim at the knot and click while someone at home is awake and free to wave back.
+
 **Between clouds.** Look across the stream towards the hillside. In daylight, the bright streaks on the current soften as the same cloud shadow passes over the bank and through the leaves. In the morning, look for dew catching the sun at the tips of the branches.
 
 ## The riverbank I remember

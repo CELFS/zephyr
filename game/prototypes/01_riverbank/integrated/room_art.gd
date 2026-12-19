@@ -8,6 +8,7 @@ const HONEY := Color("cd9154")
 const PAPER := Color("ffebbc")
 const LIME := Color("f3dbb3")
 const INK := Color("424758")
+const BOARD := Vector3(0,.0,-.65)
 
 
 static func shell(wall: Shape,trim: Shape,p: Vector3,dye: Color,w: float,h: float,residents: int) -> void:
@@ -55,6 +56,18 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color,count: int) -> vo
 		s.box(Vector3(0,2.39,(i-1)*1.76),Vector3(2*w,.145,.14),OAK)
 	var desk := Vector3(-x,.78,1.42)
 	wood.box(desk,Vector3(1.26,.088,.91),OAK)
+	# Keep the landing board clear of the cup, book and pantry dishes.
+	var board := desk+BOARD
+	wood.box(board,Vector3(.62,.078,.43),HONEY)
+	for side: int in [-1,1]:
+		wood.box(board+Vector3(side*.238,-.155,.097),Vector3(.046,.39,.046),OAK,Basis(Vector3.RIGHT,-.7))
+		s.box(board+Vector3(side*.255,.045,0),Vector3(.044,.011,.39),dye)
+		for j in 5:
+			s.box(board+Vector3(side*.255,.052,(j-2)*.066),Vector3(.043,.005,.013),PAPER)
+	s.box(board+Vector3(.0,.043,.0),Vector3(.464,.009,.39),PAPER.darkened(.1))
+	for k in 9:
+		var end := board+Vector3(.05*(k-4),.043,-.193)
+		s.rod(end,end+Vector3(.004,-.021,-.048),.006,dye,.71,4)
 	for j: int in [-1,1]:
 		for k: int in [-1,1]:
 			wood.box(desk+Vector3(.53*j,-.39,.36*k),Vector3(.082,.78,.082),OAK)

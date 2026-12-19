@@ -334,6 +334,7 @@ func _physics_process(delta: float) -> void:
 	spring.advance(delta,now)
 	petals.advance(delta,now)
 	company.advance(delta,now)
+	habits.Shift.present(outings)
 	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)
 	wings.advance(system.field,delta)

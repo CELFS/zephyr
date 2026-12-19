@@ -11,6 +11,8 @@ const Craft := Villages.Craft
 const FIRST := Villages.FIRST
 const WORK := .414
 
+enum Stage { FREE, LIFT, ROAD, HOME, LOWER, TABLE }
+
 class Yard:
 	var at: float
 	var root := Node3D.new()
@@ -32,8 +34,78 @@ class Yard:
 	var kind: int
 	var key: String
 	var worker := Vector3.ZERO
+	var crew := PackedInt32Array([-1,-1,-1])
+	var stage := Stage.FREE
+	var carrier := -1
+	var maker := -1
+	var item := -1
+	var elapsed := .0
+	var pickup := Vector3.ZERO
+	var marked := false
+	var last_delivery := -96.
+	var arrived := -96.
+	var unpacker := -1
+	var packer := -1
+	var wrapping_since := -96.
+	var load_node := MeshInstance3D.new()
+	var knot := MeshInstance3D.new()
+	var pennant := MeshInstance3D.new()
+
+	func station(slot: int) -> Vector3:
+		return worker+root.basis.x*(slot-1)*.74
+
+	func join(id: int) -> int:
+		var slot := crew.find(id)
+		if slot<0:
+			slot = 1 if crew[1]<0 else crew.find(-1)
+			if slot>=0: crew[slot] = id
+		return slot
+
+	func leave(id: int) -> void:
+		if packer==id: packer = -1
+		var slot := crew.find(id)
+		if slot>=0: crew[slot] = -1
+
+	func clear_delivery() -> void:
+		stage = Stage.FREE
+		carrier = -1
+		maker = -1
+		item = -1
+		unpacker = -1
+		elapsed = .0
+		marked = false
+		load_node.hide()
+
+	func pack() -> Array:
+		return [stage,carrier,maker,item,elapsed,pickup,marked,last_delivery,arrived,player_wind,crew.duplicate(),unpacker,packer,wrapping_since]
+
+	func unpack(row: Array) -> void:
+		clear_delivery()
+		crew.fill(-1)
+		last_delivery = -96.
+		packer = -1
+		wrapping_since = -96.
+		player_wind = -96.
+		if row.size()<12: return
+		stage = int(row[0]) as Stage
+		carrier = row[1]
+		maker = row[2]
+		item = row[3]
+		elapsed = row[4]
+		pickup = row[5]
+		marked = row[6]
+		last_delivery = row[7]
+		arrived = row[8]
+		player_wind = row[9]
+		crew = row[10].duplicate()
+		unpacker = row[11]
+		if row.size()>13:
+			packer = row[12]
+			wrapping_since = row[13]
 
 var yards: Array[Yard] = []
+var _knot := Art.wind_knot()
+var twine := Art.twine()
 var _flowers: Array[Mesh] = []
 var _paths: Paths
 var _trade: Trade
@@ -78,6 +150,16 @@ func setup(paths: Paths,trade: Trade,brush: Stitches,note: Callable) -> void:
 		Art.apron(y.root,rise)
 		y.rotor = Art.wheel(y.root,y.kind,spec.paint)
 		y.goods = Art.yard(y.root,y.kind,spec.paint)
+		add_child(y.load_node)
+		y.load_node.add_child(y.knot)
+		y.knot.mesh = _knot
+		y.knot.position = Vector3(0,.18,-.21)
+		y.rotor.add_child(y.pennant)
+		y.pennant.mesh = _knot
+		y.pennant.position = Vector3(0,.0,.244)
+		y.pennant.scale = Vector3.ONE*(3. if y.kind==Craft.MILL else 1.86)
+		y.pennant.visibility_range_end = 38.
+		y.pennant.hide()
 		y.print_wheel.setup(y.rotor,3.81 if y.kind==Craft.MILL else 1.15)
 		for j in 5:
 			var door := paths.doorstep(lane,j)
@@ -170,7 +252,8 @@ func reset() -> void:
 		y.speed = .0
 		y.turn = .0
 		y.help = .0
-		y.player_wind = -96.
+		y.unpack([])
+		y.pennant.hide()
 		y.stock = 2.+y.kind*.42
 		y.labour = .0
 		y.print_wheel.restore([])
@@ -289,6 +372,7 @@ func advance(dt: float,hour: float) -> void:
 				y.crop.set_shader_parameter("breeze",air)
 				y.crop.set_shader_parameter("gust_center",eye)
 				y.crop.set_shader_parameter("gust",field.disturbance(eye).limit_length(4.))
+		y.pennant.visible = hour>=y.player_wind and hour-y.player_wind<.36
 		y.turn = fposmod(y.turn+dt*y.speed*(.56 if y.kind==Craft.MILL else 1.63),TAU)
 		if gap<62500.: y.rotor.rotation.z = y.turn
 	if tick: _contact(hour)
@@ -316,7 +400,7 @@ func _contact(hour: float) -> void:
 
 func snapshot() -> Dictionary:
 	var rows: Array = []
-	for y in yards: rows.append([y.turn,y.speed,y.stock,y.labour,y.help,y.received,y.reaped,y.print_wheel.snapshot(),y.visitors])
+	for y in yards: rows.append([y.turn,y.speed,y.stock,y.labour,y.help,y.received,y.reaped,y.print_wheel.snapshot(),y.visitors,y.pack()])
 	return {"rows":rows,"contacts":_seen}
 
 
@@ -326,7 +410,7 @@ func restore(data: Dictionary) -> void:
 	for j in mini(data.rows.size(),yards.size()):
 		var row: Array = data.rows[j]
 		var y := yards[j]
-		y.player_wind = -96.
+		y.unpack(row[9] if row.size()>9 else [])
 		y.turn = row[0]
 		y.speed = row[1]
 		y.stock = row[2]

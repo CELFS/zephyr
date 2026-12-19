@@ -3926,3 +3926,18 @@ msgstr "I cooked the fruit you brought home."
 
 msgid "SAY_OUT_WORK_AGAIN"
 msgstr "The wind helped out last time. I’ll lend a hand again today."
+
+msgid "SAY_OUT_WIND_LOAD"
+msgstr "That breeze helped us along. I’ll tie a green knot to show them at home."
+
+msgid "SAY_OUT_SHARE_LOAD"
+msgstr "You keep going. I’ll take this one home."
+
+msgid "SAY_OUT_WIND_UNPACK"
+msgstr "A green knot, just like the one on the wheel! The wind helped with this."
+
+msgid "SAY_OUT_STORE_LOAD"
+msgstr "Let’s put this away. We can use it tomorrow."
+
+msgid "SAY_OUT_KNOT_HELLO"
+msgstr "You’re back! I hung the green knot by the window to remember how you helped."

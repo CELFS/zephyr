@@ -104,3 +104,29 @@ static func stitch(body: Body,time: float,weight: float) -> void:
 	reach(body,1,seam+Vector3(.057+.31*pull,.027+.18*pull,.045*pull),weight)
 	body._skeleton.grip = Vector2(.54,.67)
 	body.wrists[1].rotation.z = -.41*pull
+
+
+static func offer(body: Body,center: Vector3,weight: float) -> void:
+	var point := body.to_local(center)
+	var lean := smoothstep(.31,.63,-point.z)
+	_lean(body,-.12-.24*lean,clampf(-point.x*.64,-.44,.44),weight)
+	for i in 2:
+		var side := float(2*i-1)
+		reach(body,i,point+Vector3(.145*side,.114,.032),weight)
+		body._skeleton.grip[i] = lerpf(body._skeleton.grip[i],.61,weight)
+
+
+static func bind_wrap(body: Body,tool: MeshInstance3D,time: float,weight: float) -> void:
+	var pull := smoothstep(-.78,.86,sin(time*3.21))
+	_lean(body,-.26+.11*pull,.11*(pull-.5),weight)
+	if body._skeleton._near:
+		reach(body,0,Vector3(-.094,.94,-.372),weight)
+		reach(body,1,Vector3(.033+.24*pull,.956+.12*pull,-.39+.11*pull),weight)
+		body._skeleton.grip = Vector2(.67,.42)
+	else:
+		body.arms[0].rotation.x = .46
+		body.forearms[0].rotation.x = 1.13
+		body.arms[1].rotation.x = .56+.22*pull
+		body.forearms[1].rotation.x = .91
+	var spindle := body.global_basis*Basis(Vector3.RIGHT,pull*2.82)
+	tool.global_transform = Transform3D(spindle,palm_at(body,0)+body.global_basis.x*.066)

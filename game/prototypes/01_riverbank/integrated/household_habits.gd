@@ -12,6 +12,7 @@ enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, S
 var days: Days
 var sound: Sounds
 var _delay := .0
+var _passing: Array[Days.Local] = []
 
 
 func setup(walks: Days,voices: Sounds) -> void:
@@ -27,6 +28,7 @@ func setup(walks: Days,voices: Sounds) -> void:
 
 func reset() -> void:
 	_delay = .0
+	_passing.clear()
 
 
 func _near(p: Vector3) -> bool:
@@ -110,6 +112,7 @@ func _share(a: Days.Local,b: Days.Local,hour: float) -> void:
 	if h.bundle<0 or hour-h.packed_at>7. or b.hunger<.14 or hour-b.last_meal<2.1: return
 	var dish := h.bundle
 	h.bundle = -1
+	h.packed_for = -1
 	b.last_meal = hour
 	b.meals += 1
 	b.hunger *= .14
@@ -119,7 +122,12 @@ func _share(a: Days.Local,b: Days.Local,hour: float) -> void:
 	_bond(a,b,hour,Moment.GIFT,.18)
 	_hand(a,Gesture.SERVE)
 	_hand(b,Gesture.WARM)
-	if _near(a.body.position): sound.hit(b.body.position+Vector3.UP,Sounds.Kind.BOWL,.18)
+	if _near(a.body.position):
+		sound.hit(b.body.position+Vector3.UP,Sounds.Kind.BOWL,.18)
+		if a.bench>.95 and b.bench>.95 and a.body.visible and b.body.visible:
+			h.passing_to = b.id
+			h.passing_age = .0
+			_passing.append(a)
 
 
 func _bench(a: Days.Local,hour: float) -> void:
@@ -177,6 +185,7 @@ func _portion(a: Days.Local,guest: int,hour: float) -> void:
 			best = taste
 	if h.bundle<0: return
 	table.pantry[h.bundle] -= .37
+	h.packed_for = guest
 	h.packed_at = hour
 	days.tables._show(table)
 	_hand(a,Gesture.FOLD)
@@ -187,7 +196,15 @@ func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	var h := a.rhythm
 	if a.room==r and h.bundle>=0:
 		h.sharing_with = -1
-		if hour-h.packed_at>7. or r.pantry[h.bundle]>2.63:
+		var intended := h.packed_for
+		var fresh := hour-h.packed_at<=7.
+		if fresh and r.saved_for<0 and r.family.has(intended) and intended!=a.id and days.people[intended].hunger>.32:
+			# The portion was already taken from the public table. Set it aside
+			# directly, without also adding it to the household pantry.
+			_reserve(r,a,intended,h.bundle,hour)
+			h.brought_home += 1
+			if a.body.visible: days._say(a,"KEPT_SUPPER")
+		elif not fresh or r.pantry[h.bundle]>2.63:
 			r.soil = minf(3.,r.soil+.23)
 		else:
 			r.pantry[h.bundle] += .37
@@ -196,6 +213,7 @@ func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 			days.tables._show(r)
 			_hand(a,Gesture.SERVE)
 		h.bundle = -1
+		h.packed_for = -1
 	if days._bedtime(a) or a.social.quiet_until>hour: return
 	for id in r.company:
 		if a.id==id: continue
@@ -243,6 +261,10 @@ func _plate(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 			best = score
 	if k<0: return
 	r.pantry[k] -= .37
+	_reserve(r,a,recipient,k,hour)
+
+
+func _reserve(r: Rooms.Room,a: Days.Local,recipient: int,k: int,hour: float) -> void:
 	r.cook = a.id
 	r.saved_for = recipient
 	r.dish = k
@@ -280,7 +302,23 @@ func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 		_hand(a,Gesture.WARM)
 		if a.body.visible and _near(r.root.global_position): sound.hit(r.root.to_global(r.desk),Sounds.Kind.BOWL,.16)
 	elif not days._bedtime(a):
-		_plate(a,r,hour)
+		if not _prepare_store(a,r,hour): _plate(a,r,hour)
+
+
+# A second member of the household can cook a stored crop for its picker.
+func _prepare_store(cook: Days.Local,r: Rooms.Room,hour: float) -> bool:
+	if r.saved_for>=0 or r.stores<=0 or r.pickers.is_empty() or hour-r.set_at<2.5: return false
+	if cook.hunger>.67 or cook.dish>=0 or cook.room!=r or cook.heading_out or r.fire<.31: return false
+	var picker := r.pickers[0]
+	if picker==cook.id or not r.family.has(picker): return false
+	var kin := days.people[picker]
+	if kin.hunger<.38 or hour-kin.last_meal<2.1 or kin.route!=r.route: return false
+	if not (r.company.has(picker) or kin.homeward) or days._bedtime(kin): return false
+	r.pickers.remove_at(0)
+	r.stores -= 1
+	_reserve(r,cook,picker,Rooms.Tables.CRAFT.MILL,hour)
+	if cook.body.visible: days._say(cook,"HARVEST_SUPPER")
+	return true
 
 
 # A reply needs a free moment on the same path. Never displace another conversation.
@@ -438,6 +476,9 @@ func _cool_down(a: Days.Local,hour: float) -> void:
 			h.thanked_at = hour
 			return
 	h.thanked_at = hour
+	if seated:
+		h.cool_seat = a.route
+		h.cooled_at = hour
 	a.tired = maxf(.0,a.tired-.09-.06*h.patience)
 	a.glance = point-breeze.normalized()*2.
 	a.heart.smile = .93
@@ -545,3 +586,33 @@ func advance(dt: float,hour: float) -> void:
 				lower.rotation.x = lerpf(lower.rotation.x,1.57+.09*sin(t),inspect)
 				head.rotation.x = lerp_angle(head.rotation.x,-.27+.05*cos(t),u)
 				head.rotation.y = lerpf(head.rotation.y,.27,inspect)
+	for i in range(_passing.size()-1,-1,-1):
+		var giver := _passing[i]
+		var h := giver.rhythm
+		h.passing_age += dt
+		if h.passing_to>=0 and _pass_meal(giver,days.people[h.passing_to],h.passing_age): continue
+		h.passing_to = -1
+		_passing.remove_at(i)
+
+
+func _pass_meal(a: Days.Local,b: Days.Local,age: float) -> bool:
+	if age>=1.84 or b.dish<0 or a.bench<.95 or b.bench<.95 or a.route!=b.route: return false
+	if not a.body.visible or not b.body.visible or a.body.position.distance_squared_to(b.body.position)>1.44: return false
+	var seat := days.walks.seats[a.route]
+	var center := seat*Vector3(0,.746,-.51)
+	var side := 1 if a.bench_side<0. else 0
+	var present := smoothstep(.0,.83,age)*(1.-smoothstep(1.02,1.64,age))
+	var take := smoothstep(.27,.91,age)*(1.-smoothstep(1.18,1.84,age))
+	var edge := seat.basis.x*a.bench_side*.092
+	Days.Tasks.reach(a.body,side,a.body.to_local(center+edge),present)
+	Days.Tasks.reach(b.body,1-side,b.body.to_local(center-edge),take)
+	var from := Days.Tasks.palm_at(a.body,side)-edge
+	var to := Days.Tasks.palm_at(b.body,1-side)+edge
+	var packet := from.lerp(to,smoothstep(.83,1.03,age))
+	var start := a.body.chest.to_global(Vector3(.174,.026,-.172))
+	packet = start.lerp(packet,smoothstep(.0,.45,age))
+	a.rhythm.wrapping = packet.lerp(b.utensil.global_position,smoothstep(1.18,1.84,age))
+	b.utensil.hide()
+	a.body._skeleton.grip[side] = .56*(1.-smoothstep(.85,1.09,age))
+	b.body._skeleton.grip[1-side] = .58*smoothstep(.76,1.,age)
+	return true

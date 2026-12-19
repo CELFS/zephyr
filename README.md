@@ -24,6 +24,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Hands at work.** Fly alongside a cyclist to see fingers curl around the handlebars. Follow a neighbour carrying a basket home, then watch how the same hand opens for a wave.
 
+**A meal to share.** Follow a neighbour carrying a cloth parcel from a public table. At a bench, watch it pass from one pair of hands to another. At home, a meal can be set aside for someone who is still out. When the hearth is warm, another member of the family may cook stored fruit for the person who picked it.
+
+**Wind at work.** Look for the sails above the mill, salt pans, pottery yard and tea terraces. Aim at the moving blades while someone is working and give them a puff. On a later day, a worker who remembers your help may come back when supplies run low. A walker who cooled off on a bench may seek out the same seat in warm weather.
+
 **Between clouds.** Look across the stream towards the hillside. In daylight, the bright streaks on the current soften as the same cloud shadow passes over the bank and through the leaves. In the morning, look for dew catching the sun at the tips of the branches.
 
 ## The riverbank I remember

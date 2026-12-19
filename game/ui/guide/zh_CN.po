@@ -3914,3 +3914,15 @@ msgstr "这阵风来得正好。谢谢你呀！"
 
 msgid "SAY_OUT_STILL_AIR"
 msgstr "树叶都不动了。要是有阵小风就好了。"
+
+msgid "SAY_OUT_REMEMBER_SEAT"
+msgstr "还记得那天的风，就在这张长椅边。"
+
+msgid "SAY_OUT_KEPT_SUPPER"
+msgstr "这份给你留着，回来趁热吃。"
+
+msgid "SAY_OUT_HARVEST_SUPPER"
+msgstr "你带回来的果子，我煮好了。"
+
+msgid "SAY_OUT_WORK_AGAIN"
+msgstr "上回有阵风帮了忙。今天我再搭把手。"

@@ -14,6 +14,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Let tired companions choose a free bench nearby, sit together and talk without giving up existing appointments.
 - Let resting neighbours fan themselves on still days and acknowledge a cooling puff from the player. Remember the last response across saves.
 - Shade leaf sprays under passing clouds and let rain and dew weigh down the tips and catch the light.
+- Let neighbours reach for a wrapped meal, pass it across a bench and draw it back before eating.
+- Keep packed portions for the intended family member and let someone at a warm hearth cook stored fruit for the picker.
+- Remember a cooling puff at a bench or help at a working sail across days and saves. A return visit uses up the preference.
 
 ### Changed
 
@@ -24,6 +27,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Refine cheeks, noses, eyelids and speech shapes, and blend sleeves and trousers into the torso at moving joints.
 - Keep the close foliage on the Performance profile while reducing the shading cost of the canopy.
 - Let a nearby resident finish a caption before thanking the player. Walking to a bench no longer counts as resting.
+- Vary shoulder width, torso depth and sleeve and trouser cuts. Align hands with scoops, rakes, pots and tea baskets and give sewing its own motion.
+- Show the actual harvest in a shared set of baskets. Separate goods from the working area on timber counters and vary the shape and colour of hillside crops with the local season.
 
 ## [0.51.0] - 2026-12-20
 

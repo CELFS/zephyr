@@ -24,6 +24,7 @@ class Yard:
 	var speed := .0
 	var turn := .0
 	var help := .0
+	var player_wind := -96.
 	var stock := .0
 	var labour := .0
 	var received := 0
@@ -100,7 +101,7 @@ func _stock(y: Yard,batch_name: StringName,i: int) -> void:
 	for j in 3:
 		var anchor := Marker3D.new()
 		y.root.add_child(anchor)
-		anchor.position = Vector3((j-1)*.56,.84,3.46)
+		anchor.position = Vector3([-1.53,1.14,1.55][j],.84,3.39)
 		batch.attach(anchor,Transform3D.IDENTITY,Color.WHITE,random)
 		_trade._register(batch,batch.parts.size()-1,template.use,-1,[0,4,1,3][i])
 	batch.prepare(batch.multimesh.mesh,_trade._wind.player)
@@ -110,8 +111,16 @@ func _field(y: Yard,lane: Curve3D) -> void:
 	var bush := y.kind==Craft.TEA
 	var sprig := Shape.new()
 	if bush:
-		for j in 5:
+		for j in 4:
 			sprig.clump(Vector3(.18*cos(j),.44,.18*sin(j)),Vector3(.36,.44,.34),Color("638d38").lightened(.046*j),j)
+		# Pairs of angled new leaves break the hedge silhouette without another pass.
+		for j in 12:
+			var stem := Vector3.RIGHT.rotated(Vector3.UP,j*2.4)
+			var bud := stem*.28+Vector3.UP*(.74+.071*sin(j*3.1))
+			var span := stem.cross(Vector3.UP)*.064
+			var tip := bud+stem*.17+Vector3.UP*.131
+			sprig.triangle(bud,tip,bud+span,Color("a2bf4b"))
+			sprig.triangle(bud,bud-span,tip,Color("75993b"))
 	else:
 		for j in 6:
 			var axis := Vector3.RIGHT.rotated(Vector3.UP,j*2.4)
@@ -119,10 +128,19 @@ func _field(y: Yard,lane: Curve3D) -> void:
 			var top := root+axis*.13+Vector3.UP*(.84+.18*sin(j*7.1))
 			var wide := axis.cross(Vector3.UP)*.034
 			sprig.triangle(root-wide,root+wide,top,Color("78903a"))
-			sprig.quad(top-wide,top+wide,top+Vector3.UP*.23+wide*.5,top+Vector3.UP*.23-wide*.5,Color("dbc157") if y.kind==Craft.MILL else Color("e89b85"))
+			var grain := y.kind==Craft.MILL
+			var head := top+Vector3.UP*(.23 if grain else .13)+axis*.065
+			var husk := Color("e4ba56") if grain else Color("9d7247") if y.kind==Craft.SALT else Color("ce927a")
+			var mid := top.lerp(head,.53)
+			sprig.triangle(top,mid+wide,head,husk)
+			sprig.triangle(top,head,mid-wide,husk.darkened(.23))
+			var leaf := root.lerp(top,.49)
+			sprig.triangle(leaf,leaf+wide,leaf+axis*.21+Vector3.UP*.18,Color("9aad4a"))
+			if grain: sprig.triangle(mid-wide*.52,head+Vector3.UP*.082,mid,husk.lightened(.19))
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	y.crop.shader = preload("hillside_fields.gdshader")
+	y.crop.set_shader_parameter("tea",bush)
 	batch.mesh = sprig.finish(y.crop)
 	var poses: Array[Transform3D] = []
 	for row in 9:
@@ -152,6 +170,7 @@ func reset() -> void:
 		y.speed = .0
 		y.turn = .0
 		y.help = .0
+		y.player_wind = -96.
 		y.stock = 2.+y.kind*.42
 		y.labour = .0
 		y.print_wheel.restore([])
@@ -257,11 +276,16 @@ func advance(dt: float,hour: float) -> void:
 			var power := clampf(air.length()*.31+push.length()*.77,.08,4.4)
 			y.speed = lerpf(y.speed,power,.21)
 			if push.length()>.57:
+				# Sample in front of the sails. The support post ends at the hub.
+				var sail := hub+y.root.global_basis.z*.28
+				if v.length_squared()>.325 and field.sample_at(sail,false,true,true,true).length_squared()>.325:
+					y.player_wind = hour
 				y.help = minf(1.42,y.help+.038*power)
 				if gap<196.: _note.call("TURN_SAIL")
 			if gap<22500.:
-				y.crop.set_shader_parameter("winter",sky.season.w)
-				y.crop.set_shader_parameter("ripeness",sky.season.z+.34*sky.season.y)
+				var local := sky.growing_season(y.root.position,hour)
+				y.crop.set_shader_parameter("winter",local.w)
+				y.crop.set_shader_parameter("ripeness",local.z+.34*local.y)
 				y.crop.set_shader_parameter("breeze",air)
 				y.crop.set_shader_parameter("gust_center",eye)
 				y.crop.set_shader_parameter("gust",field.disturbance(eye).limit_length(4.))
@@ -302,6 +326,7 @@ func restore(data: Dictionary) -> void:
 	for j in mini(data.rows.size(),yards.size()):
 		var row: Array = data.rows[j]
 		var y := yards[j]
+		y.player_wind = -96.
 		y.turn = row[0]
 		y.speed = row[1]
 		y.stock = row[2]

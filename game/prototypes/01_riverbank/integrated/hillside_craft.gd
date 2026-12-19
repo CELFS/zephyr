@@ -144,10 +144,20 @@ static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
 			for k in 3:
 				props.box(Vector3(.73,.46*k+.42,-1.62),Vector3(3.53,.065,1.26),Art.REED)
 				props.box(Vector3(.73,.46*k+.48,-1.62),Vector3(3.2,.071,1.1),Art.LEAF)
-	props.box(Vector3(.0,.71,3.14),Vector3(3.51,.094,.83),Art.REED)
+	if kind!=Craft.MILL: props.support(root)
+	var table := Shape.new()
+	for j in 4:
+		var board := Art.REED.darkened(.064*(j%3))
+		table.box(Vector3(.0,.71,2.831+.206*j),Vector3(3.51,.094,.201),board)
+	table.box(Vector3(0,.61,3.418),Vector3(3.26,.11,.059),Art.OAK)
+	table.box(Vector3(0,.737,2.747),Vector3(3.51,.084,.035),Art.OAK)
 	for side: int in [-1,1]:
-		props.box(Vector3(side*1.4,-.27,3.14),Vector3(.13,1.99,.63),Art.OAK)
-	props.support(root)
+		table.box(Vector3(side*1.4,-.27,3.14),Vector3(.13,1.99,.63),Art.OAK)
+		table.box(Vector3(side*1.18,.426,3.38),Vector3(.082,.67,.084),Art.OAK,Basis(Vector3.BACK,.72*side))
+		for k in 4:
+			var peg := Vector3(side*1.4,.756,2.831+.206*k)
+			table.rod(peg,peg+Vector3.UP*.006,.016,ROCK,.91,6)
+	table.support(root,Surfaces.paint(Surfaces.Kind.TIMBER))
 	for k in 6:
 		var load := Shape.new()
 		var p := Vector3(-1.36+.54*k,.756,2.96)
@@ -162,7 +172,7 @@ static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
 			_:
 				load.rod(p,p+Vector3.UP*.195,.173,Art.REED,1.25,10)
 				load.clump(p+Vector3.UP*.216,Vector3(.21,.128,.21),Art.LEAF if kind==Craft.TEA else CREAM,k)
-		var node := load.place(root)
+		var node := load.place(root,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.WEAVE if kind==Craft.MILL else Surfaces.Kind.COAT))
 		node.visibility_range_end = 67.
 		stock.append(node)
 	return stock

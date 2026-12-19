@@ -398,7 +398,12 @@ func advance(dt: float,hour: float) -> void:
 	for a in _days.people:
 		var h := a.rhythm
 		if not a.body.visible or a.body.position.distance_squared_to(_eye)>484.: continue
-		if h.bundle>=0:
+		if h.passing_to>=0:
+			var dish := _days.people[h.passing_to].dish
+			if dish>=0:
+				var scale_m := 1.-.46*smoothstep(1.49,1.84,h.passing_age)
+				_put(7,h.wrapping,a.body.global_basis,Vector3.ONE*scale_m,Rooms.Tables.PALETTE[dish].lightened(.21))
+		elif h.bundle>=0:
 			var wrap := a.body.chest.to_global(Vector3(.174,.026,-.172))
 			_put(7,wrap,a.body.chest.global_basis,Vector3.ONE,Rooms.Tables.PALETTE[h.bundle].lightened(.21))
 		if not h.carried or h.keepsake<0: continue

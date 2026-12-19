@@ -122,16 +122,30 @@ static func tool(kind: int) -> Mesh:
 	match kind:
 		0:
 			s.rod(Vector3.ZERO,Vector3.FORWARD*.43,.033,Art.OAK)
+			for j in 4:
+				var tie := Vector3.FORWARD*(.225+j*.014)
+				s.rod(tie,tie+Vector3.FORWARD*.011,.038,TWINE,.98,6)
 			s.oval(Vector3.FORWARD*.45,Vector3(.147,.044,.183),Art.REED)
 			s.clump(Vector3(0,.054,-.45),Vector3(.095,.042,.14),Art.LINEN,4.)
 		1:
 			s.rod(Vector3.BACK*.29,Vector3.FORWARD*.91,.025,Art.OAK)
 			s.box(Vector3.FORWARD*.91,Vector3(.48,.116,.042),Art.REED)
+			s.box(Vector3(0,-.044,-.914),Vector3(.49,.036,.053),Art.OAK)
+			for side: int in [-1,1]:
+				s.rod(Vector3.FORWARD*.706,Vector3(side*.166,.0,-.902),.015,Art.OAK,.83,5)
 		2:
-			s.rod(Vector3.ZERO,Vector3.UP*.29,.103,Art.CLAY,1.38,10)
+			s.rod(Vector3.ZERO,Vector3.UP*.29,.103,Art.CLAY,1.38,14)
+			for j in 3:
+				var base := Vector3.UP*(.174+.024*j)
+				s.rod(base,base+Vector3.UP*.009,.127+.0034*j,GLAZE if j==1 else Art.LINEN,1.014,14)
 			s.rod(Vector3.UP*.29,Vector3.UP*.41,.142,Art.CLAY,.44,10)
-			s.rod(Vector3.UP*.41,Vector3.UP*.434,.082,Art.LINEN,1.,8)
+			s.rod(Vector3.UP*.41,Vector3.UP*.434,.082,Art.LINEN,1.,12)
+			s.rod(Vector3.UP*.434,Vector3.UP*.436,.066,Art.CLAY.darkened(.69),1.,12)
 		3:
 			River.basket(s,Vector3.ZERO,.214)
-			for j in 8: s.clump(Vector3(.087*cos(j),.127,.087*sin(j)),Vector3(.084,.062,.083),Art.LEAF,j)
+			for j in 8:
+				var pos := Vector3(.105*cos(j),.219+.026*sin(j*4.4),.105*sin(j))
+				s.clump(pos,Vector3(.084,.058,.083),Art.LEAF.lightened(.055*(j%3)),j)
+				var tip := pos+Vector3(.088*sin(j),.102,.08*cos(j))
+				s.triangle(pos,tip,pos+Vector3(.073,.037,.0),Color("98b653"))
 	return s.finish()

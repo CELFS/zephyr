@@ -47,7 +47,10 @@ void fragment() {
 		}
 	} else if (UV2.x>2.5) {
 		tint = vec3(.134,.113,.117);
-		tint *= 1.-.19*exp(-abs(drop-.394)*48.)+.14*smoothstep(.64,.66,drop);
+		float crease = abs(drop-.394+.017*sin(UV.x*2.));
+		tint *= 1.-.19*exp(-crease*48.)+.14*smoothstep(.64,.66,drop);
+		tint *= 1.-.14*(1.-smoothstep(.001,.009,abs(drop-.659)));
+		tint *= 1.+.062*smoothstep(.963,.999,abs(cos(UV.x)));
 	} else if (UV2.x>1.5) {
 		tint = mix(skin_tone,sqrt(skin_tone),.81);
 		if (drop>.494 && drop<.506) tint = mix(cuff,linen,.54);
@@ -60,6 +63,9 @@ void fragment() {
 		if (abs(drop-.318)<.0028) tint = mix(tint,linen,seam*.62);
 	} else {
 		tint *= 1.-.22*smoothstep(.197,.281,drop)+UV2.y*2.;
+		float fold = abs(drop-.224+.014*sin(UV.x*3.));
+		tint *= 1.-.16*(1.-smoothstep(.003,.016,fold));
+		tint = mix(tint,cuff,.24*(1.-smoothstep(.002,.006,abs(drop-.076))));
 	}
 	vec2 weave = UV*vec2(17.,122.);
 	float thread = 1.-smoothstep(.11,.49,max(fwidth(weave.x),fwidth(weave.y)));

@@ -3914,3 +3914,15 @@ msgstr "That’s better. Thanks for the breeze!"
 
 msgid "SAY_OUT_STILL_AIR"
 msgstr "Not a breath of air. A little breeze would be nice."
+
+msgid "SAY_OUT_REMEMBER_SEAT"
+msgstr "I remember that breeze, right here by this bench."
+
+msgid "SAY_OUT_KEPT_SUPPER"
+msgstr "I saved you some. Come eat while it’s warm."
+
+msgid "SAY_OUT_HARVEST_SUPPER"
+msgstr "I cooked the fruit you brought home."
+
+msgid "SAY_OUT_WORK_AGAIN"
+msgstr "The wind helped out last time. I’ll lend a hand again today."

@@ -10,6 +10,7 @@ const CLOTH := Color("e54d31")
 const RIM := Color("759399")
 var body: Body
 var basket: MeshInstance3D
+static var _baskets: Dictionary[int,Mesh] = {}
 var bicycle := Node3D.new()
 var wheels: Array[Node3D] = []
 const HUB := Vector3(0,.32,.024)
@@ -39,11 +40,10 @@ func setup(person: Body,tint: Color) -> void:
 	body = person
 	_tint = tint
 	add_child(bicycle)
-	var weave := Shapes.new()
-	preload("river_craft.gd").basket(weave,Vector3.ZERO,.155)
-	for i in 7:
-		weave.oval(Vector3(.078*cos(i),.094,.078*sin(i)),Vector3.ONE*.046,Color("ec7642"),.0,6)
-	basket = weave.place(body.forearms[0],Vector3(.0,-.34,-.09))
+	basket = MeshInstance3D.new()
+	body.forearms[0].add_child(basket)
+	basket.visibility_range_end = 34.
+	load_basket(0)
 	_cycle()
 	_sail()
 	_fishing()
@@ -59,6 +59,25 @@ func setup(person: Body,tint: Color) -> void:
 	lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(lines)
 	clear()
+
+
+# One shared mesh for each actual load. The handle pivots at the palm.
+func load_basket(count: int) -> void:
+	if not _baskets.has(count):
+		var weave := Shapes.new()
+		preload("river_craft.gd").basket(weave,Vector3.DOWN*.398,.155)
+		var prev := Vector3(-.154,-.158,0.)
+		for j in 12:
+			var tip := Vector3(-.154*cos(PI*(j+1)/12.),-.158+.158*sin(PI*(j+1)/12.),0.)
+			weave.rod(prev,tip,.012,CANE,1.,6)
+			prev = tip
+		weave.rod(Vector3(0,-.386,0),Vector3(0,-.378,0),.122,CANE.darkened(.26),1.,10)
+		for i in count:
+			var fruit := Vector3((i-.5*(count-1))*.12,-.194+.014*i,.018*cos(i))
+			weave.oval(fruit,Vector3(.069,.077,.069),Color("ed8439") if i==0 else Color("c84d2c"),.0,7)
+			weave.rod(fruit+Vector3.UP*.064,fruit+Vector3(.012,.097,.0),.006,DARK,.6,4)
+		_baskets[count] = weave.finish()
+	if basket.mesh!=_baskets[count]: basket.mesh = _baskets[count]
 
 
 func _cycle() -> void:
@@ -215,7 +234,7 @@ func pedal(distance: float) -> void:
 		boot.rotation = Vector3(grade-thigh.rotation.x-shin.rotation.x,0,0)
 		# Meet the bar with the centre of the palm even while climbing.
 		var shoulder := body.arms[i]
-		shoulder.position = body.chest.transform*Vector3(.205*side,.36,0.)
+		shoulder.position = body.chest.transform*Vector3(.205*body._shoulders*side,.36,0.)
 		var grip := shoulder.position-tilt*HANDLE
 		var upper := -body.forearms[i].position.y
 		var lower := -body.wrists[i].position.y+.031

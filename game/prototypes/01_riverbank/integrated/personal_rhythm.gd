@@ -25,6 +25,17 @@ var offered := -48.
 var gesture := .0
 var gesture_age := .0
 var thanked_at := -48.
+var cool_seat := -1
+var cooled_at := -96.
+var revisited := -96.
+var packed_for := -1
+var helped_yard := -1
+var helped_at := -96.
+var worked_again := -96.
+# A meal is recorded once. Only the reach and the wrapping are transient.
+var passing_to := -1
+var passing_age := .0
+var wrapping := Vector3.ZERO
 var task := 0
 var alone := .0
 var last_pause := -12.
@@ -90,6 +101,16 @@ func weight(k: int,hour: float) -> float:
 	return bias
 
 
+func familiar_work(route: int,hour: float) -> float:
+	if helped_yard!=route or worked_again>=helped_at or floorf(hour/24.)<=floorf(helped_at/24.): return .0
+	return 1.-smoothstep(24.,72.,hour-helped_at)
+
+
+func familiar_seat(route: int,hour: float) -> float:
+	if route!=cool_seat or revisited>=cooled_at or floorf(hour/24.)<=floorf(cooled_at/24.): return .0
+	return 1.-smoothstep(24.,72.,hour-cooled_at)
+
+
 func remember(id: int,hour: float) -> void:
 	old_friend = id
 	remembered = hour
@@ -98,7 +119,8 @@ func remember(id: int,hour: float) -> void:
 func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
-		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with,thanked_at,gesture_age]
+		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with,thanked_at,gesture_age,
+		cool_seat,cooled_at,revisited,packed_for,helped_yard,helped_at,worked_again]
 
 
 func restore(row: Array) -> void:
@@ -140,3 +162,12 @@ func restore(row: Array) -> void:
 	gesture_age = row[35] if row.size()>35 else .0
 	thanked_at = row[34] if row.size()>34 else -48.
 	gesture = row[32] if row.size()>32 else .0
+	passing_to = -1
+	passing_age = .0
+	cool_seat = row[36] if row.size()>36 else -1
+	cooled_at = row[37] if row.size()>37 else -96.
+	revisited = row[38] if row.size()>38 else -96.
+	packed_for = row[39] if row.size()>39 else -1
+	helped_yard = row[40] if row.size()>40 else -1
+	helped_at = row[41] if row.size()>41 else -96.
+	worked_again = row[42] if row.size()>42 else -96.

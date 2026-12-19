@@ -1,7 +1,7 @@
 extends Skeleton3D
 
 # The simulation owns the action poses, including tools attached to the wrists.
-# Only the close model needs deforming joints. All residents share the two cuts.
+# Only the close model needs deforming joints. Residents share each size and apron cut.
 const Hands := preload("hand_skin.gd")
 const FINGERS := 16
 const PER_HAND := Hands.SEGMENTS*(Hands.THUMB+1)
@@ -14,7 +14,8 @@ const LEG := 10
 const LINKS := 3
 const SIDES := ["Left","Right"]
 const JOINTS := ["UpperArm","Forearm","Hand","Thigh","Shin","Foot"]
-static var _cuts: Dictionary[bool,ArrayMesh] = {}
+static var _cuts: Dictionary[Vector2i,ArrayMesh] = {}
+var cut := 0
 static var _bind: Skin
 var _controls: Array[MeshInstance3D] = []
 var _covered: Array[MeshInstance3D] = []
@@ -87,14 +88,15 @@ func _bind_close() -> void:
 		Hands.bind(self,ARM+LINKS*i+2,SIDES[i],float(2*i-1))
 	reset_bone_poses()
 	if not _bind: _bind = create_skin_from_rest_transforms()
-	if not _cuts.has(_skirt): _cuts[_skirt] = _sew(_skirt)
+	var key := Vector2i(cut,int(_skirt))
+	if not _cuts.has(key): _cuts[key] = _sew(_skirt,cut)
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("resident_cloth.gdshader")
 	paint.set_shader_parameter("linen",_linen)
 	paint.set_shader_parameter("cuff",_cuff)
 	paint.set_shader_parameter("skin_tone",_skin)
 	_costume = MeshInstance3D.new()
-	_costume.mesh = _cuts[_skirt]
+	_costume.mesh = _cuts[key]
 	_costume.material_override = paint
 	_costume.skin = _bind
 	_costume.skeleton = NodePath("..")
@@ -145,10 +147,13 @@ func _process(delta: float) -> void:
 
 # Rows are distance, two radii and the influence of the next joint.
 # Bind coordinates are shared even when the wearer's proportions differ.
-static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vector4],bone: int,cloth: int) -> int:
+static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vector4],bone: int,cloth: int,cut: int) -> int:
 	const STEPS := 14
 	for row in rows.size():
 		var section := rows[row]
+		var fullness := .094*cut*(1.-smoothstep(.33,.535,section.x)) if cloth!=3 else .108*cut*(1.-smoothstep(.37,.71,section.x))
+		section.y *= 1.+fullness
+		section.z *= 1.+fullness*.87
 		for j in STEPS:
 			var angle := TAU*j/STEPS
 			var axis := Vector3(cos(angle),0,sin(angle))
@@ -200,7 +205,7 @@ static func _apron(tool: SurfaceTool,offset: int) -> void:
 			for index: int in [a,a+STEPS,b,b,a+STEPS,b+STEPS]: tool.add_index(index)
 
 
-static func _sew(skirt: bool) -> ArrayMesh:
+static func _sew(skirt: bool,cut: int) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var offset := 0
@@ -209,10 +214,10 @@ static func _sew(skirt: bool) -> ArrayMesh:
 		var arm := ARM+LINKS*i
 		var leg := LEG+LINKS*i
 		var shoulder := Vector3(sign_x*.205,1.19,0)
-		offset = _tube(tool,offset,shoulder,[Vector4(-.052,.052,.062,0),Vector4(-.017,.085,.089,0),Vector4(.058,.094,.095,0),Vector4(.151,.081,.087,0),Vector4(.206,.078,.08,.03),Vector4(.237,.088,.09,.15),Vector4(.259,.079,.082,.27),Vector4(.286,.077,.081,.5),Vector4(.309,.077,.078,.78)],arm,0)
-		offset = _tube(tool,offset,shoulder,[Vector4(.296,.081,.084,.62),Vector4(.311,.085,.084,.85),Vector4(.343,.078,.079,1.),Vector4(.352,.079,.078,1.)],arm,1)
-		offset = _tube(tool,offset,shoulder,[Vector4(.327,.062,.067,1.),Vector4(.369,.067,.068,1.),Vector4(.428,.061,.058,1.),Vector4(.488,.045,.047,1.),Vector4(.494,.048,.05,1.),Vector4(.506,.048,.05,1.),Vector4(.536,.038,.043,1.)],arm,2)
-		offset = _tube(tool,offset,Vector3(sign_x*.108,.79,0),[Vector4(-.049,.075,.082,0),Vector4(.058,.086,.094,0),Vector4(.18,.088,.099,0),Vector4(.275,.081,.091,.05),Vector4(.33,.078,.091,.23),Vector4(.362,.079,.093,.49),Vector4(.392,.076,.082,.78),Vector4(.434,.079,.082,.96),Vector4(.51,.083,.082,1.),Vector4(.613,.07,.072,1.),Vector4(.657,.072,.074,1.),Vector4(.69,.064,.066,1.),Vector4(.744,.055,.057,1.)],leg,3)
+		offset = _tube(tool,offset,shoulder,[Vector4(-.052,.052,.062,0),Vector4(-.017,.085,.089,0),Vector4(.058,.094,.095,0),Vector4(.151,.081,.087,0),Vector4(.206,.078,.08,.03),Vector4(.237,.088,.09,.15),Vector4(.259,.079,.082,.27),Vector4(.286,.077,.081,.5),Vector4(.309,.077,.078,.78)],arm,0,cut)
+		offset = _tube(tool,offset,shoulder,[Vector4(.296,.081,.084,.62),Vector4(.311,.085,.084,.85),Vector4(.343,.078,.079,1.),Vector4(.352,.079,.078,1.)],arm,1,cut)
+		offset = _tube(tool,offset,shoulder,[Vector4(.327,.062,.067,1.),Vector4(.369,.067,.068,1.),Vector4(.428,.061,.058,1.),Vector4(.488,.045,.047,1.),Vector4(.494,.048,.05,1.),Vector4(.506,.048,.05,1.),Vector4(.536,.038,.043,1.)],arm,2,cut)
+		offset = _tube(tool,offset,Vector3(sign_x*.108,.79,0),[Vector4(-.049,.075,.082,0),Vector4(.058,.086,.094,0),Vector4(.18,.088,.099,0),Vector4(.275,.081,.091,.05),Vector4(.33,.078,.091,.23),Vector4(.362,.079,.093,.49),Vector4(.392,.076,.082,.78),Vector4(.434,.079,.082,.96),Vector4(.51,.083,.082,1.),Vector4(.613,.07,.072,1.),Vector4(.657,.072,.074,1.),Vector4(.69,.064,.066,1.),Vector4(.744,.055,.057,1.)],leg,3,cut)
 		offset = Hands.sew(tool,offset,shoulder+Vector3.DOWN*.518,arm+2,FINGERS+i*PER_HAND,sign_x)
 	if skirt: _apron(tool,offset)
 	return tool.commit()

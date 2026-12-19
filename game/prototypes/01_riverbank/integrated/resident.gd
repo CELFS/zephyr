@@ -32,6 +32,8 @@ var _squint := .0
 var _attention := Vector2.ZERO
 var _build := 1.
 var _height := 1.
+var _depth := 1.
+var _shoulders := 1.
 var _cap := false
 var _grip := .0
 var _day_head: Mesh
@@ -90,7 +92,7 @@ func feel(air: Vector3,delta: float,free_hand := true) -> bool:
 func inhale(remaining: float,holding: bool) -> void:
 	var ease := smoothstep(.0,.53,minf(remaining,2.14-remaining))
 	head.rotation.x = lerpf(head.rotation.x,.21,ease)
-	chest.scale.z = maxf(chest.scale.z,1.+.026*ease)
+	chest.scale.z = maxf(chest.scale.z,_depth*(1.+.026*ease))
 	if holding:
 		arms[0].rotation.x = lerpf(arms[0].rotation.x,.88,ease)
 		forearms[0].rotation.x = lerpf(forearms[0].rotation.x,1.39,ease)
@@ -127,7 +129,7 @@ func sit(amount := 1.) -> void:
 		boot.rotation = Vector3(-legs[i].rotation.x-shin.rotation.x,0,0)
 		# Rest the palms above the thighs before a meal or a gesture takes over.
 		var side := float(2*i-1)
-		arms[i].position = chest.transform*Vector3(.205*side,.36,.0)
+		arms[i].position = chest.transform*Vector3(.205*side*_shoulders,.36,.0)
 		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,.23+.33*brace,amount)
 		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,1.31,amount)
 		forearms[i].rotation.y = lerp_angle(forearms[i].rotation.y,.18*side,amount)
@@ -137,8 +139,12 @@ func sit(amount := 1.) -> void:
 func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT,identity := -1) -> void:
 	_cap = keeper and not mender
 	if identity>=0:
-		_build = 1.+.113*sin(identity*4.79+.53)
-		_height = 1.+.085*cos(identity*2.19)
+		var frame := sin(identity*4.79+.53)
+		_build = 1.+.142*frame
+		_height = 1.+.112*cos(identity*2.19)
+		_depth = 1.+.097*frame+.048*cos(identity*1.46)
+		_shoulders = 1.+.085*sin(identity*1.74+.16)
+		_skeleton.cut = roundi(frame)
 	var coat := Color("375262") if keeper else Color("885039")
 	var hair := Color("87766a") if keeper else Color("3f3027")
 	if mender:
@@ -153,7 +159,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	var vest := Shapes.new()
 	var apron := Shapes.new()
 	var linen := SHIRT.lerp(coat,.07+.15*absf(cos(_phase)))
-	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
+	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218*_shoulders,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
 	if not keeper:
 		Tailoring.garment(apron,[Vector4(-.54,.278,.231,.028),Vector4(-.35,.262,.197,.018),Vector4(-.095,.228,.158,.014)],Color("354d50"),.084)
 	Tailoring.garment(vest,[Vector4(.049,.201,.159,0),Vector4(.107,.192,.148,0)],BOOT,.0)
@@ -287,7 +293,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		arms.append(shoulder)
 		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
 	chest = vest.place(self,Vector3.UP*.83,Paint.paint(Paint.Kind.WEAVE))
-	chest.scale = Vector3(_build,_height,1.)
+	chest.scale = Vector3(_build,_height,_depth)
 	var shawl := Shapes.new()
 	var wool := coat.lerp(Color("8a372b"),.42)
 	Tailoring.garment(shawl,[Vector4(.21,.264,.188,-.01),Vector4(.34,.272,.176,-.01),Vector4(.45,.178,.158,0),Vector4(.51,.16,.149,0)],wool,.027)
@@ -306,7 +312,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		var rest := Shapes.new()
 		Tailoring.face(rest,complexion,hair,false,true,identity,false)
 		_rest_head = rest.finish(Paint.paint(Paint.Kind.PORTRAIT))
-	head.scale = Vector3(1./_build,1./_height,1.)
+	head.scale = Vector3(1./_build,1./_height,1./_depth)
 	head.position = NECK-head.basis*NECK
 	var strip := Shapes.new()
 	for k in 6:
@@ -415,7 +421,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	var breath := sin(t*(1.74+.082*_phase+.54*fatigue)+_phase)
 	chest.position.y = .83-sink+(.007+.006*fatigue)*breath
 	chest.position.x += .011*sin(t*.91*tempo+_phase)*(1.-pace)
-	chest.scale.z = 1.+.017*breath
+	chest.scale.z = _depth*(1.+.017*breath)
 	_scarf.rotation.x = -.24-.32*pace+.052*breath-_swing.x
 	_scarf.rotation.z = .18+.12*step+_swing.y
 	chest.rotation.x = -.057-.05*pace-.39*_incline-.018*breath-.089*fatigue
@@ -441,10 +447,11 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 			(legs[i].get_child(0).get_child(0) as Node3D).rotation.z = .0
 		var side := 1. if i else -1.
 		var lift := .032 if waving and i==1 else (.012 if loaded else .0)
-		arms[i].position = chest.transform*Vector3(.205*side,.36+lift-.008*gait,-.018*gait)
+		arms[i].position = chest.transform*Vector3(.205*side*_shoulders,.36+lift-.008*gait,-.018*gait)
 		forearms[i].rotation.y = lerp_angle(forearms[i].rotation.y,0.,1.-exp(-delta*10.))
 		var loose := Vector3(.08+.077*gait,.055*side,.041*side)
 		wrists[i].rotation = wrists[i].rotation.lerp(loose,1.-exp(-delta*9.))
+		arms[i].rotation.y = .0
 		arms[i].rotation.z = lerp_angle(arms[i].rotation.z,side*.071,1.-exp(-delta*9.))
 		var shoulder := -(.39-.13*fatigue)*gait+.041+.044*sin(t*1.71+i+_phase)
 		var elbow := .24+.19*pace+.073*cos(t*1.7+i+_phase)

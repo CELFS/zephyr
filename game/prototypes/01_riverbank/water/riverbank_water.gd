@@ -30,6 +30,12 @@ func _ready() -> void:
 		_flight_floor(water)
 		_horizon(water)
 		_material.set_shader_parameter("clear_stream", true)
+		var cottage := valley.get_node("Cottage") as Node3D
+		var walls := (cottage.get_node("Walls") as MeshInstance3D).get_aabb().size
+		var roof := (cottage.get_node("Roof") as MeshInstance3D).get_aabb().size
+		_material.set_shader_parameter("to_house",cottage.global_transform.affine_inverse())
+		_material.set_shader_parameter("walls",walls)
+		_material.set_shader_parameter("roof",Vector3(roof.z,roof.y,roof.x))
 		_material.set_shader_parameter("riffles",preload("../integrated/grain.tres"))
 		var silt := ShaderMaterial.new()
 		silt.shader = preload("gravel.gdshader")

@@ -62,14 +62,17 @@ func _banks() -> void:
 					var base := p+edge*(1.43+.13*patch)
 					if (base-seats[i].origin).slide(Vector3.UP).length_squared()<2.72: continue
 					if paths.overlaps_trail(base+edge*.51,.42): continue
-					var soil := paths.ground(Vector2(base.x,base.z))
 					var height := minf(.54,.16+absf(bank)*.13)
 					var hue := Color("575950").lerp(Color("b0a486"),rng.randf())
 					for k in 2:
-						var site := soil+along*(k*.49-.26)
-						rock.clump(site,Vector3(.42,height*rng.randf_range(.68,1.12),.41),hue,j+k)
+						var offset := along*(k*.49-.26)+edge*.13*sin(j*3.92+k)
+						var site := paths.ground(Vector2(base.x+offset.x,base.z+offset.z))
+						var rise := height*rng.randf_range(.68,1.12)
+						var depth := .33+.089*sin(j*2.7+k*3.)
+						site.y -= .23*rise
+						rock.clump(site,Vector3(depth,rise,depth*.93),hue,j+k)
 						if bank>.0 and k==1:
-							rock.clump(site+Vector3.UP*height*.69,Vector3(.34,.088,.32),Color("71813d"),j)
+							rock.clump(site+Vector3.UP*rise*.71,Vector3(.76*depth,.063,.71*depth),Color("71813d"),j)
 					stones += 1
 				var density := clampi(int(15.+patch*9.+bank*2.),2,31)
 				for k in density:
@@ -79,7 +82,7 @@ func _banks() -> void:
 					var root := paths.ground(Vector2(q.x,q.z))
 					if root.y>paths.land.waterline(q.z)+.14: roots.append(root)
 		if stones>0:
-			var ledge := rock.place(self)
+			var ledge := rock.place(self,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.STONE))
 			ledge.visibility_range_end = 87.
 			ledge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var grass := paths.land.get_node("../Meadow") as Paths.Meadow

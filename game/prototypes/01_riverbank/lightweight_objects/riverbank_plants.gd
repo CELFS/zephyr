@@ -6,6 +6,7 @@ const Parts := preload("res://prototypes/01_riverbank/lightweight_objects/drifti
 const Shapes := preload("res://prototypes/01_riverbank/lightweight_objects/plant_meshes.gd")
 const Valley := preload("res://prototypes/01_riverbank/flight/valley.gd")
 const GARDEN_SIZE := 96
+const TREE_ROOT := Vector2(-4.8,5.55)
 const WILD := [Color("ff7962"), Color("fff1bc"), Color("ffb52e"), Color("bf9aff")]
 const FLOWER_COLORS := [Color("ff4540"), Color("fff8e0"), Color("ffbf14")]
 const LEAF_COLORS := [Color("d27618"), Color("dca328"), Color("9ab328"), Color("bd5018")]
@@ -173,7 +174,7 @@ func _plant() -> void:
 			else:
 				_flower(base, height, FLOWER_COLORS[i % FLOWER_COLORS.size()])
 
-	near_tree.position = _ground(-4.8, 5.55)
+	near_tree.position = _ground(TREE_ROOT.x,TREE_ROOT.y)
 	var fork := near_tree.position + Vector3.UP * 1.78
 	_branch(fork, Vector3(-2.19,1.68,-1.46))
 	_branch(fork+Vector3.UP*.64, Vector3(-1.23,1.19,.83))

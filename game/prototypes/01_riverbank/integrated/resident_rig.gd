@@ -1,0 +1,186 @@
+extends Skeleton3D
+
+# The simulation owns the action poses, including tools attached to the wrists.
+# Only the close model needs deforming joints. All residents share the two cuts.
+const PELVIS := 0
+const SPINE := 1
+const NECK := 2
+const HEAD := 3
+const ARM := 4
+const LEG := 10
+const LINKS := 3
+const SIDES := ["Left","Right"]
+const JOINTS := ["UpperArm","Forearm","Hand","Thigh","Shin","Foot"]
+static var _cuts: Dictionary[bool,ArrayMesh] = {}
+static var _bind: Skin
+var _controls: Array[MeshInstance3D] = []
+var _covered: Array[MeshInstance3D] = []
+var _costume: MeshInstance3D
+var _skirt := false
+var _linen: Color
+var _cuff: Color
+var _skin: Color
+var _neck: Vector3
+var _layers := PackedInt32Array()
+var _near := false
+
+
+func fit(body: MeshInstance3D, head: MeshInstance3D, neck: Vector3, arms: Array[MeshInstance3D], legs: Array[MeshInstance3D], skirt: MeshInstance3D, linen: Color, coat: Color, skin_tone: Color) -> void:
+	_neck = neck
+	_linen = linen
+	_cuff = coat
+	_skin = skin_tone
+	_skirt = skirt!=null
+	_controls.assign([null,body,null,head])
+	for pair in [arms,legs]:
+		for start: MeshInstance3D in pair:
+			var middle := start.get_child(0) as MeshInstance3D
+			_controls.append(start)
+			_controls.append(middle)
+			_controls.append(middle.get_child(0))
+			_covered.append(start)
+			_covered.append(middle)
+	if skirt: _covered.append(skirt)
+	for mesh in _covered: _layers.append(mesh.layers)
+	process_priority = 90
+	visibility_changed.connect(_visibility)
+	_visibility()
+
+
+func _visibility() -> void:
+	set_process(is_visible_in_tree())
+
+
+func _joint(label: String, parent: int, at: Vector3) -> void:
+	var bone := add_bone(label)
+	if parent>=0: set_bone_parent(bone,parent)
+	set_bone_rest(bone,Transform3D(Basis.IDENTITY,at))
+
+
+func _bind_close() -> void:
+	_joint("Pelvis",-1,Vector3.UP*.79)
+	_joint("Spine",PELVIS,Vector3.UP*.04)
+	_joint("Neck",SPINE,_neck)
+	_joint("Head",NECK,Vector3.UP*.16)
+	for limb: int in [ARM,LEG]:
+		for i in 2:
+			var sign_x := float(2*i-1)
+			var base := limb+i*LINKS
+			var start := Vector3(sign_x*.205,.36,0) if limb==ARM else Vector3(sign_x*.108,0,0)
+			var label := 0 if limb==ARM else LINKS
+			_joint(SIDES[i]+JOINTS[label],SPINE if limb==ARM else PELVIS,start)
+			_joint(SIDES[i]+JOINTS[label+1],base,Vector3.DOWN*(.288 if limb==ARM else .3634))
+			_joint(SIDES[i]+JOINTS[label+2],base+1,Vector3.DOWN*(.23 if limb==ARM else .3634))
+	reset_bone_poses()
+	if not _bind: _bind = create_skin_from_rest_transforms()
+	if not _cuts.has(_skirt): _cuts[_skirt] = _sew(_skirt)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("resident_cloth.gdshader")
+	paint.set_shader_parameter("linen",_linen)
+	paint.set_shader_parameter("cuff",_cuff)
+	paint.set_shader_parameter("skin_tone",_skin)
+	_costume = MeshInstance3D.new()
+	_costume.mesh = _cuts[_skirt]
+	_costume.material_override = paint
+	_costume.skin = _bind
+	_costume.skeleton = NodePath("..")
+	_costume.custom_aabb = AABB(Vector3(-1.,-.2,-1.),Vector3(2.,2.35,2.))
+	add_child(_costume)
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera: return
+	var eye := camera.global_position
+	var reach := 12. if get_viewport().scaling_3d_scale<.9 else 19.
+	var close := eye.distance_squared_to(global_position)<(reach+float(_near)*2.)**2
+	if close!=_near:
+		_near = close
+		if not _costume: _bind_close()
+		_costume.visible = close
+		for i in _covered.size(): _covered[i].layers = 0 if close else _layers[i]
+	if not close: return
+	var pelvis := (_controls[LEG].position+_controls[LEG+LINKS].position)*.5
+	var chest := _controls[SPINE].transform
+	var back := chest.orthonormalized()
+	set_bone_pose_position(PELVIS,pelvis)
+	set_bone_pose(SPINE,Transform3D(back.basis,back.origin-pelvis))
+	set_bone_pose(NECK,Transform3D(Basis.IDENTITY,chest.basis*_neck))
+	set_bone_pose_rotation(HEAD,_controls[HEAD].quaternion)
+	var to_spine := back.inverse()
+	for i in 2:
+		var upper := ARM+LINKS*i
+		var thigh := LEG+LINKS*i
+		set_bone_pose(upper,to_spine*_controls[upper].transform)
+		set_bone_pose(thigh,Transform3D(_controls[thigh].basis,_controls[thigh].position-pelvis))
+		for j in range(1,LINKS):
+			set_bone_pose(upper+j,_controls[upper+j].transform)
+			set_bone_pose(thigh+j,_controls[thigh+j].transform)
+
+
+# Rows are distance, two radii and the influence of the next joint.
+# Bind coordinates are shared even when the wearer's proportions differ.
+static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vector4],bone: int,cloth: int) -> int:
+	const STEPS := 14
+	for row in rows.size():
+		var section := rows[row]
+		for j in STEPS:
+			var angle := TAU*j/STEPS
+			var axis := Vector3(cos(angle),0,sin(angle))
+			var pleat := .028*sin(5.*angle+section.x*19.) if cloth!=2 else .0
+			var ring := axis*Vector3(section.y,0,section.z)*(1.+pleat)
+			var end_weight := .0
+			if cloth==2: end_weight = smoothstep(.498,.548,section.x)*.68
+			if cloth==3: end_weight = smoothstep(.68,.755,section.x)*.51
+			tool.set_bones(PackedInt32Array([bone,bone+1,bone+2,0]))
+			tool.set_weights(PackedFloat32Array([1.-section.w,section.w-end_weight,end_weight,0.]))
+			tool.set_uv(Vector2(angle,section.x))
+			tool.set_uv2(Vector2(cloth,pleat))
+			tool.set_normal(axis)
+			tool.add_vertex(origin+ring-Vector3.UP*section.x)
+			if row==0: continue
+			var a := offset+(row-1)*STEPS+j
+			var b := offset+(row-1)*STEPS+(j+1)%STEPS
+			for index: int in [a,a+STEPS,b,b,a+STEPS,b+STEPS]: tool.add_index(index)
+	return offset+rows.size()*STEPS
+
+
+static func _apron(tool: SurfaceTool,offset: int) -> void:
+	const STEPS := 32
+	var rows: Array[Vector4] = [Vector4(.90,.206,.169,0),Vector4(.77,.244,.2,.1),Vector4(.64,.258,.225,.52),Vector4(.46,.284,.258,.87),Vector4(.32,.308,.282,1.)]
+	for row in rows.size():
+		var section := rows[row]
+		for i in STEPS:
+			var angle := TAU*i/STEPS
+			var x := cos(angle)
+			var z := sin(angle)
+			var fold := .047*cos(angle*10.)*section.w
+			var blend := smoothstep(-.62,.62,x)
+			var follow := section.w*(.95-.12*maxf(0.,z))
+			tool.set_bones(PackedInt32Array([SPINE,LEG,LEG+LINKS,PELVIS]))
+			tool.set_weights(PackedFloat32Array([1.-follow,follow*(1.-blend),follow*blend,0.]))
+			tool.set_uv(Vector2(x,section.x))
+			tool.set_uv2(Vector2(4.,z))
+			tool.set_normal(Vector3(x,.18,z).normalized())
+			tool.add_vertex(Vector3(x*section.y*(1.+fold),section.x,z*section.z*(1.+fold)))
+			if row==0: continue
+			var a := offset+(row-1)*STEPS+i
+			var b := offset+(row-1)*STEPS+(i+1)%STEPS
+			for index: int in [a,a+STEPS,b,b,a+STEPS,b+STEPS]: tool.add_index(index)
+
+
+static func _sew(skirt: bool) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var offset := 0
+	for i in 2:
+		var sign_x := float(2*i-1)
+		var arm := ARM+LINKS*i
+		var leg := LEG+LINKS*i
+		var shoulder := Vector3(sign_x*.205,1.19,0)
+		offset = _tube(tool,offset,shoulder,[Vector4(-.052,.052,.062,0),Vector4(-.017,.085,.089,0),Vector4(.058,.094,.095,0),Vector4(.151,.081,.087,0),Vector4(.206,.078,.08,.03),Vector4(.237,.088,.09,.15),Vector4(.259,.079,.082,.27),Vector4(.286,.077,.081,.5),Vector4(.309,.077,.078,.78)],arm,0)
+		offset = _tube(tool,offset,shoulder,[Vector4(.296,.081,.084,.62),Vector4(.311,.085,.084,.85),Vector4(.343,.078,.079,1.),Vector4(.352,.079,.078,1.)],arm,1)
+		offset = _tube(tool,offset,shoulder,[Vector4(.327,.062,.067,1.),Vector4(.369,.067,.068,1.),Vector4(.428,.061,.058,1.),Vector4(.488,.045,.047,1.),Vector4(.494,.048,.05,1.),Vector4(.506,.048,.05,1.),Vector4(.536,.038,.043,1.)],arm,2)
+		offset = _tube(tool,offset,Vector3(sign_x*.108,.79,0),[Vector4(-.049,.075,.082,0),Vector4(.058,.086,.094,0),Vector4(.18,.088,.099,0),Vector4(.275,.081,.091,.05),Vector4(.33,.078,.091,.23),Vector4(.362,.079,.093,.49),Vector4(.392,.076,.082,.78),Vector4(.434,.079,.082,.96),Vector4(.51,.083,.082,1.),Vector4(.613,.07,.072,1.),Vector4(.657,.072,.074,1.),Vector4(.69,.064,.066,1.),Vector4(.744,.055,.057,1.)],leg,3)
+	if skirt: _apron(tool,offset)
+	return tool.commit()

@@ -44,7 +44,9 @@ func _ready() -> void:
 	_batch.call_deferred()
 	for node: Node3D in valley.get_node("Vegetation").get_children():
 		_shade(node.position, 4.3 * node.scale.x)
-	_shade(Vector3(-4.8,0,5.55),4.2)
+	# The trunk is grounded on the first physics tick, after this mask is baked.
+	var tree := preload("../lightweight_objects/riverbank_plants.gd").TREE_ROOT
+	_shade(Vector3(tree.x,0,tree.y),4.2)
 	_shade(valley.get_node("Cottage").position,6.0)
 	land.hills.set_shader_parameter("cover_span", COVER_SPAN)
 	var mask := ImageTexture.create_from_image(_cover)
@@ -80,6 +82,7 @@ func _put(kind: int, point: Vector3, radius: float, stretch := 1.0) -> void:
 
 func _shrub(tint: Color, kind: int) -> Mesh:
 	var bush := Shapes.new()
+	bush.surface.set_uv(Vector2.ZERO)
 	for i in 7:
 		var axis := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
 		var tip := axis * (0.29 + 0.41 * i / 10.0) + Vector3.UP * _rng.randf_range(0.34, 0.9)
@@ -122,8 +125,11 @@ func _fold(bush: Shapes,base: Vector3,end: Vector3,width: float,tint: Color) -> 
 			var paint := tint.darkened(.32 if p==base else .08)
 			if p==mid: paint = tint.lightened(.09)
 			if p==edge: paint = tint.darkened(.24 if half<0 else .12)
+			var along := .0 if p==base else (1. if p==end else .48)
+			bush.surface.set_uv(Vector2(half if p==edge else 0,along))
 			bush.surface.set_color(paint)
 			bush.surface.add_vertex(p)
+	bush.surface.set_uv(Vector2.ZERO)
 
 
 func _fern() -> Mesh:

@@ -42,9 +42,15 @@ static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 		for k in 24:
 			var a := TAU*k/24.
 			var b := TAU*(k+1)/24.
-			var warm := maxf(.0,cos(a*2.3+3.52))*float(j in [3,4])
-			var tone := skin.lerp(Color("d97c54"),.14*warm).darkened(.058*maxf(.0,3.-j))
-			body.quad(_hem(rings[j],a,0.),_hem(rings[j],b,0.),_hem(rings[j+1],b,0.),_hem(rings[j+1],a,0.),tone)
+			# Paint the cheeks into the face. Shared edge colours preserve the jaw's curve.
+			for corner: int in [0,1,2,0,2,3]:
+				var section := rings[j+int(corner>=2)]
+				var p := _hem(section,b if corner==1 or corner==2 else a,0.)
+				var offset := Vector2((absf(p.x)-.078)/.051,(p.y-.628)/.037)
+				var glow := maxf(0.,1.-offset.length_squared())*smoothstep(.02,.09,-p.z)
+				var tint := skin.lerp(Color("df7758"),.41*glow)
+				body.surface.set_color(tint.darkened(.18*(1.-smoothstep(.5,.606,p.y))))
+				body.surface.add_vertex(p)
 
 
 static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressive := false,identity := -1,mender := false) -> void:
@@ -64,8 +70,11 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 			end.y = minf(end.y,.732)
 		var bend := root.lerp(end,.57)+Vector3(-part*.013,.0,-.015)
 		var tint := hair.lightened(.026*(j%3))
-		body.rod(root,bend,.024,tint,.88,7)
-		body.rod(bend,end,.021,tint,.09,6)
+		var sweep := Vector3(.009*part,.009,-.007)
+		var taper := end+Vector3(.009*part,.009,.0)
+		body.rod(root,bend,.021,tint,.87,7)
+		body.rod(bend,taper,.018,tint,.13,6)
+		body.rod(bend+sweep,taper+sweep*.37,.004,tint.lightened(.09),.12,4)
 	for j in 13:
 		var angle := -.34+j*(PI+.68)/12.
 		var tuft := Vector3(cos(angle)*.124,.077+.013*sin(j*3.7),sin(angle)*.136+.025)
@@ -73,15 +82,15 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 	var lip := center+Vector3(0,-.065,-.139)
 	for sign_x: int in [-1,1]:
 		var eye := center+Vector3(sign_x*.053,.012,-.139)
-		var cheek := center+Vector3(sign_x*.073,-.025,-.12)
-		body.oval(cheek,Vector3(.027,.012,.009),skin.lerp(Color("e47754"),.32),-.22,9)
 		body.oval(eye,Vector3(.026,.016,.009),Color("ffebc8"),0,9)
 		if not expressive:
 			body.oval(eye+Vector3(0,0,-.005),Vector3(.014,.014,.009),INK,0,9)
 		body.rod(eye+Vector3(-sign_x*.018,.008,-.004),eye+Vector3(sign_x*.024,.01,.003),.004,hair,.56,6)
 		for fleck in 3:
-			var mark := cheek+Vector3(sign_x*(fleck-1)*.009,.005*sin(fleck*3.8),-.011)
-			body.oval(mark,Vector3.ONE*.0019,skin.darkened(.19),0,5)
+			var x := .064+fleck*.009
+			var z := -.019-.147*sqrt(1.-pow(x/(.137+.008*sin(identity*2.81)),2.))
+			var mark := Vector3(sign_x*x,.628+.004*sin(fleck*3.8),z)
+			body.oval(mark,Vector3.ONE*.0018,skin.darkened(.23),0,4)
 		body.rod(eye+Vector3(-.013,.009,-.008),eye+Vector3(.015,.013,-.005),.003,INK,.65,4)
 		if not expressive:
 			body.oval(eye+Vector3(.004,.005,-.014),Vector3.ONE*.005,STITCH,0,6)

@@ -1432,12 +1432,12 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		var angle := clampf(atan2(-across.x,-across.z),-.88,.88)
 		a.body.head.rotation.y = angle*(.28+.53*attention)
 		a.body._attention.x = clampf(angle-a.body.head.rotation.y,-.43,.43)
-		if a.pause>.0: a.body.forearms[1].rotation.x = 1.25
+		if a.pause>.0 and not riding: a.body.forearms[1].rotation.x = 1.25
 		if a.social.shared_line>=.0 and a.social.shared_line==partner.social.shared_line and a.thread.visible:
 			a.body.arms[1].rotation.x = .85+.13*sin(_wind.elapsed*3.)
 			a.body.forearms[1].rotation.x = .79
 			a.thread.rotation.x = PI*.5+.23*sin(_wind.elapsed*2.+a.id)
-	elif _clock<a.social.goodbye:
+	elif _clock<a.social.goodbye and not riding:
 		a.body.arms[1].rotation.x = 2.34
 		a.body.forearms[1].rotation.z = .39*sin(_wind.elapsed*6.)
 	else:

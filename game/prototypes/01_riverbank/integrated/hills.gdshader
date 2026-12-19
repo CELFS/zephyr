@@ -80,6 +80,9 @@ void fragment() {
 	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
 	vec2 shadow_shift = sun_ray.xz*smoothstep(.0,.23,sun_ray.y)*(2.3/max(.35,sun_ray.y))/cover_span;
 	float shade = texture(cover,local+.5+shadow_shift).r * edge;
+	// Keep the contact darkening at the roots as the sun moves the cast shadow.
+	float root = texture(cover,local+.5).r*edge;
+	float contact = smoothstep(.28,.95,root)*(1.-far_bank);
 	float shaft = smoothstep(.46,.84,herbs+.16*sin(dot(p,vec2(2.1,1.37))+wind_time*.67));
 	shade *= 1.-shaft*.52*smoothstep(.04,.48,sun_ray.y);
 	float canopy = texture(grain,p*.064).r;
@@ -146,6 +149,7 @@ void fragment() {
 	}
 	float threshold = .594-.244*cloud_cover;
 	turf *= 1.-.24*smoothstep(threshold-.047,threshold+.16,passing)*smoothstep(.08,.41,sun_ray.y);
+	turf *= mix(vec3(1.),vec3(.56,.65,.72),contact*(1.-.57*dusting));
 	float distant = smoothstep(105.,480.,length(VERTEX));
 	float hollow = 1.-smoothstep(9.,79.,terrain.y+15.*relief);
 	float veil = distant*(.27+.36*hollow)+.13*smoothstep(370.,670.,length(VERTEX));

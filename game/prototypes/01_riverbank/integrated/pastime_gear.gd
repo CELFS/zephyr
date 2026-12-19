@@ -12,7 +12,16 @@ var body: Body
 var basket: MeshInstance3D
 var bicycle := Node3D.new()
 var wheels: Array[Node3D] = []
+const HUB := Vector3(0,.32,.024)
+const SEAT := Vector3(0,.75,.143)
+const HANDLE := Vector3(0,1.01,-.394)
+const THROW := .139
+const WHEEL_RADIUS := .312
 var crank := .0
+var _cranks: MeshInstance3D
+var _pedals: Array[MeshInstance3D] = []
+static var _lever_mesh: Mesh
+static var _pedal_mesh: Mesh
 var kite: MeshInstance3D
 var rod: MeshInstance3D
 var float_tip: MeshInstance3D
@@ -54,17 +63,17 @@ func setup(person: Body,tint: Color) -> void:
 
 func _cycle() -> void:
 	var frame := Shapes.new()
-	var hub := Vector3(0,.32,.024)
-	var seat := Vector3(0,.75,.143)
+	var hub := HUB
+	var seat := SEAT
 	var fork := Vector3(0,.78,-.37)
 	for p: Vector3 in [seat,fork]:
 		frame.rod(hub,p,.036,_tint)
 	frame.rod(seat,fork,.028,_tint)
 	frame.box(seat,Vector3(.22,.074,.27),DARK)
-	frame.rod(fork,Vector3(0,1.01,-.394),.023,RIM)
-	frame.rod(Vector3(-.28,1.01,-.394),Vector3(.28,1.01,-.394),.018,DARK)
+	frame.rod(fork,HANDLE,.023,RIM)
+	frame.rod(HANDLE-Vector3.RIGHT*.28,HANDLE+Vector3.RIGHT*.28,.018,DARK)
 	for side: int in [-1,1]:
-		var center := Vector3(0,.312,.534*side)
+		var center := Vector3(0,WHEEL_RADIUS,.534*side)
 		var wheel := Shapes.new()
 		for j in 24:
 			var d := Vector3.UP.rotated(Vector3.RIGHT,j*TAU/24.)
@@ -148,26 +157,72 @@ func _hand() -> Vector3:
 	return body.forearms[1].to_global(Vector3.DOWN*.264)
 
 
-func pedal(distance: float) -> void:
-	bicycle.show()
-	bicycle.transform = body.transform
-	crank += distance/.48
-	for wheel in wheels:
-		wheel.rotation.x -= distance/.312
-	body.chest.rotation.x = -.26
+# The rotating arms share an axle. The boards stay level relative to the frame.
+func _drive() -> void:
+	if not _lever_mesh:
+		var levers := Shapes.new()
+		levers.rod(Vector3.LEFT*.079,Vector3.RIGHT*.079,.023,DARK)
+		for side: int in [-1,1]:
+			var axle := Vector3.RIGHT*.067*side
+			var end := axle+Vector3.UP*THROW*side
+			levers.rod(axle,end,.014,RIM,.8,6)
+			levers.rod(end,end+Vector3.RIGHT*.05*side,.009,DARK)
+		_lever_mesh = levers.finish()
+		var board := Shapes.new()
+		board.box(Vector3.ZERO,Vector3(.098,.024,.084),DARK)
+		board.box(Vector3.ZERO,Vector3(.1,.013,.049),GOLD)
+		_pedal_mesh = board.finish()
+	_cranks = MeshInstance3D.new()
+	_cranks.mesh = _lever_mesh
+	_cranks.visibility_range_end = 32.
+	_cranks.position = HUB
+	bicycle.add_child(_cranks)
 	for i in 2:
-		body.arms[i].rotation.x = .92
-		body.forearms[i].rotation.x = .78
-		var phase := crank+PI*i
+		var step := MeshInstance3D.new()
+		step.mesh = _pedal_mesh
+		step.visibility_range_end = 32.
+		bicycle.add_child(step)
+		_pedals.append(step)
+
+
+func pedal(distance: float) -> void:
+	if not _cranks: _drive()
+	bicycle.show()
+	var grade := atan(body._incline)
+	var tilt := Basis(Vector3.RIGHT,grade)
+	bicycle.transform = body.transform*Transform3D(tilt,Vector3.ZERO)
+	crank = fposmod(crank+distance/.48,TAU)
+	_cranks.rotation.x = -crank
+	for wheel in wheels:
+		wheel.rotation.x -= distance/WHEEL_RADIUS
+	body.chest.rotation = Vector3(grade-.26,0,.032*sin(crank))
+	body.chest.position = tilt*(SEAT+Vector3(0,.142,-.021))
+	for i in 2:
+		var side := float(i*2-1)
+		var pedal_at := HUB+_cranks.basis*Vector3(.108*side,THROW*side,0.)
+		_pedals[i].position = pedal_at
 		var thigh := body.legs[i]
 		var shin := thigh.get_child(0) as Node3D
-		var drop := .414+.139*cos(phase)
-		var forward := .14+.139*sin(phase)
-		var bend := acos(clampf(Vector2(drop,forward).length()/.727,0.,1.))
-		thigh.rotation.x = atan2(forward,drop)+bend
+		var hip := SEAT+Vector3(.108*side,.107,0.)
+		thigh.position = tilt*hip
+		var span := hip-pedal_at-Vector3(0,.077,.068)
+		var length_m := -shin.position.y
+		var bend := acos(clampf(span.length()/(length_m*2.),0.,1.))
+		thigh.rotation.x = grade+atan2(span.z,span.y)+bend
 		shin.rotation.x = -2.*bend
 		var boot := shin.get_child(0) as Node3D
-		boot.rotation.x = -thigh.rotation.x-shin.rotation.x
+		boot.rotation = Vector3(grade-thigh.rotation.x-shin.rotation.x,0,0)
+		# Meet the bar with the centre of the palm even while climbing.
+		var shoulder := body.arms[i]
+		shoulder.position = body.chest.transform*Vector3(.205*side,.36,0.)
+		var grip := shoulder.position-tilt*HANDLE
+		var upper := -body.forearms[i].position.y
+		var lower := -body.wrists[i].position.y+.031
+		var reach := Vector2(grip.y,grip.z)
+		var elbow := acos(clampf((reach.length_squared()-upper*upper-lower*lower)/(2.*upper*lower),-1.,1.))
+		shoulder.rotation = Vector3(reach.angle()-atan2(lower*sin(elbow),upper+lower*cos(elbow)),0,0)
+		body.forearms[i].rotation = Vector3(elbow,0,0)
+		body.wrists[i].rotation = Vector3(0.,side*1.24,0.)
 
 
 func fly(field: Wind,dt: float,rain: float) -> float:

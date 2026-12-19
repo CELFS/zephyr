@@ -9,12 +9,12 @@ static func seed(simple := false) -> ArrayMesh:
 	var spokes := 8 if simple else 16
 	for i in spokes:
 		var spoke := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / spokes)
-		var tip := tuft + spoke * 0.046 + Vector3.UP * (0.022 + 0.009 * (i % 3))
+		var tip := tuft + spoke * (.045+.006*cos(i*2.7)) + Vector3.UP * (.03+.011*sin(i*3.7))
 		var width := spoke.cross(Vector3.UP) * (0.006 if simple else 0.004)
 		if simple:
 			_triangle(surface,tuft,tip-width,tip+width,Color("fff5db"))
 			continue
-		var joint := tuft.lerp(tip,.64)-Vector3.UP*.007
+		var joint := tuft.lerp(tip,.64)-Vector3.UP*.007+width*.51
 		var silk := Color("fff5d5")
 		_triangle(surface,tuft,joint-width*.56,joint+width*.56,silk)
 		_triangle(surface,joint-width*.56,tip,joint+width*.56,Color("fffdf2"))
@@ -25,7 +25,7 @@ static func seed(simple := false) -> ArrayMesh:
 
 static func petal(simple := false) -> ArrayMesh:
 	if simple: return _blade(.113,.039,[.08,.83,1.,.23],.024)
-	return _blade(0.113, 0.039, [0.08, 0.56, 0.93, 1.0, 0.79, 0.24], 0.024)
+	return _blade(.113,.039,[.08,.39,.73,.95,1.,.87,.61,.16],.024)
 
 
 static func leaf(simple := false) -> ArrayMesh:
@@ -40,13 +40,16 @@ static func _blade(length: float, width: float, profile: Array[float], curve: fl
 		var last_edge := Vector3.ZERO
 		for i in profile.size():
 			var t := float(i) / (profile.size() - 1)
-			var mid := Vector3(0.0, curve * t * t, length * t)
-			var edge := mid + Vector3(side * width, width * 0.29, 0.0) * profile[i]
+			var mid := Vector3(0.,curve*t*t+.11*width*sin(PI*t),length*t)
+			var turn := .23+.09*sin(t*PI+side*.64)
+			var edge := mid + Vector3(side*width,width*turn,side*width*.044)*profile[i]
 			if i > 0:
-				var tint := Color.WHITE.darkened((1.0 - t) * 0.33 + (side + 1) * 0.045)
 				# Interpolate from a pale central fold to the darker outside edge.
-				for point: Vector3 in [last_mid,last_edge,edge,last_mid,edge,mid]:
-					surface.set_color(tint.lightened(.32) if point.x==.0 else tint.darkened(.054))
+				var quad := [last_mid,last_edge,edge,last_mid,edge,mid]
+				if side<0: quad.reverse()
+				for point: Vector3 in quad:
+					var tint := Color.WHITE.darkened((1.-point.z/length)*.42)
+					surface.set_color(tint.lightened(.33) if point.x==.0 else tint.darkened(.063))
 					surface.add_vertex(point)
 			last_mid = mid
 			last_edge = edge
@@ -82,6 +85,7 @@ static func _finish(surface: SurfaceTool) -> ArrayMesh:
 	material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	surface.set_material(material)
 	surface.generate_normals()
+	surface.index()
 	return surface.commit()
 
 

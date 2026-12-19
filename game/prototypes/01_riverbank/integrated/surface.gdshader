@@ -63,6 +63,10 @@ void fragment() {
 		float lichen = smoothstep(.61,.71,warp*.59+fissure*.41);
 		tint = mix(tint,vec3(.38,.41,.237),lichen*.62);
 		tone *= .76+.24*smoothstep(.18,.39,fissure);
+		float foot = 1.-smoothstep(.0,.78,local.y);
+		tone *= 1.-.26*foot;
+		float shelf = smoothstep(.45,.76,warp+.24*direction.y);
+		tint = mix(tint,vec3(.089,.128,.032),shelf*foot*.84);
 		tint = mix(tint,vec3(.235,.244,.117),.63*smoothstep(.49,.79,warp)*smoothstep(.17,.54,grain_line));
 	} else if (finish_kind == 6) {
 		float tuft = texture(grain,plane*.59).r;

@@ -10,6 +10,7 @@ var _stones: Array[MultiMesh] = []
 var _stone_meshes: Array[Mesh] = []
 var _sprays: Array[MeshInstance3D] = []
 var _crowns: Array[MeshInstance3D] = []
+var _stems: Array[MeshInstance3D] = []
 var leaf_paint := ShaderMaterial.new()
 const Surfaces := preload("surfaces.gd")
 const Daylight := preload("daylight.gd")
@@ -104,7 +105,7 @@ func _process(_delta: float) -> void:
 		for i in sky.SIZE:
 			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],0,0))
 		_cover.update(_powder)
-		for paint: ShaderMaterial in [hills,leaf_paint,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE)]:
+		for paint: ShaderMaterial in [hills,leaf_paint,foliage,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE)]:
 			paint.set_shader_parameter("seasons",sky.season)
 		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
@@ -125,6 +126,7 @@ func _process(_delta: float) -> void:
 		Surfaces.paint(Surfaces.Kind.LIME).set_shader_parameter("wetness",wetness)
 	hills.set_shader_parameter("sun_ray",sun_dir)
 	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
+	foliage.set_shader_parameter("sun_ray",sun_dir)
 	river._material.set_shader_parameter("sun_ray",sun_dir)
 	river._material.set_shader_parameter("moon_ray",daylight.lunar_axis)
 	river._material.set_shader_parameter("moonlight",(.5+.5*cos(daylight.phase))*night*(1.-sky.cover))
@@ -278,6 +280,13 @@ func _canopies() -> void:
 		var cut := root+Vector3.UP*(.49+.29*sin(k))+right*.049-axis*.034
 		bark.triangle(root,cut,root+right*.066,Color("372721") if k%3 else Color("925b3a"))
 	var frame := bark.finish(Surfaces.paint(Surfaces.Kind.BARK))
+	# Retain a shared trunk silhouette beyond the reach of the full bark and roots.
+	var far := Shapes.new()
+	far.rod(Vector3.DOWN*.24,Vector3.UP*4.86,.46,Color("543b2e"),.38,5)
+	for j in 3:
+		var direction := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/3.)
+		far.rod(Vector3.UP*2.43,Vector3.UP*4.61+direction*1.22,.18,Color("57402c"),.29,3)
+	var outline := far.finish()
 	var trees := valley.get_node("Vegetation").get_children()
 	trees.append($"../Plants/NearTree")
 	Arbor.overhang($"../Plants/NearTree",leaf_paint,Surfaces.paint(Surfaces.Kind.BARK))
@@ -285,9 +294,16 @@ func _canopies() -> void:
 		(tree.get_node("Trunk") as MeshInstance3D).hide()
 		(tree.get_node("Branch") as MeshInstance3D).hide()
 		var branches := MeshInstance3D.new()
-		branches.visibility_range_end = 142.
+		branches.visibility_range_end = 92.
 		branches.mesh = frame
 		tree.add_child(branches)
+		var stem := MeshInstance3D.new()
+		stem.mesh = outline
+		stem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stem.visibility_range_begin = 88.
+		stem.visibility_range_end = 275.
+		tree.add_child(stem)
+		_stems.append(stem)
 		var autumn := rng.randf() < 0.14
 		var level := 0
 		for name_part: String in ["LowerCrown", "Crown", "UpperCrown"]:
@@ -318,6 +334,7 @@ func canopy_distance(detail: float,forest: float,simple := false) -> void:
 	for batch in _stones: batch.mesh = _stone_meshes[int(simple)]
 	for patch in _banks: patch.visibility_range_end = detail+24.
 	for crown in _crowns: crown.visibility_range_end = minf(275.,forest)
+	for stem in _stems: stem.visibility_range_end = minf(275.,forest)
 	# Keep the leaf sprays overlapping the solid crown during the handover.
 	for spray in _sprays: spray.visibility_range_end = clampf(detail+9.,31.,54.)
 

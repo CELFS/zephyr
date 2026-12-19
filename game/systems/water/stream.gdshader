@@ -18,6 +18,9 @@ uniform sampler2D bank_cover : filter_linear,repeat_disable;
 uniform float cover_span = 256.;
 uniform bool simple_water = false;
 uniform bool clear_stream = false;
+uniform mat4 to_house;
+uniform vec3 walls;
+uniform vec3 roof;
 uniform int shoal_count;
 uniform vec3 mail_boat;
 uniform vec3 landing_light;
@@ -35,6 +38,27 @@ uniform vec3 backwater;
 varying vec2 water_xz;
 varying vec2 gust;
 varying float wake;
+
+// Intersect the disturbed reflection ray with the cottage facade and its two roof planes.
+vec4 cottage(vec3 origin, vec3 ray) {
+	vec3 p = (to_house*vec4(origin,1.)).xyz;
+	vec3 d = mat3(to_house)*ray;
+	if (dot(p,p)>1050. || p.z<walls.z*.5 || d.z>-.06 || d.y<=.0) return vec4(0.);
+	vec3 wall = p+d*((walls.z*.5-p.z)/d.z);
+	float fade = 1.-smoothstep(490.,1050.,dot(p,p));
+	if (abs(wall.x)<walls.x*.5 && wall.y>.0 && wall.y<walls.y) {
+		float window = step(abs(abs(wall.x)-1.85),.71)*step(abs(wall.y-1.91),.78);
+		float door = step(abs(wall.x),.52)*step(wall.y,2.34);
+		return vec4(mix(vec3(.57,.44,.25),vec3(.032,.089,.073),max(window,door)),fade);
+	}
+	float rise = 2.*roof.y/roof.z;
+	float denominator = d.y+d.z*rise;
+	if (abs(denominator)<.001) return vec4(0.);
+	float t = (walls.y+roof.y-p.y-p.z*rise)/denominator;
+	vec3 tile = p+t*d;
+	float hit = float(t>.0 && abs(tile.x)<roof.x*.5 && tile.z>.0 && tile.z<roof.z*.5);
+	return vec4(.32,.105,.042,fade*hit);
+}
 
 void vertex() {
 	water_xz = VERTEX.xz;
@@ -128,10 +152,12 @@ void fragment() {
 	// Project the bank's actual canopy mask onto the disturbed reflection ray.
 	vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
 	vec2 bank_uv = (water_xz+ray.xz*(4.1/max(.26,ray.y)))/cover_span+.5;
+	float low_canopy = 0.;
 	float branches = clear_stream ? texture(bank_cover,bank_uv).r : 0.;
 	if (clear_stream && !simple_water && range_m<31.) {
 		vec2 low_uv = (water_xz+ray.xz*(1.74/max(.16,ray.y)))/cover_span+.5;
 		float low_bank = texture(bank_cover,low_uv).r;
+		low_canopy = low_bank;
 		branches = max(branches,low_bank*.86*(1.-smoothstep(17.,31.,range_m)));
 	}
 	branches *= 1.-smoothstep(.42,.5,max(abs(bank_uv.x-.5),abs(bank_uv.y-.5)));
@@ -228,6 +254,12 @@ void fragment() {
 	ALBEDO = mix(ALBEDO,reflected,(.14+.15*streak)*gap_light*reach);
 	float spark = smoothstep(.91,.995,facet)*smoothstep(.63,.97,crest)*smoothstep(.12,.9,wave);
 	EMISSION += vec3(.81,.76,.51)*spark*gap_light*(1.-far_wave);
+	if (clear_stream && !simple_water && range_m<27. && daylight>.0) {
+		vec4 house = cottage((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,ray);
+		float reflection = house.a*daylight*(1.-low_canopy)*smoothstep(.19,.79,grazing);
+		ALBEDO = mix(ALBEDO,house.rgb,.44*reflection);
+		EMISSION += house.rgb*reflection*sky_light*.18;
+	}
 	float moon = smoothstep(.968,1.,dot(ray,moon_ray))*moonlight*smoothstep(.0,.14,moon_ray.y);
 	EMISSION += vec3(.43,.64,.86)*moon*(1.-branches)*(1.-ice_edge)*(.19+.78*smoothstep(.04,.96,crest));
 	float ribbon = smoothstep(.78,.99,sin(downstream*17.+wave*1.23+across*.21));

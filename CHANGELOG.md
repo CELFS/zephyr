@@ -16,10 +16,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Shape two ridges beyond the pasture and let sunlight move the shadows across the grass. Give the laundry softer folds and the seed heads finer awns.
 - Keep the river visible in the shade with reflected sky light, drifting ripples and a second layer of bank reflections on Balanced and High.
 - Thin distant grass as the camera travels and simplify distant crowns while retaining nearby flowers and their interactions.
+- Add veins to sunlit leaves, curve the petals of wildflowers and let the cottage roof and shutters break up in the current on Balanced and High.
+- Give nearby residents a shared sixteen-bone rig with bending sleeves, trouser legs and aprons. Refine faces, wrapped parcels and seated poses.
+- Link riders to the handlebars, cranks and pedals as they climb and descend.
 
 ### Fixed
 
 - Spread reduced grass cover across each patch so lower quality settings no longer strip whole rows of the slope.
+- Keep trunks visible beneath distant crowns and settle trail stones into the slope on both sides of the path.
 
 ## [0.50.0] - 2026-12-19
 

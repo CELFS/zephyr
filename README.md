@@ -22,6 +22,8 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **From the roof to the ridge.** Follow the curve of the terracotta tiles up to the chimney. Look under the eaves after rain, then fly above the trees to see the two ridges beyond the pasture. Come down to the paper boat at dusk and watch the last light move across the current.
 
+**Meet the neighbours.** Follow a cyclist up the path and watch the pedals turn. Stop near a bench to see a neighbour rest their hands, then fly down to the stream. On Balanced and High, look back towards the house from just above the water.
+
 ## A little longer
 
 **Start a joke.** Press **1** and open the **Shape gallery**. Pick a question mark from **Silly faces**. Carry it to a walker who has a moment to spare, then press **N**. Watch where they look. Try a second punctuation mark nearby and see what the pair does.

@@ -36,7 +36,7 @@ var _cap := false
 var _grip := .0
 var _day_head: Mesh
 var _rest_head: Mesh
-var _skeleton := Node3D.new()
+var _skeleton := preload("resident_rig.gd").new()
 var _phase := .0
 var _lids: Array[MeshInstance3D] = []
 
@@ -80,6 +80,7 @@ func feel(air: Vector3,delta: float,free_hand := true) -> bool:
 		arms[1].rotation.x = lerp_angle(arms[1].rotation.x,1.88 if _cap else 1.52,_grip)
 		forearms[1].rotation.x = lerp_angle(forearms[1].rotation.x,1.31 if _cap else 1.68,_grip)
 		arms[1].rotation.z = .22*_grip
+	head.position = NECK-head.basis*NECK
 	return noticed
 
 
@@ -116,6 +117,12 @@ func sit(amount := 1.) -> void:
 		legs[i].rotation.x = lerpf(legs[i].rotation.x,1.46+.05*i,amount)
 		shin.rotation.x = lerpf(shin.rotation.x,-1.57+.14*i,amount)
 		boot.rotation = Vector3(-legs[i].rotation.x-shin.rotation.x,0,0)
+		# Rest the palms above the thighs before a meal or a gesture takes over.
+		var side := float(2*i-1)
+		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,.23,amount)
+		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,1.31,amount)
+		forearms[i].rotation.y = lerp_angle(forearms[i].rotation.y,.18*side,amount)
+		wrists[i].rotation = wrists[i].rotation.lerp(Vector3(-.17,.94*side,0.),amount)
 
 
 func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT,identity := -1) -> void:
@@ -135,10 +142,11 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	coat = coat.darkened(.087)
 	var lining := coat.lerp(Color("f4c780"),.51)
 	var vest := Shapes.new()
+	var apron := Shapes.new()
 	var linen := SHIRT.lerp(coat,.07+.15*absf(cos(_phase)))
 	Tailoring.garment(vest,[Vector4(-.15,.239,.17,.021),Vector4(-.042,.223,.157,0),Vector4(.08,.181,.134,.0),Vector4(.27,.195,.149,-.018),Vector4(.365,.218,.126,0),Vector4(.432,.111,.091,-.01)],coat,.036)
 	if not keeper:
-		Tailoring.garment(vest,[Vector4(-.54,.278,.231,.028),Vector4(-.35,.262,.197,.018),Vector4(-.095,.228,.158,.014)],Color("354d50"),.084)
+		Tailoring.garment(apron,[Vector4(-.54,.278,.231,.028),Vector4(-.35,.262,.197,.018),Vector4(-.095,.228,.158,.014)],Color("354d50"),.084)
 	Tailoring.garment(vest,[Vector4(.049,.201,.159,0),Vector4(.107,.192,.148,0)],BOOT,.0)
 	vest.rod(Vector3.UP*.405,Vector3.UP*.556,.087,SKIN,1.,10)
 	vest.rod(Vector3.UP*.411,Vector3.UP*.464,.142,SHIRT,.79,12)
@@ -230,12 +238,12 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	else:
 		portrait.oval(Vector3(0,.83,.132),Vector3(.105,.097,.101),hair)
 		portrait.rod(Vector3(-.14,.799,.082),Vector3(.156,.839,.129),.008,Tailoring.STITCH)
-		vest.box(Vector3(0,.105,-.164),Vector3(.295,.594,.032),Color("476e71"))
+		apron.box(Vector3(0,.105,-.164),Vector3(.295,.594,.032),Color("476e71"))
 		for j in 3:
-			vest.box(Vector3(0,-.132+.044*j,-.182),Vector3(.29,.013,.012),SHIRT)
+			apron.box(Vector3(0,-.132+.044*j,-.182),Vector3(.29,.013,.012),SHIRT)
 	for side: int in [-1,1]:
 		vest.rod(Vector3(side*.089,.409,-.073),Vector3(side*.021,.312,-.162),.021,SHIRT,.24,5)
-		vest.oval(Vector3(side*.192,.368,.0),Vector3(.084,.084,.102),SHIRT)
+		vest.oval(Vector3(side*.19,.364,.0),Vector3(.081,.078,.095),linen)
 		var arm := Shapes.new()
 		Tailoring.garment(arm,[Vector4(-.288,.071,.072,0),Vector4(-.242,.089,.088,.006),Vector4(-.199,.078,.082,.003),Vector4(-.058,.092,.096,0),Vector4(.041,.073,.077,0)],linen,.039)
 		arm.oval(Vector3.DOWN*.264,Vector3(.076,.066,.079),linen)
@@ -294,14 +302,23 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		var lid := Shapes.new()
 		lid.oval(Vector3.ZERO,Vector3(.029,.019,.013),complexion,0,8)
 		lid.rod(Vector3(-.02,-.002,-.01),Vector3(.02,-.002,-.01),.003,hair)
-		_lids.append(lid.place(head,Vector3(.053*side,.67,-.169)))
+		var eyelid := lid.place(head,Vector3(.053*side,.67,-.169))
+		eyelid.visibility_range_end = 25.
+		_lids.append(eyelid)
 	var bundle := Shapes.new()
 	bundle.box(Vector3.ZERO,Vector3(.43,.168,.291),Color("bd8052") if keeper else Color("376b9d"))
 	bundle.box(Vector3.ZERO,Vector3(.036,.174,.303),SHIRT)
-	parcel = bundle.place(self,Vector3(0,1.01,-.404))
+	bundle.box(Vector3.ZERO,Vector3(.435,.174,.027),SHIRT)
+	for side: int in [-1,1]:
+		var loop := Vector3(side*.022,.098,0)
+		bundle.oval(loop,Vector3(.024,.013,.009),SHIRT,.17*side,6)
+		bundle.rod(loop,Vector3(.067*side,.091,.038),.005,SHIRT,.6,4)
+	parcel = bundle.place(self,Vector3(0,1.01,-.404),Paint.paint(Paint.Kind.WEAVE))
 	add_child(_skeleton)
 	for joint: MeshInstance3D in [chest,arms[0],arms[1],legs[0],legs[1]]:
 		joint.reparent(_skeleton,false)
+	var skirt := apron.place(chest,Vector3.ZERO,Paint.paint(Paint.Kind.WEAVE)) if not keeper else null
+	_skeleton.fit(chest,head,NECK,arms,legs,skirt,linen,coat,complexion)
 
 
 func recline(amount: float,t: float,side: float) -> void:
@@ -394,6 +411,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 		var side := 1. if i else -1.
 		var lift := .032 if waving and i==1 else (.012 if loaded else .0)
 		arms[i].position = chest.transform*Vector3(.205*side,.36+lift-.008*gait,-.018*gait)
+		forearms[i].rotation.y = lerp_angle(forearms[i].rotation.y,0.,1.-exp(-delta*10.))
 		var loose := Vector3(.08+.077*gait,.055*side,.041*side)
 		wrists[i].rotation = wrists[i].rotation.lerp(loose,1.-exp(-delta*9.))
 		arms[i].rotation.z = lerp_angle(arms[i].rotation.z,side*.071,1.-exp(-delta*9.))

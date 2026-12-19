@@ -54,6 +54,7 @@ func _ready() -> void:
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
 	hills.shader = preload("hills.gdshader")
+	hills.set_shader_parameter("sward",preload("sward.png"))
 	hills.set_shader_parameter("grain",preload("grain.tres"))
 	_cover = ImageTexture.create_from_image(_powder)
 	hills.set_shader_parameter("powder",_cover)
@@ -353,7 +354,8 @@ func _borders() -> void:
 	rock.oval(Vector3.ZERO,Vector3(.43,.243,.309),Color("756f5f"),-.22,8)
 	rock.oval(Vector3(.091,.157,-.061),Vector3(.314,.095,.218),Color("69723e"),-.16,7)
 	rock.oval(Vector3(.279,.006,.179),Vector3(.205,.139,.15),Color("716c5c"),.31,6)
-	var granite := Surfaces.paint(Surfaces.Kind.STONE)
+	var granite := Surfaces.paint(Surfaces.Kind.STONE).duplicate() as ShaderMaterial
+	granite.set_shader_parameter("river_stone",true)
 	var stone_kind := meshes.size()
 	var cobble := Shapes.new()
 	cobble.clump(Vector3.ZERO,Vector3(.43,.25,.31),Color("787261"),.27)
@@ -380,7 +382,7 @@ func _borders() -> void:
 			if root.distance_squared_to(Vector3(-6.1,1.,1.35))<1.8 or root.y < valley.waterline(root.z)+.028 or valley.cultivated(root,.46) or valley.stone_at(root,.28):
 				continue
 			var noise := sin(root.x * 0.72 + sin(root.z)) + cos(root.z * 0.49 - root.x * 0.35)
-			var kind := 4 if noise > 0.18 else 5
+			var kind := 4 if noise > 0.18 else stone_kind
 			if not shore:
 				var hillside := Vector2(root.x, root.z).distance_to(Valley.KITE_HILL)
 				if hillside < 19.0:
@@ -389,10 +391,10 @@ func _borders() -> void:
 					continue
 				kind = posmod(floori(root.z * 0.21 + sin(root.x * 0.8) * 0.65 + rng.randf() * 0.6), 4)
 			var size := rng.randf_range(.38,.86)
-			if kind == 5:
+			if kind == stone_kind:
 				size *= rng.randf_range(.69,1.95)
 			var pose := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
-			if kind==5:
+			if kind==stone_kind:
 				pose = pose.scaled(Vector3(1.+.26*cos(root.z*3.7),.81+.19*sin(root.x*5.1),1.+.19*sin(root.z*4.7)))
 			# Give each stretch of river its own bounds for frustum and distance culling.
 			var cell := Vector3i(floori(root.x/22.),floori(root.z/22.),kind)
@@ -402,10 +404,15 @@ func _borders() -> void:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = meshes[i.z]
-		if i.z==stone_kind: _stones.append(batch)
+		if i.z==stone_kind:
+			batch.use_custom_data = true
+			_stones.append(batch)
 		batch.instance_count = groups[i].size()
 		for j in batch.instance_count:
-			batch.set_instance_transform(j, groups[i][j])
+			var pose: Transform3D = groups[i][j]
+			batch.set_instance_transform(j,pose)
+			if batch.use_custom_data:
+				batch.set_instance_custom_data(j,Color(valley.waterline(pose.origin.z),0.,0.))
 		var patch := MultiMeshInstance3D.new()
 		patch.multimesh = batch
 		patch.visibility_range_end = 84.

@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-20
+
+### Changed
+
+- Start a new journey within reach of petals, looking past a dandelion towards the water and the landing.
+- Give wildflowers folded leaves and pollen disks, open up the branches of flowering shrubs and layer flattened grass beneath the live blades.
+- Break up reflected foliage along the current and align wet marks on bank stones with the local water level.
+- Draw flower stems and centres in two shared batches while keeping individual attachments for petals, seeds and visiting insects.
+
+### Fixed
+
+- Spread reduced grass cover across each patch so lower quality settings no longer strip whole rows of the slope.
+
 ## [0.50.0] - 2026-12-19
 
 ### Added

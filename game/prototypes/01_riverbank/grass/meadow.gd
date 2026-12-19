@@ -89,14 +89,14 @@ func _make_tuft(simple := false) -> ArrayMesh:
 		var points := [root-across*width,root+across*width,mid-across*width*.86,mid+across*width*.86,shoulder-across*width*.48,shoulder+across*width*.48,tip]
 		if simple:
 			for j: int in [0,1,2,3,6]:
-				surface.set_uv(Vector2(float(j%2),minf(1.,floorf(j*.5)*.57)))
+				surface.set_uv(Vector2(.5 if j==6 else float(j%2),minf(1.,floorf(j*.5)*.57)))
 				surface.set_normal(Vector3.UP)
 				surface.add_vertex(points[j])
 			for index: int in [0,1,2,2,1,3,2,3,4]:
 				surface.add_index(i*5+index)
 			continue
 		for j in 7:
-			surface.set_uv(Vector2(float(j%2),[0.,0.,.57,.57,.85,.85,1.][j]))
+			surface.set_uv(Vector2(.5 if j==6 else float(j%2),[0.,0.,.57,.57,.85,.85,1.][j]))
 			surface.set_normal(Vector3.UP)
 			surface.add_vertex(points[j])
 		for index: int in [0,1,2,2,1,3,2,3,4,4,3,5,4,5,6]:
@@ -113,6 +113,15 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 	batch.use_custom_data = true
 	batch.mesh = tuft
 	batch.instance_count = roots.size()
+	# Prefix thinning must sample every triangle. Keep sampling and growth RNG in their original order.
+	var slots := PackedInt32Array()
+	slots.resize(roots.size())
+	var shuffle := RandomNumberGenerator.new()
+	shuffle.seed = 3141+roots.size()
+	for i in roots.size():
+		var j := shuffle.randi_range(0,i)
+		slots[i] = slots[j]
+		slots[j] = i
 	var yard := valley.get_node("Cottage") as Node3D
 	var porch := valley.porch()
 	var end := Vector2(valley.landing().x, valley.landing().z)
@@ -141,8 +150,8 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 			elif absf(local.x) < 4.0 and local.z < 7.0 and local.z > -3.0:
 				height *= 0.25
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))
-		batch.set_instance_transform(i, Transform3D(basis, point))
-		batch.set_instance_custom_data(i, Color(height, rng.randf() * TAU, rng.randf(), rng.randf()))
+		batch.set_instance_transform(slots[i], Transform3D(basis, point))
+		batch.set_instance_custom_data(slots[i], Color(height, rng.randf() * TAU, rng.randf(), rng.randf()))
 	var chunk := MultiMeshInstance3D.new()
 	chunk.multimesh = batch
 	chunk.extra_cull_margin = 1.0

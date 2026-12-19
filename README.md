@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.50.0 · A little longer** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.51.0 · The riverbank I remember** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## The riverbank I remember
+
+**The first breath.** Start a new journey and look between the wildflowers towards the landing. Try a short puff, then follow a seed across the water. On another visit, gather petals from the flower in front of you before you blow.
+
+**Along the waterline.** Skim the rushes to see broken reflections beneath the trees. Watch for the dark wet edges of the stones where the water steps down. Fly back low through the flowering shrubs and look for insects returning to the flower heads.
 
 ## A little longer
 

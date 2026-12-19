@@ -106,7 +106,7 @@ void fragment() {
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
 	vec3 water = mix(vec3(.005,.043,.042), vec3(.017,.127,.089),pools);
-	water = mix(water,vec3(.165,.33,.241), smoothstep(.63,1.,bank+.13*(pools-.5)));
+	water = mix(water,vec3(.094,.238,.157), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
 	water += light * lace_edge * vec3(.058,.082,.049) * (.54 + .34 * sin(wave));
 	float glint = smoothstep(.916,1.,crest)*smoothstep(.45,1.31,wave);
@@ -121,7 +121,11 @@ void fragment() {
 	vec2 bank_uv = (water_xz+ray.xz*(4.1/max(.26,ray.y)))/cover_span+.5;
 	float branches = clear_stream ? texture(bank_cover,bank_uv).r : 0.;
 	branches *= 1.-smoothstep(.42,.5,max(abs(bank_uv.x-.5),abs(bank_uv.y-.5)));
-	water = mix(water,vec3(.024,.068,.036),branches*.72);
+	// Break up reflected crowns along the current without another reflection pass.
+	float streak = smoothstep(.31,.91,crest*.39+.44+wave*.19);
+	float canopy = branches*(.68+.32*streak);
+	water = mix(water,vec3(.013,.056,.039)+vec3(.033,.041,.005)*streak,canopy*.86);
+	water += vec3(.014,.05,.043)*streak*(1.-canopy)*light*(1.-far_wave);
 	water += vec3(.027,.043,.021)*light*branches*smoothstep(.71,1.,crest);
 	// In the shallows the two crossing wave trains focus light on the bed.
 	float bed_light = smoothstep(.46,.9,bank)*(1.-smoothstep(.942,1.,bank));
@@ -225,7 +229,7 @@ void fragment() {
 	}
 	EMISSION += vec3(.52,.73,.66)*shards*gap_light*reach*.16;
 	EMISSION += vec3(.16,.22,.17)*gap_light*filaments*bed_light;
-	ROUGHNESS = mix(.215,.39,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
+	ROUGHNESS = mix(.29,.41,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .81 - .19*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;

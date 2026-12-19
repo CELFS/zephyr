@@ -86,15 +86,44 @@ func _shrub(tint: Color, kind: int) -> Mesh:
 		var side := axis.cross(Vector3.UP)
 		bush.rod(Vector3.DOWN * 0.09, tip, 0.034, BRANCH, 0.29, 3)
 		var color := tint.lightened(_rng.randf() * 0.12)
-		bush.clump(tip * 0.82, Vector3(0.51, 0.37, 0.47), color, i)
+		# The inner leaves share a stem. Leave gaps between the outer shoots for backlight.
+		for k in 5:
+			var base := tip*(.29+.146*k)
+			var ray := axis.rotated(Vector3.UP,2.4*k+i)
+			var mid := base+ray*.42+Vector3.UP*(.13+.12*cos(k+i))
+			_fold(bush,base,mid,.12,color.darkened(.61-.065*k))
 		for j in 5:
 			var bud := tip + side * (j - 2) * 0.14 + Vector3.UP * _rng.randf_range(-0.08, 0.16)
 			var end := bud + axis * 0.32 + Vector3.UP * _rng.randf_range(-0.12, 0.25)
-			bush.quad(bud, bud + side * 0.135 + axis * 0.09, end, bud - side * 0.092 + axis * 0.15, color.lightened(0.106))
+			var joint := tip*.83
+			var edge := side*.014
+			bush.triangle(joint-edge,joint+edge,bud,BRANCH)
+			_fold(bush,bud,end,.078+.023*sin(i+j),color.darkened(.21+.15*cos(i*3.+j)))
 			if j == 2 and kind < 2:
-				var fruit := end - axis * 0.085 + Vector3.UP * 0.04
-				bush.clump(fruit, Vector3.ONE * (0.045 if kind == 0 else 0.075), BERRY if kind == 0 else IVORY, i + j)
+				var fruit := bud.lerp(end,.48)+Vector3.UP*.045
+				if kind==0:
+					bush.clump(fruit,Vector3.ONE*.045,BERRY,i+j)
+				else:
+					for k in 5:
+						var ray := axis.rotated(Vector3.UP,k*TAU/5.)
+						var span := ray.cross(Vector3.UP)*.027
+						var mid := fruit+ray*.042+Vector3.UP*.013
+						bush.quad(fruit,mid-span,fruit+ray*.075+Vector3.UP*.038,mid+span,IVORY)
+						bush.triangle(fruit+Vector3.UP*.032,fruit+span,fruit+ray*.021,Color("e9ad36"))
 	return bush.finish(land.foliage)
+
+
+func _fold(bush: Shapes,base: Vector3,end: Vector3,width: float,tint: Color) -> void:
+	var mid := base.lerp(end,.48)+Vector3.UP*(width*.52)
+	var side := (end-base).cross(Vector3.UP).normalized()*width
+	for half: int in [-1,1]:
+		var edge := mid+side*half-Vector3.UP*(width*.31)
+		for p: Vector3 in [base,mid,edge,mid,end,edge]:
+			var paint := tint.darkened(.32 if p==base else .08)
+			if p==mid: paint = tint.lightened(.09)
+			if p==edge: paint = tint.darkened(.24 if half<0 else .12)
+			bush.surface.set_color(paint)
+			bush.surface.add_vertex(p)
 
 
 func _fern() -> Mesh:

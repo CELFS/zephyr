@@ -9,6 +9,7 @@ uniform float wind_time;
 uniform float wetness;
 uniform vec3 sun_ray;
 uniform sampler2D powder : hint_default_black,filter_linear,repeat_disable;
+uniform sampler2D sward : repeat_enable,filter_linear_mipmap;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform sampler2D cover : filter_linear, repeat_disable;
 uniform float cover_span;
@@ -105,6 +106,20 @@ void fragment() {
 	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
 	vec2 cell_uv = (p/25.+vec2(16.5))/vec2(33.);
 	float depth_snow = texture(powder,cell_uv).r;
+	// A continuous layer of flattened litter remains between the live grass clumps.
+	float meadow = (1.-max(max(beach,rock),max(bank,dust)))*(1.-smoothstep(.05,.59,worn));
+	float near_field = 1.-smoothstep(10.,42.,length(VERTEX));
+	if (near_field*meadow>.001) {
+		vec2 soil = p*.43+vec2(patch,ground)*.61;
+		vec3 blades = texture(sward,soil).rgb;
+		if (!simple_ground) {
+			vec3 bent = texture(sward,vec2(-soil.y,soil.x)*.59).rgb;
+			blades = mix(blades,bent,smoothstep(.26,.74,herbs)*.57);
+		}
+		vec3 litter = vec3(.055,.102,.024)+blades*blades*vec3(.64,.85,.75);
+		turf = mix(turf,turf*(.29+.93*blades.g)+litter*.43,near_field*meadow);
+		turf *= 1.-.24*near_field*meadow;
+	}
 	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn-.32*tread);
 	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
@@ -122,5 +137,5 @@ void fragment() {
 	float passing = texture(grain,cloud_uv).r;
 	float threshold = .594-.244*cloud_cover;
 	turf *= 1.-.24*smoothstep(threshold-.047,threshold+.16,passing)*smoothstep(.08,.41,sun_ray.y);
-	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
+	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.41,.61,.68),shade);
 }

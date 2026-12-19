@@ -3,11 +3,18 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec4 seasons;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform int finish_kind;
+uniform bool river_stone = false;
 varying vec3 local;
 varying vec3 direction;
 void vertex() {
 	local = VERTEX;
 	direction = NORMAL;
+	if (river_stone) {
+		// World scale grain and a common wet line across stones of different sizes.
+		vec3 at = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+		local = vec3(at.x,at.y-INSTANCE_CUSTOM.x,at.z);
+		direction = normalize(MODEL_NORMAL_MATRIX*NORMAL);
+	}
 }
 void fragment() {
 	vec3 tint = COLOR.rgb;
@@ -20,7 +27,10 @@ void fragment() {
 		float seam = texture(grain,local.xy*vec2(.67,1.52)+local.z*.41).r;
 		float moss = smoothstep(.18,.71,direction.y+.52*(worn-.5))*smoothstep(.43,.62,worn*.61+speck*.29+seam*.23);
 		float wet = 1.-smoothstep(-.083,.087,local.y+.06*(speck-.5));
-		tint = mix(tint,vec3(.135,.193,.042),moss*.86);
+		float band = smoothstep(.42,.58,seam+.17*sin(32.*local.y+5.*worn));
+		tint *= mix(vec3(.72,.84,.93),vec3(1.12,1.05,.91),band);
+		tint = mix(tint,vec3(.082,.143,.036),moss*(.62+.32*speck));
+		tint *= 1.-.26*wet*(1.-moss);
 		tone = (.42+.31*worn+.49*speck+.21*seam)*(1.-wet*.39);
 		ROUGHNESS = .91-.58*wet;
 	} else if (finish_kind == 8) {

@@ -68,7 +68,7 @@ void vertex() {
 	NORMAL = normalize(vec3(-bend.x, 1.0, -bend.y));
 	vec3 base = mix(vec3(0.018, 0.07, 0.009), vec3(0.085, 0.19, 0.021), recovery);
 	float meadow = .5 + .23 * sin(root.x * .52 + sin(root.z * .66)) + .27 * cos(root.z * .36 + root.x * .14);
-	vec3 tip = mix(vec3(.056,.249,.092), vec3(.61,.57,.107), meadow * .72 + INSTANCE_CUSTOM.w * .28);
+	vec3 tip = mix(vec3(.047,.21,.083), vec3(.49,.48,.094), meadow * .72 + INSTANCE_CUSTOM.w * .28);
 	base = mix(base, vec3(.019,.129,.092), 1. - meadow);
 	bead = dew*(1.-response)*smoothstep(.82,.97,INSTANCE_CUSTOM.z)*smoothstep(.28,.93,sin(root.x*7.4+root.z*5.1+phase*.34));
 	if (INSTANCE_CUSTOM.w>1.5) {
@@ -83,6 +83,9 @@ void vertex() {
 	tip *= mix(vec3(.7,.83,.86),vec3(1.16,1.09,.91),pool);
 	base *= 1.-.42*shade;
 	tip += gap*vec3(.28,.22,.041);
+	// Low leaves stay in the cool shadow of their neighbours.
+	base *= vec3(.74,.87,.97);
+	tip *= mix(vec3(.56,.76,.82),vec3(1.11,1.06,.92),smoothstep(.14,.91,height));
 	float sheen = response * height * (0.58 + 0.14 * tremor);
 	float flush = smoothstep(.21,.78,meadow*.58+pool*.42);
 	tip *= mix(vec3(.77,1.09,.84),vec3(1.21,1.14,.71),flush)*seasons.x + vec3(1.-seasons.x);
@@ -99,7 +102,7 @@ void fragment() {
 	ALBEDO = blade_color*(.89+.14*rib+.12*UV.x);
 	float lip = smoothstep(.27,.49,abs(UV.x-.5));
 	ALBEDO *= 1.+.07*lip+.086*sin(UV.x*23.)*UV.y;
-	BACKLIGHT = blade_color*UV.y*.39;
+	BACKLIGHT = blade_color*UV.y*.27;
 	ALBEDO += against_light*vec3(.146,.107,.008)*(.31+lip);
 	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
 	EMISSION = blade_color*vec3(.24,.18,.045)*against_light + vec3(1.35,1.17,.76)*drop*bead+against_light*lip*vec3(.063,.049,.004);

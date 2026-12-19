@@ -12,6 +12,9 @@ const LEAF_COLORS := [Color("d27618"), Color("dca328"), Color("9ab328"), Color("
 
 class Stem:
 	var pivot: Node3D
+	var head: Node3D
+	var slot := -1
+	var radius: float
 	var rest: Basis
 	var length: float
 	var bend := Vector3.ZERO
@@ -56,6 +59,9 @@ var _stems: Array[Stem] = []
 var _rng := RandomNumberGenerator.new()
 var _planted := false
 var _simple := false
+var _stalks: MultiMesh
+var _centers: MultiMesh
+var _heads_in_use := 0
 var _profiles: Dictionary[bool,Array] = {}
 
 
@@ -66,11 +72,13 @@ func set_detail(simple: bool) -> void:
 	seeds.multimesh.mesh = meshes[0]
 	petals.multimesh.mesh = meshes[1]
 	leaves.multimesh.mesh = meshes[2]
+	_stalks.mesh = meshes[3]
+	_centers.mesh = meshes[4]
 
 
 func _geometry() -> Array:
 	if not _profiles.has(_simple):
-		_profiles[_simple] = [Shapes.seed(_simple),Shapes.petal(_simple),Shapes.leaf(_simple)]
+		_profiles[_simple] = [Shapes.seed(_simple),Shapes.petal(_simple),Shapes.leaf(_simple),Shapes.stalk(_simple),Shapes.disk(_simple)]
 	return _profiles[_simple]
 
 
@@ -87,12 +95,14 @@ func reset_simulation() -> void:
 		for bloom in sprouts:
 			_hide_bloom(bloom)
 		sprouts.clear()
+		_show_heads()
 		petals.multimesh.visible_instance_count = _reserve[0].first
 		_wet_soil.clear()
 	for stem in _stems:
 		stem.bend = Vector3.ZERO
 		stem.rate = Vector3.ZERO
 		stem.pivot.basis = stem.rest
+		if stem.head and stem.pivot.visible: _pose_head(stem)
 	for batch: Parts in [seeds, petals, leaves]:
 		batch.reset_simulation()
 
@@ -108,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		var growth := smoothstep(0.0, 3.2, bloom.age)
 		bloom.stem.growth = maxf(0.01, growth)
 		if bloom.age >= 3.2:
-			var head := bloom.stem.pivot.get_child(1) as Node3D
+			var head := bloom.stem.head
 			nectar.append(head)
 			blooming.emit(head.global_position, bloom.luminous)
 			for j in range(bloom.first, bloom.first + 9):
@@ -141,6 +151,7 @@ func _physics_process(delta: float) -> void:
 		stem.rate += ((target - stem.bend) * 100.0 - stem.rate * 9.0) * delta
 		stem.bend += stem.rate * delta
 		stem.pivot.basis = (Basis.from_euler(stem.bend) * stem.rest).scaled(Vector3.ONE * size)
+		if stem.head: _pose_head(stem)
 	for batch: Parts in [seeds, petals, leaves]:
 		batch.advance(field, delta)
 
@@ -176,6 +187,11 @@ func _plant() -> void:
 	# The unused nursery is a contiguous tail. Keep the original indices for saves and carrying.
 	if not _reserve.is_empty(): petals.multimesh.visible_instance_count = _reserve[0].first
 	leaves.prepare(meshes[2], field.player)
+	_stalks = _batch(meshes[3])
+	_centers = _batch(meshes[4])
+	for stem in _stems:
+		if stem.head and stem.pivot.visible: _pose_head(stem)
+	_show_heads()
 
 
 func _ground(x: float, z: float) -> Vector3:
@@ -185,7 +201,7 @@ func _ground(x: float, z: float) -> Vector3:
 	return to_local(hit.position)
 
 
-func _stem(base: Vector3, axis: Vector3, width: float, color: Color, stalk_mesh := true) -> Node3D:
+func _stem(base: Vector3, axis: Vector3) -> Node3D:
 	var stem := Stem.new()
 	stem.length = axis.length()
 	stem.rest = Basis(Quaternion(Vector3.UP, axis.normalized()))
@@ -193,43 +209,47 @@ func _stem(base: Vector3, axis: Vector3, width: float, color: Color, stalk_mesh 
 	stem.pivot.transform = Transform3D(stem.rest, base)
 	add_child(stem.pivot)
 	_stems.append(stem)
-	if not stalk_mesh:
-		return stem.pivot
-	var stalk := CylinderMesh.new()
-	stalk.radial_segments = 6
-	stalk.rings = 0
-	stalk.height = stem.length
-	stalk.top_radius = width * 0.52
-	stalk.bottom_radius = width
-	_mesh(stem.pivot, stalk, stem.length * 0.5, color)
 	return stem.pivot
 
 
-func _mesh(parent: Node3D, shape: PrimitiveMesh, height: float, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	var instance := MeshInstance3D.new()
-	instance.mesh = shape
-	instance.visibility_range_end = 54.
-	instance.visibility_range_end_margin = 4.
-	instance.material_override = material
-	instance.position.y = height
-	parent.add_child(instance)
-	return instance
+# Keep individual carriers for seeds, petals and insects. Draw the living plants in two batches.
+func _batch(mesh: Mesh) -> MultiMesh:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = _heads_in_use
+	var patch := MultiMeshInstance3D.new()
+	patch.multimesh = batch
+	add_child(patch)
+	return batch
 
 
-func _head(base: Vector3, height: float, radius: float, color: Color) -> MeshInstance3D:
-	var stalk := _stem(base, Vector3.UP * height, 0.014, Color("51862a"))
-	var center := SphereMesh.new()
-	center.radial_segments = 10
-	center.rings = 4
-	center.radius = radius
-	center.height = radius * 1.7
-	return _mesh(stalk, center, height, color)
+func _show_heads() -> void:
+	var count := _heads_in_use-_reserve.size()+sprouts.size()
+	_stalks.visible_instance_count = count
+	_centers.visible_instance_count = count
+
+
+func _pose_head(stem: Stem) -> void:
+	var root := stem.pivot.transform
+	_stalks.set_instance_transform(stem.slot,root.scaled_local(Vector3(1.,stem.length,1.)))
+	_centers.set_instance_transform(stem.slot,(root*stem.head.transform).scaled_local(Vector3.ONE*stem.radius))
+
+
+func _head(base: Vector3, height: float, radius: float) -> Node3D:
+	var stalk := _stem(base, Vector3.UP * height)
+	var stem := _stems.back() as Stem
+	stem.head = Node3D.new()
+	stem.head.position.y = height
+	stem.slot = _heads_in_use
+	stem.radius = radius
+	_heads_in_use += 1
+	stalk.add_child(stem.head)
+	return stem.head
 
 
 func _dandelion(base: Vector3, height: float) -> void:
-	var head := _head(base, height, 0.026, Color("c1a862"))
+	var head := _head(base, height, 0.026)
 	# Spread the seeds over the head with a golden-angle spiral.
 	for i in 48:
 		var y := 1.0 - (i + 0.5) * 1.86 / 48.0
@@ -239,7 +259,7 @@ func _dandelion(base: Vector3, height: float) -> void:
 
 
 func _flower(base: Vector3, height: float, color: Color) -> void:
-	var head := _head(base, height, 0.037, Color("e88b11"))
+	var head := _head(base, height, 0.037)
 	nectar.append(head)
 	_heads[head] = _stems.back()
 	_heads[head].flower = true
@@ -250,7 +270,7 @@ func _flower(base: Vector3, height: float, color: Color) -> void:
 
 
 func _branch(base: Vector3, axis: Vector3) -> void:
-	var twig := _stem(base,axis,.086,Color("623e2b"),false)
+	var twig := _stem(base,axis)
 	var twigs := preload("../integrated/shapes.gd").new()
 	var length := axis.length()
 	var turn := sin(base.x+axis.z)
@@ -398,6 +418,8 @@ func _germinate(root: Vector3, wet: bool, luminous := false) -> void:
 	sprout.stem.growth = 0.01
 	sprout.stem.pivot.scale = Vector3.ONE * 0.01
 	sprout.stem.pivot.show()
+	_pose_head(sprout.stem)
+	_show_heads()
 
 
 func _pollen_cloud() -> void:

@@ -78,8 +78,52 @@ static func _finish(surface: SurfaceTool) -> ArrayMesh:
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.backlight_enabled = true
-	material.backlight = Color(0.68, 0.68, 0.56)
+	material.backlight = Color(0.39, 0.38, 0.29)
 	material.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 	surface.set_material(material)
 	surface.generate_normals()
 	return surface.commit()
+
+
+# Unit height, with folded lanceolate leaves growing from alternating nodes.
+static func stalk(simple: bool) -> ArrayMesh:
+	var surface := _begin()
+	var sides := 4 if simple else 6
+	for i in sides:
+		var a := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/sides)
+		var b := Vector3.RIGHT.rotated(Vector3.UP,TAU*(i+1)/sides)
+		var base := Color("39532b")
+		var tip := Color("97aa48")
+		var upper := Vector3.UP+a*.006
+		var next := Vector3.UP+b*.006
+		for p: Vector3 in [a*.012,b*.012,next,a*.012,next,upper]:
+			surface.set_color(base if p.y==0. else tip)
+			surface.add_vertex(p)
+	for i in (3 if simple else 5):
+		var out := Vector3.RIGHT.rotated(Vector3.UP,i*2.4)
+		var side := out.cross(Vector3.UP)
+		var joint := Vector3.UP*(.16+i*.135)
+		var scale := 1.-i*.112
+		var mid := joint+(out*.113+Vector3.UP*.105)*scale
+		var end := joint+(out*.235+Vector3.UP*.138)*scale
+		for signum: int in [-1,1]:
+			var edge := mid+(side*.035*signum-Vector3.UP*.016)*scale
+			for p: Vector3 in [joint,mid,edge,edge,mid,end]:
+				surface.set_color(Color("415b26") if p==joint else Color("9ab54b") if p==mid else Color("648535"))
+				surface.add_vertex(p)
+	return _finish(surface)
+
+
+static func disk(simple: bool) -> ArrayMesh:
+	var surface := _begin()
+	var steps := 9 if simple else 18
+	for i in steps:
+		var a := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/steps)
+		var b := Vector3.RIGHT.rotated(Vector3.UP,TAU*(i+1)/steps)
+		var rim := a*.72+Vector3.UP*(.42+.11*(i%2))
+		var next := b*.72+Vector3.UP*(.42+.11*((i+1)%steps%2))
+		_triangle(surface,Vector3.DOWN*.69,b,a,Color("758430"))
+		_triangle(surface,a,b,rim,Color("c76a0c"))
+		_triangle(surface,b,next,rim,Color("ffb52d"))
+		_triangle(surface,rim,next,Vector3.UP*.68,Color("ffca42") if i%2 else Color("eb9017"))
+	return _finish(surface)

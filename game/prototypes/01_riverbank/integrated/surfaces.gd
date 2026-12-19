@@ -9,6 +9,8 @@ static func paint(kind: Kind) -> ShaderMaterial:
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("surface.gdshader")
 		mat.set_shader_parameter("grain",preload("grain.tres"))
+		if kind in [Kind.LIME,Kind.TILE,Kind.TIMBER]:
+			mat.set_shader_parameter("finishes",preload("finishes.png"))
 		mat.set_shader_parameter("finish_kind",kind)
 		_paints[kind] = mat
 	return _paints[kind]

@@ -75,7 +75,10 @@ func _laundry() -> void:
 
 
 func _fold(j: int, k: int, i: int) -> Vector3:
-	return Vector3((j - 6) * 0.07, -k * (0.14 if i % 2 == 0 else 0.092), sin(j * 1.42 + i) * 0.048)
+	var drop := k/9.
+	var sag := .057*sin(j*PI/12.)
+	var pleat := sin(j*1.42+i+.6*drop)*(.028+.041*drop)
+	return Vector3((j-6)*.07,-k*(.14 if i%2==0 else .092)-sag,pleat)
 
 
 func _table() -> void:

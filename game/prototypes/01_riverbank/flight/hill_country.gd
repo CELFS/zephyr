@@ -138,7 +138,11 @@ static func horizon(parent: Node3D, rim: PackedVector3Array, material: Material)
 			var distance := r*(168.+291.*r)
 			var v := Vector2(point.x,point.z)+dir*distance
 			var roll := 41.+29.*sin(v.x*.009+v.y*.006)+18.*cos(v.y*.013-v.x*.005)
-			var rise := 35.+roll*exp(-pow((distance-187.)/104.,2.))
+			var spur := 14.*sin(v.x*.031+sin(v.y*.035))+8.*cos(v.y*.061-v.x*.017)
+			var near_ridge := (distance-148.-spur)/78.
+			var far_ridge := (distance-289.+spur*.6)/69.
+			var rise := 26.+(roll+spur*.51)*exp(-near_ridge*near_ridge)
+			rise += (74.+roll*.57+spur)*exp(-far_ridge*far_ridge)
 			rise += smoothstep(231.,440.,distance)*(84.+31.*sin(v.x*.016+v.y*.011))
 			var y := lerpf(point.y,rise,smoothstep(0.,105.,distance))
 			var edge := 644.+46.*sin(dir.angle()*7.)+33.*cos(dir.angle()*11.)

@@ -20,6 +20,8 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Along the waterline.** Skim the rushes to see broken reflections beneath the trees. Watch for the dark wet edges of the stones where the water steps down. Fly back low through the flowering shrubs and look for insects returning to the flower heads.
 
+**From the roof to the ridge.** Follow the curve of the terracotta tiles up to the chimney. Look under the eaves after rain, then fly above the trees to see the two ridges beyond the pasture. Come down to the paper boat at dusk and watch the last light move across the current.
+
 ## A little longer
 
 **Start a joke.** Press **1** and open the **Shape gallery**. Pick a question mark from **Silly faces**. Carry it to a walker who has a moment to spare, then press **N**. Watch where they look. Try a second punctuation mark nearby and see what the pair does.

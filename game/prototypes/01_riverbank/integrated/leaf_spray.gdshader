@@ -20,9 +20,11 @@ void vertex() {
 	vec3 from_eye = normalize(p-CAMERA_POSITION_WORLD);
 	transmitted = smoothstep(.13,.98,dot(from_eye,sun_ray))*smoothstep(.0,.24,sun_ray.y)*flex;
 	float cluster = sin(p.x*1.89+p.y*.46+cos(p.z*1.21))+sin(p.z*1.54-p.x*.37);
-	float light = smoothstep(-.77,1.62,cluster+NORMAL.y*.46);
+	vec3 facing = normalize(MODEL_NORMAL_MATRIX*NORMAL);
+	float solar = max(0.,dot(facing,sun_ray));
+	float light = smoothstep(-.47,1.84,cluster*.78+solar*.89+facing.y*.31);
 	float fleck = smoothstep(.48,.98,sin(phase*2.18+elapsed*.41)*cos(p.y*4.8-p.z*1.3+flex));
-	tint = COLOR.rgb*mix(vec3(.29,.51,.62),vec3(1.22,1.12,.76),light);
+	tint = COLOR.rgb*mix(vec3(.29,.51,.62),vec3(1.17,1.07,.73),light);
 	tint = mix(tint,vec3(.59,.13,.026)+light*vec3(.34,.31,.04),seasons.z*(.66+.25*fleck));
 	tint = mix(tint,vec3(.19,.26,.23)+light*vec3(.53,.54,.62),seasons.w*.78);
 	tint += vec3(.16,.115,.035)*fleck*light*flex*(1.-dusk);
@@ -36,6 +38,6 @@ void fragment() {
 	float rim = (1.-smoothstep(.46,.93,leaf.a))*(1.-dusk);
 	ALBEDO = tone+vec3(.067,.051,.013)*rim;
 	BACKLIGHT = tone*vec3(.38,.34,.18)*(1.-dusk*.68);
-	EMISSION = transmitted*tone*vec3(.64,.52,.12);
+	EMISSION = transmitted*tone*vec3(.59,.47,.12);
 	ROUGHNESS = .91;
 }

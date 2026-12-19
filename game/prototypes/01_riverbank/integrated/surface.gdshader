@@ -1,7 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform vec4 seasons;
+uniform float wetness;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
+// Red stores oak fibres, green lime pits and blue clay inclusions.
+uniform sampler2D finishes : repeat_enable,filter_linear_mipmap;
 uniform int finish_kind;
 uniform bool river_stone = false;
 varying vec3 local;
@@ -70,7 +73,11 @@ void fragment() {
 	} else if (finish_kind == 1) {
 		vec3 weights = pow(abs(normalize(direction)),vec3(3.));
 		weights /= max(.001,weights.x+weights.y+weights.z);
-		float dapple = dot(weights,vec3(texture(grain,local.zy*.139).r,texture(grain,local.xz*.139).r,texture(grain,local.xy*.139).r));
+		float dapple = texture(grain,plane*.139).r;
+		if (length(VERTEX)<43.) {
+			float detail = dot(weights,vec3(texture(grain,local.zy*.139).r,texture(grain,local.xz*.139).r,texture(grain,local.xy*.139).r));
+			dapple = mix(detail,dapple,smoothstep(26.,43.,length(VERTEX)));
+		}
 		float veins = texture(grain,(local.xz+local.y*vec2(.57,.21))*.48).r;
 		tone = .48+.65*dapple+.33*veins;
 		tone *= .81+.22*smoothstep(-.85,1.1,local.y);
@@ -98,11 +105,15 @@ void fragment() {
 		vec2 boards = face.y>max(face.x,face.z) ? local.xz : (face.x>face.z ? local.zy : local.xy);
 		if (finish_kind == 4) {
 			float plaster = texture(grain,boards*.23).r;
-			float lime = texture(grain,boards*1.21).r;
+			float lime = texture(finishes,boards*.76).g;
 			float foot = 1.-smoothstep(.07,.42+plaster*.52,local.y);
 			float rain = texture(grain,boards*vec2(.74,.062)).r;
 			tint = mix(tint,tint*vec3(.59,.64,.46),foot*smoothstep(.21,.67,rain));
-			tone = .72+.34*plaster+.17*lime+.058*smoothstep(.47,.52,lime);
+			tone = .52+.38*plaster+.39*lime;
+			float flake = smoothstep(.55,.69,plaster+.16*(lime-.5))*(.21+.79*foot);
+			tint = mix(tint,vec3(.39,.274,.165),flake*.64);
+			float runoff = smoothstep(.52,.72,rain)*(1.-smoothstep(.31,2.24,local.y));
+			tone *= 1.-.19*runoff-wetness*(.21*foot+.13*runoff);
 			float lintel = smoothstep(2.39+rain*.42,3.4,local.y);
 			float splash = smoothstep(.25,.8,rain)*(1.-smoothstep(.0,.48,local.y));
 			tone *= 1.-.42*lintel-.19*splash;
@@ -111,22 +122,20 @@ void fragment() {
 		} else if (finish_kind == 5) {
 			vec2 pitch = vec2(local.x,local.z+sign(local.z)*.21*(5.-local.y));
 			float clay = texture(grain,pitch*.51).r;
-			float crust = texture(grain,pitch*1.64).r;
+			float crust = texture(finishes,pitch*1.36).b;
 			float moss = smoothstep(.52,.72,clay*.74+crust*.26);
 			tint = mix(tint,vec3(.125,.154,.046),moss*(local.z<0. ? .8 : .36));
-			tone = .64+.42*clay+.31*crust;
-			vec2 tile = pitch*vec2(5.1,3.45);
-			tile.x += .5*mod(floor(tile.y),2.);
-			vec2 seam = abs(fract(tile)-.5);
-			float relief = 1.-smoothstep(.055,.39,max(fwidth(tile.x),fwidth(tile.y)));
-			tone *= 1.+relief*(.086*cos(tile.x*6.283)-.37*smoothstep(.38,.5,seam.y)-.19*smoothstep(.435,.5,seam.x));
+			tone = .42+.41*clay+.48*crust;
+			tone *= 1.-wetness*(.18+.14*crust)*(1.-seasons.w*.68);
+			float dust = smoothstep(.52,.79,clay)*smoothstep(.23,.76,crust);
+			tint = mix(tint,vec3(.49,.27,.128),dust*.34);
 			tint = mix(tint,vec3(.77,.82,.88),smoothstep(.1,.63,direction.y)*seasons.w*.68);
 			ROUGHNESS = .84;
 		} else {
 		float wash = texture(grain,boards*.18).r;
-		float fleck = texture(grain,boards*vec2(.16,1.72)+wash*.05).r;
+		float fleck = texture(finishes,boards*vec2(.34,1.26)+wash*.023).r;
 		float ring = texture(grain,boards*vec2(.32,3.61)+fleck*.077).r;
-		tone = .56+.27*wash+.49*fleck+.21*ring;
+		tone = .36+.26*wash+.71*fleck+.24*ring;
 		float eave = smoothstep(2.48,3.36,local.y)*(1.-smoothstep(3.36,3.65,local.y));
 		tone *= 1.-.28*eave-.22*(1.-smoothstep(.08,.57,local.y))*abs(direction.z);
 		}

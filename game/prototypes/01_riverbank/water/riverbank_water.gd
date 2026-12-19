@@ -30,6 +30,7 @@ func _ready() -> void:
 		_flight_floor(water)
 		_horizon(water)
 		_material.set_shader_parameter("clear_stream", true)
+		_material.set_shader_parameter("riffles",preload("../integrated/grain.tres"))
 		var silt := ShaderMaterial.new()
 		silt.shader = preload("gravel.gdshader")
 		silt.set_shader_parameter("stones",preload("pebbles.png"))

@@ -8,8 +8,10 @@ uniform int swirl_count;
 uniform vec3 breeze;
 uniform float elapsed;
 uniform bool fabric = false;
+varying vec2 threads;
 
 void vertex() {
+	threads = VERTEX.xy;
 	vec3 base = MODEL_MATRIX[3].xyz;
 	vec3 air = breeze;
 	float phase = elapsed * 2.9 + dot(base.xz, vec2(0.7, 0.39));
@@ -36,6 +38,16 @@ void vertex() {
 
 void fragment() {
 	if (!fabric && dot(VERTEX,VERTEX)<.104) discard;
-	ALBEDO = COLOR.rgb;
-	BACKLIGHT = COLOR.rgb * 0.32;
+	vec3 cloth = COLOR.rgb;
+	if (fabric) {
+		vec2 yarn = threads*vec2(103.,91.);
+		float close = 1.-smoothstep(.14,.52,max(fwidth(yarn.x),fwidth(yarn.y)));
+		float weave = sin(yarn.x*6.283)*sin(yarn.y*6.283);
+		float pleats = .5+.5*sin(threads.x*21.+sin(threads.y*2.9+elapsed*1.7));
+		cloth *= (.72+.28*pleats+.14*weave*close)*mix(vec3(.72,.79,.91),vec3(1.08,1.04,.94),smoothstep(.01,.31,abs(threads.y)));
+	} else {
+		cloth *= mix(vec3(.53,.68,.79),vec3(1.,.97,.83),smoothstep(.02,.89,threads.y));
+	}
+	ALBEDO = cloth;
+	BACKLIGHT = cloth * .26;
 }

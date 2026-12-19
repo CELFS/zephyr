@@ -10,6 +10,7 @@ uniform float sky_light;
 uniform vec3 moon_ray;
 uniform float moonlight;
 uniform float sunset;
+uniform sampler2D riffles : repeat_enable,filter_linear_mipmap;
 uniform sampler2D stones : source_color,repeat_enable,filter_linear_mipmap;
 uniform float rainfall;
 uniform float winter;
@@ -101,11 +102,19 @@ void fragment() {
 	float crest = sin(21.0 * downstream + 2.0 * wave + sin(across * 3.0));
 	vec2 slope = vec2(sin(across + wave),wave)*.014;
 	slope += .012*vec2(sin(27.*drift+wave),sin(15.*drift-2.*wave));
+	// Two advected, elongated scales break up the regular waves along the current.
+	if (clear_stream && range_m<35.) {
+		vec2 flow_uv = vec2(water_xz.x*.081,downstream*.245);
+		float drift_a = texture(riffles,flow_uv).r;
+		float drift_b = texture(riffles,flow_uv.yx*vec2(1.71,.73)+vec2(elapsed*.033,.0)).r;
+		float nearby = 1.-smoothstep(18.,35.,range_m);
+		slope = mix(slope,slope*.72+(vec2(drift_a,drift_b)-.5)*vec2(.111,.169),nearby);
+	}
 	slope *= 1.0 - 0.55 * shelter;
 	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
-	vec3 water = mix(vec3(.005,.043,.042), vec3(.017,.127,.089),pools);
+	vec3 water = mix(vec3(.005,.043,.042), vec3(.012,.098,.074),pools);
 	water = mix(water,vec3(.094,.238,.157), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
 	water += light * lace_edge * vec3(.058,.082,.049) * (.54 + .34 * sin(wave));
@@ -120,25 +129,31 @@ void fragment() {
 	vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
 	vec2 bank_uv = (water_xz+ray.xz*(4.1/max(.26,ray.y)))/cover_span+.5;
 	float branches = clear_stream ? texture(bank_cover,bank_uv).r : 0.;
+	if (clear_stream && !simple_water && range_m<31.) {
+		vec2 low_uv = (water_xz+ray.xz*(1.74/max(.16,ray.y)))/cover_span+.5;
+		float low_bank = texture(bank_cover,low_uv).r;
+		branches = max(branches,low_bank*.86*(1.-smoothstep(17.,31.,range_m)));
+	}
 	branches *= 1.-smoothstep(.42,.5,max(abs(bank_uv.x-.5),abs(bank_uv.y-.5)));
 	// Break up reflected crowns along the current without another reflection pass.
-	float streak = smoothstep(.31,.91,crest*.39+.44+wave*.19);
+	float streak = smoothstep(.27,.87,crest*.25+.44+wave*.16+slope.y*3.1);
 	float canopy = branches*(.68+.32*streak);
 	water = mix(water,vec3(.013,.056,.039)+vec3(.033,.041,.005)*streak,canopy*.86);
-	water += vec3(.014,.05,.043)*streak*(1.-canopy)*light*(1.-far_wave);
+	water += vec3(.009,.029,.023)*streak*(1.-canopy)*light*(1.-far_wave);
 	water += vec3(.027,.043,.021)*light*branches*smoothstep(.71,1.,crest);
 	// In the shallows the two crossing wave trains focus light on the bed.
 	float bed_light = smoothstep(.46,.9,bank)*(1.-smoothstep(.942,1.,bank));
 	vec2 glass = water_xz*vec2(8.1,6.43)+slope*7.;
 	vec2 refraction = sin(glass+sin(glass.yx*1.37+drift)+vec2(wave*.51,-elapsed*.6));
-	float filaments = (1.-smoothstep(.014,.21,abs(refraction.x+refraction.y*.83)))*.47;
+	float filaments = (1.-smoothstep(.014,.18,abs(refraction.x+refraction.y*.83)))*.31;
+	filaments *= smoothstep(.21,.74,ray.y)*(1.-smoothstep(9.,17.,range_m));
 	if (clear_stream && bed_light>.01 && length(VERTEX)<20. && water_xz.y<164.) {
 		vec2 uv = water_xz*.31+slope*.144;
 		vec3 stone = texture(stones,uv).rgb;
 		float clarity = bed_light*(1.-smoothstep(8.,20.,length(VERTEX)))*(1.-pressure*.64);
 		water = mix(water,stone*vec3(.56,.85,.66)+vec3(.008,.063,.048),clarity*.81);
 	}
-	water += vec3(.137,.142,.065)*bed_light*filaments*light*(1.-branches*.78);
+	water += vec3(.093,.124,.064)*bed_light*filaments*light*(1.-branches*.78);
 	water += vec3(.05,.091,.085)*smoothstep(.29,.86,ray.y)*light*(1.-branches)*(1.-bank);
 	ALBEDO = water + vec3(0.52, 0.75, 0.78) * (light*(glint*.26+foam*.25));
 	ALBEDO *= 0.65 + 0.35 * smoothstep(0.18, 0.67, distance(hull, water_xz));
@@ -170,7 +185,7 @@ void fragment() {
 	}
 	ALBEDO = mix(ALBEDO,ALBEDO*vec3(.47,.68,.87)+vec3(.008,.031,.051),night);
 	ROUGHNESS = .33 + pressure*.07 + night*.18;
-	SPECULAR = (.19-.12*night)*(1.-branches*.82);
+	SPECULAR = (.105-.057*night)*(1.-branches*.89);
 	if (clear_stream && water_xz.y>164.) {
 		float tide = smoothstep(164.,237.,water_xz.y);
 		float roll = sin(water_xz.y*.42+water_xz.x*.16+elapsed*1.32)+.56*cos(water_xz.x*.33-water_xz.y*.21+elapsed*1.13);
@@ -198,12 +213,21 @@ void fragment() {
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	// A broken path of sky and reflected light between the shadowed banks.
 	float gap_light = sky_light*(1.-branches*.87)*(1.-ice_edge);
+	// Sky fill and scattered light in the water remain visible beneath bank shadows.
+	float daylight = (1.-night)*(1.-ice_edge)*(1.-ocean);
+	float sky_band = smoothstep(.23,.83,grazing)*(.32+.68*streak)*(1.-branches*.77);
+	vec3 body = mix(vec3(.004,.044,.039),vec3(.013,.078,.058),pools);
+	vec3 skylight = mix(vec3(.049,.099,.137),vec3(.19,.09,.037),sunset);
+	EMISSION += daylight*(body*(.52+.48*sky_light)*(1.-.61*bank)+skylight*sky_band*.59);
+	EMISSION += vec3(.004,.009,.016)*night*(1.-ice_edge)*(.32+.68*sky_band);
 	float facet = dot(ray,sun_ray);
 	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
 	float reach = smoothstep(.29,.89,grazing)*(1.-smoothstep(.6,1.,bank));
 	vec3 reflected = mix(vec3(.47,.61,.62),vec3(.18,.39,.53),smoothstep(.04,.58,ray.y));
 	reflected = mix(reflected,vec3(.91,.427,.187),sunset*smoothstep(.15,.94,facet));
-	ALBEDO = mix(ALBEDO,reflected,.36*gap_light*reach);
+	ALBEDO = mix(ALBEDO,reflected,(.14+.15*streak)*gap_light*reach);
+	float spark = smoothstep(.91,.995,facet)*smoothstep(.63,.97,crest)*smoothstep(.12,.9,wave);
+	EMISSION += vec3(.81,.76,.51)*spark*gap_light*(1.-far_wave);
 	float moon = smoothstep(.968,1.,dot(ray,moon_ray))*moonlight*smoothstep(.0,.14,moon_ray.y);
 	EMISSION += vec3(.43,.64,.86)*moon*(1.-branches)*(1.-ice_edge)*(.19+.78*smoothstep(.04,.96,crest));
 	float ribbon = smoothstep(.78,.99,sin(downstream*17.+wave*1.23+across*.21));
@@ -227,9 +251,9 @@ void fragment() {
 		float wash = (1.-smoothstep(.0,.057,abs(rim)))+.45*(1.-smoothstep(.0,.036,abs(rim+.128)));
 		EMISSION += vec3(.52,.72,.68)*wash*open*light*smoothstep(.056,.57,pace)*(.42+.46*shards);
 	}
-	EMISSION += vec3(.52,.73,.66)*shards*gap_light*reach*.16;
+	EMISSION += vec3(.52,.73,.66)*shards*gap_light*reach*.10;
 	EMISSION += vec3(.16,.22,.17)*gap_light*filaments*bed_light;
-	ROUGHNESS = mix(.29,.41,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
+	ROUGHNESS = mix(.24,.42,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .81 - .19*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;

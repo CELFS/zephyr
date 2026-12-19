@@ -15,6 +15,11 @@ var sample_roots := PackedVector3Array()
 var _material := ShaderMaterial.new()
 var _full: ArrayMesh
 var _light: ArrayMesh
+var _patches: Array[MultiMesh] = []
+var _centers := PackedVector3Array()
+var _last_eye := Vector3.INF
+var _density := 1.
+var _reach := .0
 
 
 func _ready() -> void:
@@ -81,11 +86,12 @@ func _make_tuft(simple := false) -> ArrayMesh:
 		var root := outward * (0.04 + i * 0.018) - Vector3.UP * 0.04
 		var height := .61+.33*absf(sin(i*3.93))
 		var reach := .19+.26*absf(cos(i*2.26))
-		var width := .011+.009*absf(sin(i*5.1))
-		if simple: width *= 1.36
-		var tip := root+Vector3.UP*height+outward*reach
+		var width := .009+.007*absf(sin(i*5.1))
+		if simple: width *= 1.53
+		var turn := across*(.086*sin(i*2.91))
+		var tip := root+Vector3.UP*height+outward*reach+turn
 		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
-		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54
+		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54+turn*.38
 		var points := [root-across*width,root+across*width,mid-across*width*.86,mid+across*width*.86,shoulder-across*width*.48,shoulder+across*width*.48,tip]
 		if simple:
 			for j: int in [0,1,2,3,6]:
@@ -152,6 +158,11 @@ func _add_chunk(tuft: ArrayMesh, roots: PackedVector3Array, rng: RandomNumberGen
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1.0, height, 1.0))
 		batch.set_instance_transform(slots[i], Transform3D(basis, point))
 		batch.set_instance_custom_data(slots[i], Color(height, rng.randf() * TAU, rng.randf(), rng.randf()))
+	# Sample the patch location once. Never read back instance buffers during flight.
+	var center := Vector3.ZERO
+	for point in roots: center += point
+	_centers.append(center/roots.size())
+	_patches.append(batch)
 	var chunk := MultiMeshInstance3D.new()
 	chunk.multimesh = batch
 	chunk.extra_cull_margin = 1.0
@@ -180,6 +191,9 @@ func border(points: PackedVector3Array) -> void:
 
 
 func set_density(fraction: float,reach: float,simple := false) -> void:
+	_density = fraction
+	_reach = reach
+	_last_eye = Vector3.INF
 	var blades := _make_tuft(simple)
 	for child in get_children():
 		var chunk := child as MultiMeshInstance3D
@@ -193,11 +207,26 @@ func set_density(fraction: float,reach: float,simple := false) -> void:
 		chunk.visibility_range_end_margin = 2.
 
 
+# Thin only the shuffled blade batches. Flower carriers and seed plumes remain intact.
+func _thin_banks(eye: Vector3) -> void:
+	_last_eye = eye
+	var outer := minf(_reach,34.)
+	for i in _patches.size():
+		var distance := eye.distance_squared_to(_centers[i])
+		var batch := _patches[i]
+		var ratio := .31 if distance>=outer*outer else 1.-.69*smoothstep(9.,outer,sqrt(distance))
+		var count := ceili(batch.instance_count*_density*ratio)
+		if batch.visible_instance_count!=count:
+			batch.visible_instance_count = count
+
+
 func morning(amount: float) -> void:
 	_material.set_shader_parameter("dew",amount)
 
 
 func _process(_delta: float) -> void:
+	if _reach>0. and _last_eye.distance_squared_to(field.player.position)>1.:
+		_thin_banks(field.player.position)
 	_material.set_shader_parameter("elapsed", field.elapsed)
 	_material.set_shader_parameter("breeze", field.breeze+field.climate.flow(field.player.position)*.18)
 	_material.set_shader_parameter("source_count", field.count)

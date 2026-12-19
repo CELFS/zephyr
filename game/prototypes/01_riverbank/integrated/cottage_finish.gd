@@ -44,6 +44,20 @@ static func build(parent: Node3D) -> void:
 				var brick := Color("944e36").lightened(rng.randf_range(.0,.16))
 				house.box(base+Vector3(side*.342,0,(j-.5)*.38),Vector3(.101,.154,.37),brick)
 				house.box(base+Vector3((j-.5)*.358,0,side*.345),Vector3(.35,.154,.1),brick)
+	# A recessed flue and stone cap above the last brick course.
+	house.box(Vector3(1.9,6.26,-.5),Vector3(.61,.054,.61),Color("32231c"))
+	for side: int in [-1,1]:
+		house.box(Vector3(1.9+side*.356,6.32,-.5),Vector3(.15,.16,.86),MORTAR)
+		house.box(Vector3(1.9,6.32,-.5+side*.356),Vector3(.56,.16,.15),MORTAR)
+		var center := Vector3(side*1.78,1.96,-2.201)
+		house.box(center,Vector3(.056,1.39,.055),BEAM)
+		for leaf: int in [-1,1]:
+			var brace := center+Vector3.RIGHT*leaf*.384
+			house.box(brace,Vector3(.077,1.19,.038),EAVE,Basis(Vector3.BACK,-leaf*.53))
+			for row: int in [-1,1]:
+				var hinge := center+Vector3(leaf*.566,row*.51,-.042)
+				house.box(hinge,Vector3(.32,.059,.028),Color("383531"))
+				house.rod(hinge,hinge+Vector3.FORWARD*.036,.022,Color("b99359"),.85,6)
 	tiles.place(parent,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
 	house.place(parent,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))
 
@@ -54,13 +68,11 @@ static func _tiles(house: Shapes,side: int,rng: RandomNumberGenerator) -> void:
 		var z := (row+.54)*.223
 		for col in 24:
 			var x := (col-11.5)*.299
-			var top := Vector3(x,5.651-z*.898+rng.randf_range(.0,.018),z*side)
+			var top := Vector3(x,5.675-z*.898+rng.randf_range(.0,.018),z*side)
 			var red := Color("a7472c").lerp(Color("de8753"),rng.randf_range(.04,.62))
 			if side<0 and rng.randf()<.19:
 				red = red.lerp(Color("747643"),.53)
-			house.box(top,Vector3(.297,.068,.344),red,pose)
-			var lip := top+pose*Vector3(.134,.029,0)
-			house.rod(lip-pose.z*.163,lip+pose.z*.171,.038,red.lightened(.068),1.,5)
+			house.pantile(top,pose,side,.299,.334,red)
 
 
 static func _gable(house: Shapes,side: int,rng: RandomNumberGenerator) -> void:

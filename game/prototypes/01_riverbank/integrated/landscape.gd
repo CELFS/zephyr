@@ -31,6 +31,7 @@ var dusk := 0.0
 var _sky := ShaderMaterial.new()
 var _cloud_travel := Vector2.ZERO
 var _sky_time := -1.
+var _last_wetness := -1.
 @onready var environment: Environment = (valley.get_node("WorldEnvironment") as WorldEnvironment).environment
 @onready var daylight: Daylight = $"../Daylight"
 var rng := RandomNumberGenerator.new()
@@ -48,8 +49,8 @@ func _ready() -> void:
 	environment.fog_density = .00151
 	environment.fog_sun_scatter = .19
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.104
-	environment.adjustment_saturation = 1.09
+	environment.adjustment_contrast = 1.128
+	environment.adjustment_saturation = 1.045
 	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
@@ -117,7 +118,11 @@ func _process(_delta: float) -> void:
 	var sky_light := maxf(.0,sun_dir.y)*(1.-sky.cover*.74)
 	var wetness := clampf(sky.shower+sky.mist*.41,.0,1.)
 	hills.set_shader_parameter("wind_time",field.elapsed)
-	hills.set_shader_parameter("wetness",wetness)
+	if absf(_last_wetness-wetness)>.005:
+		_last_wetness = wetness
+		hills.set_shader_parameter("wetness",wetness)
+		Surfaces.paint(Surfaces.Kind.TILE).set_shader_parameter("wetness",wetness)
+		Surfaces.paint(Surfaces.Kind.LIME).set_shader_parameter("wetness",wetness)
 	hills.set_shader_parameter("sun_ray",sun_dir)
 	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
 	river._material.set_shader_parameter("sun_ray",sun_dir)
@@ -126,12 +131,14 @@ func _process(_delta: float) -> void:
 	river._material.set_shader_parameter("sunset",daylight.twilight)
 	river._material.set_shader_parameter("sky_light",sky_light)
 	meadow._material.set_shader_parameter("sun_ray",sun_dir)
+	meadow._material.set_shader_parameter("cloud_shadow",sky.cover)
 	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
 	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
-	var haze := .00054+.00054*low+.00062*dew*low
+	var haze := .00068+.00048*low+.00082*dew*low
+	environment.fog_sun_scatter = (.15+.21*dew+.19*daylight.twilight)*(1.-sky.cover)*(1.-night)
 	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
@@ -141,7 +148,7 @@ func _process(_delta: float) -> void:
 	environment.fog_light_color = Color("92b7ca").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
 	environment.ambient_light_energy = .249-night*.043+sky.cover*.069
-	environment.tonemap_exposure = 1.065+.04*daylight.twilight-.051*night
+	environment.tonemap_exposure = .972+.086*daylight.twilight+.042*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
 		mat.set_shader_parameter("breeze", nearby)

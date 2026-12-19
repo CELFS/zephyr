@@ -170,12 +170,20 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 		var size := form*_rng.randf_range(.87,1.16)
 		size.y *= .81
 		var shade := tint.darkened(.09+.059*(clusters-k))
+		# Two crossed tapers connect each distant crown to its actual fork from every angle.
+		for width: Vector3 in [axis*.17,axis.cross(Vector3.UP)*.17]:
+			distant.triangle(fork-width,fork+width,center,BRANCH.darkened(.32))
+		var rim := PackedVector3Array()
 		for n in 6:
-			var rim := Vector3.RIGHT.rotated(Vector3.UP,n*TAU/6.+k)
-			var left := center+rim*size*.91
-			var right := center+rim.rotated(Vector3.UP,TAU/6.)*size*.91
-			distant.triangle(center+Vector3.UP*size.y*.89,right,left,shade)
-			distant.triangle(center-Vector3.UP*size.y*.67,left,right,shade.darkened(.31))
+			var ray := Vector3.RIGHT.rotated(Vector3.UP,n*TAU/6.+k)
+			var r := .87+.095*cos(n*2.7+k)
+			rim.append(center+ray*size*r+Vector3.UP*size.y*.17*sin(n*2.29+k))
+		var crest_tip := center+axis*.29+Vector3.UP*size.y*.81
+		for n in 6:
+			var left := rim[n]
+			var right := rim[(n+1)%6]
+			distant.triangle(crest_tip,right,left,shade.darkened(.09*(n%2)))
+			distant.triangle(center-Vector3.UP*size.y*.74,left,right,shade.darkened(.31))
 		for j in 8:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+k)
 			var next := dir.rotated(Vector3.UP,TAU/8.)
@@ -381,7 +389,7 @@ func set_distance(forest: float,detail: float) -> void:
 
 
 func _range(group: MultiMeshInstance3D,kind: int) -> void:
-	var split := _detail+minf(54.,_forest_distance*.30)
+	var split := _detail+minf(43.,_forest_distance*.22)
 	if _silhouettes.has(kind):
 		var far := group.multimesh.mesh==_silhouettes[kind]
 		group.visibility_range_begin = split if far else .0
@@ -415,7 +423,7 @@ func _batch() -> void:
 				if paths.get_pixelv(uv).r>.05 or (i==7 and _blocks_lane(paths,pose)): continue
 				if _silhouettes.has(i) and uv.x>4 and uv.y>4 and uv.x<1596 and uv.y<1596:
 					if paths.get_pixelv(uv+Vector2i(3,0)).r>.12 or paths.get_pixelv(uv-Vector2i(3,0)).r>.12 or paths.get_pixelv(uv+Vector2i(0,3)).r>.12 or paths.get_pixelv(uv-Vector2i(0,3)).r>.12: continue
-			var width := 79.0 if i>=GROVE_END+1 or i in [5, 6, 7] or (i>=GROVE and i<GROVE_END) else 39.0
+			var width := 62. if _silhouettes.has(i) else (79. if i==7 else 39.)
 			var cell := Vector2i(floori(pose.origin.x / width), floori(pose.origin.z / width))
 			if not cells.has(cell):
 				cells[cell] = []

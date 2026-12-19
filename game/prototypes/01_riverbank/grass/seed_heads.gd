@@ -8,31 +8,34 @@ static func mesh(material: ShaderMaterial) -> Mesh:
 	surface.set_material(material)
 	for j in 2:
 		var turn := Basis(Vector3.UP,j*2.63)
-		for k in 12:
-			var u := k/12.
+		for k in 10:
+			var u := k/10.
 			var a := turn*_curve(u)
-			var b := turn*_curve((k+1)/12.)
-			var width := turn.z*(.009-.003*u)
+			var b := turn*_curve((k+1)/10.)
+			var width := turn.z*(.006-.003*u)
 			_face(surface,a-width,a+width,b+width,b-width)
 			_face(surface,a-turn.x*.005,a+turn.x*.005,b+turn.x*.005,b-turn.x*.005)
-		for k in 14:
-			var u := .68+k*.021
+		for k in 16:
+			var u := .63+k*.022
 			var p := turn*_curve(u)
 			var side := turn.z*(1. if k%2 else -1.)
-			var d := (turn*_curve(u+.074)-p)+side*.032
-			var edge := turn.y*.014+side*.009
+			var splay := .64+.36*sin(k*PI/16.)
+			var d := (turn*_curve(u+.054)-p)+side*.026*splay
+			var edge := (turn.y*.009+side*.006)*splay
 			_face(surface,p,p+d*.42+edge,p+d,p+d*.56-edge)
-			_face(surface,p+d*.71-edge*.26,p+d*.71+edge*.26,p+d*1.58+edge*.04,p+d*1.58-edge*.04)
+			_face(surface,p+d*.71-edge*.26,p+d*.71+edge*.26,p+d*1.61+edge*.04,p+d*1.61-edge*.04)
+	surface.index()
 	return surface.commit()
 
 
 static func _curve(t: float) -> Vector3:
-	return Vector3(.64*t*t*t,1.47*t-.39*t*t*t,.079*t)
+	return Vector3(.515*t*t*t,1.48*t-.42*t*t*t,.103*t)
 
 
 static func _face(surface: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3) -> void:
 	for vertex: Vector3 in [a,b,c,a,c,d]:
-		surface.set_uv(Vector2(.5,clampf(vertex.y*.91,0.,1.)))
+		var side := .0 if vertex==a or vertex==d else 1.
+		surface.set_uv(Vector2(side,clampf(vertex.y*.94,0.,1.)))
 		surface.set_normal(Vector3.UP)
 		surface.add_vertex(vertex)
 

@@ -49,9 +49,8 @@ static func build(site: Node3D, quay: bool) -> void:
 				var width := (2*w+.84)/15.
 				var tone := Color("48535a") if quay else Color("ac5131")
 				var cap := tile+Vector3.RIGHT*(k-7)*width+Vector3.UP*.008*sin(k*7.+j*11.)
-				tiles.box(cap,Vector3(width-.004,.071,.37),tone.lightened(rng.randf_range(.0,.11)),tilt)
-				var roll := cap+tilt.x*width*.48+tilt.y*.036
-				tiles.rod(roll-tilt.z*.18,roll+tilt.z*.18,.036,tone.lightened(.09),1.,6)
+				var reach := Vector2(ridge+.23,eave+.47).length()/12.
+				tiles.pantile(cap,tilt,side,width,reach+.038,tone.lightened(rng.randf_range(.0,.11)))
 		var along := Vector3(0,h,side*(eave+.09))
 		shell.box(along,Vector3(2.*w+.76,.19,.19),BEAM)
 		shell.quad(Vector3(-w,h,side*eave),Vector3(w,h,side*eave),Vector3(w,h+ridge,0),Vector3(-w,h+ridge,0),TEAK)

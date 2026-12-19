@@ -43,9 +43,11 @@ void fragment() {
 	float ground = texture(grain,p*.0016).r;
 	float patch = texture(grain,p*.005+ground*.043).r;
 	float far_bank = smoothstep(23.,96.,length(VERTEX));
+	// Folds of pasture break up the exposed slopes, without moving the walkable surface.
+	float relief = texture(grain,p*.016+ground*.16).r;
 	float herbs = simple_ground || far_bank>.98 ? patch : mix(wash(p*.98+patch*1.56),patch,far_bank);
 	float flecks = mix(texture(grain,p*.77).r,.5,far_bank);
-	float tone = ground*.46 + patch*.28 + herbs*.1 + flecks*.04 + .064;
+	float tone = ground*.33 + patch*.23 + relief*.18 + herbs*.13 + flecks*.04 + .057;
 	vec3 turf = mix(vec3(.039,.099,.048),vec3(.236,.317,.064),smoothstep(.22,.61,tone));
 	turf = mix(turf,vec3(.44,.372,.09),smoothstep(.53,.79,tone));
 	vec3 granite = mix(vec3(.086,.121,.14),vec3(.39,.343,.279),patch*.8+herbs*.2);
@@ -60,7 +62,9 @@ void fragment() {
 	granite = mix(granite,vec3(.15,.166,.159),.48*far_bank);
 	granite *= 1. - .19*seam;
 	turf = mix(turf,granite,rock);
-	turf = mix(turf,vec3(.107,.19,.15),far_bank*.29);
+	float grove = smoothstep(.42,.66,relief*.73+patch*.27);
+	turf *= mix(vec3(.75,.86,.93),vec3(1.09,1.04,.92),grove);
+	turf = mix(turf,vec3(.079,.156,.121),far_bank*.16);
 	turf = mix(turf,vec3(.075,.146,.097),smoothstep(62.,120.,terrain.y));
 	float level = UV2.x;
 	float bank = 1.-smoothstep(.02,.42,terrain.y-level + (herbs-.5)*.26);
@@ -74,7 +78,8 @@ void fragment() {
 	turf = mix(turf,vec3(.49,.295,.125)*(.91+.26*flecks),dust);
 	vec2 local = p / cover_span;
 	float edge = 1.-smoothstep(.43,.50,max(abs(local.x),abs(local.y)));
-	float shade = texture(cover,local+.5).r * edge;
+	vec2 shadow_shift = sun_ray.xz*smoothstep(.0,.23,sun_ray.y)*(2.3/max(.35,sun_ray.y))/cover_span;
+	float shade = texture(cover,local+.5+shadow_shift).r * edge;
 	float shaft = smoothstep(.46,.84,herbs+.16*sin(dot(p,vec2(2.1,1.37))+wind_time*.67));
 	shade *= 1.-shaft*.52*smoothstep(.04,.48,sun_ray.y);
 	float canopy = texture(grain,p*.064).r;
@@ -135,7 +140,15 @@ void fragment() {
 	}
 	vec2 cloud_uv = (p-advection+sun_ray.xz*(57./max(.16,sun_ray.y)))*.00071;
 	float passing = texture(grain,cloud_uv).r;
+	if (!simple_ground) {
+		float region = texture(grain,cloud_uv*.31+vec2(.53,.37)).r;
+		passing = mix(passing,region,.31);
+	}
 	float threshold = .594-.244*cloud_cover;
 	turf *= 1.-.24*smoothstep(threshold-.047,threshold+.16,passing)*smoothstep(.08,.41,sun_ray.y);
+	float distant = smoothstep(105.,480.,length(VERTEX));
+	float hollow = 1.-smoothstep(9.,79.,terrain.y+15.*relief);
+	float veil = distant*(.27+.36*hollow)+.13*smoothstep(370.,670.,length(VERTEX));
+	turf = mix(turf,vec3(.119,.209,.232),veil*(1.-dusting*.71));
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.41,.61,.68),shade);
 }

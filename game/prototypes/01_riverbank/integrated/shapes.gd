@@ -40,6 +40,25 @@ func box(center: Vector3, size: Vector3, tint: Color, basis := Basis.IDENTITY) -
 			quad(face - a - b, face - a + b, face + a + b, face + a - b, tint)
 
 
+# The lower edge of each course overlaps the one below it. The raised roll
+# covers the joint to its right, leaving a shadow under the drip edge.
+func pantile(center: Vector3, pitch: Basis, side: int, width: float, length: float, clay: Color) -> void:
+	var run := pitch.z*side*length*.5
+	var edge := pitch.y*.022
+	var last := center-pitch.x*width*.5+pitch.y*.035
+	for bend: Vector2 in [Vector2(-.27,.014),Vector2(.18,.014),Vector2(.33,.036),Vector2(.42,.067),Vector2(.5,.035)]:
+		var point := center+pitch.x*(bend.x*width)+pitch.y*bend.y
+		var a := last-run
+		var b := point-run
+		var c := point+run+edge
+		var d := last+run+edge
+		var paint := clay.lightened(.07) if bend.y>.05 else clay
+		if side>0: quad(a,b,c,d,paint)
+		else: quad(b,a,d,c,paint)
+		quad(d,c,c-edge*1.68,d-edge*1.68,clay.darkened(.36))
+		last = point
+
+
 func clump(center: Vector3, size: Vector3, tint: Color, seed_value: float) -> void:
 	var top := center + Vector3(0.13, 1, -0.1) * size
 	var bottom := center - Vector3(0.04, 0.78, 0.1) * size

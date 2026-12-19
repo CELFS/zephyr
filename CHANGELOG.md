@@ -12,6 +12,10 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Give wildflowers folded leaves and pollen disks, open up the branches of flowering shrubs and layer flattened grass beneath the live blades.
 - Break up reflected foliage along the current and align wet marks on bank stones with the local water level.
 - Draw flower stems and centres in two shared batches while keeping individual attachments for petals, seeds and visiting insects.
+- Lay overlapping curved tiles on the cottage, ferry station and dye house. Add weathered plaster, wood grain, shutter braces and rain-darkened clay.
+- Shape two ridges beyond the pasture and let sunlight move the shadows across the grass. Give the laundry softer folds and the seed heads finer awns.
+- Keep the river visible in the shade with reflected sky light, drifting ripples and a second layer of bank reflections on Balanced and High.
+- Thin distant grass as the camera travels and simplify distant crowns while retaining nearby flowers and their interactions.
 
 ### Fixed
 

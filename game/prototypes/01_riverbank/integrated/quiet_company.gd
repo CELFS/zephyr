@@ -62,7 +62,7 @@ var _step := .0
 func setup(outings: Days,manners: Habits) -> void:
 	days = outings
 	habits = manners
-	faces.setup(self)
+	faces.setup(self,days.people.size())
 	art.setup(self,days)
 	days.flower_visit.connect(_tea)
 	days.reconsider.connect(_think)

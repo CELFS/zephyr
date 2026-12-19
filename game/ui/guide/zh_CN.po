@@ -3902,3 +3902,6 @@ msgstr "问到一半，答案来了"
 
 msgid "TEXT_PUNCTUATION"
 msgstr "问号身边多了一个感叹号。它们并排停了一会儿，像是对刚才发生的事情有了同样的想法。"
+
+msgid "SAY_OUT_REST_HERE"
+msgstr "歇口气吧。剩下这段坡，咱们慢慢走。"

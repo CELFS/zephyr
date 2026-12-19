@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-20
+
+### Added
+
+- Give each hand five jointed fingers with different grips for tools, parcels, handlebars and greetings.
+- Let companions stop together on steep paths when one tires, remember the kindness and take turns speaking and listening.
+- Carry moving cloud shadows from the hills across the water, softening sunlight while preserving reflections of the sky.
+
+### Changed
+
+- Adjust stride, foot placement and breathing to the slope and the walker's fatigue.
+- Refine hair, eyelids, apron trim and cuffs up close, and simplify distant portraits and hand animation.
+- Halve the triangles in solid tree crowns on the Economy profile while keeping the same branch positions and close-up leaf sprays.
+
 ## [0.51.0] - 2026-12-20
 
 ### Changed

@@ -10,6 +10,8 @@ var _stones: Array[MultiMesh] = []
 var _stone_meshes: Array[Mesh] = []
 var _sprays: Array[MeshInstance3D] = []
 var _crowns: Array[MeshInstance3D] = []
+var _crown_meshes: Array[ArrayMesh] = []
+var _tints := PackedInt32Array()
 var _stems: Array[MeshInstance3D] = []
 var leaf_paint := ShaderMaterial.new()
 const Surfaces := preload("surfaces.gd")
@@ -97,6 +99,8 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("phase",daylight.phase)
 	hills.set_shader_parameter("advection",advection)
 	hills.set_shader_parameter("cloud_cover",field.climate.cover)
+	river._material.set_shader_parameter("advection",advection)
+	river._material.set_shader_parameter("cloud_cover",field.climate.cover)
 	dusk = daylight.dusk
 	var night := daylight.night
 	var sky := field.climate
@@ -230,13 +234,27 @@ func _river_slopes() -> void:
 	valley.terrain.hide()
 
 
+# Keep the same branch tips and colour patches when changing graphics profiles.
+static func _lobe(leaves: Shapes,root: Vector3,tuft: Vector3,step: Vector3,dye: Color,i: int,lobe: int,sides: int) -> void:
+	var peak := root+Vector3.UP*tuft.y+step*.18
+	var bottom := root-Vector3.UP*tuft.y*.68
+	var a := root+Vector3.RIGHT.rotated(Vector3.UP,lobe)*tuft*.78
+	for k in sides:
+		var angle := (k+1)*TAU/sides
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,angle+lobe)
+		var b := root+axis*tuft*.78+Vector3.UP*.106*sin(angle*3.)
+		leaves.triangle(peak,b,a,dye.lightened(.04*sin(i+k)))
+		leaves.triangle(bottom,a,b,dye.darkened(.24))
+		a = b
+
+
 func _canopies() -> void:
-	var crowns: Array[ArrayMesh] = []
 	var sprays: Array[ArrayMesh] = []
 	var twigs := RandomNumberGenerator.new()
 	twigs.seed = 520
 	for shade: Color in [Color("163e32"), Color("365e34"), Color("648937"), Color("ca7332")]:
 		var leaves := Shapes.new()
+		var outline_leaves := Shapes.new()
 		for i in 27:
 			var t := float(i) / 27.0
 			var point := Vector3(sqrt(t) * 2.16, 1.45 - 2.5 * t + rng.randf_range(-0.45, 0.45), 0).rotated(Vector3.UP, i * 2.4)
@@ -249,16 +267,12 @@ func _canopies() -> void:
 				var step := Vector3.RIGHT.rotated(Vector3.UP,i+lobe*2.12)
 				var root := point+step*size*.43-Vector3.UP*(lobe-.6)*.18
 				var dye := paint.darkened(.064*lobe)
-				for k in 8:
-					var axis := Vector3.RIGHT.rotated(Vector3.UP,k*TAU/8.+lobe)
-					var next := axis.rotated(Vector3.UP,TAU/8.)
-					var a := root+axis*tuft*.78+Vector3.UP*.106*sin(k*PI*.75)
-					var b := root+next*tuft*.78+Vector3.UP*.106*sin((k+1)*PI*.75)
-					var peak := root+Vector3.UP*tuft.y+step*.18
-					leaves.triangle(peak,b,a,dye.lightened(.04*sin(i+k)))
-					leaves.triangle(root-Vector3.UP*tuft.y*.68,a,b,dye.darkened(.24))
+				_lobe(leaves,root,tuft,step,dye,i,lobe,8)
+				_lobe(outline_leaves,root,tuft*Vector3(1.1,1.,1.1),step,dye,i,lobe,4)
 		sprays.append(Arbor.crown(shade,twigs,leaf_paint))
-		crowns.append(leaves.finish(Surfaces.paint(Surfaces.Kind.CANOPY)))
+		var paint_leaf := Surfaces.paint(Surfaces.Kind.CANOPY)
+		_crown_meshes.append(leaves.finish(paint_leaf))
+		_crown_meshes.append(outline_leaves.finish(paint_leaf))
 	var bark := Shapes.new()
 	for foot: Vector3 in [Vector3(-.96,-.19,-.49),Vector3(.58,-.23,-.77),Vector3(.76,-.11,.39),Vector3(-.21,-.16,1.08)]:
 		bark.rod(Vector3.UP*.86,foot,.31,Color("53372b"),.21,7)
@@ -311,7 +325,8 @@ func _canopies() -> void:
 			crown.material_override = null
 			crown.visibility_range_end = 275.
 			var tint := 3 if autumn and level > 0 else level
-			crown.mesh = crowns[tint]
+			crown.mesh = _crown_meshes[tint*2]
+			_tints.append(tint)
 			_crowns.append(crown)
 			if tree != daylight.tree:
 				crown.scale *= Vector3(1.0+.24*sin(tree.position.x+level),1.0+.31*cos(tree.position.z),1.0+.18*sin(tree.position.z+level))
@@ -333,7 +348,9 @@ func _canopies() -> void:
 func canopy_distance(detail: float,forest: float,simple := false) -> void:
 	for batch in _stones: batch.mesh = _stone_meshes[int(simple)]
 	for patch in _banks: patch.visibility_range_end = detail+24.
-	for crown in _crowns: crown.visibility_range_end = minf(275.,forest)
+	for i in _crowns.size():
+		_crowns[i].mesh = _crown_meshes[_tints[i]*2+int(simple)]
+		_crowns[i].visibility_range_end = minf(275.,forest)
 	for stem in _stems: stem.visibility_range_end = minf(275.,forest)
 	# Keep the leaf sprays overlapping the solid crown during the handover.
 	for spray in _sprays: spray.visibility_range_end = clampf(detail+9.,31.,54.)

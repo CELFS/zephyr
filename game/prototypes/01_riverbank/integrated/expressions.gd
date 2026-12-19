@@ -12,13 +12,13 @@ var _dots := 0
 var _lines := 0
 
 
-func setup(root: Node3D) -> void:
+func setup(root: Node3D,count: int) -> void:
 	var dot := Shapes.new()
 	dot.oval(Vector3.ZERO,Vector3.ONE,Color.WHITE,0,7)
-	eyes = Batch.batch(root,dot.finish(),480)
+	eyes = Batch.batch(root,dot.finish(),7*count)
 	var line := Shapes.new()
 	line.rod(Vector3.ZERO,Vector3.RIGHT,1.,Color.WHITE,.67,6)
-	strokes = Batch.batch(root,line.finish(),640)
+	strokes = Batch.batch(root,line.finish(),8*count)
 
 
 func clear() -> void:
@@ -39,7 +39,7 @@ func _stroke(p: Vector3,q: Vector3,width: float,dye: Color) -> void:
 	_lines += 1
 
 
-func _face(a: Days.Local,t: float,asleep: bool) -> void:
+func _face(a: Days.Local,t: float,asleep: bool,detail: bool) -> void:
 	var h := a.heart
 	var x := a.body.head.global_transform
 	var joy := h.expression.x
@@ -51,6 +51,9 @@ func _face(a: Days.Local,t: float,asleep: bool) -> void:
 	var close := 1. if asleep else clampf(.26*maxf(joy,.0)+soft*.71+.16*a.tired,.0,.96)
 	close = maxf(close,.86*a.body._squint)
 	var lip := Vector3(0,.592-.004*joy,-.164)
+	if h.speech>.05 and detail:
+		_dot(x*lip,x.basis,Vector3(.022,.012*h.speech,.004),Color("522e26"))
+		lip.y -= .009*h.speech
 	for j in 2:
 		var side := 2.*j-1.
 		var lid := a.body._lids[j]
@@ -61,17 +64,56 @@ func _face(a: Days.Local,t: float,asleep: bool) -> void:
 		var eye := Vector3(side*.053+look,.67+tense*.002+up,-.171)
 		if not asleep and (not lid.visible or lid.scale.y<.72):
 			_dot(x*eye,x.basis,Vector3(.014,.015*(1.-close*.65),.004),iris)
-			_dot(x*(eye+Vector3.FORWARD*.003),x.basis,Vector3(.008,.01*(1.-close*.65),.003),INK)
-			_dot(x*(eye+Vector3(.004,.005,-.006)),x.basis,Vector3.ONE*.0038,Color("ffe4bb"))
+			if detail:
+				_dot(x*(eye+Vector3.FORWARD*.003),x.basis,Vector3(.008,.01*(1.-close*.65),.003),INK)
+				_dot(x*(eye+Vector3(.004,.005,-.006)),x.basis,Vector3.ONE*.0038,Color("ffe4bb"))
 		var inner := Vector3(side*.027,.705+.013*tense+.003*joy,-.169)
 		var arch := Vector3(side*.056,.708+.004*joy+.004*tense,-.159)
 		var outer := Vector3(side*.083,.701-.006*tense,-.145)
+		if not detail:
+			_stroke(x*inner,x*outer,.005,INK)
+			_stroke(x*lip,x*(lip+Vector3(side*.033,.004+.013*joy,.008)),.005,LIP)
+			continue
+		arch.y += .004*h.speech+.006*h.nod
 		_stroke(x*inner,x*arch,.0056,INK)
 		_stroke(x*arch,x*outer,.0047,INK)
 		var mid := lip+Vector3(side*.021,.002+.004*joy,.003)
 		var corner := lip+Vector3(side*(.034+.006*joy),.004+.013*joy-.009*tense,.008)
 		_stroke(x*lip,x*mid,.0046,LIP)
 		_stroke(x*mid,x*corner,.0041,LIP)
+
+
+# Both neighbours follow the same clock. Leave a gap before the reply.
+func _turn(days: Days,a: Days.Local,hour: float) -> void:
+	var h := a.heart
+	h.speech = .0
+	h.nod = .0
+	if h.listener<0: return
+	var age := (hour-h.turn_at)*60.
+	var other := days.people[h.listener]
+	if age<.0 or age>2.38 or other.heart.listener!=a.id or a.route!=other.route or a.indoors!=other.indoors or a.body.position.distance_squared_to(other.body.position)>7.84:
+		h.listener = -1
+		return
+	if a.pace>.3 or a.lying>.0 or a.action in [Days.Hobby.RIDE,Days.Hobby.FISH,Days.Hobby.KITE]: return
+	var beat := age-(1.19 if h.answering else .0)
+	var listen := age-(.0 if h.answering else 1.19)
+	var weight := smoothstep(.03,.21,beat)*(1.-smoothstep(.76,1.06,beat))
+	var syllable := .52+.29*sin(beat*18.*a.rhythm.pace)+.19*sin(beat*27.+a.id)
+	h.speech = weight*syllable
+	h.nod = sin(PI*smoothstep(.36,.99,listen))
+	var body := a.body
+	var local := body.to_local(other.body.head.to_global(Vector3.UP*.66))
+	var angle := clampf(atan2(-local.x,-local.z),-.73,.73)
+	var pitch := clampf(atan2(local.y-1.46,maxf(.3,Vector2(local.x,local.z).length())),-.32,.24)
+	var ease := smoothstep(.0,.34,age)*(1.-smoothstep(1.95,2.38,age))
+	body.head.rotation.y = lerp_angle(body.head.rotation.y,angle,ease*.79)
+	body.head.rotation.x = lerpf(body.head.rotation.x,pitch-.14*h.nod+.03*h.speech,ease*.84)
+	body._attention = body._attention.lerp(Vector2(angle-body.head.rotation.y,pitch-body.head.rotation.x),ease*.61)
+	if a.rhythm.gesture<=.0 and a.greeting<=.0 and not a.package and not a.jar.visible and not a.thread.visible and a.dish<0 and a.action in [Days.Hobby.WALK,Days.Hobby.REST]:
+		body.arms[1].rotation.x = lerpf(body.arms[1].rotation.x,.52,weight)
+		body.forearms[1].rotation.x = lerpf(body.forearms[1].rotation.x,1.25+.13*syllable,weight)
+		body.wrists[1].rotation.y = lerpf(body.wrists[1].rotation.y,1.33,weight)
+		body._skeleton.grip.y *= 1.-weight
 
 
 func advance(days: Days,dt: float,hour: float,eye: Vector3) -> void:
@@ -118,8 +160,9 @@ func advance(days: Days,dt: float,hour: float,eye: Vector3) -> void:
 					body.arms[j].rotation.x = lerpf(body.arms[j].rotation.x,bend,h.posture)
 					body.forearms[j].rotation.x = lerpf(body.forearms[j].rotation.x,1.21+.44*worry,h.posture)
 			else: h.posture = .0
+		if gap<625.: _turn(days,a,hour)
 		# The portrait mesh was modelled in torso space. Rotate about the neck.
 		body.head.position = NECK-body.head.basis*NECK
-		if gap<625.: _face(a,t,asleep)
+		if gap<625.: _face(a,t,asleep,gap<121.)
 	eyes.visible_instance_count = _dots
 	strokes.visible_instance_count = _lines

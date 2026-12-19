@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode world_vertex_coords, depth_draw_always, cull_disabled;
 
+#include "res://systems/cloud_shade.gdshaderinc"
+varying float shade;
+
 uniform vec4 fowl[13];
 uniform int bird_count;
 uniform vec4 shoals[12];
@@ -62,6 +65,8 @@ vec4 cottage(vec3 origin, vec3 ray) {
 
 void vertex() {
 	water_xz = VERTEX.xz;
+	// Broad cloud shadows interpolate across the river mesh, including the far reach.
+	shade = clear_stream ? cloud_shade(riffles,water_xz,sun_ray,simple_water) : 0.;
 	gust = vec2(0.0);
 	for (int i = 0; i < source_count; i++) {
 		vec3 offset = VERTEX - regions[i].xyz;
@@ -97,7 +102,7 @@ void fragment() {
 	float ocean = clear_stream ? smoothstep(164.,237.,water_xz.y) : 0.;
 	vec3 horizon_tint = mix(vec3(.018,.096,.071),vec3(.023,.133,.181),ocean);
 	float swell = sin(dot(water_xz,vec2(.35,.86))+elapsed*1.74);
-	vec3 far_water = horizon_tint*(1.-night*.72)*(1.+.096*swell);
+	vec3 far_water = horizon_tint*(1.-.19*shade)*(1.-night*.72)*(1.+.096*swell);
 	if (simple_water && range_m>84.) {
 		ALBEDO = far_water;
 		ROUGHNESS = .39;
@@ -105,7 +110,7 @@ void fragment() {
 		EMISSION = vec3(.0);
 		ALPHA = 1.;
 	} else {
-	float far_wave = smoothstep(17.,88.,length(VERTEX));
+	float far_wave = smoothstep(17.,88.,range_m);
 	float bank = clear_stream ? UV2.x : abs(UV.x);
 	float light = 1. - night*.76;
 	// Soften the running highlights behind the stone. Gusts and wakes stay visible.
@@ -173,10 +178,10 @@ void fragment() {
 	vec2 refraction = sin(glass+sin(glass.yx*1.37+drift)+vec2(wave*.51,-elapsed*.6));
 	float filaments = (1.-smoothstep(.014,.18,abs(refraction.x+refraction.y*.83)))*.31;
 	filaments *= smoothstep(.21,.74,ray.y)*(1.-smoothstep(9.,17.,range_m));
-	if (clear_stream && bed_light>.01 && length(VERTEX)<20. && water_xz.y<164.) {
+	if (clear_stream && bed_light>.01 && range_m<20. && water_xz.y<164.) {
 		vec2 uv = water_xz*.31+slope*.144;
 		vec3 stone = texture(stones,uv).rgb;
-		float clarity = bed_light*(1.-smoothstep(8.,20.,length(VERTEX)))*(1.-pressure*.64);
+		float clarity = bed_light*(1.-smoothstep(8.,20.,range_m))*(1.-pressure*.64);
 		water = mix(water,stone*vec3(.56,.85,.66)+vec3(.008,.063,.048),clarity*.81);
 	}
 	water += vec3(.093,.124,.064)*bed_light*filaments*light*(1.-branches*.78);
@@ -186,7 +191,7 @@ void fragment() {
 	// Shallow gravel and the moving silhouettes below the reflected light.
 	float lace = sin(across * 4.2 + wave) * sin(downstream * 9.0 + wave);
 	ALBEDO += vec3(.114,.087,.034) * light * smoothstep(0.70, 1.0, bank) * (0.72 + 0.42 * lace);
-	if (!simple_water || length(VERTEX)<23.) for (int i = 0; i < shoal_count; i++) {
+	if (!simple_water || range_m<23.) for (int i = 0; i < shoal_count; i++) {
 		vec2 delta = water_xz - shoals[i].xy;
 		float ring = abs(length(delta) - (1. - shoals[i].z) * shoals[i].w);
 		ALBEDO += vec3(.56,.75,.73) * (1.-smoothstep(.0,.043,ring)) * shoals[i].z;
@@ -197,7 +202,7 @@ void fragment() {
 	float copper = mail_boat.z * exp(-bow * 1.7) + landing_light.z * exp(-shore * 1.35);
 	EMISSION = vec3(1.,0.42,0.09) * copper * (0.38 + 0.26 * crest);
 	ALBEDO += vec3(0.11,0.16,0.18) * mail_boat.z * (1. - smoothstep(0.02,0.16,abs(bow - 1.18))) * (0.6 + 0.4 * wave);
-	if (!simple_water || length(VERTEX)<23.) for (int i = 0; i < bird_count; i++) {
+	if (!simple_water || range_m<23.) for (int i = 0; i < bird_count; i++) {
 		vec2 d = water_xz - fowl[i].xy;
 		if (dot(d,d) > 2.25) continue;
 		vec2 heading = vec2(sin(fowl[i].z),cos(fowl[i].z));
@@ -224,7 +229,7 @@ void fragment() {
 		bay *= 1.-far_wave*.16;
 		ALBEDO = mix(ALBEDO,bay*(.91+.14*roll)+light*(.53*white+.39*glint+.26*foam),tide);
 	}
-	if (rainfall > .015 && length(VERTEX)<48.) {
+	if (rainfall > .015 && range_m<48.) {
 		vec2 patch_uv = water_xz*1.57;
 		vec2 tile = floor(patch_uv);
 		float phase = fract(sin(dot(tile,vec2(54.37,19.12)))*831.4);
@@ -232,19 +237,22 @@ void fragment() {
 		vec2 center = vec2(.36)+.28*fract(vec2(phase*7.,phase*13.));
 		float d = length(fract(patch_uv)-center);
 		float ring = 1.-smoothstep(.0,.038,abs(d-age*.33));
-		ALBEDO += vec3(.33,.48,.52)*ring*(1.-age)*rainfall*(1.-smoothstep(24.,48.,length(VERTEX)));
+		ALBEDO += vec3(.33,.48,.52)*ring*(1.-age)*rainfall*(1.-smoothstep(24.,48.,range_m));
 	}
 	float ice_edge = winter*smoothstep(.64,.95,bank+.056*sin(water_xz.y*3.1)+.025*sin(water_xz.x*9.))*(1.-smoothstep(150.,205.,water_xz.y));
 	ALBEDO = mix(ALBEDO,vec3(.47,.68,.75)+.09*crest,ice_edge*.82);
 	float grazing = 1.0 - max(dot(NORMAL,VIEW),0.);
 	// A broken path of sky and reflected light between the shadowed banks.
-	float gap_light = sky_light*(1.-branches*.87)*(1.-ice_edge);
+	float direct_light = sky_light*(1.-.79*shade);
+	ALBEDO *= 1.-.19*shade;
+	SPECULAR *= 1.-.61*shade;
+	float gap_light = direct_light*(1.-branches*.87)*(1.-ice_edge);
 	// Sky fill and scattered light in the water remain visible beneath bank shadows.
 	float daylight = (1.-night)*(1.-ice_edge)*(1.-ocean);
 	float sky_band = smoothstep(.23,.83,grazing)*(.32+.68*streak)*(1.-branches*.77);
 	vec3 body = mix(vec3(.004,.044,.039),vec3(.013,.078,.058),pools);
 	vec3 skylight = mix(vec3(.049,.099,.137),vec3(.19,.09,.037),sunset);
-	EMISSION += daylight*(body*(.52+.48*sky_light)*(1.-.61*bank)+skylight*sky_band*.59);
+	EMISSION += daylight*(body*(.52+.48*direct_light)*(1.-.61*bank)+skylight*sky_band*.59);
 	EMISSION += vec3(.004,.009,.016)*night*(1.-ice_edge)*(.32+.68*sky_band);
 	float facet = dot(ray,sun_ray);
 	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
@@ -258,7 +266,7 @@ void fragment() {
 		vec4 house = cottage((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,ray);
 		float reflection = house.a*daylight*(1.-low_canopy)*smoothstep(.19,.79,grazing);
 		ALBEDO = mix(ALBEDO,house.rgb,.44*reflection);
-		EMISSION += house.rgb*reflection*sky_light*.18;
+		EMISSION += house.rgb*reflection*direct_light*.18;
 	}
 	float moon = smoothstep(.968,1.,dot(ray,moon_ray))*moonlight*smoothstep(.0,.14,moon_ray.y);
 	EMISSION += vec3(.43,.64,.86)*moon*(1.-branches)*(1.-ice_edge)*(.19+.78*smoothstep(.04,.96,crest));
@@ -288,7 +296,7 @@ void fragment() {
 	ROUGHNESS = mix(.24,.42,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .81 - .19*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
-	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,length(VERTEX))) : 1.;
+	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,range_m)) : 1.;
 	if (simple_water && range_m>60.) {
 		float fade = smoothstep(60.,84.,range_m);
 		ALBEDO = mix(ALBEDO,far_water,fade);

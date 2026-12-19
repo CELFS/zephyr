@@ -7,7 +7,7 @@ const Sounds := preload("close_sounds.gd")
 const Pastime := Days.Hobby
 const Moment := Memory.Moment
 const FOOD := [Rooms.Tables.CRAFT.MILL,Rooms.Tables.CRAFT.SALT,Rooms.Tables.CRAFT.TEA]
-enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED }
+enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED, CATCH_BREATH }
 
 var days: Days
 var sound: Sounds
@@ -52,6 +52,8 @@ func _bond(a: Days.Local,b: Days.Local,hour: float,kind: Moment,strength: float)
 func _meet(a: Days.Local,b: Days.Local,hour: float) -> void:
 	if a.social.quiet_until>hour or b.social.quiet_until>hour: return
 	if a.rhythm.expected==b.id and a.rhythm.rendezvous<=hour: return
+	if not a.indoors and not b.indoors and a.route==b.route and not a.crossing and not b.crossing:
+		_exchange(a,b,hour)
 	var kin := a.room==b.room
 	if a.route!=b.route or a.crossing or b.crossing: return
 	if a.social.feeling(b.id,hour)>.19 or kin:
@@ -279,6 +281,55 @@ func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 		_plate(a,r,hour)
 
 
+# A reply needs a free moment on the same path. Never displace another conversation.
+func _exchange(a: Days.Local,b: Days.Local,hour: float) -> void:
+	if a.body.position.distance_squared_to(b.body.position)>6.25: return
+	for p: Days.Local in [a,b]:
+		if p.action not in [Pastime.WALK,Pastime.REST,Pastime.GATHER,Pastime.DINE]: return
+		if p.homeward or p.package or p.hook or p.lying>.0 or p.heading_out: return
+		if hour-p.heart.turn_at<.05: return
+		if p.social.partner>=0 and p.social.partner!=(b.id if p==a else a.id): return
+	a.heart.converse(b.id,hour,false)
+	b.heart.converse(a.id,hour,true)
+
+
+# A pair can take a breather on a climb, even outside the camera's draw range.
+func _climb(a: Days.Local,hour: float) -> void:
+	var id := a.social.partner
+	if id<=a.id or id>=days.people.size(): return
+	var b := days.people[id]
+	if b.social.partner!=a.id or b.route!=a.route or b.direction!=a.direction: return
+	if minf(a.social.together_until,b.social.together_until)-hour<.08: return
+	if a.body.position.distance_squared_to(b.body.position)>5.76: return
+	var walker := a if a.tired>=b.tired else b
+	var friend := b if walker==a else a
+	if walker.tired<.34 or friend.rhythm.care<.32: return
+	for p: Days.Local in [a,b]:
+		if p.action not in [Pastime.WALK,Pastime.GATHER] or p.indoors or p.crossing or p.homeward: return
+		if p.pause>.0 or p.hunger>.8 or p.package or p.hook or p.heading_out or p.tending_until>hour: return
+		if p.rhythm.gesture>.0 or hour-p.rhythm.last_pause<.84 or p.social.quiet_until>hour: return
+	var lane := days.paths.tracks[walker.route] as Curve3D
+	var here := lane.sample_baked(walker.at)
+	var ahead := lane.sample_baked(clampf(walker.at+walker.direction*2.,0.,lane.get_baked_length()))
+	if ahead.y-here.y<.26 or days._wind.climate.rainfall(here)>.53: return
+	var duration := 2.8+1.46*friend.rhythm.patience
+	_bond(a,b,hour,Moment.CARE,.069)
+	for person: Days.Local in [a,b]:
+		var other := a if person==b else b
+		person.pause = duration
+		person.glance = other.body.position+Vector3.UP*1.43
+		person.rhythm.last_pause = hour
+		person.rhythm.pause_count += 1
+		person.heart.regard(other.id,hour,.62)
+		person.tired = maxf(.0,person.tired-(.115 if person==walker else .044))
+	_exchange(friend,walker,hour)
+	_hand(walker,Gesture.CATCH_BREATH,duration)
+	_hand(friend,Gesture.LISTEN,duration)
+	if friend.body.visible and _near(friend.body.position):
+		days._say(friend,"REST_HERE")
+		sound.hit(here+Vector3.UP*1.35,Sounds.Kind.EXHALE,.29)
+
+
 func _pause(a: Days.Local,hour: float) -> void:
 	var h := a.rhythm
 	if a.pause>.0 or a.social.partner>=0 or hour-h.last_pause<1.3 or a.homeward: return
@@ -333,6 +384,7 @@ func advance(dt: float,hour: float) -> void:
 	for a in days.people:
 		if a.social.partner<0 and a.seat<0: a.rhythm.alone = minf(60.,a.rhythm.alone+dt)
 		else: a.rhythm.alone = .0
+		if scan and a.social.partner>=0: _climb(a,hour)
 		if not a.body.visible:
 			a.rhythm.gesture = .0
 			continue
@@ -348,6 +400,12 @@ func advance(dt: float,hour: float) -> void:
 		var lower := a.body.forearms[0]
 		var head := a.body.head
 		match h.task:
+			Gesture.CATCH_BREATH:
+				var breath := sin(t*3.4)
+				a.body.chest.rotation.x = lerpf(a.body.chest.rotation.x,-.23+.048*breath,u)
+				head.rotation.x = lerpf(head.rotation.x,.13-.053*breath,u)
+				upper.rotation.x = lerpf(upper.rotation.x,.52,u)
+				lower.rotation.x = lerpf(lower.rotation.x,1.77,u)
 			Gesture.PUZZLED:
 				var offset := a.body.to_local(a.glance)-Vector3.UP*1.42
 				var pitch := atan2(offset.y,maxf(.2,Vector2(offset.x,offset.z).length()))

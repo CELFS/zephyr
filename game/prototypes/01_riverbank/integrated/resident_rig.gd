@@ -2,6 +2,9 @@ extends Skeleton3D
 
 # The simulation owns the action poses, including tools attached to the wrists.
 # Only the close model needs deforming joints. All residents share the two cuts.
+const Hands := preload("hand_skin.gd")
+const FINGERS := 16
+const PER_HAND := Hands.SEGMENTS*(Hands.THUMB+1)
 const PELVIS := 0
 const SPINE := 1
 const NECK := 2
@@ -23,6 +26,12 @@ var _skin: Color
 var _neck: Vector3
 var _layers := PackedInt32Array()
 var _near := false
+var portrait: Mesh
+var silhouette: Mesh
+var reclining := false
+var grip := Vector2(.21,.21)
+var _curl := Vector2.ZERO
+var _last_curl := Vector2.INF
 
 
 func fit(body: MeshInstance3D, head: MeshInstance3D, neck: Vector3, arms: Array[MeshInstance3D], legs: Array[MeshInstance3D], skirt: MeshInstance3D, linen: Color, coat: Color, skin_tone: Color) -> void:
@@ -40,6 +49,7 @@ func fit(body: MeshInstance3D, head: MeshInstance3D, neck: Vector3, arms: Array[
 			_controls.append(middle.get_child(0))
 			_covered.append(start)
 			_covered.append(middle)
+			if pair==arms: _covered.append(middle.get_child(0))
 	if skirt: _covered.append(skirt)
 	for mesh in _covered: _layers.append(mesh.layers)
 	process_priority = 90
@@ -71,6 +81,8 @@ func _bind_close() -> void:
 			_joint(SIDES[i]+JOINTS[label],SPINE if limb==ARM else PELVIS,start)
 			_joint(SIDES[i]+JOINTS[label+1],base,Vector3.DOWN*(.288 if limb==ARM else .3634))
 			_joint(SIDES[i]+JOINTS[label+2],base+1,Vector3.DOWN*(.23 if limb==ARM else .3634))
+	for i in 2:
+		Hands.bind(self,ARM+LINKS*i+2,SIDES[i],float(2*i-1))
 	reset_bone_poses()
 	if not _bind: _bind = create_skin_from_rest_transforms()
 	if not _cuts.has(_skirt): _cuts[_skirt] = _sew(_skirt)
@@ -88,12 +100,16 @@ func _bind_close() -> void:
 	add_child(_costume)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not camera: return
 	var eye := camera.global_position
 	var reach := 12. if get_viewport().scaling_3d_scale<.9 else 19.
-	var close := eye.distance_squared_to(global_position)<(reach+float(_near)*2.)**2
+	var distance := eye.distance_squared_to(global_position)
+	var close := distance<(reach+float(_near)*2.)**2
+	if not reclining:
+		var desired := silhouette if distance>625. else portrait
+		if _controls[HEAD].mesh!=desired: _controls[HEAD].mesh = desired
 	if close!=_near:
 		_near = close
 		if not _costume: _bind_close()
@@ -108,7 +124,11 @@ func _process(_delta: float) -> void:
 	set_bone_pose(NECK,Transform3D(Basis.IDENTITY,chest.basis*_neck))
 	set_bone_pose_rotation(HEAD,_controls[HEAD].quaternion)
 	var to_spine := back.inverse()
+	_curl = _curl.lerp(grip,1.-exp(-delta*18.))
 	for i in 2:
+		if absf(_curl[i]-_last_curl[i])>.014:
+			Hands.bend(self,FINGERS+i*PER_HAND,float(2*i-1),_curl[i])
+			_last_curl[i] = _curl[i]
 		var upper := ARM+LINKS*i
 		var thigh := LEG+LINKS*i
 		set_bone_pose(upper,to_spine*_controls[upper].transform)
@@ -182,5 +202,6 @@ static func _sew(skirt: bool) -> ArrayMesh:
 		offset = _tube(tool,offset,shoulder,[Vector4(.296,.081,.084,.62),Vector4(.311,.085,.084,.85),Vector4(.343,.078,.079,1.),Vector4(.352,.079,.078,1.)],arm,1)
 		offset = _tube(tool,offset,shoulder,[Vector4(.327,.062,.067,1.),Vector4(.369,.067,.068,1.),Vector4(.428,.061,.058,1.),Vector4(.488,.045,.047,1.),Vector4(.494,.048,.05,1.),Vector4(.506,.048,.05,1.),Vector4(.536,.038,.043,1.)],arm,2)
 		offset = _tube(tool,offset,Vector3(sign_x*.108,.79,0),[Vector4(-.049,.075,.082,0),Vector4(.058,.086,.094,0),Vector4(.18,.088,.099,0),Vector4(.275,.081,.091,.05),Vector4(.33,.078,.091,.23),Vector4(.362,.079,.093,.49),Vector4(.392,.076,.082,.78),Vector4(.434,.079,.082,.96),Vector4(.51,.083,.082,1.),Vector4(.613,.07,.072,1.),Vector4(.657,.072,.074,1.),Vector4(.69,.064,.066,1.),Vector4(.744,.055,.057,1.)],leg,3)
+		offset = Hands.sew(tool,offset,shoulder+Vector3.DOWN*.518,arm+2,FINGERS+i*PER_HAND,sign_x)
 	if skirt: _apron(tool,offset)
 	return tool.commit()

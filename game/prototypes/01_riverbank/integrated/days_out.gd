@@ -1097,6 +1097,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	a.jar.visible = near and not a.indoors and a.source_bed>=0 and not a.package and a.action in [Hobby.WALK,Hobby.GATHER,Hobby.REST,Hobby.VISIT] and not a.thread.visible
 	if near:
 		a.body.forearms[1].rotation.z = .0
+		a.body.fatigue = smoothstep(.15,.95,a.tired)
 		a.body.wrap_up(_season.w+rain*.51-(_residence(a).warmth*.74 if a.indoors else .0),_wind.elapsed)
 	a.gear.visible = near
 	a.hunger = minf(1.,a.hunger+dt*(.0011 if night else .0032 if a.action in [Hobby.TEND,Hobby.RIDE] else .0024))
@@ -1201,6 +1202,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		var slope := (ahead.y-track.sample_baked(a.at).y)/maxf(.35,minf(1.,absf(distance)))
 		rate *= 1.-smoothstep(.07,.58,absf(slope))*(.29+.13*rain if slope>.0 else .18+.21*rain)
 		rate = maxf(.0,rate)
+		rate *= 1.-.17*smoothstep(.27,.92,a.tired)
 	if riding and near and _wind.disturbance(position_now+Vector3.UP).dot(axis)>1.6:
 		a.recall.y = minf(1.,a.recall.y+dt)
 		_say(a,"PEDAL","SPIN_ALONG")
@@ -1425,6 +1427,8 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if a.jar.visible:
 			a.body.arms[1].rotation.x = .6+.66*scoop
 			a.jar.rotation.x = -1.68-.83*scoop
+	if a.gear.basket.visible or a.dish>=0 or a.package or a.utensil.visible: a.body._skeleton.grip.x = .72
+	if a.jar.visible or a.thread.visible: a.body._skeleton.grip.y = .68
 	if a.social.partner>=0:
 		var partner := people[a.social.partner]
 		var across := a.body.to_local(partner.body.position)

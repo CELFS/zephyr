@@ -187,6 +187,7 @@ func _drive() -> void:
 
 func pedal(distance: float) -> void:
 	if not _cranks: _drive()
+	body._skeleton.grip = Vector2(.91,.91)
 	bicycle.show()
 	var grade := atan(body._incline)
 	var tilt := Basis(Vector3.RIGHT,grade)
@@ -235,6 +236,7 @@ func fly(field: Wind,dt: float,rain: float) -> float:
 		kite.position = hand+Vector3.UP*1.7
 		string.fill(kite.position)
 		kite.show()
+	body._skeleton.grip = Vector2(.61,.79)
 	var v := field.climate.flow(kite.position)+field.sample_at(kite.position)+field.disturbance(hand)*.64
 	var across := Vector3(v.x,0,v.z)
 	lift = lerpf(lift,clampf(.129+across.length()*.26+v.y*.16-rain*.62,.08,1.),1.-exp(-dt*1.8))
@@ -276,6 +278,7 @@ func angle_line(field: Wind,target: Vector3,t: float,bite: float,dt: float) -> v
 	float_tip.position = bob
 	float_tip.show()
 	rod.position = hand
+	body._skeleton.grip.y = .94
 	rod.show()
 	rod.look_at(Vector3(target.x,hand.y+.61+.85*bite,target.z))
 	var tip := rod.to_global(Vector3.FORWARD*2.415)

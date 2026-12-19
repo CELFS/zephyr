@@ -1,7 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
-uniform vec2 advection;
-uniform float cloud_cover;
+#include "res://systems/cloud_shade.gdshaderinc"
 
 uniform vec4 seasons;
 uniform bool simple_ground = false;
@@ -141,14 +140,7 @@ void fragment() {
 		float exposed = max(max(beach,worn),max(bank,rock));
 		turf += vec3(.136,.101,.073)*lip*(.51-chips.y)*exposed*(1.-dusting)*(1.-smoothstep(3.,16.,length(VERTEX)));
 	}
-	vec2 cloud_uv = (p-advection+sun_ray.xz*(57./max(.16,sun_ray.y)))*.00071;
-	float passing = texture(grain,cloud_uv).r;
-	if (!simple_ground) {
-		float region = texture(grain,cloud_uv*.31+vec2(.53,.37)).r;
-		passing = mix(passing,region,.31);
-	}
-	float threshold = .594-.244*cloud_cover;
-	turf *= 1.-.24*smoothstep(threshold-.047,threshold+.16,passing)*smoothstep(.08,.41,sun_ray.y);
+	turf *= 1.-.24*cloud_shade(grain,p,sun_ray,simple_ground);
 	turf *= mix(vec3(1.),vec3(.56,.65,.72),contact*(1.-.57*dusting));
 	float distant = smoothstep(105.,480.,length(VERTEX));
 	float hollow = 1.-smoothstep(9.,79.,terrain.y+15.*relief);

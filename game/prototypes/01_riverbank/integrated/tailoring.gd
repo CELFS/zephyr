@@ -53,6 +53,37 @@ static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 				body.surface.add_vertex(p)
 
 
+static func distant(skin: Color,hair: Color,coat: Color,cap: bool,bun: bool,paint: Material) -> Mesh:
+	var head := Shapes.new()
+	head.oval(Vector3(0,.658,-.019),Vector3(.142,.166,.151),skin,0.,9)
+	head.oval(Vector3(0,.731,.025),Vector3(.157,.125,.158),hair,.12,9)
+	if cap:
+		head.oval(Vector3(0,.824,0),Vector3(.18,.093,.185),coat,.0,8)
+		head.oval(Vector3(0,.791,-.145),Vector3(.146,.019,.117),coat,.0,7)
+	elif bun:
+		head.oval(Vector3(0,.81,.154),Vector3(.112,.092,.102),hair,.0,7)
+	for side: int in [-1,1]:
+		head.rod(Vector3(.029*side,.672,-.165),Vector3(.073*side,.669,-.144),.011,INK,.7,4)
+	return head.finish(paint)
+
+
+# The parting and tapered tips follow the skull, leaving the eyelids clear.
+static func _lock(body: Shapes,a: Vector3,b: Vector3,c: Vector3,wide: float,tint: Color) -> void:
+	var last := a
+	var span := Vector3.RIGHT*wide*.64
+	var ridge := Vector3.FORWARD*wide*.35
+	for i in 4:
+		var t := (i+1)*.25
+		var next := a.lerp(b,t).lerp(b.lerp(c,t),t)
+		var across := Vector3.RIGHT*wide*(.09+.91*sin(.46+t*2.66))
+		var crest := Vector3.FORWARD*wide*.54
+		body.quad(last-span,last+ridge,next+crest*(1.-t),next-across,tint)
+		body.quad(last+ridge,last+span,next+across,next+crest*(1.-t),tint.darkened(.19))
+		last = next
+		span = across
+		ridge = crest*(1.-t)
+
+
 static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressive := false,identity := -1,mender := false) -> void:
 	var center := Vector3(0,.658,-.022)
 	_portrait(body,skin,identity)
@@ -62,27 +93,29 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 	body.oval(center+Vector3(0,-.027,-.156),Vector3(.019,.013,.015),skin.lerp(Color("d98765"),.28))
 	var part := -1. if identity%2==0 else 1.
 	for j in 9:
-		var u := (j-4)*.027
-		var root := center+Vector3(u,.136-.021*absf(j-4),-.077)
-		var end := root+Vector3(part*.032,-.036-.017*cos(j*1.27+identity),-.056)
-		if capped:
-			root.y -= .033
-			end.y = minf(end.y,.732)
-		var bend := root.lerp(end,.57)+Vector3(-part*.013,.0,-.015)
+		var u := (j-4)*.026
+		var rise := 1.-absf(u)*4.
+		var root := Vector3(u*.83,.76+.053*rise,-.088+.024*absf(u)*8.)
+		if capped: root.y = .785
+		var tip_x := u+part*(.011+.015*rise)
+		var tip_y := .711+.021*rise+.013*cos(j*1.31+identity)
+		var taper := Vector3(tip_x,tip_y,-.024-.151*sqrt(1.-pow(tip_x/.154,2.)))
+		var bend := Vector3(u-part*.013,.751+.021*rise,-.203+.051*absf(u)*8.)
 		var tint := hair.lightened(.026*(j%3))
-		var sweep := Vector3(.009*part,.009,-.007)
-		var taper := end+Vector3(.009*part,.009,.0)
-		body.rod(root,bend,.021,tint,.87,7)
-		body.rod(bend,taper,.018,tint,.13,6)
-		body.rod(bend+sweep,taper+sweep*.37,.004,tint.lightened(.09),.12,4)
+		_lock(body,root,bend,taper,.023+.004*cos(j+identity),tint)
+		var sweep := Vector3(.006*part,.001,-.011)
+		_lock(body,root+sweep,bend+sweep,taper+sweep*.26,.004,tint.lightened(.074))
 	for j in 13:
 		var angle := -.34+j*(PI+.68)/12.
 		var tuft := Vector3(cos(angle)*.124,.077+.013*sin(j*3.7),sin(angle)*.136+.025)
-		body.oval(center+tuft,Vector3(.038,.043 if capped else .064,.042),hair.lightened(.027*(j%3)),.18*sin(j),6)
+		var wave := sin(1.78*identity+2.33*j)
+		var fall := .042 if capped else .065+.019*wave
+		body.oval(center+tuft,Vector3(.039,fall,.043),hair.lightened(.021*(j%3)),.31*wave,6)
 	var lip := center+Vector3(0,-.065,-.139)
 	for sign_x: int in [-1,1]:
 		var eye := center+Vector3(sign_x*.053,.012,-.139)
-		body.oval(eye,Vector3(.026,.016,.009),Color("ffebc8"),0,9)
+		body.oval(eye,Vector3(.026,.015,.009),Color("ffe5c6"),0,10)
+		body.rod(eye+Vector3(-sign_x*.018,-.009,-.006),eye+Vector3(sign_x*.021,-.008,.001),.0027,skin.darkened(.16),.56,4)
 		if not expressive:
 			body.oval(eye+Vector3(0,0,-.005),Vector3(.014,.014,.009),INK,0,9)
 		body.rod(eye+Vector3(-sign_x*.018,.008,-.004),eye+Vector3(sign_x*.024,.01,.003),.004,hair,.56,6)

@@ -8,12 +8,21 @@ void fragment() {
 	float drop = UV.y;
 	vec3 tint = mix(linen,sqrt(linen),.68);
 	float fabric = 1.;
-	if (UV2.x>3.5) {
+	if (UV2.x>4.5) {
+		tint = mix(skin_tone,sqrt(skin_tone),.81);
+		float nail = smoothstep(.71,.81,drop)*(1.-smoothstep(.9,1.,drop))*(1.-UV2.y);
+		tint *= 1.-.16*(1.-smoothstep(.0,.25,drop))+.084*nail;
+		fabric = 0.;
+	} else if (UV2.x>3.5) {
 		float edge = abs(UV.x);
 		tint = vec3(.089,.181,.189);
 		if (UV2.y<0. && edge<.62 && drop>.4) {
 			tint = vec3(.134,.277,.284);
-			if (edge>.58 || mod(drop-.4,.045)<.009 && drop<.51) tint = linen;
+			float stitch = abs(fract(UV.x*13.)-.5);
+			float wave = .498+.009*abs(sin(UV.x*41.));
+			if (edge>.58 || abs(drop-.438)<.007 || abs(drop-wave)<.006) tint = linen;
+			if (abs(drop-.463)<.008 && stitch<.21) tint = mix(linen,cuff,.36);
+			tint *= .86+.14*cos(UV.x*19.);
 		}
 	} else if (UV2.x>2.5) {
 		tint = vec3(.134,.113,.117);
@@ -23,7 +32,9 @@ void fragment() {
 		if (drop>.494 && drop<.506) tint = mix(cuff,linen,.54);
 		fabric = 0.;
 	} else if (UV2.x>.5) {
+		float seam = smoothstep(.19,.34,abs(fract(UV.x*3.183)-.5));
 		tint = drop>.34 ? mix(linen,cuff,.29) : cuff;
+		if (abs(drop-.318)<.0028) tint = mix(tint,linen,seam*.62);
 	} else {
 		tint *= 1.-.22*smoothstep(.197,.281,drop)+UV2.y*2.;
 	}

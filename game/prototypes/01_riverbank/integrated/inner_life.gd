@@ -28,6 +28,18 @@ var posture := .0
 var expression := Vector3.ZERO
 var waiting_for := -1
 var back_at := -48.
+# A conversation pose only lasts while both participants remain together.
+var listener := -1
+var turn_at := -48.
+var answering := false
+var speech := .0
+var nod := .0
+
+
+func converse(id: int,hour: float,reply: bool) -> void:
+	listener = id
+	turn_at = hour
+	answering = reply
 
 
 func regard(id: int,hour: float,joy: float) -> void:
@@ -54,6 +66,11 @@ func snapshot() -> Array:
 
 
 func restore(row: Array) -> void:
+	listener = -1
+	turn_at = -48.
+	answering = false
+	speech = .0
+	nod = .0
 	missing = row[0]
 	longing = row[1]
 	thought = row[2]

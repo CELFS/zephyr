@@ -3902,3 +3902,6 @@ msgstr "An unexpected answer"
 
 msgid "TEXT_PUNCTUATION"
 msgstr "An exclamation mark floated up beside my question mark. For a moment they hung together, as if the same thought had struck them both."
+
+msgid "SAY_OUT_REST_HERE"
+msgstr "Let’s catch our breath. We can take the rest of the hill slowly."

@@ -38,6 +38,8 @@ var _day_head: Mesh
 var _rest_head: Mesh
 var _skeleton := preload("resident_rig.gd").new()
 var _phase := .0
+var fatigue := .0
+var _bank := .0
 var _lids: Array[MeshInstance3D] = []
 
 
@@ -76,6 +78,7 @@ func feel(air: Vector3,delta: float,free_hand := true) -> bool:
 			lid.scale.y = ease
 	_grip = move_toward(_grip,smoothstep(1.66,3.18,force),delta*5.1)
 	if _grip>.0 and free_hand:
+		_skeleton.grip.y = .56*_grip
 		head.rotation.x = lerpf(head.rotation.x,-.19,_grip)
 		arms[1].rotation.x = lerp_angle(arms[1].rotation.x,1.88 if _cap else 1.52,_grip)
 		forearms[1].rotation.x = lerp_angle(forearms[1].rotation.x,1.31 if _cap else 1.68,_grip)
@@ -108,6 +111,7 @@ func wrap_up(cold: float,t: float) -> void:
 
 
 func sit(amount := 1.) -> void:
+	_skeleton.grip = _skeleton.grip.lerp(Vector2(.14,.14),amount)
 	pace *= 1.-amount
 	chest.rotation.x -= .31*sin(amount*PI)
 	for i in 2:
@@ -178,6 +182,13 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 			var b := strap[k]
 			vest.quad(a-hem,a+hem,b+hem,b-hem,Color("835135"))
 			vest.rod(a+hem,b+hem,.0027,lining,.85,3)
+	# A stitched placket follows the opening under the cross-body strap.
+	for j in 6:
+		var y := .123+.042*j
+		var z := -.158-.008*sin(j*.61)
+		vest.rod(Vector3(-.015,y,z),Vector3(-.015,y+.038,z),.0036,lining,.93,4)
+		if j%2==0:
+			vest.rod(Vector3(.015,y,z),Vector3(.015,y,z-.009),.009,lining,.83,6)
 	vest.box(Vector3(-.197,.022,.029),Vector3(.081,.16,.164),Color("70462c"))
 	vest.box(Vector3(-.203,.068,.029),Vector3(.088,.073,.173),Color("a56537"))
 	vest.oval(Vector3(-.248,.055,.029),Vector3(.008,.014,.014),Tailoring.STITCH,0,6)
@@ -284,6 +295,8 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	_shawl.hide()
 	head = portrait.place(chest,Vector3.ZERO,Paint.paint(Paint.Kind.PORTRAIT))
 	_day_head = head.mesh
+	_skeleton.portrait = _day_head
+	_skeleton.silhouette = Tailoring.distant(complexion,hair,coat,_cap,not keeper or mender,Paint.paint(Paint.Kind.PORTRAIT))
 	if identity>=0:
 		var rest := Shapes.new()
 		Tailoring.face(rest,complexion,hair,false,true,identity,false)
@@ -322,7 +335,10 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 
 
 func recline(amount: float,t: float,side: float) -> void:
-	if _rest_head: head.mesh = _rest_head if amount>.08 else _day_head
+	_skeleton.grip = Vector2(.24,.31)
+	if _rest_head:
+		_skeleton.reclining = amount>.08
+		head.mesh = _rest_head if _skeleton.reclining else _day_head
 	var curl := smoothstep(.0,.38,amount)*(1.-smoothstep(.38,.93,amount))
 	var down := smoothstep(.17,1.,amount)
 	var breath := sin(t*1.61*tempo+_phase)
@@ -351,6 +367,7 @@ func recline(amount: float,t: float,side: float) -> void:
 # A route already supplies the next root position. Free walkers still approach
 # their destination here, using the same distance for shoulders and footsteps.
 func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, loaded: bool, following := false, ground := Callable()) -> void:
+	_skeleton.grip = Vector2.ONE*(.69 if loaded else .19+.13*pace)
 	var nodding := waving and loaded
 	if nodding: waving = false
 	var motion := point-position
@@ -360,13 +377,16 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	var moving := motion.slide(Vector3.UP).length()
 	var walking := moving>.001 and (not following or distance<maxf(.41,delta*7.))
 	var direction := motion if walking else aim-position
+	var previous_yaw := rotation.y
 	if direction.slide(Vector3.UP).length_squared()>.000001:
 		rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.z),1.-exp(-delta*(11. if walking else 5.)))
+	var yaw_rate := wrapf(rotation.y-previous_yaw,-PI,PI)/maxf(delta,.001)
+	_bank = lerpf(_bank,clampf(yaw_rate*.034,-.14,.14) if walking else .0,1.-exp(-delta*6.))
 	var want := smoothstep(.07,.79,moving/maxf(delta,.001)) if walking else .0
 	pace = move_toward(pace,want,delta*6.)
 	var grade := clampf(motion.y/maxf(.001,moving),-.51,.51) if walking else .0
 	_incline = lerpf(_incline,grade,1.-exp(-delta*7.))
-	var length_m := 1.06*sqrt(tempo)*(1.-.39*absf(_incline))
+	var length_m := 1.06*sqrt(tempo)*(1.-.39*absf(_incline))*(1.-.13*fatigue)
 	position = point if following else position.move_toward(point,travel)
 	if walking: stride = fposmod(stride+travel*moving/distance*TAU/length_m,TAU)
 	var step := sin(stride)*pace
@@ -378,16 +398,16 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 		sink = clampf(maxf(sink,maxf(Gait.lower(left),Gait.lower(right))+.006),.0,.19)
 		Gait.plant(legs[0],left,sink)
 		Gait.plant(legs[1],right,sink)
-	chest.rotation.z = -.041*shift+.017*(1.-pace)*sin(t*.91*tempo+_phase)
+	chest.rotation.z = _bank*pace-.041*shift+.017*(1.-pace)*sin(t*.91*tempo+_phase)
 	chest.rotation.y = -.094*step
 	chest.position.x = -.029*shift
-	var breath := sin(t*(1.74+.082*_phase)+_phase)
-	chest.position.y = .83-sink+.007*breath
+	var breath := sin(t*(1.74+.082*_phase+.54*fatigue)+_phase)
+	chest.position.y = .83-sink+(.007+.006*fatigue)*breath
 	chest.position.x += .011*sin(t*.91*tempo+_phase)*(1.-pace)
 	chest.scale.z = 1.+.017*breath
 	_scarf.rotation.x = -.24-.32*pace+.052*breath-_swing.x
 	_scarf.rotation.z = .18+.12*step+_swing.y
-	chest.rotation.x = -.057-.05*pace-.39*_incline-.018*breath
+	chest.rotation.x = -.057-.05*pace-.39*_incline-.018*breath-.089*fatigue
 	var blink := smoothstep(.0,.081,absf(fposmod(t+_phase,3.27+.19*_phase)-.09))
 	for lid in _lids:
 		lid.visible = blink<.98
@@ -415,7 +435,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 		var loose := Vector3(.08+.077*gait,.055*side,.041*side)
 		wrists[i].rotation = wrists[i].rotation.lerp(loose,1.-exp(-delta*9.))
 		arms[i].rotation.z = lerp_angle(arms[i].rotation.z,side*.071,1.-exp(-delta*9.))
-		var shoulder := -.39*gait+.041+.044*sin(t*1.71+i+_phase)
+		var shoulder := -(.39-.13*fatigue)*gait+.041+.044*sin(t*1.71+i+_phase)
 		var elbow := .24+.19*pace+.073*cos(t*1.7+i+_phase)
 		if loaded:
 			# Solve both links to the underside of the parcel, even when the torso bobs.
@@ -438,6 +458,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 func wave(index: int,time: float,amount: float) -> void:
 	var side := 1. if index else -1.
 	var beat := sin(time*6.)
+	_skeleton.grip[index] = lerpf(_skeleton.grip[index],.0,amount)
 	var arm := arms[index]
 	arm.rotation.z = lerp_angle(arm.rotation.z,side*(.32+.11*beat),amount)
 	var wrist := wrists[index]

@@ -61,25 +61,28 @@ static func footprint(frame: Transform3D,ground: Callable,side: float,phase: flo
 	var u := fposmod(phase/TAU+.25,1.)
 	var swing := maxf(.0,2.*u-1.)
 	var z := (u-.25 if u<.5 else .25-.5*smoothstep(.0,1.,swing))*length_m*pace
-	var lift := sin(PI*swing)*(.103+.14*absf(grade))*pace
+	# Clear the slope early on ascent and level the heel before landing.
+	var arc := sin(PI*swing)
+	var lift := arc*(.103+.14*absf(grade))*pace*(1.+grade*.54*cos(PI*swing))
 	var ankle := frame*Vector3(side*.108,.0,z)
 	var y := .0
 	var pitch := .0
 	var roll := .0
 	if ground.is_valid():
 		var toe := ankle-frame.basis.z*.19
-		var outside := ankle+frame.basis.x*.094
+		var outside := ankle+frame.basis.x*.094*side
 		var sole: Vector3 = ground.call(Vector2(ankle.x,ankle.z))
 		var front: Vector3 = ground.call(Vector2(toe.x,toe.z))
 		var edge: Vector3 = ground.call(Vector2(outside.x,outside.z))
 		y = clampf(sole.y-frame.origin.y,-.139,.139)
 		pitch = clampf(atan2(front.y-sole.y,.19),-.48,.48)
-		roll = clampf(atan2(edge.y-sole.y,.094),-.24,.24)
-	return Vector4(z,y+lift,pitch-.27*sin(TAU*swing)*pace,roll)
+		roll = clampf(atan2(edge.y-sole.y,.094)*side,-.24,.24)
+	var toe_off := smoothstep(.39,.5,u)*(1.-smoothstep(.5,.64,u))*.17*pace
+	return Vector4(z,y+lift+.12*toe_off,pitch-toe_off-.23*sin(TAU*swing)*pace,roll*(1.-.71*arc))
 
 
 static func lower(foot: Vector4) -> float:
-	return .727-sqrt(.727*.727-foot.x*foot.x)-foot.y
+	return .727-sqrt(maxf(.0,.727*.727-foot.x*foot.x))-foot.y
 
 
 static func plant(thigh: MeshInstance3D,foot: Vector4,sink: float) -> void:

@@ -3329,3 +3329,126 @@ msgstr "Hold V and circle the petals, or fly to the bend with W."
 
 msgid "WIND_ONE"
 msgstr "Right-click to carry the single piece inside the ring."
+
+msgid "SH_TOOLS"
+msgstr "Sculpt"
+
+msgid "SH_LIBRARY"
+msgstr "Collection"
+
+msgid "SH_APPEND"
+msgstr "Add motion"
+
+msgid "SH_ORBIT"
+msgstr "Free view"
+
+msgid "SH_TURN_L"
+msgstr "Turn left"
+
+msgid "SH_TURN_R"
+msgstr "Turn right"
+
+msgid "SH_STRETCH"
+msgstr "Stretch"
+
+msgid "SH_SQUASH"
+msgstr "Compress"
+
+msgid "SH_COPY"
+msgstr "Copy group"
+
+msgid "SH_PAIR"
+msgstr "Mirror pair"
+
+msgid "SH_PLAIN"
+msgstr "Free part"
+
+msgid "SH_BODY"
+msgstr "Body"
+
+msgid "SH_HEAD"
+msgstr "Head"
+
+msgid "SH_WING"
+msgstr "Wing"
+
+msgid "SH_FIN"
+msgstr "Fin"
+
+msgid "SH_FOOT"
+msgstr "Foot"
+
+msgid "SH_TAIL"
+msgstr "Tail"
+
+msgid "SH_PLAIN_TIP"
+msgstr "Click the part name to change its role. A free part can sway on its own."
+
+msgid "SH_BODY_TIP"
+msgstr "Link limbs to this part so they turn with the body."
+
+msgid "SH_HEAD_TIP"
+msgstr "Link eyes and ears to the head to make them nod together."
+
+msgid "SH_WING_TIP"
+msgstr "Glide in this body. Mirror the wing to give it a partner."
+
+msgid "SH_FIN_TIP"
+msgstr "Fly forward just above water to skim along the surface."
+
+msgid "SH_FOOT_TIP"
+msgstr "Face a steep wall in this body and hold W to climb."
+
+msgid "SH_TAIL_TIP"
+msgstr "Link the base of the tail to the body, then record a flick."
+
+msgid "SH_ORBIT_TIP"
+msgstr "Shift-drag to orbit. Linked children move with their parent. Right-click to undo."
+
+msgid "SH_BOUND"
+msgstr "At the edge. Shrink the part or move it closer to the middle."
+
+msgid "SH_FULL_PATH"
+msgstr "This motion is full. Choose Record motion to start again."
+
+msgid "SH_NAME"
+msgstr "Name your creation"
+
+msgid "SH_STAR"
+msgstr "Favourite"
+
+msgid "SH_BACK"
+msgstr "Back to canvas"
+
+msgid "SH_LOAD"
+msgstr "Edit a copy"
+
+msgid "SH_SLOT"
+msgstr "Creation %d"
+
+msgid "SH_REPLACE"
+msgstr "Save again to replace this creation, or choose an empty slot."
+
+msgid "SH_SHELF_TIP"
+msgstr "Pick a slot, name the drawing and save it. Use H then S to save your journey."
+
+msgid "SH_BLANK_SLOT"
+msgstr "This slot is empty. Save your current shape here."
+
+msgid "MAT_RiverWater"
+msgstr "Water film"
+
+msgid "MAT_CloudDrops"
+msgstr "Cloud dew"
+
+msgid "MAT_RiverSilt"
+msgstr "River silt"
+
+msgid "SH_RiverWater"
+msgstr "A film of water makes fins skim faster while the current holds moisture."
+
+msgid "SH_CloudDrops"
+msgstr "Mist the wings with droplets for a little more lift while gliding."
+
+msgid "SH_RiverSilt"
+msgstr "Silt adds weight and helps feet grip steep rock."

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.47.0 · Playing with the wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.48.0 · Any shape I can imagine** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,16 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body for the wind. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Any shape I can imagine
+
+**Give the cat a second tail.** Press **1**, choose the cat and click its tail. Open **Sculpt** and use **Mirror pair**. Shift-drag the canvas or drag with the middle button to orbit. Stretch or compress along the horizontal axis of the current view. Turning a part moves its linked children with it. Right-click to undo.
+
+**Make a sequence.** Close **Sculpt** and choose **Record motion**. Draw the first swing, then use **Add motion** to continue from its end. Each part can play up to four strokes in sequence and retrace the path. The small ring marks a linked part's pivot.
+
+**Try a different body.** Click the part name along the top to cycle roles. Give a creature feet and choose **Fly as this shape**. Face a steep wall and hold **W** to climb. Try fins close to the river surface or wings for gliding. Thicker parts have more effect. With moisture in the current, choose **Water film** for skimming or **Cloud dew** for lift. Silt gives feet more grip and adds weight. These effects depend on the water and silt still in the current.
+
+**Keep a favourite.** Open **Collection**, select a slot, enter a name and choose **Keep pattern**. Save again to confirm a replacement. Mark a favourite or use **Edit a copy** to bring it back to the canvas. Press **H** then **S** to save the journey.
 
 ## Playing with the wind
 
@@ -56,7 +66,7 @@ Press **C**, then **Tab** for **Follow the wind**. Choose a thread with the arro
 
 **Fly as your drawing.** Choose **Fly as this shape** and rise above the grass with **Space**. A fluttering line gives the wind lift as it moves. Try the same outline with a swaying tail. Open **1** again to change it. Choose **Let it roam** or press **N** to set it free nearby. A walker who sees it may stop, wave and remember the pattern for a kite or a length of cloth.
 
-**Keep the shape.** Choose one of three numbered slots and use **Keep pattern**. Click a filled slot to recall it. Shift-click a slot to select it without loading its contents. Save the journey with **H → S** before leaving. To leave the whole creation in the valley with its materials, press **F** first. The latest sketch also appears in **C**, the river journal.
+**Keep the shape.** Choose one of six slots in **Collection** and use **Keep pattern**. Click a filled slot to recall it. Shift-click a slot to select it without loading its contents. Save the journey with **H → S** before leaving. To leave the whole creation in the valley with its materials, press **F** first. The latest sketch also appears in **C**, the river journal.
 
 **Look up twice.** Face the moon and wait two hours with **Y**. The stars turn and the moon follows its own path. Fly up through the low clouds and look back at the shadows on the ground.
 

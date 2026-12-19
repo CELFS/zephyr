@@ -47,9 +47,16 @@ func stroke(flow: Flow,index: int,a: Vector3,b: Vector3,tint: Color,u: float) ->
 	if radius<.008: return
 	var pigment: Color = part[Rig.TINT]
 	if pigment.a>.0: tint = pigment.lerp(tint,.27)
-	var shade := .08+.09*sin(21.*u+index)
+	match part[Rig.ROLE]:
+		Rig.Role.TAIL:
+			radius *= 1.08-.53*smoothstep(.45,1.,u)
+		Rig.Role.FIN, Rig.Role.WING:
+			radius *= .72+.38*sin(u*PI)
+		Rig.Role.FOOT:
+			radius *= 1.+.27*smoothstep(.7,1.,u)
+	var shade := .08+.055*sin(11.*u+index)
 	var rotation := Basis(Quaternion(Vector3.BACK,axis/length))
-	var size := Vector3(radius,radius,length*.57+.66*radius)
+	var size := Vector3(radius,radius,length*.74+.72*radius)
 	multimesh.set_instance_transform(_used,Transform3D(rotation.scaled_local(size),(a+b)*.5))
 	multimesh.set_instance_color(_used,tint.darkened(shade))
 	_used += 1

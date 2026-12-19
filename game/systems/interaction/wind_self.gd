@@ -577,8 +577,7 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	var eye := player.camera.global_basis.orthonormalized()
 	flow._orientation = flow._orientation.slerp(eye,1.-exp(-dt*7.))
 	var winged := flow.breath.folded or flow.form in [Flow.Form.SWALLOW,Flow.Form.RAY,Flow.Form.DRAGONFLY,Flow.Form.FEATHER]
-	for line: Array in flow.design:
-		if line[1]==Flow.Motion.BEAT: winged = true
+	winged = winged or flow.wings>0.
 	player.scale_air = flow.breath.extent()
 	var reach := maxf(.24,flow.span) if not flow.design.is_empty() else (1.56 if winged or flow.form==Flow.Form.WHALE else .86)
 	var width := player.scale_air*flow.magnification*reach
@@ -601,14 +600,16 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 	air.squeeze = lerpf(air.squeeze,smoothstep(.0,.64,_clearance),1.-exp(-dt*9.))
 	air.tilt = lerpf(air.tilt,-.31*clampf(player.velocity.dot(eye.x)/6.,-1.,1.),1.-exp(-dt*5.))
 	player.body_span = width
-	player.body_load = minf(1.,_resistance*.74+air.water*.37+air.squeeze*.82)
+	var texture := flow.coatings*Vector3(air.water,air.water,air.silt)
+	player.body_load = minf(1.,_resistance*.74+air.water*.37+air.squeeze*.82+texture.z*.32)
 	player.body_glide = (1.-air.squeeze) if winged else .0
+	if flow.wings>0.: player.body_glide *= .55+.45*flow.wings
 	var draft := control.field.breeze*.32+Vector3.UP*air.warmth
 	if winged:
-		draft += Vector3.UP*.91*player.body_glide*smoothstep(2.,10.,player.velocity.length())
+		draft += Vector3.UP*(.91+texture.x)*player.body_glide*smoothstep(2.,10.,player.velocity.length())
 	if flow.form==Flow.Form.WHALE:
 		player.body_load += .41
-	if flow.form==Flow.Form.FISH or flow.form==Flow.Form.RAY:
+	if flow.fins>0. or flow.form==Flow.Form.FISH or flow.form==Flow.Form.RAY:
 		var origin := player.global_position
 		var ray := PhysicsRayQueryParameters3D.create(origin,origin-Vector3.UP*1.32,4)
 		var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
@@ -616,6 +617,17 @@ func _body(flow: Interaction.Current,dt: float,check: bool) -> void:
 			var depth := origin.distance_to(hit.position)
 			draft += Vector3.UP*clampf((.55-depth)*5.,-1.3,2.4)
 			draft -= eye.z*1.45
+			if flow.fins>0.:
+				var skim := (1.-smoothstep(.55,1.32,depth))*flow.fins
+				draft -= eye.z.slide(Vector3.UP)*skim*(2.4+texture.y)
+				draft.y -= player.velocity.y*skim*.38
+	if flow.foothold>0. and Input.is_action_pressed(&"fly_forward"):
+		# Only a wall within a limb's reach can support a climb.
+		var start := player.global_position
+		var end := start-eye.z*clampf(width+.32,.58,1.55)
+		var wall := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(start,end,1))
+		if not wall.is_empty() and absf(wall.normal.y)<.36 and eye.z.dot(wall.normal)>.65:
+			draft += Vector3.UP.slide(wall.normal)*flow.foothold*(3.6+texture.z)
 	var velocity := player.velocity
 	var speed := velocity.length()
 	if Input.is_action_pressed(&"brake"):

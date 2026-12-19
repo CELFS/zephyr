@@ -6,6 +6,16 @@ const RADIUS := 3
 const GESTURE := 4
 const PARENT := 5
 const TINT := 6
+const ROLE := 7
+enum Role { FREE, BODY, HEAD, WING, FIN, FOOT, TAIL }
+const ROLES := ["SH_PLAIN","SH_BODY","SH_HEAD","SH_WING","SH_FIN","SH_FOOT","SH_TAIL"]
+# River water and cloud droplets share the moisture that the current actually holds.
+const COATINGS := {
+	&"RiverWater":[&"water",Color("65c6e6"),Vector3(.0,.66,.0)],
+	&"CloudDrops":[&"water",Color("e5f6f0"),Vector3(.68,.0,.0)],
+	&"RiverSilt":[&"silt",Color("cd925d"),Vector3(.0,.0,.74)]
+}
+const BOUNDS := Vector3(1.58,.91,.91)
 const THIN := .024
 const THICK := .205
 var frames: Array[Transform3D] = []
@@ -19,7 +29,59 @@ static func prepare(lines: Array) -> void:
 		if part.size()==4: part.append(PackedVector3Array())
 		if part.size()==5: part.append(-1)
 		if part.size()==6: part.append(Color.TRANSPARENT)
+		if part.size()==7: part.append(Role.FREE)
 		part[PARENT] = clampi(part[PARENT],-1,i-1)
+
+
+# All descendants follow their parent in stroke order, including nested joints.
+static func branch(lines: Array, root: int) -> Array[int]:
+	var indices: Array[int] = [root]
+	for j in range(root+1,lines.size()):
+		if lines[j][PARENT] in indices: indices.append(j)
+	return indices
+
+
+static func copy_branch(lines: Array, root: int, mirror: bool, limit: int) -> int:
+	var indices := branch(lines,root)
+	if lines.size()+indices.size()>limit: return -1
+	var low := BOUNDS.x
+	var high := -BOUNDS.x
+	for j in indices:
+		for p: Vector3 in lines[j][0]:
+			low = minf(low,p.x)
+			high = maxf(high,p.x)
+	var shift := minf(.09,BOUNDS.x-high) if high+low<=.0 else maxf(-.09,-BOUNDS.x-low)
+	var copies := {}
+	for j in indices:
+		var line: Array = lines[j].duplicate(true)
+		line[PARENT] = copies.get(line[PARENT],line[PARENT])
+		var points: PackedVector3Array = line[0]
+		for k in points.size():
+			if mirror: points[k].x *= -1.
+			else: points[k].x += shift
+		if mirror:
+			var path: PackedVector3Array = line[GESTURE]
+			for k in path.size(): path[k].x *= -1.
+		copies[j] = lines.size()
+		lines.append(line)
+	return copies[root]
+
+
+static func reshape(lines: Array, root: int, axes: Basis) -> bool:
+	var indices := branch(lines,root)
+	var pivot: Vector3 = lines[root][0][0] if lines[root][PARENT]>=0 else Vector3.ZERO
+	if lines[root][PARENT]<0:
+		for point: Vector3 in lines[root][0]: pivot += point
+		pivot /= lines[root][0].size()
+	var change := Transform3D(axes,pivot-axes*pivot)
+	for j in indices:
+		for point: Vector3 in lines[j][0]:
+			var p := (change*point).abs()
+			if p.x>BOUNDS.x or p.y>BOUNDS.y or p.z>BOUNDS.z: return false
+	for j in indices:
+		lines[j][0] = change*lines[j][0]
+		lines[j][GESTURE] = Transform3D(axes,Vector3.ZERO)*lines[j][GESTURE]
+	return true
 
 
 static func sample(path: PackedVector3Array,u: float) -> Vector3:
@@ -42,7 +104,7 @@ func solve(lines: Array,t: float,force := false) -> void:
 		var drift := Vector3.ZERO
 		var path: PackedVector3Array = line[GESTURE]
 		if path.size()>1:
-			var v := sample(path,.5-.5*cos(t*2.8))
+			var v := sample(path,.5-.5*cos(t*2.8*32./path.size()))
 			if parent<0: drift = v
 			else:
 				var arm := points[points.size()/2]-pivot

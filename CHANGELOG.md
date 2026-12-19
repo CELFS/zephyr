@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-19
+
+### Added
+
+- Orbit the canvas, stretch and rotate linked parts, copy a branch of joints or mirror it with its recorded motion.
+- Connect up to four gestures per part. Assign wings, fins and feet to glide, skim water and climb steep surfaces.
+- Use the moisture and silt carried by a current to change how a body moves.
+- Name, favourite and reopen six patterns per journey. Confirm before replacing a saved pattern.
+
+### Changed
+
+- Reserve detail for longer strokes within each quality setting. Taper tails and vary the thickness of wings, fins and feet.
+- Keep earlier drawings, links and recorded gestures when loading existing journeys.
+
 ## [0.47.0] - 2026-12-19
 
 ### Added

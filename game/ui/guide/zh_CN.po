@@ -3329,3 +3329,126 @@ msgstr "试试按住 V 绕花瓣画圈，或按 W 飞向河湾。"
 
 msgid "WIND_ONE"
 msgstr "点右键，只带走圈里的这一片。"
+
+msgid "SH_TOOLS"
+msgstr "塑形工具"
+
+msgid "SH_LIBRARY"
+msgstr "作品库"
+
+msgid "SH_APPEND"
+msgstr "续录动作"
+
+msgid "SH_ORBIT"
+msgstr "自由视角"
+
+msgid "SH_TURN_L"
+msgstr "向左转"
+
+msgid "SH_TURN_R"
+msgstr "向右转"
+
+msgid "SH_STRETCH"
+msgstr "横向拉长"
+
+msgid "SH_SQUASH"
+msgstr "横向压缩"
+
+msgid "SH_COPY"
+msgstr "复制整组"
+
+msgid "SH_PAIR"
+msgstr "镜像成对"
+
+msgid "SH_PLAIN"
+msgstr "普通部件"
+
+msgid "SH_BODY"
+msgstr "身体"
+
+msgid "SH_HEAD"
+msgstr "头部"
+
+msgid "SH_WING"
+msgstr "翅膀"
+
+msgid "SH_FIN"
+msgstr "鱼鳍"
+
+msgid "SH_FOOT"
+msgstr "足爪"
+
+msgid "SH_TAIL"
+msgstr "尾巴"
+
+msgid "SH_PLAIN_TIP"
+msgstr "点上方部件名称切换用途。普通部件可以自由摆动。"
+
+msgid "SH_BODY_TIP"
+msgstr "让四肢连到身体上，转动身体就能带着它们一起转。"
+
+msgid "SH_HEAD_TIP"
+msgstr "把眼睛和耳朵连到头上，一起点头。"
+
+msgid "SH_WING_TIP"
+msgstr "化形后滑翔。试试复制出另一侧的翅膀。"
+
+msgid "SH_FIN_TIP"
+msgstr "贴近水面向前飞，鱼鳍能推着你沿水滑行。"
+
+msgid "SH_FOOT_TIP"
+msgstr "化形后贴近陡壁，朝墙按住 W 向上攀。"
+
+msgid "SH_TAIL_TIP"
+msgstr "把尾巴的起笔处连到身体，再录一段甩尾动作。"
+
+msgid "SH_ORBIT_TIP"
+msgstr "按住 Shift 拖动可转视角。塑形会带动相连的子部件，右键撤销。"
+
+msgid "SH_BOUND"
+msgstr "已经碰到画布边缘。试试缩小部件或移到中间。"
+
+msgid "SH_FULL_PATH"
+msgstr "这段动作已录满。点「录动作」可重新开始。"
+
+msgid "SH_NAME"
+msgstr "给作品起个名字"
+
+msgid "SH_STAR"
+msgstr "收藏"
+
+msgid "SH_BACK"
+msgstr "回到画布"
+
+msgid "SH_LOAD"
+msgstr "取出修改"
+
+msgid "SH_SLOT"
+msgstr "作品 %d"
+
+msgid "SH_REPLACE"
+msgstr "这里已有作品。再次保存将覆盖它，也可以选择空格。"
+
+msgid "SH_SHELF_TIP"
+msgstr "选一格，给画布上的作品命名并保存。离开前按 H 再按 S 保存旅程。"
+
+msgid "SH_BLANK_SLOT"
+msgstr "这里还是空的。点「记住形状」存入当前作品。"
+
+msgid "MAT_RiverWater"
+msgstr "水衣"
+
+msgid "MAT_CloudDrops"
+msgstr "云露"
+
+msgid "MAT_RiverSilt"
+msgstr "河泥"
+
+msgid "SH_RiverWater"
+msgstr "水衣让鱼鳍滑得更快，带着水时才有效。"
+
+msgid "SH_CloudDrops"
+msgstr "把水化成细雾，给滑翔的翅膀添一点升力。"
+
+msgid "SH_RiverSilt"
+msgstr "河泥让身体更重，足爪也更容易攀住岩壁。"

@@ -36,15 +36,43 @@ enum Motion { STILL, SWAY, BEAT, BLOOM }
 const Rig := preload("wind_rig.gd")
 var rig := Rig.new()
 var span := .0
+var stroke_lengths := PackedFloat32Array()
+var total_length := .0
+var coatings := Vector3.ZERO
+var fins := .0
+var foothold := .0
+var wings := .0
 var design: Array = []:
 	set(value):
 		design = value
 		Rig.prepare(design)
 		rig.solve(design,_pulse,true)
 		span = .0
+		coatings = Vector3.ZERO
+		fins = .0
+		foothold = .0
+		wings = .0
+		stroke_lengths.clear()
+		total_length = .0
 		for part: Array in design:
+			var points: PackedVector3Array = part[0]
+			var length := .0
+			for j in range(1,points.size()):
+				length += points[j].distance_to(points[j-1])
+			stroke_lengths.append(length)
+			total_length += length
+			var size := clampf(float(part[Rig.RADIUS])/.105,.22,1.)
+			if Rig.COATINGS.has(part[2]):
+				coatings += Rig.COATINGS[part[2]][2]*size
+			match part[Rig.ROLE]:
+				Rig.Role.FIN: fins = minf(1.,fins+size)
+				Rig.Role.FOOT: foothold = minf(1.,foothold+size)
+				Rig.Role.WING: wings = minf(1.,wings+size)
+				Rig.Role.FREE:
+					if part[1]==Motion.BEAT: wings = 1.
 			for p: Vector3 in part[0]:
 				span = maxf(span,absf(p.x)+part[Rig.RADIUS])
+		coatings = coatings.limit_length(1.)
 var form := Form.FREE
 var drawing := false
 var _orientation := Basis.IDENTITY

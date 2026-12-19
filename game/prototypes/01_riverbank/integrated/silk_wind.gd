@@ -72,13 +72,18 @@ func _mark(point: Vector3,axis: Vector3,width: float,tint: Color) -> void:
 func _outline(flow: Flow,near: bool,base: Color) -> void:
 	var scale_m := flow.breath.extent()*flow.magnification
 	var n := flow.design.size()
-	var samples := clampi((96 if volume.simple else 150)/n,7,38) if near else clampi(48/n,5,16)
+	# Reserve a few segments per joint, then spend the rest on long curves.
+	var budget := (96 if volume.simple else 150) if near else 48
+	var minimum := 4 if near else 3
+	var spare := maxi(0,budget-minimum*n)
 	var edge := Color("114944")
 	var fade := flow.support
 	for j in n:
 		var part: Array = flow.design[j]
+		var fraction := flow.stroke_lengths[j]/maxf(.001,flow.total_length)
+		var samples := mini(42 if near else 16,minimum+floori(spare*fraction))
 		var tint := base.lerp([PALE,ROSE,BLUE,PEARL][int(part[1])],.62)
-		var p := flow.spine(TAU*j/n)
+		var p := flow.spine(TAU*(j+.00001)/n)
 		for k in range(1,samples+1):
 			var q := flow.spine(TAU*(j+minf(.9999,float(k)/samples))/n)
 			var axis := q-p

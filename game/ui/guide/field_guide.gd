@@ -222,6 +222,7 @@ func _input(event: InputEvent) -> void:
 	if entering:
 		return
 	if studio.visible:
+		if studio.typing(event): return
 		studio.handle(event)
 		get_viewport().set_input_as_handled()
 		return

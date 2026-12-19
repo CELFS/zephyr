@@ -30,6 +30,8 @@ signal nothing_in_reach
 signal scattered(part: Parts.Part)
 
 var patterns: Array = []
+var pattern_names: Dictionary = {}
+var favourites: Dictionary = {}
 var draft: Array = []
 var direct := false
 var drawing_tool := false
@@ -55,6 +57,8 @@ var cursor: Vector2
 
 func reset_simulation() -> void:
 	patterns = []
+	pattern_names.clear()
+	favourites.clear()
 	draft = []
 	if active != null:
 		_let_go()

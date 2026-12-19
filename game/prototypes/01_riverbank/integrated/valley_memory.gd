@@ -85,6 +85,8 @@ func save() -> bool:
 	var snapshot := _snapshot()
 	snapshot["life"] = life.snapshot()
 	snapshot["patterns"] = control.patterns
+	snapshot["pattern_names"] = control.pattern_names
+	snapshot["favourites"] = control.favourites
 	snapshot["keepsake"] = book.keepsake
 	snapshot["threads"] = book.threads.snapshot()
 	if chart: snapshot["visited"] = chart._visited.get_data()
@@ -137,6 +139,8 @@ func restore() -> bool:
 		plants._germinate(item[0],item[1],item[2])
 		plants.sprouts.back().age = 3.19
 	control.patterns = data.get("patterns",[])
+	control.pattern_names = data.get("pattern_names",{})
+	control.favourites = data.get("favourites",{})
 	book.keepsake = data.get("keepsake",[])
 	book.notes.assign(data.notes)
 	book.times.assign(data.times)

@@ -54,6 +54,21 @@ class Room extends Tables.Supper:
 	var wind_date := -96.
 	var answered := false
 	var at_board := -1
+	var remembered := -1000.
+	var washed := -1000.
+	var folded := true
+	var folding := .0
+	var towel: MeshInstance3D
+
+	func wind_memory(hour: float) -> float:
+		var age := hour-remembered
+		return 1.-smoothstep(48.,168.,age) if age>=.0 else .0
+
+	func linen_ready(hour: float) -> bool:
+		return towel!=null and not folded and hour-washed>.6 and drying<.32 and at_board<0
+
+	func by_window() -> Vector3:
+		return Vector3(desk.x+.75,.03,1.52)
 
 	func stand() -> Vector3:
 		return desk+BOARD+Vector3(0,-.795,-.424)
@@ -88,6 +103,7 @@ var _light := OmniLight3D.new()
 var _basket := Art.winter_store()
 var _stove := Art.brazier()
 var _flame := Art.coals()
+var _linen := Hill.linen()
 var _cat := Art.cat()
 var _leaf := Art.leaf()
 var _dishes: Array[Mesh] = []
@@ -140,6 +156,8 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 		r.wind_knot = _prop(r,tables._hills._knot,Vector3(-x-.294,1.33,1.876))
 		r.wind_knot.scale = Vector3.ONE*1.21
 		r.wind_knot.hide()
+		r.towel = _prop(r,_linen,Vector3(-x+.24,1.72,1.997))
+		r.towel.hide()
 	r.basket = _prop(r,_basket,Vector3(-r.width+.39,.706,chest_z-.22))
 	var hearth := Vector3(r.width-.39,.04,-.48)
 	_prop(r,_stove,hearth)
@@ -228,6 +246,11 @@ func reset() -> void:
 		r.last = -48.
 		r.stocked = -24.
 		r.at_board = -1
+		r.remembered = -1000.
+		r.folding = .0
+		r.washed = -1000.
+		r.folded = true
+		if r.towel: r.towel.hide()
 		r.wind_date = -96.
 		r.answered = false
 		if r.wind_knot: r.wind_knot.hide()
@@ -373,8 +396,20 @@ func advance(dt: float,hour: float) -> void:
 		r.lamp.visible = sun<.31 and (not r.company.is_empty() or hour-r.last<(3.4 if r.additions&Addition.LANTERN else 1.6) or r.saved_for>=0 or r.tea_for>=0)
 		var dist := wind.player.position.distance_squared_to(r.root.global_position)
 		r.root.visible = dist<44.*44.
-		if not r.root.visible: continue
+		if not r.root.visible:
+			r.folding = .0
+			continue
 		if r.wind_knot: r.wind_knot.visible = hour>=r.wind_date and hour-r.wind_date<48.
+		if r.towel:
+			r.folding = maxf(.0,r.folding-dt)
+			r.towel.visible = not r.folded or r.folding>.0 or r.wind_memory(hour)>.0
+			if r.towel.visible:
+				var fold := 1.-smoothstep(.0,2.2,r.folding) if r.folded else .0
+				var peg := Vector3(r.desk.x+.24,1.72,1.997)
+				var shelf := r.desk+Vector3(.36,.064,-.15)
+				r.towel.position = peg.lerp(shelf,fold)+Vector3(.22,.13,-.21)*sin(PI*fold)
+				r.towel.rotation.x = lerpf(-.07-r.stir*.32*(.73+.27*sin(t*3.4+r.route)),PI*.5,fold)
+				r.towel.scale = Vector3.ONE.lerp(Vector3(.74,.43,1.),fold)
 		r.basket.visible = r.stores>0
 		r.basket.scale = Vector3.ONE*(.57+.16*r.stores)
 		r.flame.visible = r.fire>.12
@@ -460,7 +495,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered,r.remembered,r.washed,r.folded])
 	return rows
 
 
@@ -499,6 +534,10 @@ func restore(rows: Array,album: Array) -> void:
 			r.vent = row[29]
 		if row.size()>30: r.wind_date = row[30]
 		if row.size()>31: r.answered = row[31]
+		r.remembered = row[32] if row.size()>32 else (r.wind_date if r.answered else -1000.)
+		r.washed = row[33] if row.size()>33 else -1000.
+		r.folding = .0
+		r.folded = row[34] if row.size()>34 else true
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

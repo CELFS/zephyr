@@ -41,6 +41,9 @@ class Yard:
 	var item := -1
 	var elapsed := .0
 	var pickup := Vector3.ZERO
+	var tandem := false
+	var flank := 1.
+	var sling := MeshInstance3D.new()
 	var marked := false
 	var last_delivery := -96.
 	var arrived := -96.
@@ -50,6 +53,12 @@ class Yard:
 	var load_node := MeshInstance3D.new()
 	var knot := MeshInstance3D.new()
 	var pennant := MeshInstance3D.new()
+
+	func lone_worker() -> int:
+		if crew.count(-1)!=2: return -1
+		for id in crew:
+			if id>=0: return id
+		return -1
 
 	func station(slot: int) -> Vector3:
 		return worker+root.basis.x*(slot-1)*.74
@@ -68,6 +77,8 @@ class Yard:
 
 	func clear_delivery() -> void:
 		stage = Stage.FREE
+		tandem = false
+		sling.hide()
 		carrier = -1
 		maker = -1
 		item = -1
@@ -77,7 +88,7 @@ class Yard:
 		load_node.hide()
 
 	func pack() -> Array:
-		return [stage,carrier,maker,item,elapsed,pickup,marked,last_delivery,arrived,player_wind,crew.duplicate(),unpacker,packer,wrapping_since]
+		return [stage,carrier,maker,item,elapsed,pickup,marked,last_delivery,arrived,player_wind,crew.duplicate(),unpacker,packer,wrapping_since,tandem,flank]
 
 	func unpack(row: Array) -> void:
 		clear_delivery()
@@ -102,8 +113,12 @@ class Yard:
 		if row.size()>13:
 			packer = row[12]
 			wrapping_since = row[13]
+		if row.size()>15:
+			tandem = row[14] and stage in [Stage.LIFT,Stage.ROAD]
+			flank = row[15]
 
 var yards: Array[Yard] = []
+var _sling := Art.sling()
 var _knot := Art.wind_knot()
 var twine := Art.twine()
 var _flowers: Array[Mesh] = []
@@ -151,6 +166,9 @@ func setup(paths: Paths,trade: Trade,brush: Stitches,note: Callable) -> void:
 		y.rotor = Art.wheel(y.root,y.kind,spec.paint)
 		y.goods = Art.yard(y.root,y.kind,spec.paint)
 		add_child(y.load_node)
+		y.load_node.add_child(y.sling)
+		y.sling.mesh = _sling
+		y.sling.hide()
 		y.load_node.add_child(y.knot)
 		y.knot.mesh = _knot
 		y.knot.position = Vector3(0,.18,-.21)
@@ -307,7 +325,8 @@ func pass_time(hour: float) -> void:
 			Craft.TEA: power = wet*.63+seasons.x*.52
 		var exposure := sky.rainfall(p) if y.kind in [Craft.SALT,Craft.CLAY] else .0
 		var made := minf(2.,(power+y.help)*y.labour*(1.-seasons.w*.66)*(1.-exposure*.81))
-		y.stock = clampf(y.stock+made-.32,.0,6.)
+		# Sheltered stores lose a fraction of what remains between shifts.
+		y.stock = clampf(y.stock+made-minf(.32,y.stock*.075),.0,6.)
 		y.reaped = clampf(y.reaped+made*.13-.055-wet*.06,0.,1.)
 		y.labour *= .28
 		y.help *= .47

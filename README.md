@@ -30,7 +30,11 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **From the workshop to the kitchen.** When two neighbours work together and the cupboards at home are running low, watch for one of them to start winding twine. Follow the bundle home. Someone in the family may come over to unpack it, even if the neighbour who carried it in has already gone out again.
 
+**Take the other end.** Listen for a call from the counter. A passing neighbour with free hands may stop to help. On longer trips, two workers can carry a slatted tray side by side. They part at the gate so one can take the bundle through the narrow doorway. Look for the wrapping cloth drying by the window afterwards.
+
 **Follow the green knot.** Give a working sail a puff and look for the little green knot. You may spot it on a bundle leaving the counter, then at the window once the goods are put away. It stays there for two days. Aim at the knot and click while someone at home is awake and free to wave back.
+
+**A familiar window.** After someone waves back, look for the folded cloth on the desk once the washing is dry. Over the next week the family is more likely to help at the workshop when their supplies run low.
 
 **Between clouds.** Look across the stream towards the hillside. In daylight, the bright streaks on the current soften as the same cloud shadow passes over the bank and through the leaves. In the morning, look for dew catching the sun at the tips of the branches.
 

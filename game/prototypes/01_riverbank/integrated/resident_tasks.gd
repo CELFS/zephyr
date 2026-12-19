@@ -130,3 +130,11 @@ static func bind_wrap(body: Body,tool: MeshInstance3D,time: float,weight: float)
 		body.forearms[1].rotation.x = .91
 	var spindle := body.global_basis*Basis(Vector3.RIGHT,pull*2.82)
 	tool.global_transform = Transform3D(spindle,palm_at(body,0)+body.global_basis.x*.066)
+
+
+static func hold_sling(body: Body,handle: Vector3,weight: float) -> void:
+	var point := body.to_local(handle)
+	var side := 0 if point.x<.0 else 1
+	reach(body,side,point,weight)
+	body._skeleton.grip[side] = lerpf(body._skeleton.grip[side],.86,weight)
+	body.chest.rotation.z = lerp_angle(body.chest.rotation.z,clampf(point.x*.21,-.09,.09),weight)

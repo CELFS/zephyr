@@ -205,3 +205,34 @@ static func twine() -> Mesh:
 	for end: Vector3 in [left,right]:
 		roll.rod(end,end*1.13,.089,Art.OAK,1.,9)
 	return roll.finish(Surfaces.paint(Surfaces.Kind.WEAVE))
+
+
+static func sling() -> Mesh:
+	var tray := Shape.new()
+	for i in 9:
+		var x := (i-4)*.061
+		tray.box(Vector3(x,-.019,0),Vector3(.06,.024,.48),CREAM if i%2 else Art.REED)
+	for side: int in [-1,1]:
+		var handle := Vector3(.323*side,.207,0)
+		tray.rod(handle+Vector3.FORWARD*.135,handle+Vector3.BACK*.135,.022,Art.OAK,1.,8)
+		for end: int in [-1,1]:
+			var corner := Vector3(.266*side,.0,.218*end)
+			tray.rod(corner,handle+Vector3.BACK*.113*end,.015,Art.REED,1.,6)
+			if side==1: tray.rod(corner,corner*Vector3(-1,1,1),.018,RUST,1.,6)
+			var wrap := handle+Vector3.BACK*.101*end
+			tray.rod(wrap,wrap+Vector3.BACK*.024*end,.026,CREAM,1.,7)
+	return tray.finish(Surfaces.paint(Surfaces.Kind.WEAVE))
+
+
+static func linen() -> Mesh:
+	var cloth := Shape.new()
+	for side: int in [-1,1]:
+		cloth.box(Vector3(.115*side,-.012,0),Vector3(.024,.062,.032),Art.OAK)
+	for i in 10:
+		var x := (i-4.5)*.032
+		var z := sin(i*1.47)*.009
+		var edge := Color("388779") if i in [1,8] else CREAM
+		cloth.box(Vector3(x,-.19,z),Vector3(.033,.38,.012),edge)
+		cloth.box(Vector3(x,-.337,z),Vector3(.033,.022,.016),RUST if i%2 else Art.REED)
+		cloth.rod(Vector3(x,-.38,z),Vector3(x,-.406-.006*cos(i),z),.006,edge,.7,4)
+	return cloth.finish(Surfaces.paint(Surfaces.Kind.WEAVE))

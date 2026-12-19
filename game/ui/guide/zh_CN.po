@@ -3941,3 +3941,18 @@ msgstr "放到柜里吧，明天就用得上。"
 
 msgid "SAY_OUT_KNOT_HELLO"
 msgstr "又是你呀！上回你帮忙时系的青结，我挂在窗边了。"
+
+msgid "SAY_OUT_LIFT_TOGETHER"
+msgstr "我抬这头。过弯的时候慢一点。"
+
+msgid "SAY_OUT_AT_GATE"
+msgstr "就送到这儿吧，进门小心台阶。"
+
+msgid "SAY_OUT_RETURN_SHIFT"
+msgstr "还记得窗边那个青结吗？今天我也来搭把手。"
+
+msgid "SAY_OUT_LINEN_DRY"
+msgstr "布晒干了，叠好留着下回包东西。"
+
+msgid "SAY_OUT_WORK_CALL"
+msgstr "这边还差一双手，能来搭把手吗？"

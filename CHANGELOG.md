@@ -19,6 +19,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Remember a cooling puff at a bench or help at a working sail across days and saves. A return visit uses up the preference.
 - Let neighbours share a workshop counter, wrap goods together and carry a portion of the workshop stock home for the family to unpack.
 - Trace a helpful gust from the sails to a bundle and on to a green knot at the family window. A neighbour can greet the player there once per delivery.
+- Let passing neighbours answer a call for help and share the weight of a tray on the walk home.
+- Hang wrapping cloth by the window and fold it once dry. Families who greet the wind remember the visit for a week and are more likely to return to work when supplies run low.
 
 ### Changed
 
@@ -33,6 +35,7 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Show the actual harvest in a shared set of baskets. Separate goods from the working area on timber counters and vary the shape and colour of hillside crops with the local season.
 - Give each worker a place at the counter and make room for deliveries on a woven runner beside the family table.
 - Preserve handovers, journeys and unpacking across saves and advance deliveries when time passes quickly.
+- Reduce losses from nearly empty workshop stores, give workers time to meet and let residents put down their bowls after eating so they can help unpack.
 
 ## [0.51.0] - 2026-12-20
 

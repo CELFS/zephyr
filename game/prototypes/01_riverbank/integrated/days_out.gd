@@ -387,6 +387,7 @@ func _position(a: Local) -> Vector3:
 	var axis := lane.sample_baked(minf(a.at+.4,lane.get_baked_length()))-lane.sample_baked(maxf(.0,a.at-.4))
 	var side := .31 if a.id%2 else -.31
 	if a.social.partner>=0: side = .39 if a.id>a.social.partner else -.39
+	elif a.freight and a.freight.tandem: side = -.47*a.freight.flank
 	elif a.aside>.0: side = lerpf(side,.46 if side<.0 else -.46,a.aside)
 	var p := knot+axis.cross(Vector3.UP).normalized()*side
 	var room := _residence(a)
@@ -619,8 +620,16 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				var yard := villages.yards[a.route-Hills.FIRST]
 				if not yard.crew.has(-1) and not yard.crew.has(a.id): continue
 				var need := villages.need(a.route)
-				if yard.crew.count(-1)==2 and yard.stock>=1. and habit.expected<0 and a.route==a.home and a.room.pantry[yard.kind]<1.45 and a.tired<.62 and a.hunger<.61:
-					score += .44*habit.care+.31
+				if yard.stage==Hills.Stage.FREE and a.route==a.home and habit.expected<0 and a.hunger<.65 and a.tired<.65 and a.source_bed<0 and rain<.62:
+					var short := a.room.pantry[yard.kind]<1.45
+					if short: score += a.room.wind_memory(_clock)*.72
+					if yard.stock>=1. and _clock-yard.last_delivery>=1.5:
+						var worker := yard.lone_worker()
+						if worker>=0 and worker!=a.id:
+							var colleague := people[worker]
+							if short or colleague.room.pantry[yard.kind]<1.45:
+								score += .53*habit.care+.76
+						elif short and yard.crew.count(-1)==3: score += .43
 
 				score += .53*(1.-tables.supply(a.route))+.35+need-a.tired*.47-rain*.29
 				if rain<.43 and a.tired<.68 and a.hunger<.66 and habit.expected<0:
@@ -943,6 +952,27 @@ func _basket(a: Local,near: bool) -> void:
 	porch.parcel.visible = not porch.packet.is_empty()
 
 
+# A passer-by can hear a call from the counter without changing an appointment.
+func _lend_a_hand(a: Local,rain: float) -> void:
+	if a.home!=a.route or a.route<Hills.FIRST or a.action not in [Hobby.WALK,Hobby.GATHER]: return
+	var yard := villages.yards[a.route-Hills.FIRST]
+	if absf(a.at-yard.at)>5. or yard.stage!=Hills.Stage.FREE or yard.stock<1. or _clock-yard.last_delivery<1.5: return
+	if a.pause>.0 or a.social.partner>=0 or a.social.quiet_until>_clock or a.returning or a.source_bed>=0 or a.seed>=0 or a.hook or a.package: return
+	if a.rhythm.expected>=0 or a.rhythm.harvest>0 or a.rhythm.bundle>=0 or a.rhythm.gesture>.0 or rain>.62 or a.hunger>.61 or a.tired>.62: return
+	var worker := yard.lone_worker()
+	if worker<0: return
+	var other := people[worker]
+	if other.action!=Hobby.TEND or other.rhythm.expected>=0 or other.hunger>.7 or other.tired>.68 or _bedtime(other): return
+	if other.body.position.distance_squared_to(yard.worker)>1.2 or minf(a.room.pantry[yard.kind],other.room.pantry[yard.kind])>=1.45: return
+	_begin(a,Hobby.TEND)
+	yard.join(a.id)
+	other.stop = maxf(other.stop,_clock+.22)
+	a.stop = maxf(a.stop,_clock+.22)
+	other.glance = a.body.position+Vector3.UP
+	other.pause = .67
+	if other.body.visible: _say(other,"WORK_CALL")
+
+
 func _counter_at(route: int) -> float:
 	if route>=Hills.FIRST: return villages.yards[route-Hills.FIRST].at
 	return paths.tracks[route].get_closest_offset(walks.rests[route])
@@ -1170,7 +1200,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if not a.indoors and _season.y>.32:
 		var heat := smoothstep(.67,1.08,_wind.climate.sample(position_now).x)
 		a.tired += dt*.006*heat*(1.-smoothstep(.5,3.,flow.length()))
-	var resting_here := a.action==Hobby.REST and not a.homeward and (a.indoors or absf(a.at-a.spot)<.05)
+	var resting_here := not a.freight and a.action==Hobby.REST and not a.homeward and (a.indoors or absf(a.at-a.spot)<.05)
 	a.tired = clampf(a.tired+dt*(-.027 if resting_here else .008 if a.action==Hobby.RIDE else .0036),0.,1.)
 	a.recall *= exp(-dt*.0019)
 	a.pause = maxf(.0,a.pause-dt)
@@ -1180,6 +1210,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		var other := people[a.social.partner]
 		if night or _clock>=a.social.together_until or a.social.quiet_until>_clock or a.route!=other.route or absf(a.at-other.at)>6.:
 			_part(a)
+	if a.freight and a.freight.maker==a.id: return
 	if a.freight and a.freight.stage==Hills.Stage.LIFT:
 		var yard := a.freight
 		if near:
@@ -1228,6 +1259,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if interrupted: a.rhythm.postpone(a.action,_clock)
 		_choose(a,rain,flow.length())
 		if a.leaving_table: return
+	if not night and not a.homeward and not a.crossing: _lend_a_hand(a,rain)
 	if not near: a.bench = .0
 	if a.bench>.0 and (a.action!=Hobby.REST or a.homeward):
 		_bench_pose(a,dt,true)
@@ -1268,6 +1300,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			a.glance = other.body.position+Vector3.UP
 			a.pause = maxf(a.pause,.29)
 		if near: rate += clampf(_wind.disturbance(position_now+Vector3.UP).dot(axis)*.14,-.53,.57)
+	if a.freight and a.freight.tandem:
+		var mate := people[a.freight.maker]
+		rate = minf(rate,1.08*mate.rhythm.stride)*(.91-.13*mate.tired)
 	if not riding and walking:
 		# Shorten the climb and check the descent on wet or steep ground.
 		var slope := (ahead.y-track.sample_baked(a.at).y)/maxf(.35,minf(1.,absf(distance)))
@@ -1400,11 +1435,14 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if t.painted>a.learned and not t.pattern.is_empty(): _learn(a,t.pattern,t.painted)
 	if tending and not walking:
 		var yard := villages.yards[a.route-Hills.FIRST]
+		var joining := not yard.crew.has(a.id)
 		var slot := yard.join(a.id)
 		if slot<0:
 			_begin(a,Hobby.WALK)
 			return
 		var station := yard.station(slot)
+		if joining and yard.stage==Hills.Stage.FREE and yard.stock>=1. and a.hunger<.61 and a.tired<.62 and a.rhythm.expected<0:
+			a.stop = maxf(a.stop,_clock+.26+.19*a.rhythm.patience)
 		focus = station-yard.root.basis.z*.62+Vector3.UP*.84
 		point = position_now.move_toward(station,dt*1.17)
 		if point.distance_squared_to(yard.worker)<1.2:
@@ -1447,7 +1485,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 	if resting:
 		_bench_pose(a,dt,false)
 	else:
-		a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,a.freight!=null,true,surface)
+		a.body.work(point,focus,_wind.elapsed,dt,a.greeting>.0 and hand_free and a.rhythm.gesture<=.0,a.freight!=null and not a.freight.tandem,true,surface)
 	a.gear.basket.visible = (gathering or a.rhythm.harvest>0) and not a.package and not tending and not dining and not riding
 	if tending or sewing:
 		var arrived := not walking and point.distance_squared_to(position_now)<.0001
@@ -1746,6 +1784,10 @@ func restore(data: Dictionary) -> void:
 		var porter := people[yard.carrier]
 		if yard.stage!=Hills.Stage.TABLE:
 			porter.freight = yard
+			if yard.tandem:
+				var mate := people[yard.maker]
+				mate.freight = yard
+				mate.body.position = data.rows[mate.id][56]
 			if not porter.indoors: porter.body.position = yard.pickup if yard.stage==Hills.Stage.LIFT else data.rows[porter.id][56]
 		if yard.stage in [Hills.Stage.HOME,Hills.Stage.LOWER]: porter.room.at_board = porter.id
 		if yard.unpacker>=0:
@@ -1958,6 +2000,7 @@ func _bedroom(a: Local,r: Hearths.Room,dt: float,near: bool,sleep: bool) -> void
 func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var r := _residence(a)
 	var guest := a.social.visit>=0
+	if a.dish>=0 and _clock-a.last_meal>.16: a.dish = -1
 	a.gear.hide()
 	a.utensil.hide()
 	if guest:
@@ -2007,6 +2050,10 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
 	if a.freight or a.unpacking:
 		target = r.stand()
+	elif not guest and r.folding>.0 and p.distance_squared_to(r.by_window())<.08:
+		target = r.by_window()
+	elif not guest and r.linen_ready(_clock) and not r.company.is_empty() and r.company[0]==a.id and a.dish<0 and a.source_bed<0:
+		target = r.by_window()
 	elif r.at_board>=0 and target.distance_squared_to(r.stand())<.69:
 		target = Vector3(-.78,.03,-.47)
 	var landing := Vector3(0,.03,1.54)
@@ -2022,7 +2069,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
-		if _clock>=a.work and not a.freight and not a.unpacking:
+		if _clock>=a.work and not a.freight and not a.unpacking and r.folding<=.0:
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
@@ -2033,6 +2080,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var point := r.root.to_global(step)
 	if near:
 		if a.freight or a.unpacking: focus = r.board()
+		elif r.towel and target==r.by_window(): focus = r.towel.global_position
 		a.body.work(point,focus,_wind.elapsed,dt,false,a.freight!=null,true)
 		if a.freight or a.unpacking: return
 		if not settled and p.z>1.49 and not a.jar.visible and not a.package:

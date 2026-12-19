@@ -37,6 +37,7 @@ func _answer_knot(room: Rooms.Room,hour: float) -> void:
 		if a.freight or a.unpacking or a.rhythm.gesture>.0 or a.source_bed>=0 or a.dish>=0 or a.social.quiet_until>hour: continue
 		if not _near(a.body.position): continue
 		room.answered = true
+		room.remembered = hour
 		a.glance = room.wind_knot.global_position
 		a.pause = 2.4
 		a.heart.attention = -1
@@ -328,6 +329,17 @@ func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 		if a.body.visible and _near(r.root.global_position): sound.hit(r.root.to_global(r.desk),Sounds.Kind.BOWL,.16)
 	elif not days._bedtime(a):
 		if not _prepare_store(a,r,hour): _plate(a,r,hour)
+		if r.linen_ready(hour) and a.rhythm.gesture<=.0 and a.dish<0 and a.source_bed<0 and not a.heading_out:
+			if r.root.to_local(a.body.position).distance_squared_to(r.by_window())<.08:
+				r.folded = true
+				r.folding = 2.2 if a.body.visible else .0
+				a.glance = r.towel.global_position
+				a.pause = 2.2
+				a.stop = maxf(a.stop,hour+.044)
+				_hand(a,Gesture.FOLD,a.pause)
+				if a.body.visible and _near(a.body.position):
+					sound.hit(a.body.position+Vector3.UP,Sounds.Kind.FOLD,.18)
+					days._say(a,"LINEN_DRY")
 
 
 # A second member of the household can cook a stored crop for its picker.
@@ -596,6 +608,12 @@ func advance(dt: float,hour: float) -> void:
 					var wrist := a.body.wrists[j]
 					wrist.rotation = wrist.rotation.lerp(Vector3(-.33+.12*cos(t*3.+PI*j),.81 if j else -.81,.0),u)
 				head.rotation.x = lerp_angle(head.rotation.x,-.41,u)
+				if a.indoors and a.room.folding>.0 and h.task==Gesture.FOLD and a.body._skeleton._near:
+					var cloth := a.room.towel
+					for j in 2:
+						var point := cloth.to_global(Vector3(.105*(2*j-1),-.16,.0))
+						Days.Tasks.reach(a.body,j,a.body.to_local(point),u)
+						a.body._skeleton.grip[j] = .42
 			Gesture.WARM:
 				upper.rotation.x = lerp_angle(upper.rotation.x,.66,u)
 				lower.rotation.x = lerp_angle(lower.rotation.x,1.74+.27*sin(t*2.),u)

@@ -35,6 +35,9 @@ static func _match_workers(days: Days,y: Hills.Yard,hour: float) -> void:
 			best = a.room.pantry[y.kind]
 		elif not maker or slot==1: maker = a
 	if not porter or not maker: return
+	if previous!=porter.id and y.stock>=1. and hour-y.last_delivery>=1.5:
+		for worker: Days.Local in [maker,porter]:
+			worker.stop = maxf(worker.stop,hour+.078)
 	y.packer = porter.id
 	if previous!=porter.id: y.wrapping_since = hour
 	if hour-y.wrapping_since<.052 or y.stock<1. or hour-y.last_delivery<1.5 or y.labour<.09: return
@@ -52,13 +55,25 @@ static func _match_workers(days: Days,y: Hills.Yard,hour: float) -> void:
 	porter.homeward = true
 	porter.freight = y
 	porter.pause = LIFT
-	maker.stop = maxf(maker.stop,hour+.04)
+	var distance := days._gate(porter)-porter.at
+	y.tandem = absf(distance)>4. and maker.tired<.67 and maker.hunger<.67 and maker.rhythm.expected<0 and maker.home==porter.home and maker.social.partner<0
+	if y.tandem:
+		# The helper keeps the outer edge of the lane until the last turn.
+		y.flank = 1. if (maker.body.position-y.pickup).dot(y.root.basis.x)*distance>0. else -1.
+		days._begin(maker,Days.Hobby.REST)
+		maker.freight = y
+		maker.pause = LIFT
+	else:
+		maker.stop = maxf(maker.stop,hour+.04)
 	for person: Days.Local in [maker,porter]:
 		var other := maker if person==porter else porter
 		person.social.remember(other.id,Moment.CARE,person.route,hour,.087)
 		person.rhythm.remember(other.id,hour)
 		person.heart.regard(other.id,hour,.75)
-	if porter.body.visible: days.reply(porter,"WIND_LOAD" if y.marked else "SHARE_LOAD")
+	if porter.body.visible:
+		var line := "LIFT_TOGETHER" if y.tandem else "SHARE_LOAD"
+		if porter.room.wind_memory(hour)>.0: line = "RETURN_SHIFT"
+		days.reply(porter,"WIND_LOAD" if y.marked else line)
 
 
 static func _unpack(days: Days,y: Hills.Yard,porter: Days.Local,hour: float) -> void:
@@ -79,7 +94,7 @@ static func _unpack(days: Days,y: Hills.Yard,porter: Days.Local,hour: float) -> 
 			var kin := days.people[id]
 			if kin.room!=room or kin.heading_out or kin.bed_step>0 or kin.lying>.0 or days._bedtime(kin): continue
 			if kin.dish>=0 or kin.package or kin.hook or kin.source_bed>=0 or kin.rhythm.gesture>.0: continue
-			if id==porter.id and hour-y.arrived<.21: continue
+			if id==porter.id and hour-y.arrived<.10: continue
 			room.at_board = id
 			kin.unpacking = y
 			y.unpacker = id
@@ -94,6 +109,10 @@ static func _unpack(days: Days,y: Hills.Yard,porter: Days.Local,hour: float) -> 
 		room.pantry[y.kind] += 1.
 		room.donors[y.kind] = porter.id
 		room.stocked = hour
+		if room.towel and room.folded:
+			room.folded = false
+			room.washed = hour
+			room.drying = maxf(.42,room.drying)
 		if y.marked:
 			room.wind_date = hour
 			room.answered = false
@@ -109,6 +128,32 @@ static func _unpack(days: Days,y: Hills.Yard,porter: Days.Local,hour: float) -> 
 		return
 
 
+static func _alongside(days: Days,y: Hills.Yard,a: Days.Local,dt: float,hour: float) -> void:
+	var mate := days.people[y.maker]
+	var lane := days.paths.tracks[a.route]
+	var gap := absf(days._gate(a)-a.at)
+	if gap<.29 or a.indoors or a.doorstep>.0:
+		y.tandem = false
+		mate.freight = null
+		mate.spot = mate.at
+		mate.stop = hour+.052
+		mate.glance = a.body.position+Vector3.UP
+		mate.pause = 1.8
+		mate.heart.smile = .66
+		if mate.body.visible: days._say(mate,"AT_GATE")
+		return
+	mate.at = a.at
+	var center := lane.sample_baked(a.at)
+	var axis := lane.sample_baked(minf(lane.get_baked_length(),a.at+.4))-lane.sample_baked(maxf(.0,a.at-.4))
+	var side := axis.cross(Vector3.UP).normalized()*y.flank
+	var edge := center+side*.47
+	var point := days.paths.ground(Vector2(edge.x,edge.z))
+	if y.elapsed<1.8: point = mate.body.position.move_toward(point,dt*1.66)
+	if mate.body.visible:
+		mate.body.work(point,point+axis*signf(days._gate(a)-a.at),days._wind.elapsed,dt,false,false,true,days.paths.ground)
+	else: mate.body.position = point
+
+
 static func advance(days: Days,dt: float,hour: float,scan: bool) -> void:
 	for y in days.villages.yards:
 		if y.stage==Stage.FREE:
@@ -116,6 +161,12 @@ static func advance(days: Days,dt: float,hour: float,scan: bool) -> void:
 			continue
 		var a := days.people[y.carrier]
 		y.elapsed += dt
+		if y.tandem:
+			var mate := days.people[y.maker]
+			if y.stage==Stage.ROAD and (mate.body.visible or mate.at!=a.at or a.indoors or a.doorstep>.0):
+				_alongside(days,y,a,dt,hour)
+			elif y.stage==Stage.LIFT and mate.body.visible:
+				mate.body.work(mate.body.position,y.root.to_global(Vector3(0,.84,3.36)),days._wind.elapsed,dt,false,false,true)
 		match y.stage:
 			Stage.LIFT:
 				if y.elapsed>=LIFT:
@@ -136,7 +187,7 @@ static func advance(days: Days,dt: float,hour: float,scan: bool) -> void:
 					a.freight = null
 					a.body.parcel.hide()
 					a.room.at_board = -1
-					a.work = hour+.06
+					a.work = hour+.19
 					y.stage = Stage.TABLE
 					y.arrived = hour
 					y.elapsed = .0
@@ -171,7 +222,7 @@ static func present(days: Days) -> void:
 			location.y += sin(PI*clampf(y.elapsed/LIFT,.0,1.))*.084
 			weight = take
 			var maker := days.people[y.maker]
-			if maker.body.visible and maker.body._skeleton._near and maker.action==Days.Hobby.TEND and maker.route==a.route:
+			if maker.body.visible and maker.body._skeleton._near and (y.tandem or maker.action==Days.Hobby.TEND) and maker.route==a.route:
 				maker.utensil.hide()
 				Tasks.offer(maker.body,location,1.-smoothstep(.65,1.28,y.elapsed))
 		elif y.stage==Stage.LOWER or y.stage==Stage.TABLE:
@@ -179,6 +230,23 @@ static func present(days: Days) -> void:
 			location = location.lerp(spot,lower)
 			pose = pose.slerp(seat.global_basis.orthonormalized().rotated(Vector3.UP,PI),lower)
 			weight = .0 if y.stage==Stage.TABLE else 1.-smoothstep(.77,SET_DOWN,y.elapsed)
+		y.sling.visible = y.tandem
+		if y.tandem:
+			var other := days.people[y.maker].body
+			var span := (other.position-body.position).slide(Vector3.UP).normalized()
+			if span.length_squared()>.99:
+				var across := Basis(span,Vector3.UP,span.cross(Vector3.UP))
+				var center := (other.position+body.position)*.5+Vector3.UP*(.704+.018*sin(y.elapsed*7.))
+				var lift := smoothstep(.16,LIFT,y.elapsed) if y.stage==Stage.LIFT else smoothstep(.32,1.92,absf(days._gate(a)-a.at))
+				location = location.lerp(center,lift)
+				pose = pose.slerp(across,lift)
+				weight *= 1.-lift
+				y.sling.visible = lift>.03
+				y.sling.scale = Vector3.ONE*maxf(.01,lift)
+				for hand: Tasks.Body in [body,other]:
+					if not hand._skeleton._near: continue
+					var handle := location+pose*Vector3(-.268 if hand==body else .268,.172,.0)
+					Tasks.hold_sling(hand,handle,lift)
 		var size_m := .83
 		if y.unpacker>=0:
 			var put_away := smoothstep(.74,1.92,y.elapsed)

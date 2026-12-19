@@ -3941,3 +3941,18 @@ msgstr "Let’s put this away. We can use it tomorrow."
 
 msgid "SAY_OUT_KNOT_HELLO"
 msgstr "You’re back! I hung the green knot by the window to remember how you helped."
+
+msgid "SAY_OUT_LIFT_TOGETHER"
+msgstr "I’ll take this end. Easy round the bend."
+
+msgid "SAY_OUT_AT_GATE"
+msgstr "Here we are. Mind the step on your way in."
+
+msgid "SAY_OUT_RETURN_SHIFT"
+msgstr "Remember the green knot at our window? My turn to lend a hand."
+
+msgid "SAY_OUT_LINEN_DRY"
+msgstr "The cloth is dry. I’ll fold it for the next bundle."
+
+msgid "SAY_OUT_WORK_CALL"
+msgstr "Could you give me a hand over here?"

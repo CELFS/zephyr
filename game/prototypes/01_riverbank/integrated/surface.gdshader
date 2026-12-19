@@ -13,11 +13,42 @@ void fragment() {
 	vec3 tint = COLOR.rgb;
 	vec2 plane = vec2(local.x + .61*local.z,local.y + .16*local.z);
 	float tone;
-	if (finish_kind == 0) {
+	if (finish_kind == 7) {
+		vec2 face = local.xz+local.y*vec2(.37,.76);
+		float worn = texture(grain,face*.63).r;
+		float speck = texture(grain,face*2.41+direction.xy*.014).r;
+		float seam = texture(grain,local.xy*vec2(.67,1.52)+local.z*.41).r;
+		float moss = smoothstep(.18,.71,direction.y+.52*(worn-.5))*smoothstep(.43,.62,worn*.61+speck*.29+seam*.23);
+		float wet = 1.-smoothstep(-.083,.087,local.y+.06*(speck-.5));
+		tint = mix(tint,vec3(.135,.193,.042),moss*.86);
+		tone = (.42+.31*worn+.49*speck+.21*seam)*(1.-wet*.39);
+		ROUGHNESS = .91-.58*wet;
+	} else if (finish_kind == 8) {
+		vec2 cloth = plane*vec2(1.4,1.);
+		float dye = texture(grain,cloth*.48).r;
+		vec2 thread = cloth*137.;
+		float visible = 1.-smoothstep(.18,.59,max(fwidth(thread.x),fwidth(thread.y)));
+		float weave = sin(thread.x*6.283)*sin(thread.y*6.283);
+		tone = .82+.32*dye+visible*.13*weave;
+		tint *= mix(vec3(.87,.92,.98),vec3(1.07,1.04,.94),smoothstep(-.15,.38,local.y));
+		ROUGHNESS = .94;
+		BACKLIGHT = tint*.17;
+	} else if (finish_kind == 9) {
+		float grain_value = texture(grain,plane*1.9).r;
+		float soft = smoothstep(.53,.72,local.y);
+		tone = .84+.13*grain_value+.11*soft;
+		float edge = 1.-clamp(abs(dot(NORMAL,VIEW)),.0,1.);
+		BACKLIGHT = tint*vec3(.36,.16,.09)*edge;
+		ROUGHNESS = .83;
+	} else if (finish_kind == 0) {
 		float warp = texture(grain,plane*.17).r;
 		float grain_line = texture(grain,plane*vec2(1.14,.097)+warp*.07).r;
 		float fissure = texture(grain,plane*vec2(2.32,.42)+grain_line*.094).r;
 		tone = .43+.65*grain_line+.39*fissure;
+		float ridges = smoothstep(.31,.56,fissure)-smoothstep(.56,.8,fissure);
+		tone *= .81+.29*ridges;
+		float lichen = smoothstep(.61,.71,warp*.59+fissure*.41);
+		tint = mix(tint,vec3(.38,.41,.237),lichen*.62);
 		tone *= .76+.24*smoothstep(.18,.39,fissure);
 		tint = mix(tint,vec3(.235,.244,.117),.63*smoothstep(.49,.79,warp)*smoothstep(.17,.54,grain_line));
 	} else if (finish_kind == 6) {
@@ -74,6 +105,11 @@ void fragment() {
 			float moss = smoothstep(.52,.72,clay*.74+crust*.26);
 			tint = mix(tint,vec3(.125,.154,.046),moss*(local.z<0. ? .8 : .36));
 			tone = .64+.42*clay+.31*crust;
+			vec2 tile = pitch*vec2(5.1,3.45);
+			tile.x += .5*mod(floor(tile.y),2.);
+			vec2 seam = abs(fract(tile)-.5);
+			float relief = 1.-smoothstep(.055,.39,max(fwidth(tile.x),fwidth(tile.y)));
+			tone *= 1.+relief*(.086*cos(tile.x*6.283)-.37*smoothstep(.38,.5,seam.y)-.19*smoothstep(.435,.5,seam.x));
 			tint = mix(tint,vec3(.77,.82,.88),smoothstep(.1,.63,direction.y)*seasons.w*.68);
 			ROUGHNESS = .84;
 		} else {

@@ -176,7 +176,9 @@ func set_density(fraction: float,reach: float,simple := false) -> void:
 		var chunk := child as MultiMeshInstance3D
 		if not chunk: continue
 		var batch := chunk.multimesh
-		batch.mesh = blades
+		# Plumes use the grass shader but keep their own stem and awn geometry.
+		if batch.mesh==_full or batch.mesh==_light:
+			batch.mesh = blades
 		batch.visible_instance_count = ceili(batch.instance_count*fraction)
 		chunk.visibility_range_end = reach
 		chunk.visibility_range_end_margin = 2.

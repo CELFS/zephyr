@@ -47,6 +47,10 @@ var _last_sample := -1.0
 var _reed_gap := .0
 var _bow_gap := .0
 var _wash := .0
+var _sources: Array[AudioStreamPlayer3D] = []
+var _obscured: Dictionary[AudioStreamPlayer3D,bool] = {}
+var _next_voice := 0
+var _flutter_time := .0
 
 
 func _ready() -> void:
@@ -70,6 +74,7 @@ func _ready() -> void:
 	_cloth = _voice(RUSTLE, &"Vegetation", 2.4, 12.0)
 	_cloth.global_position = valley.get_node("Cottage").to_global(Vector3(-2.4, 1.68, 5.15))
 	_paper = _voice(PAPER, &"Contact", 3.0, 14.0)
+	_sources.assign([_water,_ripples,_leaves,_grass,_cloth,_canopy,_scull,_mill,_silk])
 	boat.max_contacts_reported = 4
 	boat.contact_monitor = true
 	boat.body_entered.connect(_contact)
@@ -104,6 +109,9 @@ func reset_simulation() -> void:
 	_wash = .0
 	# Keep the ambience loops and bus mute state. Drop any contact from the old run.
 	close.reset()
+	_obscured.clear()
+	_flutter_time = .0
+	_next_voice = 0
 	_cloth_pull = .0
 	_paper.stop()
 	_pages.stop()
@@ -169,8 +177,12 @@ func _physics_process(_delta: float) -> void:
 		_fabric.pitch_scale = .67+.32*flutter
 		_level(_fabric,.46*flutter,dt)
 		for a in days.people:
-			if a.body.visible and a.body.global_position.distance_squared_to(ear)<49. and not a.gear.bicycle.visible:
-				close.foot(a.body,a.body.stride,a.body.pace,.0 if a.indoors else field.climate.snow[field.climate.slot(a.body.position)])
+			if not a.body.visible or a.body.global_position.distance_squared_to(ear)>=49.: continue
+			if a.gear.bicycle.visible or a.action==Days.Hobby.RIDE or a.lying>.0: continue
+			var snow := .0 if a.indoors else field.climate.snow[field.climate.slot(a.body.position)]
+			var damp := wet>.18 or valley.water_distance(a.body.position)<.32
+			close.foot(a.body,a.body.stride,a.body.pace,snow,a.indoors,damp,a.indoors!=_indoors)
+	_listen(ear,dt)
 	_stream(ear, dt)
 	var hull := post.skiff
 	if hull.visible:
@@ -197,8 +209,34 @@ func _physics_process(_delta: float) -> void:
 	_level(_cloth, 0.64 * tug / (1.8 + tug), dt)
 
 
+# Check one active source per tick. Water and vegetation do not block sound.
+func _listen(ear: Vector3,dt: float) -> void:
+	var voice := _sources[_next_voice]
+	_next_voice = (_next_voice+1)%_sources.size()
+	var gap := ear.distance_squared_to(voice.global_position)
+	if voice.volume_db> -58. and gap>.36 and gap<voice.max_distance*voice.max_distance:
+		var ray := PhysicsRayQueryParameters3D.create(ear,voice.global_position+Vector3.UP*.12,1)
+		_obscured[voice] = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	else: _obscured[voice] = false
+	_flutter_time -= dt
+	if _flutter_time>.0 or _indoors: return
+	_flutter_time = .16
+	for flow in field.currents:
+		if flow.releasing or flow.design.is_empty() or flow.center.distance_squared_to(ear)>64.: continue
+		for part: Array in flow.design:
+			if part[1]!=WindSystem.Current.Motion.BEAT: continue
+			close.hit(flow.center,close.Kind.FLUTTER,.093+.071*minf(1.,flow.velocity.length()))
+			_flutter_time = 1.36
+			return
+
+
 func _level(voice: AudioStreamPlayer3D, gain: float, dt: float) -> void:
-	if _indoors and voice not in [_rain,_fabric]: gain *= .32
+	if _indoors and voice!=_rain and voice!=_fabric: gain *= .32
+	if _obscured.has(voice):
+		var behind := _obscured[voice]
+		var cutoff := 1450. if behind else (3600. if _indoors else 11500.)
+		voice.attenuation_filter_cutoff_hz = lerpf(voice.attenuation_filter_cutoff_hz,cutoff,1.-exp(-dt*11.))
+		if behind: gain *= .47
 	var level := db_to_linear(voice.volume_db)
 	var rate := 26.0 if gain > level else 7.0
 	voice.volume_db = linear_to_db(maxf(0.0001, lerpf(level, gain, 1.0 - exp(-rate * dt))))

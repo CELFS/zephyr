@@ -89,7 +89,7 @@ static func stones(parent: Node3D,points: PackedVector3Array) -> void:
 		for k in 4:
 			var d := Vector3.RIGHT.rotated(Vector3.UP,a+k*1.52)
 			blade(moss,p+d*r*.71,d*.24,.14+.052*k,.043,Color("788d45"))
-	rocks.place(parent,Vector3.ZERO,Paint.paint(Paint.Kind.BARK)).visibility_range_end = 92.
+	rocks.place(parent,Vector3.ZERO,Paint.paint(Paint.Kind.STONE)).visibility_range_end = 92.
 	moss.place(parent,Vector3.ZERO,foliage()).visibility_range_end = 43.
 
 

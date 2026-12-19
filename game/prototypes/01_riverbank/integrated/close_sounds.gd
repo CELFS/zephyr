@@ -1,7 +1,8 @@
 extends RefCounted
 
 # Short non-tonal contact sounds, generated once and shared by a small voice pool.
-enum Kind { BEAD, EARTH, ROOF, LEAF, PAGE, FOOT, CLOTH, LAP, REEDS, FLUTTER, BOWL, FOLD, PAPER_WIND, EXHALE, GRASS_KNOT, EMBERS, POWDER }
+enum Kind { BEAD, EARTH, ROOF, LEAF, PAGE, FOOT, CLOTH, LAP, REEDS, FLUTTER, BOWL, FOLD, PAPER_WIND, EXHALE, GRASS_KNOT, EMBERS, POWDER, BOARD, WET_STEP }
+const Walker := preload("resident.gd")
 const RATE := 22050
 var clips: Array[AudioStreamWAV] = []
 var voices: Array[AudioStreamPlayer3D] = []
@@ -36,8 +37,8 @@ func _clip(kind: int) -> AudioStreamWAV:
 	var clip := AudioStreamWAV.new()
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = RATE
-	var duration: float = [.113,.091,.083,.146,.369,.193,.274,.51,.74,.32,.175,.29,.57,1.14,.61,.68,.34][kind]
-	var smooth: float = [.74,.23,.33,.68,.83,.086,.21,.13,.53,.31,.41,.83,.62,.14,.56,.83,.31][kind]
+	var duration: float = [.113,.091,.083,.146,.369,.193,.274,.51,.74,.32,.175,.29,.57,1.14,.61,.68,.34,.19,.23][kind]
+	var smooth: float = [.74,.23,.33,.68,.83,.086,.21,.13,.53,.31,.41,.83,.62,.14,.56,.83,.31,.17,.46][kind]
 	var count := int(duration*RATE)
 	var bytes := PackedByteArray()
 	bytes.resize(2*count)
@@ -81,6 +82,12 @@ func _clip(kind: int) -> AudioStreamWAV:
 				sample = (low-deep)*crackle*(pop+.076)+deep*pop
 			Kind.POWDER:
 				sample = (deep*1.8+low*crackle*.46)*sin(PI*u)*exp(-2.7*u)
+			Kind.BOARD:
+				var sole := exp(-u*13.)+.45*exp(-absf(u-.31)*24.)
+				sample = (deep*2.86+(low-deep)*.48)*sole
+			Kind.WET_STEP:
+				var splash := exp(-absf(u-.22)*7.)+.29*exp(-absf(u-.62)*17.)
+				sample = deep*1.85*tail+(low-deep)*crackle*splash
 			Kind.FLUTTER:
 				var flap := exp(-absf(u-.18)*18.)+.76*exp(-absf(u-.53)*16.)+.32*exp(-absf(u-.82)*20.)
 				sample = (low+deep)*flap*.76
@@ -123,9 +130,11 @@ func advance(dt: float,ear: Vector3,rain: float,inside: bool,ground: float) -> v
 		hit(p,Kind.EARTH if _rng.randf()<.42 else Kind.LEAF,.17+.21*rain)
 
 
-func foot(body: Node3D,stride: float,pace: float,snow := .0) -> void:
+func foot(body: Walker,stride: float,pace: float,snow := .0,inside := false,wet := false,muffled := false) -> void:
 	var id := body.get_instance_id()
 	var step := floori(stride/PI+.5)%2
 	if pace>.4 and _stride.get(id,step)!=step:
-		hit(body.global_position,Kind.POWDER if snow>.17 else Kind.FOOT,.31*pace)
+		var kind := Kind.BOARD if inside else (Kind.POWDER if snow>.17 else (Kind.WET_STEP if wet else Kind.FOOT))
+		var shoe := body.legs[step].get_child(0).get_child(0) as Node3D
+		hit(shoe.global_position,kind,(.08 if muffled else .31)*pace)
 	_stride[id] = step

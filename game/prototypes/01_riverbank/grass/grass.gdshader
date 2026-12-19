@@ -22,6 +22,11 @@ varying vec3 blade_color;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float height = UV.y;
+	// Leave room for the eye when skimming through a tuft.
+	vec3 gap_to_eye = root-CAMERA_POSITION_WORLD;
+	float near_eye = 1.-smoothstep(.13,.74,length(gap_to_eye.xz));
+	near_eye *= 1.-smoothstep(.79,1.45,abs(gap_to_eye.y));
+	VERTEX = mix(VERTEX,root,.93*near_eye);
 	float depth_snow = textureLod(powder,(root.xz/25.+vec2(16.5))/vec2(33.),0.).r;
 	VERTEX = mix(VERTEX,root,.51*seasons.w+.23*depth_snow);
 	float worn = textureLod(footpaths,root.xz/vec2(800.)+.5,0.).r;
@@ -50,7 +55,7 @@ void vertex() {
 	vec3 look = normalize(VERTEX-CAMERA_POSITION_WORLD);
 	against_light = smoothstep(.22,.99,dot(look,sun_ray))*smoothstep(.0,.24,sun_ray.y)*height;
 	float length_scale = INSTANCE_CUSTOM.x;
-	float lean = height * height * length_scale;
+	float lean = height * height * length_scale * (1.-near_eye);
 	float force = length(wind - ambient);
 	float response = force / (2.0 + force);
 	vec2 bend = wind / (1.1 + length(wind));

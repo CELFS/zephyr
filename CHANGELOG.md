@@ -4,6 +4,23 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-19
+
+### Added
+
+- Give residents articulated wrists and fingers shaped around the palm. Let the shoulders, elbows and wrists move together during greetings, serving and carrying.
+- Hear steps at the moving foot on boards, wet ground, dry paths and snow. Listen for wingbeats from nearby drawings and muffled outdoor sounds behind walls.
+- Follow a broken moon reflection across moving water, see pebbles through the shallows and watch different layers of cloud catch the light.
+
+### Changed
+
+- Give river rocks, bark, roof tiles, leaves and clothes distinct surfaces. Cut the shallow rocks and their hull collision shapes together.
+- Let plants bend away as the wind passes. Use lighter models for seeds, petals, leaves and stones on Performance and simplify distant water.
+
+### Fixed
+
+- Keep the seed heads when changing quality settings. Let a carrier nod while holding a parcel instead of putting it out of sight to wave.
+
 ## [0.44.0] - 2026-12-19
 
 ### Added

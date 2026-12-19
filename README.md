@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.44.0 · Bring your imagination to life** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.45.0 · A place to linger** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body for the wind. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A place to linger
+
+**Follow the light.** Stop just above the water beside the cottage. Look down for stones under the ripples, then look along the stream for the reflection of the trees. Use **Y** to wait for dusk. On a clear night, line up the moon with the water and blow across the reflection.
+
+**Listen from the doorway.** Follow a walker from the wet bank onto the floorboards. Move around the side of a cottage and back to the door while listening to the river. Try giving a butterfly fluttering wings in **1** and let it circle nearby.
+
+**Watch a greeting.** A walker can turn a wrist and wave. With a parcel in both hands, a carrier nods instead. Fly low through the seed heads and stop to watch the stems spring back.
 
 ## Bring your imagination to life
 

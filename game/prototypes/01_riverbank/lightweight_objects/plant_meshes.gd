@@ -1,15 +1,19 @@
 extends RefCounted
 
 # Local +Y points out of a seed head. Petals and leaves extend along +Z.
-static func seed() -> ArrayMesh:
+static func seed(simple := false) -> ArrayMesh:
 	var surface := _begin()
 	var tuft := Vector3.UP * 0.105
 	_ribbon(surface, Vector3.ZERO, Vector3.UP * 0.023, 0.004, Color("815024"))
 	_ribbon(surface, Vector3.UP * 0.022, tuft, 0.0017, Color("f6e8ba"))
-	for i in 16:
-		var spoke := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16.0)
+	var spokes := 8 if simple else 16
+	for i in spokes:
+		var spoke := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / spokes)
 		var tip := tuft + spoke * 0.046 + Vector3.UP * (0.022 + 0.009 * (i % 3))
-		var width := spoke.cross(Vector3.UP) * 0.004
+		var width := spoke.cross(Vector3.UP) * (0.006 if simple else 0.004)
+		if simple:
+			_triangle(surface,tuft,tip-width,tip+width,Color("fff5db"))
+			continue
 		var joint := tuft.lerp(tip,.64)-Vector3.UP*.007
 		var silk := Color("fff5d5")
 		_triangle(surface,tuft,joint-width*.56,joint+width*.56,silk)
@@ -19,11 +23,13 @@ static func seed() -> ArrayMesh:
 	return _finish(surface)
 
 
-static func petal() -> ArrayMesh:
+static func petal(simple := false) -> ArrayMesh:
+	if simple: return _blade(.113,.039,[.08,.83,1.,.23],.024)
 	return _blade(0.113, 0.039, [0.08, 0.56, 0.93, 1.0, 0.79, 0.24], 0.024)
 
 
-static func leaf() -> ArrayMesh:
+static func leaf(simple := false) -> ArrayMesh:
+	if simple: return _blade(.32,.09,[.02,.64,1.,.74,.04],-.048)
 	return _blade(0.32, 0.09, [0.02, 0.07, 0.73, 0.59, 1.0, 0.72, 0.81, 0.45, 0.49, 0.04], -0.048)
 
 
@@ -37,9 +43,11 @@ static func _blade(length: float, width: float, profile: Array[float], curve: fl
 			var mid := Vector3(0.0, curve * t * t, length * t)
 			var edge := mid + Vector3(side * width, width * 0.29, 0.0) * profile[i]
 			if i > 0:
-				var tint := Color.WHITE.darkened((1.0 - t) * 0.24 + (side + 1) * 0.05)
-				_triangle(surface, last_mid, last_edge, edge, tint)
-				_triangle(surface, last_mid, edge, mid, tint)
+				var tint := Color.WHITE.darkened((1.0 - t) * 0.33 + (side + 1) * 0.045)
+				# Interpolate from a pale central fold to the darker outside edge.
+				for point: Vector3 in [last_mid,last_edge,edge,last_mid,edge,mid]:
+					surface.set_color(tint.lightened(.32) if point.x==.0 else tint.darkened(.054))
+					surface.add_vertex(point)
 			last_mid = mid
 			last_edge = edge
 	return _finish(surface)

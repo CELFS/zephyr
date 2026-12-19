@@ -1,5 +1,6 @@
 extends Node3D
 
+const Paint := preload("surfaces.gd")
 const Gait := preload("gait.gd")
 const Tailoring := preload("tailoring.gd")
 const Shapes := preload("shapes.gd")
@@ -12,6 +13,7 @@ var chest: MeshInstance3D
 var arms: Array[MeshInstance3D] = []
 var legs: Array[MeshInstance3D] = []
 var parcel: MeshInstance3D
+var wrists: Array[MeshInstance3D] = []
 var forearms: Array[MeshInstance3D] = []
 var head: MeshInstance3D
 var tempo := 1.
@@ -240,20 +242,27 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		for seam in 3:
 			var mark := Vector3(side*.079,-.078-seam*.017,-.046)
 			arm.rod(mark,mark+Vector3(-side*.018,-.008,-.022),.0038,lining,.81,4)
-		var shoulder := arm.place(self,Vector3(side*.205,1.19,0))
+		var shoulder := arm.place(self,Vector3(side*.205,1.19,0),Paint.paint(Paint.Kind.WEAVE))
 		var sleeve := Shapes.new()
 		sleeve.rod(Vector3.DOWN*.012,Vector3.DOWN*.061,.08,coat,.92,8)
 		sleeve.rod(Vector3.DOWN*.051,Vector3.DOWN*.064,.079,lining,.96,8)
 		sleeve.rod(Vector3.ZERO,Vector3.DOWN*.242,.071,complexion,.63,9)
-		sleeve.oval(Vector3.DOWN*.261,Vector3(.049,.061,.056),complexion)
+		sleeve.rod(Vector3.DOWN*.205,Vector3.DOWN*.222,.049,lining,.96,9)
+		var elbow := sleeve.place(shoulder,Vector3.DOWN*.288)
+		forearms.append(elbow)
+		var palm := Shapes.new()
+		palm.oval(Vector3.DOWN*.031,Vector3(.042,.058,.051),complexion)
 		for finger in 4:
-			var tip := Vector3(.009*side,-.305+.011*absf(finger-1.5),.024*(finger-1.5))
-			sleeve.oval(tip,Vector3(.019,.029,.014),complexion.darkened(.027*finger),-.21,6)
-		sleeve.oval(Vector3(-side*.042,-.256,-.028),Vector3(.021,.044,.025),complexion,.39)
-		forearms.append(sleeve.place(shoulder,Vector3.DOWN*.288))
+			var base := Vector3(.0,-.061,.022*(finger-1.5))
+			var tip := base+Vector3(-.012*side,-.054+.011*absf(finger-1.3),.002*(finger-1.5))
+			var shade := complexion.darkened(.027*finger)
+			palm.rod(base,tip,.014,shade,.74,6)
+			palm.oval(tip,Vector3(.01,.012,.01),shade,0,5)
+		palm.oval(Vector3(-side*.036,-.032,-.032),Vector3(.017,.041,.021),complexion,.39)
+		wrists.append(palm.place(elbow,Vector3.DOWN*.23))
 		arms.append(shoulder)
 		legs.append(Gait.make(self,side,.79,.108,Color("454044"),BOOT))
-	chest = vest.place(self,Vector3.UP*.83)
+	chest = vest.place(self,Vector3.UP*.83,Paint.paint(Paint.Kind.WEAVE))
 	chest.scale = Vector3(_build,_height,1.)
 	var shawl := Shapes.new()
 	var wool := coat.lerp(Color("8a372b"),.42)
@@ -265,12 +274,12 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	_shawl = shawl.place(chest)
 	_shawl.visibility_range_end = 29.
 	_shawl.hide()
-	head = portrait.place(chest)
+	head = portrait.place(chest,Vector3.ZERO,Paint.paint(Paint.Kind.PORTRAIT))
 	_day_head = head.mesh
 	if identity>=0:
 		var rest := Shapes.new()
 		Tailoring.face(rest,complexion,hair,false,true,identity,false)
-		_rest_head = rest.finish()
+		_rest_head = rest.finish(Paint.paint(Paint.Kind.PORTRAIT))
 	head.scale = Vector3(1./_build,1./_height,1.)
 	head.position = NECK-head.basis*NECK
 	var strip := Shapes.new()
@@ -312,6 +321,7 @@ func recline(amount: float,t: float,side: float) -> void:
 		legs[i].rotation.x = 1.41*curl+.18*down
 		shin.rotation.x = -1.52*curl-.32*down
 		(shin.get_child(0) as Node3D).rotation = Vector3.ZERO
+		wrists[i].rotation = Vector3(.08,.0,.0)
 		arms[i].rotation = Vector3(.03,.0,(1. if i==0 else -1.)*.13)
 		forearms[i].rotation = Vector3(.04+.06*i,.0,(1. if i==0 else -1.)*.76)
 		_lids[i].visible = down>.66
@@ -324,6 +334,8 @@ func recline(amount: float,t: float,side: float) -> void:
 # A route already supplies the next root position. Free walkers still approach
 # their destination here, using the same distance for shoulders and footsteps.
 func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, loaded: bool, following := false, ground := Callable()) -> void:
+	var nodding := waving and loaded
+	if nodding: waving = false
 	var motion := point-position
 	var distance := motion.length()
 	var speed := .93 if loaded else 1.13
@@ -359,7 +371,6 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	_scarf.rotation.x = -.24-.32*pace+.052*breath-_swing.x
 	_scarf.rotation.z = .18+.12*step+_swing.y
 	chest.rotation.x = -.057-.05*pace-.39*_incline-.018*breath
-	arms[1].rotation.z = .0
 	var blink := smoothstep(.0,.081,absf(fposmod(t+_phase,3.27+.19*_phase)-.09))
 	for lid in _lids:
 		lid.visible = blink<.98
@@ -372,6 +383,7 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 	head.rotation.z = -.046*step+.024*sin(t*.75+_phase)
 	var pitch := clampf(atan2(focus.y-1.42,maxf(.15,Vector2(focus.x,focus.z).length())),-.32,.26)
 	head.rotation.x = .12 if waving else lerpf(.064+.36*_incline,pitch,.49*(1.-pace))-.024*cos(t*1.43*tempo+_phase)
+	if nodding: head.rotation.x -= .11*(1.-cos(t*4.2))
 	head.position = NECK-head.basis*NECK
 	_attention = _attention.lerp(Vector2(turn-_gaze,pitch-head.rotation.x).limit_length(.43),1.-exp(-delta*16.))
 	for i in 2:
@@ -379,16 +391,36 @@ func work(point: Vector3, aim: Vector3, t: float, delta: float, waving: bool, lo
 		if not following:
 			Gait.pose(legs[i],stride+PI*i,pace,.79,length_m,sink)
 			(legs[i].get_child(0).get_child(0) as Node3D).rotation.z = .0
-		arms[i].position = chest.transform*Vector3(.205 if i else -.205,.36,0)
+		var side := 1. if i else -1.
+		var lift := .032 if waving and i==1 else (.012 if loaded else .0)
+		arms[i].position = chest.transform*Vector3(.205*side,.36+lift-.008*gait,-.018*gait)
+		var loose := Vector3(.08+.077*gait,.055*side,.041*side)
+		wrists[i].rotation = wrists[i].rotation.lerp(loose,1.-exp(-delta*9.))
+		arms[i].rotation.z = lerp_angle(arms[i].rotation.z,side*.071,1.-exp(-delta*9.))
 		var shoulder := -.39*gait+.041+.044*sin(t*1.71+i+_phase)
 		var elbow := .24+.19*pace+.073*cos(t*1.7+i+_phase)
 		if loaded:
-			shoulder = .53
-			elbow = 1.27
+			# Solve both links to the underside of the parcel, even when the torso bobs.
+			var drop := arms[i].position.y-(chest.position.y+.101)
+			var forward := .36+arms[i].position.z
+			var reach := Vector2(drop,forward).length()
+			elbow = acos(clampf((reach*reach-.288*.288-.261*.261)/(2.*.288*.261),-1.,1.))
+			shoulder = atan2(forward,drop)-atan2(.261*sin(elbow),.288+.261*cos(elbow))
+			wrists[i].rotation = Vector3(PI*.5-shoulder-elbow,-side*1.24,.0)
 		if waving and i==1:
 			shoulder = 1.97
-			elbow = .75+.31*sin(t*6.)
+			elbow = .83+.14*sin(t*5.4)
+			wave(i,t,1.)
 		arms[i].rotation.x = lerp_angle(arms[i].rotation.x,shoulder,minf(1.,delta*10.))
 		forearms[i].rotation.x = lerp_angle(forearms[i].rotation.x,elbow,minf(1.,delta*10.))
 	parcel.position.y = chest.position.y+.18
-	parcel.visible = loaded and not waving
+	parcel.visible = loaded
+
+
+func wave(index: int,time: float,amount: float) -> void:
+	var side := 1. if index else -1.
+	var beat := sin(time*6.)
+	var arm := arms[index]
+	arm.rotation.z = lerp_angle(arm.rotation.z,side*(.32+.11*beat),amount)
+	var wrist := wrists[index]
+	wrist.rotation = wrist.rotation.lerp(Vector3(.11*cos(time*6.),side*1.32,.44*sin(time*6.-.57)),amount)

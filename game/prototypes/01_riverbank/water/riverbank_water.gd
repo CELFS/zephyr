@@ -32,6 +32,8 @@ func _ready() -> void:
 		_material.set_shader_parameter("clear_stream", true)
 		var silt := ShaderMaterial.new()
 		silt.shader = preload("gravel.gdshader")
+		silt.set_shader_parameter("stones",preload("pebbles.png"))
+		_material.set_shader_parameter("stones",preload("pebbles.png"))
 		_reaches.append(surface.mesh)
 		for section in _reaches:
 			if section!=surface.mesh:
@@ -52,13 +54,36 @@ func _ready() -> void:
 			water.add_child(gravel)
 		_reaches.clear()
 	for stone: MeshInstance3D in valley.get_node("Shallows").get_children():
-		stone.create_convex_collision()
-	$Backwater/ShelterStone.create_convex_collision()
+		_weather_stone(stone)
+	_weather_stone($Backwater/ShelterStone)
 	_obstacle.collision_mask = 1
 	_obstacle.exclude = [field.player.get_rid()]
 	for batch in plants.get_children():
 		if batch is Parts:
 			batch.settled.connect(_settled.bind(water))
+
+
+# Cut the visible shoulders and the hull contact shape from the same rock.
+func _weather_stone(stone: MeshInstance3D) -> void:
+	if valley.braided:
+		const Paint := preload("../integrated/surfaces.gd")
+		var base := stone.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+		var shades := PackedColorArray()
+		for i in vertices.size():
+			var p := vertices[i]
+			var flake := sin(p.x*11.+stone.position.x)*cos(p.z*8.+stone.position.z)
+			var q := p*(1.+.13*flake+.05*sin(p.y*13.))
+			q.y = minf(q.y,.369+.21*p.x-.12*p.z)
+			vertices[i] = q
+			shades.append(Color("7c766a").lightened(.078+.071*flake))
+		base[Mesh.ARRAY_VERTEX] = vertices
+		base[Mesh.ARRAY_COLOR] = shades
+		var cut := ArrayMesh.new()
+		cut.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,base)
+		stone.mesh = cut
+		stone.material_override = Paint.paint(Paint.Kind.STONE)
+	stone.create_convex_collision()
 
 
 func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:

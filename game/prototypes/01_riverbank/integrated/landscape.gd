@@ -6,6 +6,8 @@ var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_R8)
 var _cover := ImageTexture.new()
 var _last_snow := -100.
 var _banks: Array[MultiMeshInstance3D] = []
+var _stones: Array[MultiMesh] = []
+var _stone_meshes: Array[Mesh] = []
 var _sprays: Array[MeshInstance3D] = []
 var _crowns: Array[MeshInstance3D] = []
 var leaf_paint := ShaderMaterial.new()
@@ -37,6 +39,7 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	rng.seed = 403
 	_sky.shader = preload("valley_sky.gdshader")
+	_sky.set_shader_parameter("humidity",preload("grain.tres"))
 	environment.sky = Sky.new()
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = .98
@@ -78,14 +81,19 @@ func _process(_delta: float) -> void:
 	else:
 		_cloud_travel = Vector2.ZERO
 	_sky_time = time
-	var eye := field.player.position
-	var drift := Vector2(eye.x,eye.z)-_cloud_travel*32.
+	var camera := get_viewport().get_camera_3d()
+	var eye := camera.global_position if camera else field.player.position
+	var advection := _cloud_travel*4.
+	var drift := Vector2(eye.x,eye.z)-advection
+	_sky.set_shader_parameter("upper_travel",Vector2(eye.x,eye.z)-advection.rotated(.31)*1.31)
+	_sky.set_shader_parameter("evolution",time*.004)
 	_sky.set_shader_parameter("travel",drift)
 	_sky.set_shader_parameter("altitude",eye.y-field.climate.terrain[field.climate.slot(eye)].x)
 	_sky.set_shader_parameter("stars_frame",daylight.stars)
 	_sky.set_shader_parameter("moon_axis",daylight.lunar_axis)
 	_sky.set_shader_parameter("phase",daylight.phase)
-	hills.set_shader_parameter("advection",_cloud_travel*32.)
+	hills.set_shader_parameter("advection",advection)
+	hills.set_shader_parameter("cloud_cover",field.climate.cover)
 	dusk = daylight.dusk
 	var night := daylight.night
 	var sky := field.climate
@@ -112,6 +120,9 @@ func _process(_delta: float) -> void:
 	hills.set_shader_parameter("sun_ray",sun_dir)
 	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
 	river._material.set_shader_parameter("sun_ray",sun_dir)
+	river._material.set_shader_parameter("moon_ray",daylight.lunar_axis)
+	river._material.set_shader_parameter("moonlight",(.5+.5*cos(daylight.phase))*night*(1.-sky.cover))
+	river._material.set_shader_parameter("sunset",daylight.twilight)
 	river._material.set_shader_parameter("sky_light",sky_light)
 	meadow._material.set_shader_parameter("sun_ray",sun_dir)
 	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
@@ -295,7 +306,8 @@ func _canopies() -> void:
 			level += 1
 
 
-func canopy_distance(detail: float,forest: float) -> void:
+func canopy_distance(detail: float,forest: float,simple := false) -> void:
+	for batch in _stones: batch.mesh = _stone_meshes[int(simple)]
 	for patch in _banks: patch.visibility_range_end = detail+24.
 	for crown in _crowns: crown.visibility_range_end = minf(275.,forest)
 	# Keep the leaf sprays overlapping the solid crown during the handover.
@@ -323,13 +335,17 @@ func _borders() -> void:
 	var rush := Shapes.new()
 	for i in 11:
 		var axis := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
-		var wide := axis.cross(Vector3.UP) * 0.046
+		var wide := axis.cross(Vector3.UP) * 0.031
 		var root := axis * 0.07
 		var tip := axis * 0.39 + Vector3.UP * rng.randf_range(0.38, 1.2)
 		var joint := root.lerp(tip,.59)-axis*.143+Vector3.UP*.082
 		var shade := Color("476d37").lightened(i*.021)
-		rush.quad(root-wide,root+wide,joint+wide*.67,joint-wide*.67,shade.darkened(.23))
-		rush.triangle(joint-wide*.67,joint+wide*.67,tip,shade)
+		var ridge := joint-axis*.014
+		for side: int in [-1,1]:
+			var lip := wide*side
+			var half := shade.darkened(.13 if side<0 else .0)
+			rush.quad(root,root+lip,joint+lip*.67,ridge,half.darkened(.21))
+			rush.triangle(ridge,joint+lip*.67,tip,half)
 	rush.rod(Vector3.ZERO, Vector3.UP, 0.015, Color("79913e"))
 	rush.rod(Vector3.UP * 0.85, Vector3.UP * 1.09, 0.047, Color("954d28"))
 	meshes.append(rush.finish(foliage))
@@ -337,7 +353,13 @@ func _borders() -> void:
 	rock.oval(Vector3.ZERO,Vector3(.43,.243,.309),Color("756f5f"),-.22,8)
 	rock.oval(Vector3(.091,.157,-.061),Vector3(.314,.095,.218),Color("69723e"),-.16,7)
 	rock.oval(Vector3(.279,.006,.179),Vector3(.205,.139,.15),Color("716c5c"),.31,6)
-	meshes.append(rock.finish(Surfaces.paint(Surfaces.Kind.BARK)))
+	var granite := Surfaces.paint(Surfaces.Kind.STONE)
+	var stone_kind := meshes.size()
+	var cobble := Shapes.new()
+	cobble.clump(Vector3.ZERO,Vector3(.43,.25,.31),Color("787261"),.27)
+	cobble.clump(Vector3(.27,.012,.18),Vector3(.2,.13,.15),Color("776f58"),1.73)
+	_stone_meshes.assign([rock.finish(granite),cobble.finish(granite)])
+	meshes.append(_stone_meshes[0])
 	var groups: Dictionary[Vector3i,Array] = {}
 	var cottage := valley.get_node("Cottage") as Node3D
 	var faces := valley.terrain.mesh.get_faces()
@@ -370,6 +392,8 @@ func _borders() -> void:
 			if kind == 5:
 				size *= rng.randf_range(.69,1.95)
 			var pose := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
+			if kind==5:
+				pose = pose.scaled(Vector3(1.+.26*cos(root.z*3.7),.81+.19*sin(root.x*5.1),1.+.19*sin(root.z*4.7)))
 			# Give each stretch of river its own bounds for frustum and distance culling.
 			var cell := Vector3i(floori(root.x/22.),floori(root.z/22.),kind)
 			if not groups.has(cell): groups[cell] = []
@@ -378,6 +402,7 @@ func _borders() -> void:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = meshes[i.z]
+		if i.z==stone_kind: _stones.append(batch)
 		batch.instance_count = groups[i].size()
 		for j in batch.instance_count:
 			batch.set_instance_transform(j, groups[i][j])

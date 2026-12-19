@@ -54,6 +54,23 @@ var _dust: MultiMeshInstance3D
 var _stems: Array[Stem] = []
 var _rng := RandomNumberGenerator.new()
 var _planted := false
+var _simple := false
+var _profiles: Dictionary[bool,Array] = {}
+
+
+func set_detail(simple: bool) -> void:
+	_simple = simple
+	if not _planted: return
+	var meshes := _geometry()
+	seeds.multimesh.mesh = meshes[0]
+	petals.multimesh.mesh = meshes[1]
+	leaves.multimesh.mesh = meshes[2]
+
+
+func _geometry() -> Array:
+	if not _profiles.has(_simple):
+		_profiles[_simple] = [Shapes.seed(_simple),Shapes.petal(_simple),Shapes.leaf(_simple)]
+	return _profiles[_simple]
 
 
 func reset_simulation() -> void:
@@ -115,6 +132,11 @@ func _physics_process(delta: float) -> void:
 		var target := stem.rest.y.cross(wind).limit_length(5.0) * 0.095
 		if _links.has(stem):
 			target = _links[stem]+target*.06
+		elif stem.flower:
+			var offset := stem.pivot.global_position-field.player.global_position
+			var radial := offset.slide(Vector3.UP)
+			if absf(offset.y)<stem.length+.14 and radial.length_squared()<.49:
+				target += Vector3.UP.cross(radial.normalized())*(1.-smoothstep(.14,.69,radial.length()))*.84
 		stem.rate += ((target - stem.bend) * 100.0 - stem.rate * 9.0) * delta
 		stem.bend += stem.rate * delta
 		stem.pivot.basis = (Basis.from_euler(stem.bend) * stem.rest).scaled(Vector3.ONE * size)
@@ -147,11 +169,12 @@ func _plant() -> void:
 		_wildflowers()
 		seeds.settled.connect(_sow)
 		_pollen_cloud()
-	seeds.prepare(Shapes.seed(), field.player)
-	petals.prepare(Shapes.petal(), field.player)
+	var meshes := _geometry()
+	seeds.prepare(meshes[0], field.player)
+	petals.prepare(meshes[1], field.player)
 	# The unused nursery is a contiguous tail. Keep the original indices for saves and carrying.
 	if not _reserve.is_empty(): petals.multimesh.visible_instance_count = _reserve[0].first
-	leaves.prepare(Shapes.leaf(), field.player)
+	leaves.prepare(meshes[2], field.player)
 
 
 func _ground(x: float, z: float) -> Vector3:

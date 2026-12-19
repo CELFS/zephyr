@@ -388,6 +388,12 @@ func advance(delta: float) -> void:
 		if relight: sparks = _glimmers(h,j,minf(.1,_spark_dt),t,eye,wind,sparks)
 		var aim := Vector3.UP.cross(wind).limit_length(5.)*.165
 		aim.z += .064*sin(t*1.53+j*2.4)+h.wet*.104
+		# Part the stand around the passing wind and let its spring bring it back.
+		var offset := h.base-_pilot.global_position
+		if offset.length_squared()<2.56 and not _pilot.listening:
+			var radial := offset.slide(Vector3.UP)
+			var pressure := (1.-smoothstep(.19,1.23,radial.length()))*(1.-smoothstep(.74,1.47,absf(offset.y)))
+			aim += Vector3.UP.cross(radial.normalized())*pressure*1.17
 		h.rate += ((aim-h.lean)*52.-h.rate*8.6)*dt
 		h.lean += h.rate*dt
 		var frame := Basis.from_euler(h.lean)

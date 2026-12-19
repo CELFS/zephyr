@@ -350,13 +350,15 @@ func advance(dt: float,hour: float) -> void:
 		match h.task:
 			Gesture.WAVE:
 				upper.rotation.x = lerp_angle(upper.rotation.x,1.88,u)
-				lower.rotation.x = lerp_angle(lower.rotation.x,.81+.29*sin(t*6.),u)
+				lower.rotation.x = lerp_angle(lower.rotation.x,.81+.13*sin(t*6.),u)
+				a.body.wave(0,t,u)
 				head.rotation.z = lerpf(head.rotation.z,.083,u)
 			Gesture.SERVE,Gesture.FOLD:
 				a.body.chest.rotation.x = lerpf(a.body.chest.rotation.x,-.27,u)
 				for j in 2:
 					a.body.arms[j].rotation.x = .68+.15*sin(t*3.7+PI*j)
 					a.body.forearms[j].rotation.x = 1.14+.24*cos(t*3.+PI*j)
+					a.body.wrists[j].rotation = Vector3(-.33+.12*cos(t*3.+PI*j),.81 if j else -.81,.0)*u
 				head.rotation.x = -.41
 			Gesture.WARM:
 				upper.rotation.x = .66

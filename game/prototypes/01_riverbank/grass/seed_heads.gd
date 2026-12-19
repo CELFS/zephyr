@@ -50,10 +50,19 @@ static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3
 		var verge := Vector2(root.x+4.68,root.z-2.74)
 		if verge.length_squared()<5. and absf(verge.x*.86+verge.y*.5)>.61:
 			patch += 1.28
-		if patch>.47 and points.size()<350:
+		if patch>.47:
 			points.append(root)
 	if points.is_empty():
 		return
+	# A reduced draw count should thin every bank evenly.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1409
+	for i in range(points.size()-1,0,-1):
+		var j := rng.randi_range(0,i)
+		var p := points[i]
+		points[i] = points[j]
+		points[j] = p
+	points.resize(mini(350,points.size()))
 	batch.instance_count = points.size()
 	for i in points.size():
 		var root := points[i]

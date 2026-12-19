@@ -21,9 +21,9 @@ static func texture() -> ImageTexture:
 		svg += '<g transform="translate(%f %f) rotate(%f) scale(%f)">' % [bud.x,bud.y,bud.z,bud.w]
 		svg += '<path fill="rgb(%d,160,63)" d="M0 1 Q-27 -16 -9 -42 L-2 -58 Q0 -49 10 -41 Q26 -18 0 1Z"/>' % grey
 		svg += '<path fill="rgb(%d,134,62)" d="M0 0 Q-25 -16 -9 -42 L-2 -57 Q6 -27 0 0Z"/>' % (grey-46)
-		svg += '<path fill="none" stroke="#fff9be" stroke-opacity=".58" stroke-width="1.3" d="M0 1 Q4 -18 -2 -48 M1 -16 L-10 -27 M1 -23 L12 -33"/></g>'
+		svg += '<path fill="none" stroke="#fff9be" stroke-opacity=".58" stroke-width="1.3" d="M0 1 Q4 -18 -2 -48 M1 -16 L-10 -27 M1 -23 L12 -33"/><path fill="none" stroke="#eee18c" stroke-opacity=".45" stroke-width=".67" d="M1 -8 L8 -14 M1 -11 L-8 -18 M1 -18 L13 -26 M1 -24 L-11 -34 M0 -30 L10 -38 M0 -34 L-7 -41"/></g>'
 	var mask := Image.new()
-	var result := mask.load_svg_from_string(svg+"</svg>",1.)
+	var result := mask.load_svg_from_string(svg+"</svg>",2.)
 	assert(result==OK)
 	mask.fix_alpha_edges()
 	mask.generate_mipmaps()

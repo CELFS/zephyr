@@ -26,12 +26,16 @@ void vertex() {
 		VERTEX.z += h * ripple * (0.05 + length(lean) * 0.18);
 		VERTEX.y += h * length(lean) * 0.54;
 	} else {
-		VERTEX.y -= h * dot(lean, lean) * 0.48;
+		vec3 away = base-CAMERA_POSITION_WORLD;
+		float brushing = (1.-smoothstep(.21,.92,length(away.xz)))*(1.-smoothstep(.84,1.48,abs(away.y)));
+		VERTEX.y -= h * (dot(lean, lean) * 0.42+.83*brushing);
+		lean.xz += away.xz*brushing*1.34;
 	}
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * (lean + vec3(0.04 * sin(phase),0.,0.025 * cos(phase))) * h * h;
 }
 
 void fragment() {
+	if (!fabric && dot(VERTEX,VERTEX)<.104) discard;
 	ALBEDO = COLOR.rgb;
 	BACKLIGHT = COLOR.rgb * 0.32;
 }

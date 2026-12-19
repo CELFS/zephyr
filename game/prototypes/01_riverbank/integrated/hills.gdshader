@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 uniform vec2 advection;
+uniform float cloud_cover;
 
 uniform vec4 seasons;
 uniform bool simple_ground = false;
@@ -117,7 +118,9 @@ void fragment() {
 		float exposed = max(max(beach,worn),max(bank,rock));
 		turf += vec3(.136,.101,.073)*lip*(.51-chips.y)*exposed*(1.-dusting)*(1.-smoothstep(3.,16.,length(VERTEX)));
 	}
-	float passing = texture(grain,(p-advection+sun_ray.xz*47.)*.0037).r;
-	turf *= 1.-.18*smoothstep(.46,.72,passing)*smoothstep(.08,.41,sun_ray.y);
+	vec2 cloud_uv = (p-advection+sun_ray.xz*(57./max(.16,sun_ray.y)))*.00071;
+	float passing = texture(grain,cloud_uv).r;
+	float threshold = .594-.244*cloud_cover;
+	turf *= 1.-.24*smoothstep(threshold-.047,threshold+.16,passing)*smoothstep(.08,.41,sun_ray.y);
 	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.29,.47,.49),shade);
 }

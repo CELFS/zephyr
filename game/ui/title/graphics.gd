@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Plants := preload("../../prototypes/01_riverbank/lightweight_objects/riverbank_plants.gd")
 const Meadow := preload("../../prototypes/01_riverbank/grass/meadow.gd")
 const Habitat := preload("../../prototypes/01_riverbank/integrated/habitat.gd")
 const Landscape := preload("../../prototypes/01_riverbank/integrated/landscape.gd")
@@ -22,7 +23,8 @@ static func apply(scene: Node,quality: int,resolution: int) -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality==2 else DirectionalLight3D.SHADOW_ORTHOGONAL
 	scene.get_viewport().scaling_3d_scale = SCALES[resolution]
 	(world.get_node("Meadow") as Meadow).set_density(profile.grass,profile.detail,quality==0)
-	land.canopy_distance(profile.detail,profile.forest)
+	(world.get_node("Plants") as Plants).set_detail(quality==0)
+	land.canopy_distance(profile.detail,profile.forest,quality==0)
 	scene.get_node("Guide/FieldGuide").memory.life.weather._silk.volume.simple = quality==0
 	land._sky.set_shader_parameter("simple_clouds",quality==0)
 	(world.get_node("Habitat") as Habitat).set_distance(profile.forest,profile.detail)

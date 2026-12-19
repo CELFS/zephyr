@@ -204,7 +204,7 @@ func _outcrop() -> Mesh:
 			var cut := end.lerp(q,.21+.13*cos((k+1)*TAU/3.))
 			shape.quad(p,q,cut,seam,tone)
 			shape.quad(seam,cut,end,upper,moss.darkened(.21) if k<5 else tone.lightened(.048))
-	return shape.finish()
+	return shape.finish(Surfaces.paint(Surfaces.Kind.STONE))
 
 
 func _lily() -> Mesh:

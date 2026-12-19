@@ -15,6 +15,7 @@ const Mask := preload("res://systems/interaction/carry_path.gd")
 
 signal sketched(person: Days.Local)
 signal response(key: String)
+signal playful_reply(key: String,point: Vector3)
 
 class Knot:
 	var maker := -1
@@ -528,6 +529,9 @@ func _place(flow: Flow) -> Vector3:
 	var wet := flow.fins+flow.coatings.y*flow.breath.water
 	var high := flow.wings+flow.coatings.x*flow.breath.water
 	var low := flow.foothold+flow.coatings.z*flow.breath.silt
+	if flow.style=="SKIM": wet += 2.
+	if flow.style=="SOAR": high += .64
+	if flow.style in ["STEP","PEEK","REST"]: low += 2.
 	var choice := home
 	var best := -INF
 	for j in 8:
@@ -540,6 +544,7 @@ func _place(flow: Flow) -> Vector3:
 		else:
 			var ground := days.paths.ground(Vector2(point.x,point.z))
 			if not ground.is_finite(): continue
+			if flow.style=="PEEK" and days.paths.on_tread(ground): continue
 			point.y = ground.y+1.1+high*2.1
 			score = high+low
 		if absf(point.y-home.y)>4.: continue
@@ -558,7 +563,7 @@ func _company(flow: Flow) -> Vector3:
 	for other in days._wind.currents:
 		if other==flow or other.releasing or not other.breath.roaming or other.design.is_empty(): continue
 		var peer := other.breath.companion
-		if peer.mood in ["SLEEP","RAIN","SHY","FOLLOW"] or (peer.mood=="PAIR" and peer.partner!=air.identity): continue
+		if peer.mood in ["SLEEP","RAIN","SHY","FOLLOW"] or (peer.mood in ["PAIR","DUET"] and peer.partner!=air.identity): continue
 		if other.center.distance_squared_to(air.roost)>30. or flow.center.distance_squared_to(other.breath.roost)>30.: continue
 		var distance := other.center.distance_squared_to(flow.center)
 		if mind.partner==other.breath.identity: distance *= .66
@@ -573,6 +578,22 @@ func _company(flow: Flow) -> Vector3:
 		peer.partner = air.identity
 		mind.remember("PAIR",days._clock)
 		peer.remember("PAIR",days._clock)
+	var now := days._wind.elapsed
+	if Flow.Catalogue.DUETS.has(flow.motif) and Flow.Catalogue.DUETS[flow.motif]==partner.motif and now>=maxf(flow.next_duet,partner.next_duet) and center.distance_squared_to(_ear)<100.:
+		var camera := (days._wind.player as FlightPlayer).camera
+		var frame := camera.global_basis.orthonormalized()
+		var spacing := frame.x*(.79 if flow.style=="STARTLE" else -.79)
+		if _clear_path(flow.center,center+spacing) and _clear_path(partner.center,center-spacing):
+			for actor in [flow,partner]:
+				actor.breath.companion.mood = "DUET"
+				actor.breath.companion.remember("DUET",days._clock)
+				actor.breath.companion.next_thought = now+4.2
+				actor._orientation = frame
+				actor.next_duet = now+18.
+			peer.destination = center-spacing
+			days._note.call("PUNCTUATION")
+			response.emit("TITLE_PUNCTUATION")
+			return center+spacing
 	mind.mood = "PAIR"
 	peer.mood = "PAIR"
 	peer.destination = center
@@ -601,6 +622,15 @@ func _decide(flow: Flow,time: float,near: bool) -> Vector3:
 	if raining or hour<5. or hour>20.5:
 		mind.mood = "RAIN" if raining else "SLEEP"
 		return home
+	if time<flow.audience_until and flow.audience>=0 and flow.audience<days.people.size():
+		var walker := days.people[flow.audience]
+		# Keep the sign on the viewer's side of the walker, clear of low branches.
+		var facing := (_ear-walker.body.position).slide(Vector3.UP).normalized()
+		var above := walker.body.position+Vector3.UP*2.5+facing*.98
+		if _available(walker) and above.distance_squared_to(home)<36. and _clear_path(flow.center,above):
+			mind.mood = "ASK"
+			if walker.pause>0.: walker.glance = flow.center
+			return above
 	var phase := posmod(floori(time/5.)+air.identity,4)
 	if near and phase!=3 and air.familiar>=0 and air.familiar<days.people.size() and days._clock-mind.last_meeting>.25:
 		var friend := days.people[air.familiar]
@@ -618,7 +648,16 @@ func _decide(flow: Flow,time: float,near: bool) -> Vector3:
 			return perch+(home-perch).normalized()*1.65
 	if not mind.favourite.is_finite(): mind.favourite = _place(flow)
 	mind.mood = "WANDER" if phase==3 else "PLACE"
-	return home if phase==3 else mind.favourite
+	var goal := home if phase==3 else mind.favourite
+	if flow.style in ["STEP","PEEK"] and land.water_distance(goal)>.0:
+		var ground := days.paths.ground(Vector2(goal.x,goal.z))
+		var height := .78 if flow.style=="STEP" else .54
+		if ground.is_finite() and absf(ground.y+height-home.y)<4. and _clear_path(flow.center,ground+Vector3.UP*height):
+			mind.mood = flow.style
+			return ground+Vector3.UP*height
+	if flow.style=="SKIM" and land.water_distance(goal)<-.25: mind.mood = "SKIM"
+	if flow.style=="SOAR" and phase!=3: mind.mood = "SOAR"
+	return goal
 
 
 func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
@@ -632,9 +671,16 @@ func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
 		return (air.roost-flow.center).normalized()*2.
 	var near := flow.center.distance_squared_to(_ear)<625.
 	_notice_player(flow,time)
+	if mind.mood=="DUET":
+		var together := false
+		for peer in days._wind.currents:
+			if peer.breath.identity==mind.partner and peer.breath.roaming and not peer.releasing and peer.breath.companion.mood=="DUET":
+				together = true
+				break
+		if not together: mind.next_thought = .0
 	if time>=mind.next_thought or not mind.destination.is_finite():
 		mind.destination = _decide(flow,time,near)
-		mind.next_thought = time+(.48 if near else 2.4)
+		if mind.mood!="DUET": mind.next_thought = time+(.48 if near else 2.4)
 	var spin := signi(mind.turns) if absi(mind.turns)>=2 else 1
 	var phase := time*(.74+.36*flow.wings)*spin+air.identity
 	var orbit := Vector3(cos(phase),(.28+.35*flow.wings)*sin(phase*2.),sin(phase))
@@ -643,6 +689,23 @@ func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
 		"SLEEP","RAIN":
 			radius = .19
 			breeze = Vector3.ZERO
+		"DUET":
+			breeze = Vector3.ZERO
+			radius = .0
+		"ASK":
+			radius = .55
+			orbit = (days._wind.player as FlightPlayer).camera.global_basis*Vector3(cos(phase),.14*sin(phase*2.),.18*sin(phase))
+			breeze *= .08
+		"PEEK":
+			radius = .32
+			orbit.y = .38*maxf(.0,sin(time*2.1))
+			breeze *= .06
+		"STEP","SKIM":
+			orbit.y = .035*sin(time*5.)
+			radius = .72
+			breeze *= .08
+		"SOAR":
+			orbit.y += .54
 		"HERON": radius = .38
 		"FOLLOW":
 			var basis := (days._wind.player as FlightPlayer).camera.global_basis
@@ -659,8 +722,16 @@ func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
 			if flow.fins>0.: orbit.y *= .23
 	if flow.center.distance_squared_to(mind.destination)<2.56 and mind.mood in ["HERON","PLACE","SLEEP","RAIN"]:
 		mind.remember(mind.mood,days._clock)
+	if mind.mood in ["PLACE","WANDER","VISIT"]:
+		match flow.style:
+			"GRIN": orbit.x *= 1.4
+			"SWEAT": radius = .34+.12*sin(time*7.)
+			"WAIT": orbit *= smoothstep(.1,.7,sin(phase))
+			"WARM","REST": radius = .34
+			"STARTLE": orbit.y += .38*pow(maxf(.0,sin(time*3.)),4.)
+			"TURN": orbit.z = sin(2.*phase)*.72
 	var goal := mind.destination+orbit*radius
-	if near:
+	if near and mind.mood!="DUET":
 		var eye := (days._wind.player as FlightPlayer).camera.global_position
 		var offset := goal-eye
 		var clearance := clampf(1.55+flow.span*flow.magnification,2.,3.6)
@@ -670,6 +741,54 @@ func visit(flow: Flow,breeze: Vector3,time: float) -> Vector3:
 	return ((goal-flow.center)*1.35+wind).limit_length(2.35)
 
 
+const REACTIONS := {
+	"ASK":Habits.Gesture.PUZZLED,"STARTLE":Habits.Gesture.STARTLED,"GRIN":Habits.Gesture.WAVE,
+	"SWEAT":Habits.Gesture.WARM,"PEEK":Habits.Gesture.EXAMINE,"WAIT":Habits.Gesture.LISTEN,
+	"STEP":Habits.Gesture.EXAMINE,"SOAR":Habits.Gesture.SHADE,"SKIM":Habits.Gesture.EXAMINE,
+	"GREET":Habits.Gesture.WAVE,"WARM":Habits.Gesture.WARM,"REST":Habits.Gesture.FOLD,
+	"PUFF":Habits.Gesture.SHADE,"TURN":Habits.Gesture.EXAMINE
+}
+
+
+func _play_along(flow: Flow,a: Days.Local,hour: float) -> void:
+	var now := days._wind.elapsed
+	var mind := flow.breath.companion
+	var familiar := mind.playmate==a.id and mind.played==flow.motif and hour-mind.played_at>=12.
+	mind.playmate = a.id
+	mind.played = flow.motif
+	mind.played_at = hour
+	flow.audience_until = now+4.
+	match flow.style:
+		"ASK":
+			flow.audience = a.id
+			flow.audience_until = now+7.
+			flow.breath.companion.next_thought = .0
+			a.pause += 1.6
+		"STARTLE":
+			a.pause = 1.65
+			a.heart.smile = .16
+		"GRIN","GREET":
+			a.heart.smile = 1.
+			a.heart.ease = maxf(a.heart.ease,.68)
+		"WARM","SWEAT","REST":
+			a.heart.ease = maxf(a.heart.ease,.84)
+			a.pause += .84
+		"WAIT": a.pause += 2.
+		"PEEK":
+			a.heart.smile = .33
+			a.pause += 1.2
+	habits._hand(a,REACTIONS[flow.style],a.pause)
+	mind.remember("PLAY_AGAIN" if familiar else "ENCOUNTER",hour)
+	if familiar:
+		a.heart.smile = 1.
+		habits._hand(a,Habits.Gesture.WAVE,a.pause)
+	var line := "PLAY_"+flow.motif
+	if flow.style=="PEEK" and mind.mood!="PEEK": line = "PLAY_LOOK"
+	if familiar: line = "PLAY_AGAIN"
+	days._say(a,line,"ENCORE" if familiar else "WIND_GAME")
+	if a.body.position.distance_squared_to(_ear)<64.: playful_reply.emit("SAY_OUT_"+line,a.body.position)
+
+
 func _watch_shape(hour: float) -> void:
 	# Share one resident scan across all nearby drawings per observation tick.
 	var currents := days._wind.currents
@@ -677,32 +796,40 @@ func _watch_shape(hour: float) -> void:
 		_watch_cursor = (_watch_cursor+1)%currents.size()
 		var flow := currents[_watch_cursor]
 		if flow.design.is_empty() or flow.releasing or flow.center.distance_squared_to(_ear)>625.: continue
-		for a in days.people:
-			if a.pause>.0 or not _available(a): continue
-			if hour-a.heart.last_line<.56 or a.social.quiet_until>hour: continue
-			var eye := a.body.position+Vector3.UP*1.42
-			if eye.distance_squared_to(flow.center)>42.25: continue
-			var sight := PhysicsRayQueryParameters3D.create(eye,flow.center,Mask.WORLD_MASK)
-			if not get_world_3d().direct_space_state.intersect_ray(sight).is_empty(): continue
-			a.glance = flow.center
-			a.pause = 1.47+1.8*a.rhythm.curiosity
-			a.heart.last_line = hour
-			a.heart.smile = .74
-			days._learn(a,days.stitches.portrait(flow.design),hour)
-			if a.learned==hour: sketched.emit(a)
-			habits._hand(a,Habits.Gesture.WAVE,a.pause)
-			var air := flow.breath
-			if air.roaming and air.familiar==a.id:
-				air.companion.last_meeting = hour
-				air.companion.remember("VISIT",hour)
-				days._say(a,"FAMILIAR","WIND_FRIEND")
-			else:
-				if air.roaming and air.familiar<0:
-					air.familiar = a.id
-					air.companion.remember("WAVE",hour)
-				days._say(a,"SKETCH","SEEN_STITCH")
-			return
-		break
+		if flow.audience_until>days._wind.elapsed or flow.breath.companion.mood=="DUET": continue
+		var a: Days.Local
+		var best := 42.25
+		for walker in days.people:
+			if walker.pause>.0 or not _available(walker): continue
+			if hour-walker.heart.last_line<.56 or walker.social.quiet_until>hour: continue
+			var eye := walker.body.position+Vector3.UP*1.42
+			var gap := eye.distance_squared_to(flow.center)
+			if gap>=best or not _clear_path(eye,flow.center): continue
+			a = walker
+			best = gap
+		if not a: break
+		a.glance = flow.center
+		a.pause = 1.47+1.8*a.rhythm.curiosity
+		a.heart.last_line = hour
+		a.heart.smile = .74
+		days._learn(a,days.stitches.portrait(flow.design),hour)
+		if a.learned==hour: sketched.emit(a)
+		var air := flow.breath
+		var playing := REACTIONS.has(flow.style)
+		if playing: _play_along(flow,a,hour)
+		else: habits._hand(a,Habits.Gesture.WAVE,a.pause)
+		if air.roaming and air.familiar==a.id:
+			air.companion.last_meeting = hour
+			air.companion.remember("VISIT",hour)
+			if playing: days._note.call("WIND_FRIEND")
+			else: days._say(a,"FAMILIAR","WIND_FRIEND")
+		else:
+			if air.roaming and air.familiar<0:
+				air.familiar = a.id
+				air.companion.remember("WAVE",hour)
+			if playing: days._note.call("SEEN_STITCH")
+			else: days._say(a,"SKETCH","SEEN_STITCH")
+		return
 
 
 func advance(dt: float,hour: float) -> void:

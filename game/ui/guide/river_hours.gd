@@ -413,6 +413,7 @@ func _draw_friend() -> void:
 	var mind := flow.breath.companion
 	var center := size*.5
 	var title := mind.title if not mind.title.is_empty() else tr("PAL_NAME")%flow.breath.identity
+	if mind.title.is_empty() and not flow.motif.is_empty(): title = tr("MOTIF_"+flow.motif)
 	var heading := title+"    %d / %d"%[_friend+1,_friends.size()]
 	var px := 21
 	while px>13 and font.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>670.: px -= 1

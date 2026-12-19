@@ -7,7 +7,7 @@ const Sounds := preload("close_sounds.gd")
 const Pastime := Days.Hobby
 const Moment := Memory.Moment
 const FOOD := [Rooms.Tables.CRAFT.MILL,Rooms.Tables.CRAFT.SALT,Rooms.Tables.CRAFT.TEA]
-enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN }
+enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED }
 
 var days: Days
 var sound: Sounds
@@ -348,6 +348,19 @@ func advance(dt: float,hour: float) -> void:
 		var lower := a.body.forearms[0]
 		var head := a.body.head
 		match h.task:
+			Gesture.PUZZLED:
+				var offset := a.body.to_local(a.glance)-Vector3.UP*1.42
+				var pitch := atan2(offset.y,maxf(.2,Vector2(offset.x,offset.z).length()))
+				head.rotation.x = lerpf(head.rotation.x,clampf(pitch,-.26,.52),u)
+				head.rotation.z = lerpf(head.rotation.z,.17*sin(t*2.),u)
+				upper.rotation.x = lerpf(upper.rotation.x,.52,u)
+				lower.rotation.x = lerpf(lower.rotation.x,1.94,u)
+				head.position = a.body.NECK-head.basis*a.body.NECK
+			Gesture.STARTLED:
+				var flinch := smoothstep(.82,1.55,h.gesture)*u
+				a.body.chest.rotation.x += .19*flinch
+				upper.rotation.x = lerpf(upper.rotation.x,1.47,flinch)
+				lower.rotation.x = lerpf(lower.rotation.x,1.06,flinch)
 			Gesture.WAVE:
 				upper.rotation.x = lerp_angle(upper.rotation.x,1.88,u)
 				lower.rotation.x = lerp_angle(lower.rotation.x,.81+.13*sin(t*6.),u)

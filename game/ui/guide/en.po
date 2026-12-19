@@ -3085,7 +3085,7 @@ msgid "SH_FLY"
 msgstr "Fly as this shape"
 
 msgid "SH_INVITE"
-msgstr "Fly with it. Right-click to set it down or press 1 to draw a body."
+msgstr "Right-click to set it down, or press 1 and open the Shape gallery."
 
 msgid "SH_PICK"
 msgstr "Right-click the green ring to gather. Hold X to pick just one."
@@ -3530,3 +3530,375 @@ msgstr "Draw one more circle the same way. Your companion is learning."
 
 msgid "PAL_GREET"
 msgstr "Tap left to say hello. Come close and press F to recall."
+
+msgid "SH_GALLERY"
+msgstr "Shape gallery"
+
+msgid "SH_PICK_PRESET"
+msgstr "Choose a shape, then make it yours."
+
+msgid "SH_GALLERY_TIP"
+msgstr "Hover for an idea. Pick a shape to edit it. Right-click on the canvas to undo."
+
+msgid "PLAY_ASK"
+msgstr "Show a walker the question mark. When they look up, press N to let it roam."
+
+msgid "PLAY_STARTLE"
+msgstr "Take it near flowers or a walker. Watch what stirs when it jumps."
+
+msgid "PLAY_GRIN"
+msgstr "Meet a walker with time to spare. See who smiles first."
+
+msgid "PLAY_SWEAT"
+msgstr "Pause beside a walker. Someone might stay to keep you company."
+
+msgid "PLAY_PEEK"
+msgstr "Press N low over the grassy bank. See who spots the eyes first."
+
+msgid "PLAY_WAIT"
+msgstr "Pause in front of a walker. Let the three dots take their turn."
+
+msgid "PLAY_STEP"
+msgstr "Press N on a gentle bank and watch it step along the ground."
+
+msgid "PLAY_SOAR"
+msgstr "Release it in a clearing. Watch who looks up."
+
+msgid "PLAY_GREET"
+msgstr "Carry it to a path and wait for a wave."
+
+msgid "PLAY_SKIM"
+msgstr "Set it free at the bend to seek nearby water."
+
+msgid "PLAY_REST"
+msgstr "Let it rest beside the path and keep a walker company."
+
+msgid "PLAY_PUFF"
+msgstr "Pass over flowers and look for drifting seeds and pollen."
+
+msgid "PLAY_WARM"
+msgstr "Share a little warmth with a passing walker."
+
+msgid "PLAY_TURN"
+msgstr "Hold V and circle it twice in one direction. Then try the other."
+
+msgid "PAL_ENCOUNTER"
+msgstr "Someone answered its gesture"
+
+msgid "PAL_PEEK"
+msgstr "Peeking through grass"
+
+msgid "PAL_STEP"
+msgstr "Walking the bank"
+
+msgid "PAL_ASK"
+msgstr "Circling a walker"
+
+msgid "PAL_SKIM"
+msgstr "Skimming the water"
+
+msgid "PAL_SOAR"
+msgstr "Riding the breeze"
+
+msgid "TITLE_WIND_GAME"
+msgstr "Did you see that?"
+
+msgid "TEXT_WIND_GAME"
+msgstr "I changed shape and someone stopped to play along. Next time I'll look for my drawing outside a window."
+
+msgid "TITLE_SEED_BREATH"
+msgstr "A breath for a flower"
+
+msgid "TEXT_SEED_BREATH"
+msgstr "A breath escaped my drawing. When the pollen drifted away, I wanted to retrace its path."
+
+msgid "GROUP_GAGS"
+msgstr "Silly faces"
+
+msgid "MOTIF_QUESTION"
+msgstr "Question mark"
+
+msgid "SAY_OUT_PLAY_QUESTION"
+msgstr "What are you wondering about?"
+
+msgid "MOTIF_BANG"
+msgstr "Exclamation"
+
+msgid "SAY_OUT_PLAY_BANG"
+msgstr "Oh! You startled me!"
+
+msgid "MOTIF_SMUG"
+msgstr "Side eye"
+
+msgid "SAY_OUT_PLAY_SMUG"
+msgstr "What are you up to now?"
+
+msgid "MOTIF_SWEAT"
+msgstr "Nervous bean"
+
+msgid "SAY_OUT_PLAY_SWEAT"
+msgstr "Take your time. I get it wrong too."
+
+msgid "MOTIF_EYES"
+msgstr "Peeking eyes"
+
+msgid "SAY_OUT_PLAY_EYES"
+msgstr "Who's looking at me from the grass?"
+
+msgid "MOTIF_DOTS"
+msgstr "Awkward silence"
+
+msgid "SAY_OUT_PLAY_DOTS"
+msgstr "…And then?"
+
+msgid "GROUP_ODD"
+msgstr "Odd creatures"
+
+msgid "MOTIF_LEGFISH"
+msgstr "Walking fish"
+
+msgid "SAY_OUT_PLAY_LEGFISH"
+msgstr "How did a fish get ahead of me?"
+
+msgid "MOTIF_PIG"
+msgstr "Flying pig"
+
+msgid "SAY_OUT_PLAY_PIG"
+msgstr "Look up! A pig in flight!"
+
+msgid "MOTIF_SPUD"
+msgstr "Winged potato"
+
+msgid "SAY_OUT_PLAY_SPUD"
+msgstr "There goes my supper!"
+
+msgid "MOTIF_SHROOM"
+msgstr "Walking mushroom"
+
+msgid "SAY_OUT_PLAY_SHROOM"
+msgstr "That mushroom was over there a minute ago."
+
+msgid "GROUP_PALS"
+msgstr "Little friends"
+
+msgid "MOTIF_PUP"
+msgstr "Puppy"
+
+msgid "SAY_OUT_PLAY_PUP"
+msgstr "All right, I'll walk with you."
+
+msgid "MOTIF_BUNNY"
+msgstr "Rabbit"
+
+msgid "SAY_OUT_PLAY_BUNNY"
+msgstr "Those ears stick out above the grass!"
+
+msgid "MOTIF_JELLY"
+msgstr "Jellyfish"
+
+msgid "SAY_OUT_PLAY_JELLY"
+msgstr "Even the jellyfish came to cool off."
+
+msgid "MOTIF_FOX"
+msgstr "Fox"
+
+msgid "SAY_OUT_PLAY_FOX"
+msgstr "I can see the tip of your tail."
+
+msgid "MOTIF_CAPY"
+msgstr "Capybara"
+
+msgid "SAY_OUT_PLAY_CAPY"
+msgstr "Let's sit by the water."
+
+msgid "MOTIF_PENGUIN"
+msgstr "Plump penguin"
+
+msgid "SAY_OUT_PLAY_PENGUIN"
+msgstr "Easy now. Watch your step."
+
+msgid "GROUP_MYTH"
+msgstr "Old tales"
+
+msgid "MOTIF_DRAGON"
+msgstr "River dragon"
+
+msgid "SAY_OUT_PLAY_DRAGON"
+msgstr "A dragon in the bend!"
+
+msgid "MOTIF_PHOENIX"
+msgstr "Phoenix"
+
+msgid "SAY_OUT_PLAY_PHOENIX"
+msgstr "Like a piece of sunset."
+
+msgid "MOTIF_NINE"
+msgstr "Nine-tailed fox"
+
+msgid "SAY_OUT_PLAY_NINE"
+msgstr "One, two… I lost count."
+
+msgid "MOTIF_KOI"
+msgstr "Koi"
+
+msgid "SAY_OUT_PLAY_KOI"
+msgstr "A little luck for both of us."
+
+msgid "MOTIF_CRANE"
+msgstr "Paper crane"
+
+msgid "SAY_OUT_PLAY_CRANE"
+msgstr "Whose wish did you bring?"
+
+msgid "GROUP_WILD"
+msgstr "Wild spirits"
+
+msgid "MOTIF_CLOUD"
+msgstr "Cloud"
+
+msgid "SAY_OUT_PLAY_CLOUD"
+msgstr "Just the patch of shade I needed."
+
+msgid "MOTIF_DANDELION"
+msgstr "Dandelion"
+
+msgid "SAY_OUT_PLAY_DANDELION"
+msgstr "Off go the seeds."
+
+msgid "MOTIF_LEAF"
+msgstr "Leaf sprite"
+
+msgid "SAY_OUT_PLAY_LEAF"
+msgstr "One leaf refuses to fall."
+
+msgid "MOTIF_SUN"
+msgstr "Little sun"
+
+msgid "SAY_OUT_PLAY_SUN"
+msgstr "Two suns today?"
+
+msgid "MOTIF_METEOR"
+msgstr "Shooting star"
+
+msgid "SAY_OUT_PLAY_METEOR"
+msgstr "Wait, let me make a wish!"
+
+msgid "GROUP_THINGS"
+msgstr "Everyday things"
+
+msgid "MOTIF_PLANE"
+msgstr "Paper plane"
+
+msgid "SAY_OUT_PLAY_PLANE"
+msgstr "Can it make it over the bridge?"
+
+msgid "MOTIF_UMBRELLA"
+msgstr "Umbrella"
+
+msgid "SAY_OUT_PLAY_UMBRELLA"
+msgstr "I left my umbrella at home."
+
+msgid "MOTIF_POT"
+msgstr "Teapot"
+
+msgid "SAY_OUT_PLAY_POT"
+msgstr "All we need is a cup."
+
+msgid "MOTIF_KITE"
+msgstr "Kite"
+
+msgid "SAY_OUT_PLAY_KITE"
+msgstr "Who's holding the string?"
+
+msgid "MOTIF_STOOL"
+msgstr "Little stool"
+
+msgid "SAY_OUT_PLAY_STOOL"
+msgstr "Would I fall right through?"
+
+msgid "GROUP_FEEL"
+msgstr "Feelings"
+
+msgid "MOTIF_HEART"
+msgstr "Heart"
+
+msgid "SAY_OUT_PLAY_HEART"
+msgstr "Is that one for me?"
+
+msgid "MOTIF_HUG"
+msgstr "Hug"
+
+msgid "SAY_OUT_PLAY_HUG"
+msgstr "A hug always helps."
+
+msgid "MOTIF_WAVE"
+msgstr "Waving hand"
+
+msgid "SAY_OUT_PLAY_WAVE"
+msgstr "Hello! I see you too."
+
+msgid "MOTIF_FINGER"
+msgstr "Finger heart"
+
+msgid "SAY_OUT_PLAY_FINGER"
+msgstr "A little heart for you too."
+
+msgid "MOTIF_CRY"
+msgstr "Tearful face"
+
+msgid "SAY_OUT_PLAY_CRY"
+msgstr "I'm right here."
+
+msgid "GROUP_MATH"
+msgstr "Curious curves"
+
+msgid "MOTIF_MOBIUS"
+msgstr "Möbius strip"
+
+msgid "SAY_OUT_PLAY_MOBIUS"
+msgstr "How did I end up on the other side?"
+
+msgid "MOTIF_INFINITY"
+msgstr "Infinity"
+
+msgid "SAY_OUT_PLAY_INFINITY"
+msgstr "Where does it start?"
+
+msgid "MOTIF_SNOW"
+msgstr "Fractal snowflake"
+
+msgid "SAY_OUT_PLAY_SNOW"
+msgstr "Look closer. Even tinier branches!"
+
+msgid "MOTIF_FLOW"
+msgstr "Flowing geometry"
+
+msgid "SAY_OUT_PLAY_FLOW"
+msgstr "It changed when I blinked."
+
+msgid "PAL_PLAY_AGAIN"
+msgstr "A friend remembered the joke"
+
+msgid "SAY_OUT_PLAY_AGAIN"
+msgstr "You again! I know this one."
+
+msgid "TITLE_ENCORE"
+msgstr "I know this one"
+
+msgid "TEXT_ENCORE"
+msgstr "An old friend recognised the shape from our last visit. A hand went up and a smile came with it."
+
+msgid "SAY_OUT_PLAY_LOOK"
+msgstr "Wait… are those eyes watching me?"
+
+msgid "PAL_DUET"
+msgstr "Made a ?! together"
+
+msgid "SH_DUET_HINT"
+msgstr "Try letting another punctuation mark roam nearby."
+
+msgid "TITLE_PUNCTUATION"
+msgstr "An unexpected answer"
+
+msgid "TEXT_PUNCTUATION"
+msgstr "An exclamation mark floated up beside my question mark. For a moment they hung together, as if the same thought had struck them both."

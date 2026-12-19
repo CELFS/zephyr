@@ -16,6 +16,11 @@ const LIMIT := 12
 const SLOTS := 6
 const TOOLS := ["SH_TURN_L","SH_TURN_R","SH_STRETCH","SH_SQUASH","SH_COPY","SH_PAIR"]
 var _tools := false
+var _gallery := false
+var _category := 0
+var _cards: Array = []
+var _hover := ""
+var _refresh := .0
 var _library := false
 var _name_field := LineEdit.new()
 var _orbit := Basis.IDENTITY
@@ -98,6 +103,8 @@ func open(system: Interaction,face: Font) -> void:
 	_drag = -1
 	_notice = ""
 	_tools = false
+	_gallery = false
+	_cards.clear()
 	_library = false
 	_canvas.visible = true
 	_name_field.hide()
@@ -292,7 +299,51 @@ func _tool(key: String) -> void:
 		_notice = "SH_BOUND"
 
 
+func _browse(value: bool) -> void:
+	_gallery = value
+	_canvas.visible = not value
+	_cards.clear()
+	_hover = ""
+	if value:
+		var catalogue := Flow.Catalogue.new()
+		var group: Array = Flow.Catalogue.GROUPS.values()[_category]
+		for key: String in group:
+			_cards.append([key,catalogue.make(key),Rig.new()])
+	queue_redraw()
+
+
+func _browse_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		_browse(false)
+		return
+	if not event is InputEventMouse: return
+	var p: Vector2 = get_global_transform_with_canvas().affine_inverse()*event.position
+	_hover = ""
+	for code in _buttons:
+		if not _buttons[code].has_point(p): continue
+		if code.begins_with("card"): _hover = code.substr(4)
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			if code=="SH_BACK": _browse(false)
+			elif code.begins_with("group"):
+				_category = int(code.substr(5))
+				_browse(true)
+			elif not _hover.is_empty():
+				_keep()
+				lines = Flow.Catalogue.new().make(_hover)
+				_title = ""
+				_clock = .0
+				selected = 0
+				_tools = false
+				_view = 0
+				_notice = "PLAY_"+Flow.Catalogue.STYLES[_hover]
+				_browse(false)
+		return
+
+
 func handle(event: InputEvent) -> void:
+	if _gallery:
+		_browse_input(event)
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		if _library:
 			_shelf(false)
@@ -409,7 +460,9 @@ func _click(key: String) -> void:
 	if key not in ["SH_RECORD","SH_APPEND"]:
 		_record = false
 		_append = false
-	if key=="SH_LIBRARY":
+	if key=="SH_GALLERY":
+		_browse(true)
+	elif key=="SH_LIBRARY":
 		_shelf(not _library)
 	elif key=="SH_TOOLS":
 		_tools = not _tools
@@ -486,6 +539,7 @@ func _click(key: String) -> void:
 					elif part[Rig.PARENT]>selected: part[Rig.PARENT] -= 1
 				selected = mini(selected,lines.size()-1)
 			"SH_MOVE":
+				lines[selected][Rig.ACTION] = ""
 				lines[selected][Rig.GESTURE] = PackedVector3Array()
 				lines[selected][1] = (int(lines[selected][1])+1)%MOVES.size()
 			"SH_LINK":
@@ -506,6 +560,13 @@ func _click(key: String) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		if _library: return
+		if _gallery:
+			_clock += delta
+			_refresh -= delta
+			if _refresh<=0.:
+				_refresh = .066
+				queue_redraw()
+			return
 		if _drag<0 and not _rotating: _clock += delta
 		queue_redraw()
 		_canvas.queue_redraw()
@@ -544,10 +605,14 @@ func _draw() -> void:
 	_buttons.clear()
 	draw_rect(Rect2(-position,(get_parent() as Control).size),Color("051e25a6"))
 	_box(Rect2(Vector2.ZERO,size),INK,26)
-	_text(Vector2(26,41),tr("SH_TITLE"),163,23,PAPER)
+	if _gallery:
+		_draw_gallery()
+		return
 	if _library:
+		_text(Vector2(26,41),tr("SH_TITLE"),163,23,PAPER)
 		_draw_library()
 		return
+	_button("SH_GALLERY",26,22,148,"",true)
 	_button("SH_TOOLS",199,22,137,"",_tools)
 	_button("SH_LIBRARY",345,22,125)
 	if selected>=0:
@@ -567,7 +632,7 @@ func _draw() -> void:
 	_text(Vector2(780,102),tr("SH_PART")%[selected+1,lines.size()],153,15,FOG)
 	_button("SH_NEXT",780,130,153)
 	if selected>=0:
-		_button("SH_MOVE",780,178,153,tr(MOVES[lines[selected][1]]) if lines[selected][Rig.GESTURE].is_empty() else tr("SH_CUSTOM"))
+		_button("SH_MOVE",780,178,153,tr(MOVES[lines[selected][1]]) if lines[selected][Rig.GESTURE].is_empty() and lines[selected][Rig.ACTION]=="" else tr("SH_CUSTOM"))
 		var material: StringName = lines[selected][2]
 		if not _stock.has(material) and not Rig.COATINGS.has(material): material = &""
 		_button("SH_MAT",780,226,153,tr("SH_MIX") if material==&"" else tr("MAT_"+String(material)))
@@ -585,6 +650,41 @@ func _draw() -> void:
 	_button("SH_APPLY",394,485,167)
 	_button("SH_SEND",573,485,163)
 	_button("SH_FLY",748,485,185,"",true)
+
+
+func _draw_gallery() -> void:
+	_text(Vector2(24,41),tr("SH_GALLERY"),160,22,PAPER)
+	_text(Vector2(198,41),tr("SH_PICK_PRESET"),535,16,FOG)
+	_button("SH_BACK",766,21,166)
+	var groups := Flow.Catalogue.GROUPS.keys()
+	for i in groups.size():
+		_button("group"+str(i),26,87+i*52,150,tr("GROUP_"+groups[i]),i==_category)
+	for i in _cards.size():
+		var card: Array = _cards[i]
+		var name_key: String = card[0]
+		var parts: Array = card[1]
+		var pose: Rig = card[2]
+		var rect := Rect2(198+(i%3)*248,84+(i/3)*207,237,195)
+		_buttons["card"+name_key] = rect
+		var active := _hover==name_key
+		_box(rect,Color("285758") if active else Color("09272e"),18)
+		var center := rect.get_center()-Vector2(0,20)
+		pose.solve(parts,_clock)
+		for j in parts.size():
+			var points := PackedVector2Array()
+			var path: PackedVector3Array = parts[j][0]
+			for k in range(0,path.size(),2):
+				var point := pose.frames[j]*path[k]
+				points.append(center+Vector2(point.x,-point.y)*76.)
+			var tip := pose.frames[j]*path[-1]
+			points.append(center+Vector2(tip.x,-tip.y)*76.)
+			var tint: Color = parts[j][Rig.TINT]
+			var width: float = parts[j][Rig.RADIUS]*125.
+			draw_polyline(points,tint,width,true)
+			draw_circle(points[0],width*.5,tint)
+			draw_circle(points[-1],width*.5,tint)
+		_text(rect.position+Vector2(4,166),tr("MOTIF_"+name_key),229,18,SUN if active else PAPER)
+	_text(Vector2(30,521),tr("SH_GALLERY_TIP" if _hover.is_empty() else "PLAY_"+Flow.Catalogue.STYLES[_hover]),900,16,SUN)
 
 
 func _draw_library() -> void:
@@ -616,7 +716,7 @@ func _preview() -> void:
 		var view := Transform3D(_basis().transposed(),Vector3.ZERO)*_rig.frames[j]
 		var tint := SUN if j==selected else MINT
 		var colour: Color = lines[j][Rig.TINT]
-		if colour.a>.0: tint = colour.lerp(tint,.48)
+		if colour.a>.0: tint = colour.lerp(tint,.24 if j==selected else .08)
 		var width: float = lines[j][Rig.RADIUS]*SCALE*2.
 		for k in range(1,points.size()):
 			var depth: float = (view*lines[j][0][k]).z

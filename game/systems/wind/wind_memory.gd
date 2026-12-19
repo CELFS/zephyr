@@ -55,6 +55,9 @@ class Companion:
 	var last_call := -INF
 	var last_meeting := -INF
 	var title := ""
+	var playmate := -1
+	var played := ""
+	var played_at := -INF
 
 	func remember(event: String,hour: float) -> void:
 		for previous: Array in memories:
@@ -74,7 +77,8 @@ class Companion:
 		remember("LAUNCH",hour)
 
 	func snapshot() -> Dictionary:
-		return {"place":favourite,"partner":partner,"turns":turns,"trust":trust,"notes":memories,"away":away,"meeting":last_meeting,"title":title}
+		return {"place":favourite,"partner":partner,"turns":turns,"trust":trust,"notes":memories,"away":away,"meeting":last_meeting,"title":title,
+			"playmate":playmate,"played":played,"played_at":played_at}
 
 	func restore(data: Dictionary) -> void:
 		favourite = data.get("place",Vector3.INF)
@@ -85,6 +89,9 @@ class Companion:
 		away = data.get("away",false)
 		last_meeting = data.get("meeting",-INF)
 		title = data.get("title","")
+		playmate = data.get("playmate",-1)
+		played = data.get("played","")
+		played_at = data.get("played_at",-INF)
 
 var companion := Companion.new()
 var roost := Vector3.INF

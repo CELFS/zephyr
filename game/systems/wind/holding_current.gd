@@ -42,10 +42,21 @@ var coatings := Vector3.ZERO
 var fins := .0
 var foothold := .0
 var wings := .0
+const Catalogue := preload("shape_catalogue.gd")
+var motif := ""
+var style := ""
+var next_trick := .0
+var audience_until := .0
+var audience := -1
+var next_duet := .0
 var design: Array = []:
 	set(value):
 		design = value
 		Rig.prepare(design)
+		audience_until = .0
+		audience = -1
+		motif = design[0][Rig.PRESET] if not design.is_empty() else ""
+		style = Catalogue.STYLES.get(motif,"")
 		rig.solve(design,_pulse,true)
 		span = .0
 		coatings = Vector3.ZERO

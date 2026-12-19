@@ -30,6 +30,10 @@ var _search := 0.
 var _seed_parts := {}
 var _heads := {}
 var _carrying := false
+var _next_trick := .0
+var _puffs_left := 0
+var _puff: Life.Flow
+var _pollen_hit := -INF
 
 
 func setup(life: Life,visit: Visit,note: Callable) -> void:
@@ -68,6 +72,10 @@ func reset() -> void:
 	_carrying = false
 	_gust = .0
 	_next_pollen = .0
+	_next_trick = .0
+	_puffs_left = 0
+	_puff = null
+	_pollen_hit = -INF
 	_chime = .0
 	if _birds: _birds.hide()
 
@@ -213,6 +221,53 @@ func _blowing(eye: Vector3,at: Vector3) -> bool:
 	return eye.distance_squared_to(at)<100. and _life.system.field.exposed(at).length_squared()>.0625
 
 
+# Let drawings stir the same field used by the wheel, boat, seed heads and cloth.
+func _tricks(eye: Vector3,time: float) -> void:
+	if time<_next_trick: return
+	var field := _life.system.field
+	if _puffs_left>0 and not field.currents.has(_puff):
+		_puffs_left = 0
+		_puff = null
+	for flow in field.currents:
+		if flow.releasing or flow.style not in ["PUFF","STARTLE"]: continue
+		if _puffs_left>0 and flow!=_puff: continue
+		if _puffs_left==0 and time<flow.next_trick: continue
+		if eye.distance_squared_to(flow.center)>144. or flow.breath.companion.mood in ["SLEEP","RAIN"]: continue
+		var direction := -flow._orientation.z
+		if flow.style=="PUFF":
+			var best := 2.8*2.8
+			var target := Vector3.INF
+			var chosen := -1
+			for j in _life.plants.sprouts.size():
+				var bloom := _life.plants.sprouts[j]
+				if bloom.age<3.2: continue
+				var tip := bloom.stem.pivot.to_global(Vector3.UP*bloom.stem.length)
+				var gap := tip.distance_squared_to(flow.center)
+				if (gap<best or (j==_flower and gap<7.84)) and _life.company._clear_path(flow.center,tip):
+					best = gap
+					target = tip
+					chosen = j
+					if j==_flower: break
+			if target.is_finite():
+				if best>.01: direction = flow.center.direction_to(target)
+				if _puffs_left==0:
+					_puff = flow
+					_puffs_left = 3
+				if chosen==_flower:
+					_pollen_hit = time
+		else:
+			if sin(flow._pulse*3.)<.62: continue
+			direction = (direction+Vector3.UP*.52).normalized()
+		field.emit_gust(flow.center,direction,3.8,2.2)
+		flow.next_trick = time+2.1
+		_puffs_left = maxi(0,_puffs_left-1)
+		_next_trick = time+(.16 if _puffs_left>0 else .42)
+		if _puffs_left==0: _puff = null
+		return
+	_puffs_left = 0
+	_puff = null
+
+
 func advance(dt: float,eye: Vector3) -> void:
 	if _seed_parts.is_empty() and _life.plants._planted:
 		for seed in _life.plants.seeds.parts:
@@ -221,6 +276,7 @@ func advance(dt: float,eye: Vector3) -> void:
 			_heads[seed.carrier].append(seed)
 	var field := _life.system.field
 	var t := field.elapsed
+	_tricks(eye,t)
 	target = Vector3.INF
 	if stages[0]>=2 and not _sheets.is_empty():
 		var nearest := INF
@@ -275,6 +331,7 @@ func advance(dt: float,eye: Vector3) -> void:
 					if _life.plants.sprouts.size()<_life.plants.GARDEN_SIZE:
 						_life.plants._spread(bloom.stem.pivot.position)
 					_step(2,3)
+					if t-_pollen_hit<.54: _note.call("SEED_BREATH")
 			else: _gust = .0
 	elif selected==2:
 		_garden_full = _life.plants.sprouts.size()>=_life.plants.GARDEN_SIZE

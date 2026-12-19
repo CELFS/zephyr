@@ -3085,7 +3085,7 @@ msgid "SH_FLY"
 msgstr "化身飞行"
 
 msgid "SH_INVITE"
-msgstr "带着它飞。右键轻放，或按 1 给风画个身体。"
+msgstr "右键轻放。也可以按 1，打开左上角的化形图鉴。"
 
 msgid "SH_PICK"
 msgstr "对准青色圈，右键卷起一把。按住 X 只取一片。"
@@ -3530,3 +3530,375 @@ msgstr "再沿同一方向画一个圈，它正跟着学。"
 
 msgid "PAL_GREET"
 msgstr "轻吹招呼它，靠近按 F 接回。"
+
+msgid "SH_GALLERY"
+msgstr "化形图鉴"
+
+msgid "SH_PICK_PRESET"
+msgstr "选一个形状，再给它添几笔。"
+
+msgid "SH_GALLERY_TIP"
+msgstr "移到图形上看看玩法。点选带回画布，右键可撤销。"
+
+msgid "PLAY_ASK"
+msgstr "把问号带到散步的人面前，等他抬头，再按 N 放飞。"
+
+msgid "PLAY_STARTLE"
+msgstr "靠近花草或闲逛的人，看看这一下惊跳带起了什么。"
+
+msgid "PLAY_GRIN"
+msgstr "靠近一位有空的行人，看看谁先忍不住笑。"
+
+msgid "PLAY_SWEAT"
+msgstr "靠近行人，等一等。也许有人愿意陪你歇一会儿。"
+
+msgid "PLAY_PEEK"
+msgstr "贴着岸边的草丛按 N 放飞，看谁先发现这双眼睛。"
+
+msgid "PLAY_WAIT"
+msgstr "停在行人面前，等三个点依次跳完。"
+
+msgid "PLAY_STEP"
+msgstr "在平缓的岸边按 N 放飞，看它迈着步子找落脚处。"
+
+msgid "PLAY_SOAR"
+msgstr "在空地放飞，看看谁会抬头望向天空。"
+
+msgid "PLAY_GREET"
+msgstr "把它带到小路旁，等行人挥手回应。"
+
+msgid "PLAY_SKIM"
+msgstr "在河湾放飞，它会在近处寻找水面。"
+
+msgid "PLAY_REST"
+msgstr "在路边放飞，陪行人停一停。"
+
+msgid "PLAY_PUFF"
+msgstr "带它掠过花丛，留意被吹起的种子和花粉。"
+
+msgid "PLAY_WARM"
+msgstr "靠近有空的行人，把一点暖意留给他。"
+
+msgid "PLAY_TURN"
+msgstr "按住 V 绕它同向画两次圈，试试换个方向。"
+
+msgid "PAL_ENCOUNTER"
+msgstr "有人回应了它的动作"
+
+msgid "PAL_PEEK"
+msgstr "在草叶间探头"
+
+msgid "PAL_STEP"
+msgstr "沿岸迈步"
+
+msgid "PAL_ASK"
+msgstr "绕着行人打转"
+
+msgid "PAL_SKIM"
+msgstr "贴着水面滑行"
+
+msgid "PAL_SOAR"
+msgstr "乘风上升"
+
+msgid "TITLE_WIND_GAME"
+msgstr "你也看见了？"
+
+msgid "TEXT_WIND_GAME"
+msgstr "我换了个样子，有人停下来接住了这个玩笑。下次再来，看看这幅画会不会挂在谁家的窗边。"
+
+msgid "TITLE_SEED_BREATH"
+msgstr "替花吹一口气"
+
+msgid "TEXT_SEED_BREATH"
+msgstr "一阵风从我画的身体里钻出来。花粉飘走以后，我想沿着它飞过的地方再走一遍。"
+
+msgid "GROUP_GAGS"
+msgstr "抽象玩梗"
+
+msgid "MOTIF_QUESTION"
+msgstr "大问号"
+
+msgid "SAY_OUT_PLAY_QUESTION"
+msgstr "你的问题是什么？"
+
+msgid "MOTIF_BANG"
+msgstr "感叹号"
+
+msgid "SAY_OUT_PLAY_BANG"
+msgstr "哎哟，吓我一跳！"
+
+msgid "MOTIF_SMUG"
+msgstr "滑稽笑脸"
+
+msgid "SAY_OUT_PLAY_SMUG"
+msgstr "你又在打什么主意？"
+
+msgid "MOTIF_SWEAT"
+msgstr "流汗豆豆"
+
+msgid "SAY_OUT_PLAY_SWEAT"
+msgstr "别急，我也常常弄错。"
+
+msgid "MOTIF_EYES"
+msgstr "两只大眼睛"
+
+msgid "SAY_OUT_PLAY_EYES"
+msgstr "草丛里……谁在看我？"
+
+msgid "MOTIF_DOTS"
+msgstr "省略号"
+
+msgid "SAY_OUT_PLAY_DOTS"
+msgstr "……然后呢？"
+
+msgid "GROUP_ODD"
+msgstr "离谱生物"
+
+msgid "MOTIF_LEGFISH"
+msgstr "长腿鱼"
+
+msgid "SAY_OUT_PLAY_LEGFISH"
+msgstr "这鱼怎么比我走得还快？"
+
+msgid "MOTIF_PIG"
+msgstr "飞天猪"
+
+msgid "SAY_OUT_PLAY_PIG"
+msgstr "快看，猪飞起来啦！"
+
+msgid "MOTIF_SPUD"
+msgstr "长翅膀的土豆"
+
+msgid "SAY_OUT_PLAY_SPUD"
+msgstr "我的晚饭飞走了！"
+
+msgid "MOTIF_SHROOM"
+msgstr "会走路的蘑菇"
+
+msgid "SAY_OUT_PLAY_SHROOM"
+msgstr "这朵蘑菇刚才还在那边。"
+
+msgid "GROUP_PALS"
+msgstr "可爱动物"
+
+msgid "MOTIF_PUP"
+msgstr "小狗"
+
+msgid "SAY_OUT_PLAY_PUP"
+msgstr "好啦，陪你跑一段。"
+
+msgid "MOTIF_BUNNY"
+msgstr "兔子"
+
+msgid "SAY_OUT_PLAY_BUNNY"
+msgstr "耳朵比草尖还高！"
+
+msgid "MOTIF_JELLY"
+msgstr "水母"
+
+msgid "SAY_OUT_PLAY_JELLY"
+msgstr "水母也来乘凉啦。"
+
+msgid "MOTIF_FOX"
+msgstr "狐狸"
+
+msgid "SAY_OUT_PLAY_FOX"
+msgstr "尾巴尖藏不住啦。"
+
+msgid "MOTIF_CAPY"
+msgstr "水豚"
+
+msgid "SAY_OUT_PLAY_CAPY"
+msgstr "在水边歇一会儿吧。"
+
+msgid "MOTIF_PENGUIN"
+msgstr "胖企鹅"
+
+msgid "SAY_OUT_PLAY_PENGUIN"
+msgstr "慢慢来，别摔着。"
+
+msgid "GROUP_MYTH"
+msgstr "东方幻想"
+
+msgid "MOTIF_DRAGON"
+msgstr "游龙"
+
+msgid "SAY_OUT_PLAY_DRAGON"
+msgstr "河湾里真的有龙！"
+
+msgid "MOTIF_PHOENIX"
+msgstr "凤凰"
+
+msgid "SAY_OUT_PLAY_PHOENIX"
+msgstr "像一团晚霞。"
+
+msgid "MOTIF_NINE"
+msgstr "九尾狐"
+
+msgid "SAY_OUT_PLAY_NINE"
+msgstr "一、二……尾巴太多啦。"
+
+msgid "MOTIF_KOI"
+msgstr "锦鲤"
+
+msgid "SAY_OUT_PLAY_KOI"
+msgstr "借你一点好运。"
+
+msgid "MOTIF_CRANE"
+msgstr "纸鹤"
+
+msgid "SAY_OUT_PLAY_CRANE"
+msgstr "你捎来谁的愿望？"
+
+msgid "GROUP_WILD"
+msgstr "自然精灵"
+
+msgid "MOTIF_CLOUD"
+msgstr "云朵"
+
+msgid "SAY_OUT_PLAY_CLOUD"
+msgstr "一小片阴凉，正好。"
+
+msgid "MOTIF_DANDELION"
+msgstr "蒲公英"
+
+msgid "SAY_OUT_PLAY_DANDELION"
+msgstr "种子要上路了。"
+
+msgid "MOTIF_LEAF"
+msgstr "落叶精灵"
+
+msgid "SAY_OUT_PLAY_LEAF"
+msgstr "这片叶子还不肯落呢。"
+
+msgid "MOTIF_SUN"
+msgstr "小太阳"
+
+msgid "SAY_OUT_PLAY_SUN"
+msgstr "今天有两个太阳？"
+
+msgid "MOTIF_METEOR"
+msgstr "流星"
+
+msgid "SAY_OUT_PLAY_METEOR"
+msgstr "等一等，让我许个愿！"
+
+msgid "GROUP_THINGS"
+msgstr "日常物件"
+
+msgid "MOTIF_PLANE"
+msgstr "纸飞机"
+
+msgid "SAY_OUT_PLAY_PLANE"
+msgstr "能飞过那座桥吗？"
+
+msgid "MOTIF_UMBRELLA"
+msgstr "雨伞"
+
+msgid "SAY_OUT_PLAY_UMBRELLA"
+msgstr "正巧没带伞。"
+
+msgid "MOTIF_POT"
+msgstr "茶壶"
+
+msgid "SAY_OUT_PLAY_POT"
+msgstr "只差一只杯子了。"
+
+msgid "MOTIF_KITE"
+msgstr "风筝"
+
+msgid "SAY_OUT_PLAY_KITE"
+msgstr "是谁牵着线呢？"
+
+msgid "MOTIF_STOOL"
+msgstr "小板凳"
+
+msgid "SAY_OUT_PLAY_STOOL"
+msgstr "坐下去会不会穿过去？"
+
+msgid "GROUP_FEEL"
+msgstr "情感表达"
+
+msgid "MOTIF_HEART"
+msgstr "爱心"
+
+msgid "SAY_OUT_PLAY_HEART"
+msgstr "这一颗，送给我吗？"
+
+msgid "MOTIF_HUG"
+msgstr "拥抱"
+
+msgid "SAY_OUT_PLAY_HUG"
+msgstr "抱一抱就好了。"
+
+msgid "MOTIF_WAVE"
+msgstr "挥手"
+
+msgid "SAY_OUT_PLAY_WAVE"
+msgstr "你好呀，我也看见你了。"
+
+msgid "MOTIF_FINGER"
+msgstr "比心"
+
+msgid "SAY_OUT_PLAY_FINGER"
+msgstr "我也回你一颗。"
+
+msgid "MOTIF_CRY"
+msgstr "哭脸"
+
+msgid "SAY_OUT_PLAY_CRY"
+msgstr "我在这儿呢。"
+
+msgid "GROUP_MATH"
+msgstr "几何奇想"
+
+msgid "MOTIF_MOBIUS"
+msgstr "莫比乌斯环"
+
+msgid "SAY_OUT_PLAY_MOBIUS"
+msgstr "绕回来了，怎么在另一面？"
+
+msgid "MOTIF_INFINITY"
+msgstr "无限符号"
+
+msgid "SAY_OUT_PLAY_INFINITY"
+msgstr "哪里才是起点？"
+
+msgid "MOTIF_SNOW"
+msgstr "分形雪花"
+
+msgid "SAY_OUT_PLAY_SNOW"
+msgstr "凑近看，还有更小的枝。"
+
+msgid "MOTIF_FLOW"
+msgstr "流动几何体"
+
+msgid "SAY_OUT_PLAY_FLOW"
+msgstr "眨个眼就变了。"
+
+msgid "PAL_PLAY_AGAIN"
+msgstr "老朋友还记得那个玩笑"
+
+msgid "SAY_OUT_PLAY_AGAIN"
+msgstr "又是你！这次我可猜到了。"
+
+msgid "TITLE_ENCORE"
+msgstr "还是那个玩笑"
+
+msgid "TEXT_ENCORE"
+msgstr "隔了一阵子再来，老朋友还记得上次见过的形状。手刚抬起来，笑意就藏不住了。"
+
+msgid "SAY_OUT_PLAY_LOOK"
+msgstr "等等……这双眼睛在看我吗？"
+
+msgid "PAL_DUET"
+msgstr "和伙伴排成了？！"
+
+msgid "SH_DUET_HINT"
+msgstr "试试在附近放飞另一个标点。"
+
+msgid "TITLE_PUNCTUATION"
+msgstr "问到一半，答案来了"
+
+msgid "TEXT_PUNCTUATION"
+msgstr "问号身边多了一个感叹号。它们并排停了一会儿，像是对刚才发生的事情有了同样的想法。"

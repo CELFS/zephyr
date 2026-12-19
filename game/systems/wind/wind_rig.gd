@@ -7,6 +7,8 @@ const GESTURE := 4
 const PARENT := 5
 const TINT := 6
 const ROLE := 7
+const ACTION := 8
+const PRESET := 9
 enum Role { FREE, BODY, HEAD, WING, FIN, FOOT, TAIL }
 const ROLES := ["SH_PLAIN","SH_BODY","SH_HEAD","SH_WING","SH_FIN","SH_FOOT","SH_TAIL"]
 # River water and cloud droplets share the moisture that the current actually holds.
@@ -30,6 +32,8 @@ static func prepare(lines: Array) -> void:
 		if part.size()==5: part.append(-1)
 		if part.size()==6: part.append(Color.TRANSPARENT)
 		if part.size()==7: part.append(Role.FREE)
+		if part.size()==8: part.append("")
+		if part.size()==9: part.append("")
 		part[PARENT] = clampi(part[PARENT],-1,i-1)
 
 
@@ -111,6 +115,47 @@ func solve(lines: Array,t: float,force := false) -> void:
 				if arm.length_squared()<.001: arm = points[-1]-pivot
 				if arm.length_squared()>.001 and (arm+v).length_squared()>.001:
 					turn = Basis(Quaternion(arm.normalized(),(arm+v).normalized()))
+		elif line[ACTION]!="":
+			var side := signf(points[0].x)
+			var wave := sin(t*3.)
+			var blink := pow(maxf(.0,cos(t*2.4)),32.)
+			match line[ACTION]:
+				"puzzle":
+					turn = Basis(Vector3.BACK,.36*smoothstep(.0,.8,wave)-.09)
+					drift.y = .06*cos(t*2.)
+				"pop": drift.y = .2*pow(maxf(.0,wave),4.)
+				"hop": drift.y = .14*maxf(.0,wave)
+				"bob": drift.y = .063*wave
+				"smirk": turn = Basis(Vector3.BACK,.14*sin(t*2.))
+				"shake": drift.x = .034*sin(t*23.)
+				"drip": drift.y = -.27*fposmod(t*1.15,1.)
+				"blink","wink":
+					pivot = (points[0]+points[points.size()/2])*.5
+					turn = Basis.from_scale(Vector3(1.,1.-.89*blink,1.))
+				"peek": drift.x = .115*clampf(sin(t*1.9)*2.,-1.,1.)
+				"dot0","dot1","dot2": drift.y = .24*pow(maxf(.0,sin(t*4.-float(line[ACTION].right(1))*1.25)),5.)
+				"step","stride":
+					var phase := t*5.+(PI if line[ACTION]=="step" else .0)
+					turn = Basis(Vector3.BACK,.35*sin(phase))
+					drift.y = .08*maxf(.0,cos(phase))
+				"flap": turn = Basis(Vector3.UP,side*.82*sin(t*5.))
+				"fold": turn = Basis(Vector3.UP,side*(.62+.62*wave))
+				"wag": turn = Basis(Vector3.BACK,.19*sin(t*4.+side))
+				"wave": turn = Basis(Vector3.BACK,.37*sin(t*5.))
+				"pulse": turn = Basis.from_scale(Vector3.ONE*(1.+.10*wave))
+				"rock": turn = Basis(Vector3.BACK,.095*wave)
+				"swim": turn = Basis(Vector3.UP,.39*wave)
+				"bank": turn = Basis(Vector3.RIGHT,.39*wave)*Basis(Vector3.BACK,.16*wave)
+				"pour": turn = Basis(Vector3.BACK,.48*smoothstep(.0,.8,wave))
+				"roll":
+					pivot = Vector3.ZERO
+					turn = Basis(Vector3.RIGHT,t*.81)
+				"spin":
+					pivot = Vector3.ZERO
+					turn = Basis(Vector3.BACK,t*.5)
+				"drift":
+					pivot = Vector3.ZERO
+					turn = Basis(Vector3.UP,.62*sin(t*1.7))*Basis(Vector3.BACK,.3*wave)
 		else:
 			match line[1]:
 				1: turn = Basis(Vector3.UP,.51*sin(t*3.6))*Basis(Vector3.BACK,.21*cos(t*3.6))

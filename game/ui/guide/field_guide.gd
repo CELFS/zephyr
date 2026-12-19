@@ -57,6 +57,9 @@ var _opacity := 0.0
 var _origin: Vector3
 var _last_count := 0
 var _notice := ""
+var _reply := ""
+var _reply_at := Vector3.ZERO
+var _reply_until := .0
 var _until := 0.0
 var _wind_values := Vector2.ZERO
 var _guide_button := Rect2()
@@ -94,7 +97,15 @@ func _ready() -> void:
 	add_child(card)
 	card.setup(control,memory.life.traffic,_font)
 	memory.life.self_wind.message.connect(rose.notice)
-	memory.life.self_wind.released.connect(func(_flow: Interaction.Current) -> void: _notify(tr("PAL_LEARN"),6.))
+	memory.life.self_wind.released.connect(func(flow: Interaction.Current) -> void:
+		_until = .0
+		if flow.style.is_empty(): _notify(tr("PAL_LEARN"),6.)
+		elif flow.motif in Interaction.Current.Catalogue.DUETS and not hours.notes.has("PUNCTUATION"):
+			_notify(tr("SH_DUET_HINT"),5.))
+	memory.life.company.playful_reply.connect(func(key: String,point: Vector3) -> void:
+		_reply_at = point
+		_reply = key
+		_reply_until = wind.field.elapsed+3.6)
 	memory.life.company.response.connect(func(key: String) -> void: _notify(tr(key),2.6))
 	rose.press = hours.village.can_print
 	rose.impress = hours.village.imprint
@@ -141,6 +152,7 @@ func reset_simulation() -> void:
 	_looked = false
 	_last_count = 0
 	_until = 0.0
+	_reply_until = .0
 	_figure_until = 0.
 	_age = 0.0
 	_tick = 0.0
@@ -391,7 +403,9 @@ func _physics_process(delta: float) -> void:
 		else: chart.destination = hours.tracking.center
 	var story := memory.life.passage
 	var line := ""
-	if story.caption_time>0. and story.speaker.global_position.distance_to(player.global_position)<18.:
+	if _reply_until>wind.field.elapsed and player.global_position.distance_squared_to(_reply_at)<144.:
+		line = tr(_reply)
+	elif story.caption_time>0. and story.speaker.global_position.distance_to(player.global_position)<18.:
 		line = tr("SAY_"+story.speech)
 	if line!=_caption:
 		_caption = line
@@ -423,12 +437,14 @@ func _notify(message: String, seconds: float) -> void:
 
 func _context() -> String:
 	var eye := player.global_position
-	if _until > wind.field.elapsed and not control.active and not hours.dial:
+	if _until > wind.field.elapsed and (not control.active or not control.active.style.is_empty()) and not hours.dial:
 		return _notice
 	if hours.tracking:
 		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
 		return tr("PAL_ROUTE")
 	if hours.threads.selected>=0: return tr(hours.threads.hint())
+	if control.active and not control.active.style.is_empty() and not control.embodied:
+		return tr("PLAY_"+control.active.style)
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
 	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
 	if wind.brush: return tr("WIND_LOOP")

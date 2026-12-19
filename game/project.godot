@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Zephyr"
-config/version="0.49.0"
+config/version="0.50.0"
 config/icon="res://ui/brand/leaf.png"
 boot_splash/image="res://ui/brand/boot.png"
 boot_splash/fullsize=false

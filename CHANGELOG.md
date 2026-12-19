@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-19
+
+### Added
+
+- Open the Shape gallery to browse forty animated, editable drawings in eight groups. Give walking fish new legs, try a sideways smile or turn into a pair of blinking eyes.
+- Watch walkers respond to the shape they see and remember a previous encounter. Bring a question mark and an exclamation mark together for a shared discovery.
+- Let drawings stir flowers, seeds, cloth and paper toys. A dandelion or leaf sprite can help a growing flower spread pollen.
+
+### Changed
+
+- Give roaming forms different preferences for land, water, height and company. Keep their expressive movements when saving patterns and journeys.
+- Light the strokes of nearby drawings along their edges and share the existing mesh budget. Limit animated gallery previews to the open category.
+
 ## [0.49.0] - 2026-12-19
 
 ### Added

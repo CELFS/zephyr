@@ -13,12 +13,8 @@ func _ready() -> void:
 	bead.height = 2.
 	bead.radial_segments = 8
 	bead.rings = 4
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.roughness = .48
-	finish.rim_enabled = true
-	finish.rim = .63
-	finish.rim_tint = .42
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("wind_volume.gdshader")
 	bead.material = finish
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -46,7 +42,7 @@ func stroke(flow: Flow,index: int,a: Vector3,b: Vector3,tint: Color,u: float) ->
 	var radius: float = part[Rig.RADIUS]*flow.magnification*flow.breath.extent()*flow.support
 	if radius<.008: return
 	var pigment: Color = part[Rig.TINT]
-	if pigment.a>.0: tint = pigment.lerp(tint,.27)
+	if pigment.a>.0: tint = pigment.lerp(tint,.09 if not flow.motif.is_empty() else .27)
 	match part[Rig.ROLE]:
 		Rig.Role.TAIL:
 			radius *= 1.08-.53*smoothstep(.45,1.,u)
@@ -58,5 +54,6 @@ func stroke(flow: Flow,index: int,a: Vector3,b: Vector3,tint: Color,u: float) ->
 	var rotation := Basis(Quaternion(Vector3.BACK,axis/length))
 	var size := Vector3(radius,radius,length*.74+.72*radius)
 	multimesh.set_instance_transform(_used,Transform3D(rotation.scaled_local(size),(a+b)*.5))
-	multimesh.set_instance_color(_used,tint.darkened(shade))
+	var colour := tint.darkened(shade)
+	multimesh.set_instance_color(_used,colour.srgb_to_linear() if not flow.motif.is_empty() else colour)
 	_used += 1

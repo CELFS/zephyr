@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.49.0 · A mind of its own** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.50.0 · A little longer** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -10,9 +10,19 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
-**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body for the wind. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A little longer
+
+**Start a joke.** Press **1** and open the **Shape gallery**. Pick a question mark from **Silly faces**. Carry it to a walker who has a moment to spare, then press **N**. Watch where they look. Try a second punctuation mark nearby and see what the pair does.
+
+**Choose another way to play.** Let a pair of eyes loose low over grass. Try a walking fish on a bank and a koi near the water. A burst from an exclamation mark stirs nearby objects. Carry a dandelion or leaf sprite close to a flower you grew and watch for pollen without pressing the left button.
+
+**Make it yours.** The gallery has forty editable drawings in eight groups, alongside the fish, butterfly and cat on the canvas. Hover over a card for an idea. Click to edit, right-click to undo. Try adding wings, linking a part or recording a new motion. Choose **Keep pattern** to save a copy.
+
+**Visit again.** An unhurried walker can remember a drawing, put it on cloth and recognise the joke on a later visit. Read the river journal with **C**. Use **F** inside it to find a roaming companion. Save with **H** then **S** before leaving.
 
 ## A mind of its own
 

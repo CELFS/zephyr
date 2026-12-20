@@ -4508,3 +4508,153 @@ msgstr "四乡的风，四面的旗"
 
 msgid "TEXT_RUB_ALBUM"
 msgstr "旗面留着出发地的颜色，旗尾染上了落脚处的颜色。"
+
+msgid "THREAD_FAIR"
+msgstr "四时捎物"
+
+msgid "FAIR_INVITE_FIRST_TEA"
+msgstr "春 · 带一份青坡新茶，去别村的饭桌。"
+
+msgid "FAIR_INVITE_SEA_SALT"
+msgstr "夏 · 白滩晒好了盐，捎一包去别村。"
+
+msgid "FAIR_INVITE_NEW_GRAIN"
+msgstr "秋 · 从西磨村带一包新粮，给别村添饭。"
+
+msgid "FAIR_INVITE_WINTER_CUPS"
+msgstr "冬 · 从红窑村捎一份陶器，给别村添碗。"
+
+msgid "FAIR_NAME_FIRST_TEA"
+msgstr "春茶"
+
+msgid "FAIR_NAME_SEA_SALT"
+msgstr "夏盐"
+
+msgid "FAIR_NAME_NEW_GRAIN"
+msgstr "秋粮"
+
+msgid "FAIR_NAME_WINTER_CUPS"
+msgstr "冬陶"
+
+msgid "FAIR_FIND"
+msgstr "靠近金点，对准桌上的物件，点右键带走。"
+
+msgid "FAIR_LOAD"
+msgstr "带着物件贴近金点旁的长桌，等它包好。"
+
+msgid "FAIR_DROP"
+msgstr "把包裹移到饭桌中央上方，点右键轻放。"
+
+msgid "FAIR_RECLAIM"
+msgstr "包裹落下了。循金点找到它，点右键重新带上。"
+
+msgid "FAIR_ANCHOR"
+msgstr "靠近金点旁的风团，点右键取回包裹。"
+
+msgid "FAIR_FULL"
+msgstr "别村暂时不缺货。等饭点过后再来看看。"
+
+msgid "FAIR_SHORT"
+msgstr "存货不够。给风轮送点风，等工人备好货。"
+
+msgid "FAIR_HANDS"
+msgstr "先放下手里的东西，再带一件没装货的物件。"
+
+msgid "FAIR_SUPPER"
+msgstr "货送到了。等有人来用餐，或按 Y 等到饭点。"
+
+msgid "FAIR_TOMORROW"
+msgstr "吹吹棚下的回礼，看看里面藏着什么。明天还能再捎一趟。"
+
+msgid "FAIR_TOTAL"
+msgstr "送达 %d · 回礼 %d"
+
+msgid "SAY_OUT_FAIR_OFFER_FIRST_TEA"
+msgstr "今年头一茬茶，捎些给别村尝尝好吗？"
+
+msgid "SAY_OUT_FAIR_OFFER_SEA_SALT"
+msgstr "盐晒干了，能捎一包去别村的饭桌吗？"
+
+msgid "SAY_OUT_FAIR_OFFER_NEW_GRAIN"
+msgstr "新粮刚磨好，帮忙送一包吧！"
+
+msgid "SAY_OUT_FAIR_OFFER_WINTER_CUPS"
+msgstr "新烧的碗正好赶上冬天，能帮忙捎一份吗？"
+
+msgid "SAY_OUT_FAIR_FIRST_TEA"
+msgstr "茶真香。给你系一对小叶子，就挂在棚下。"
+
+msgid "SAY_OUT_FAIR_SEA_SALT"
+msgstr "这点盐来得正好，棚下那朵盐花送给你。"
+
+msgid "SAY_OUT_FAIR_NEW_GRAIN"
+msgstr "新粮够大家分了。这串麦穗留给你。"
+
+msgid "SAY_OUT_FAIR_WINTER_CUPS"
+msgstr "新碗盛热汤正好。檐下那只小陶罐是给你的。"
+
+msgid "SAY_OUT_FAIR_REMEMBER"
+msgstr "我记得你送来的那一包。下回一起坐坐吧。"
+
+msgid "TITLE_FAIR_PACKED"
+msgstr "顺风捎一程"
+
+msgid "TEXT_FAIR_PACKED"
+msgstr "按 C → Tab 选「四时捎物」。带着包裹飞到别村，在饭桌中央上方点右键放下。茶和粮不宜久放。"
+
+msgid "TITLE_FAIR_MULCH"
+msgstr "迟到的包裹"
+
+msgid "TEXT_FAIR_MULCH"
+msgstr "这包东西没赶上饭点，已经不能入口。它留在了棚边的土里。"
+
+msgid "TITLE_FAIR_FIRST_TEA"
+msgstr "春茶过山"
+
+msgid "TEXT_FAIR_FIRST_TEA"
+msgstr "青坡的新茶送到了。等有人坐下，看看这桌会不会沏茶。"
+
+msgid "TITLE_FAIR_SEA_SALT"
+msgstr "夏日的一撮盐"
+
+msgid "TEXT_FAIR_SEA_SALT"
+msgstr "白滩的盐摆上了饭桌。下一顿饭有了海边的味道。"
+
+msgid "TITLE_FAIR_NEW_GRAIN"
+msgstr "秋粮添饭"
+
+msgid "TEXT_FAIR_NEW_GRAIN"
+msgstr "西磨村的新粮送进了另一座村子，够添几份饭。"
+
+msgid "TITLE_FAIR_WINTER_CUPS"
+msgstr "冬日添碗"
+
+msgid "TEXT_FAIR_WINTER_CUPS"
+msgstr "红窑村的陶器送到了。等有人盛饭，就能用上新碗。"
+
+msgid "TITLE_FAIR_GIFT"
+msgstr "檐下的回礼"
+
+msgid "TEXT_FAIR_GIFT"
+msgstr "有人用上了我送来的东西，在饭棚前挂了一件小饰物。吹一吹，会有当季的纸花飘下来。"
+
+msgid "TITLE_FAIR_YEAR"
+msgstr "四季同桌"
+
+msgid "TEXT_FAIR_YEAR"
+msgstr "茶叶、盐花、麦穗和小陶罐都收齐了。季节还会回来，每天都能再捎一程。"
+
+msgid "FAIR_RUSTLE"
+msgstr "对准檐下的小挂饰吹一口气，看看季节的颜色。"
+
+msgid "FAIR_PIN"
+msgstr "回车   去看回礼"
+
+msgid "FAIR_PAIR"
+msgstr "同席 %d 次"
+
+msgid "TITLE_FAIR_TOGETHER"
+msgstr "多了一双筷子"
+
+msgid "TEXT_FAIR_TOGETHER"
+msgstr "我捎来的东西上了桌，刚好有人来作伴。两个人都记住了这顿饭。"

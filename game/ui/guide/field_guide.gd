@@ -93,6 +93,8 @@ func _ready() -> void:
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
 	hours.following.connect(_follow)
+	memory.life.errands.changed.connect(func(key: String) -> void:
+		if hours.threads.selected==hours.threads.FAIR: _notify(tr("TITLE_"+key),3.))
 	memory.life.habits.signs.stories.changed.connect(func(key: String) -> void:
 		if not hours.tracking: _notify(tr("CRAFT_PRINT" if key.begins_with("PRINT_") else key),4.6))
 	memory.life.habits.signs.changed.connect(func(key: String) -> void:
@@ -611,6 +613,16 @@ func _draw() -> void:
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
 		if choice<0 and _first_flight and hours.threads.colors.is_empty(): title = tr("THREAD_TRY")
 		if choice==hours.threads.COLORS: title = tr(hours.threads.wheel_place())
+		if choice==hours.threads.FAIR:
+			var errands := hours.threads.errands()
+			var places := hours.threads.Villages.PLACES
+			var q := errands.pinned if errands.pinned>=0 else errands.season
+			var source: int = errands.Goods[q]
+			title = tr("FAIR_NAME_"+errands.Tags[q])
+			var route := errands.destination
+			if errands.pinned>=0: route = errands.gifts[q]
+			elif not errands.parcel and errands.last_day==floori(memory.life._now()/24.): route = errands.last_table
+			title += " · "+tr("TITLE_"+str(places[route-hours.threads.Villages.FIRST if route>=0 else source].key))
 		if choice==hours.threads.WORKSHOP:
 			var prints := hours.threads.workshops().prints
 			if prints.carrying>=0 and prints.suggested>=0:

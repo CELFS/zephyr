@@ -38,6 +38,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Borrow both colours.** Blow on the pennant to scatter petals. Hold **U** to draw from its upper or lower edge and pick up colours from the two villages. Visit all four pennants for a keepsake page. Go back to any original workshop page in **C** to see the route and how many people have seen or heard the story. Press **Enter** there to find the finished pennant again.
 
+**Seasonal errands.** Open **C → Tab → Seasonal errands**. Carry tea from Tea Fold in spring, salt from Salt Cove in summer, grain from Westmill in autumn or pottery from Redkiln in winter. Right-click a loose object and bring it close to the workshop counter. Packing uses real stores. The gold dot guides you to a village with room for the delivery. Hold the parcel just above the centre of its roadside table and right-click to set it down. A full table leaves it wrapped. Unpreserved tea and grain spoil after 36 valley hours.
+
+**A gift under the eaves.** One seasonal delivery can count each valley day. A diner who uses the supplies leaves a charm at the shelter and remembers the wind. Stay for company or use **Y** to wait. Look for a green leaf, a salt crystal, an ear of wheat or a clay pot. Blow on a charm to scatter little paper shapes. The seasonal journal pages count trips, gifts and shared meals. Press **Enter** on a delivery page to revisit the latest gift for that season.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

@@ -159,6 +159,7 @@ var flower_affinity: Callable
 signal float_near(person: Local,point: Vector3,hour: float)
 signal travelled(person: Local,previous: float,hour: float,rain: float)
 signal elapsed_step(seconds: float,hour: float)
+signal served_here(a: Local,hour: float,used_clay: bool)
 signal after_meal(person: Local,hour: float)
 signal reconsider(person: Local,hour: float)
 signal missed(person: Local,other: Local,hour: float)
@@ -600,6 +601,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 			Hobby.DINE:
 				var t := tables.places[a.route]
 				var hour_bonus := maxf(.0,1.-minf(absf(day-12.2),absf(day-18.1))*.62)
+				if tables.seasonal.is_valid() and a.hunger>.32 and tables.seasonal.call(a.route,_clock)>=0: score += .34
 				score += a.hunger*1.57+hour_bonus*.57+tables.supply(a.route)*.46-.58
 				score += .099*(4-t.seats.count(-1))-.005*absf(t.at-a.at)
 				if a.host>=0 and t.seats.has(a.host): score += 1.3
@@ -1412,7 +1414,9 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 		if point.distance_squared_to(chair)<.12 and a.rhythm.sharing_with>=0 and a.rhythm.bundle<0 and a.rhythm.rendezvous-_clock<3.:
 			at_table.emit(a,_clock)
 		if point.distance_squared_to(chair)<.12 and a.dish<0 and _clock-a.last_meal>2.1 and (a.rhythm.bundle<0 or a.hunger>.46):
-			a.dish = tables.eat(t,a.savour.max_axis_index(),_clock)
+			var special: int = tables.seasonal.call(a.route,_clock) if tables.seasonal.is_valid() else -1
+			var clay := t.pantry.z>.0
+			a.dish = tables.eat(t,special if special>=0 else a.savour.max_axis_index(),_clock)
 			if a.dish>=0:
 				a.last_meal = _clock
 				mobiles.sit(a.route,a.id,a.seat,a.colour)
@@ -1431,6 +1435,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 					a.thank = donor
 					a.social.remember(donor,Moment.GIFT,a.route,_clock,.16)
 					a.friends[donor] = minf(1.,a.friends.get(donor,.0)+.19)
+				served_here.emit(a,_clock,clay)
 				after_meal.emit(a,_clock)
 				if near: _say(a,"TASTE","SERVED_HERE")
 			else:

@@ -22,6 +22,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Carry a rubbing of a finished door sign to another village. Workers turn it into a pennant with the player’s drawing or the original craft emblem and can pass its story on to neighbours.
 - Pick up both village colours with a brush stroke, scatter petals with a puff and collect a keepsake after visiting all four pennants.
 - Track the route, workshop visits and conversations on each craft page. Return to a finished pennant directly from the journal.
+- Carry a seasonal parcel between villages each day. Workers can ask for help when supplies are available, and the guide adjusts the destination as tables fill.
+- Let diners remember deliveries, share meals and leave seasonal charms. Track gifts in the journal and return to stir them with a puff.
 
 ### Fixed
 

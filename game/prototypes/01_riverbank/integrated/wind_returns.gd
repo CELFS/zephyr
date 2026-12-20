@@ -9,7 +9,9 @@ const Shapes := preload("shapes.gd")
 const Stories := preload("workshop_stories.gd")
 const Villages := preload("village_lanes.gd")
 const Yards := preload("play_yards.gd")
-const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN","THREAD_WORKSHOP"]
+const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN","THREAD_WORKSHOP","THREAD_FAIR"]
+const FAIR := 6
+const Errands := preload("seasonal_errands.gd")
 const WORKSHOP := 5
 const SIGN := 4
 const COLORS := 3
@@ -26,7 +28,7 @@ var _wheels: Dictionary[int,Yards.Yard] = {}
 var _next_wheel := -1
 const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
 var selected := -1
-var stages := PackedInt32Array([0,0,0,0,0,0])
+var stages := PackedInt32Array([0,0,0,0,0,0,0])
 var target := Vector3.INF
 var _life: Life
 var _visit: Visit
@@ -61,6 +63,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_note = note
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
+	life.errands.changed.connect(note)
 	life.habits.signs.changed.connect(note)
 	life.habits.signs.stories.changed.connect(note)
 	life.habits.signs.stories.prints.unfolded.connect(life.petals.wheel_petals)
@@ -348,6 +351,10 @@ func _find_seed(eye: Vector3) -> Vector3:
 	return _seed_site
 
 
+func errands() -> Errands:
+	return _life.errands
+
+
 func workshops() -> Stories:
 	return _life.habits.signs.stories
 
@@ -358,6 +365,7 @@ func workshop_step(i: int) -> int:
 
 func hint() -> String:
 	if selected<0: return ""
+	if selected==FAIR: return _life.errands.hint()
 	if selected==WORKSHOP: return _life.habits.signs.workshop_hint()
 	if selected==SIGN: return _life.habits.signs.hint()
 	if selected==COLORS:
@@ -442,6 +450,8 @@ func advance(dt: float,eye: Vector3) -> void:
 	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
+	stages[FAIR] = 4-_life.errands.thanks.count(0)
+	if selected==FAIR: target = _life.errands.target()
 	if selected==WORKSHOP: target = _life.habits.signs.workshop_target(eye)
 	if selected==SIGN: target = _life.habits.signs.target()
 	if stages[0]>=2 and not _sheets.is_empty():
@@ -556,6 +566,7 @@ func restore(data: Dictionary,notes: Array[String]) -> void:
 	elif not colors.is_empty(): stages[COLORS] = 1
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
+	stages[FAIR] = 4-_life.errands.thanks.count(0)
 	if stages[1]==1: _visit.cleared_bend = true
 	_witness = data.get("witness",-1)
 	_portrait = data.get("print",PackedByteArray())

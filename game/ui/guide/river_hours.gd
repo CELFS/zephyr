@@ -130,7 +130,7 @@ func resize_book(bounds: Vector2) -> void:
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_choices.clear()
 	for i in threads.Paths.size():
-		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*56),Vector2(644,53)))
+		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*48),Vector2(644,45)))
 	_pin = Rect2(size*.5+Vector2(-146,182),Vector2(292,46))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
@@ -233,6 +233,7 @@ func handle(event: InputEvent) -> bool:
 		if event.is_action_pressed(&"ui_right") or (click and _right.has_point(get_local_mouse_position())): _friend = (_friend+1)%_friends.size()
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
 			threads.workshops().prints.pinned = -1
+			threads.errands().pinned = -1
 			tracking = null if tracking==_friends[_friend] else _friends[_friend]
 			threads.selected = -1
 			threads.target = Vector3.INF
@@ -249,6 +250,7 @@ func handle(event: InputEvent) -> bool:
 		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
 			tracking = null
 			threads.workshops().prints.pinned = -1
+			threads.errands().pinned = -1
 			threads.selected = -1 if threads.selected==_cursor else _cursor
 			threads.target = Vector3.INF
 			following.emit(threads.selected)
@@ -258,7 +260,17 @@ func handle(event: InputEvent) -> bool:
 	if reading:
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
 			var origin := _print_page()
+			var q := _gift_page()
+			if q>=0:
+				tracking = null
+				threads.workshops().prints.pinned = -1
+				threads.errands().pinned = q
+				threads.selected = threads.FAIR
+				threads.target = Vector3.INF
+				following.emit(threads.selected)
+				return true
 			if _can_return(origin):
+				threads.errands().pinned = -1
 				tracking = null
 				threads.workshops().prints.pinned = origin
 				threads.selected = threads.WORKSHOP
@@ -387,6 +399,15 @@ func _draw() -> void:
 	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)
 
 
+func _gift_page() -> int:
+	if not notes[page].begins_with("FAIR_"): return -1
+	var errands := threads.errands()
+	if errands.parcel: return -1
+	for q in errands.Tags.size():
+		if notes[page]=="FAIR_"+errands.Tags[q] and errands.gifts[q]>=0: return q
+	return -1
+
+
 func _print_page() -> int:
 	for i in threads.Villages.PLACES.size():
 		if notes[page]=="PRINT_"+str(threads.Villages.PLACES[i].key): return i
@@ -477,6 +498,13 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	if notes[page].begins_with("FAIR_"):
+		var errands := threads.errands()
+		for q in 4:
+			var col := note+Vector2((q-1.5)*146,122)
+			_label(tr("FAIR_NAME_"+errands.Tags[q]),col-Vector2(0,14),16,errands.Tints[q].lightened(.28))
+			_label(tr("FAIR_TOTAL")%[errands.delivered[q],errands.thanks[q]],col+Vector2(0,9),14,Milk)
+			_label(tr("FAIR_PAIR")%errands.shared[q],col+Vector2(0,30),14,Silver)
 	if notes[page]=="RUB_ALBUM": _pennants(note+Vector2(0,111))
 	if notes[page]=="FLAG_RIVER":
 		var inks := threads.palette()
@@ -496,9 +524,10 @@ func _journal() -> void:
 	var entry := tr("TEXT_"+notes[page])
 	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
 	px = 21
-	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" else 187.): px -= 1
+	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" or notes[page].begins_with("FAIR_") else 187.): px -= 1
 	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
-	if _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
+	if _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN"),true)
+	elif _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
 	else: _label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
 	_button(_left,tr("EARLIER"))
 	_button(_right,tr("NEXT_NOTE"))
@@ -556,15 +585,20 @@ func _draw_choices() -> void:
 		var sharing := i==threads.COLORS and stage==3
 		_panel(box,Color("315a58") if i==_cursor else Color("183b43"))
 		var active := i==threads.selected
-		if i==_cursor: draw_line(point+Vector2(2,9),point+Vector2(2,45),Brass,4.,true)
-		var total := threads.Villages.PLACES.size() if i==threads.WORKSHOP else 3
-		draw_set_transform(point+Vector2(40,26),.0,Vector2.ONE*.81)
+		if i==_cursor: draw_line(point+Vector2(2,9),point+Vector2(2,37),Brass,4.,true)
+		var total := threads.Villages.PLACES.size() if i in [threads.WORKSHOP,threads.FAIR] else 3
+		draw_set_transform(point+Vector2(40,22),.0,Vector2.ONE*.71)
 		_stamp(i,Vector2.ZERO,Brass if i==_cursor or stage==total else Silver)
 		draw_set_transform(Vector2.ZERO)
-		draw_string(font,point+Vector2(76,21),tr("FLAG_HEADING" if sharing else key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
-		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,19),15,Brass)
+		draw_string(font,point+Vector2(76,18),tr("FLAG_HEADING" if sharing else key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
+		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,14),15,Brass)
 		for k in total:
-			var dot := point+Vector2(610-(total-1-k)*21,17)
+			var dot := point+Vector2(610-(total-1-k)*21,14)
+			if i==threads.FAIR:
+				var errands := threads.errands()
+				draw_circle(dot,7.,Brass if errands.thanks[k]>0 else Silver,false,1.4,true)
+				if errands.delivered[k]>0: draw_circle(dot,5.,errands.Tints[k],true,-1.,true)
+				continue
 			if i==threads.WORKSHOP:
 				var step := threads.workshop_step(k)
 				var dye: Color = threads.Villages.PLACES[k].paint
@@ -576,12 +610,12 @@ func _draw_choices() -> void:
 				continue
 			var done := threads.flags.has(k) if sharing else stage>k
 			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)
-		var line := tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
+		var line := tr("FAIR_INVITE_"+threads.errands().Tags[threads.errands().season]) if i==threads.FAIR else tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
 		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
-		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP]): line = tr(threads.hint())
+		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP,threads.FAIR]): line = tr(threads.hint())
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
-		draw_string(font,point+Vector2(76,44),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
+		draw_string(font,point+Vector2(76,39),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
 	_button(_pin,tr("THREAD_STOP" if threads.selected==_cursor else "THREAD_PIN"),true)
 
 
@@ -608,6 +642,10 @@ func _stamp(index: int,p: Vector2,tint: Color) -> void:
 				draw_line(bud,bud+spoke*11.,tint,1.,true)
 				draw_circle(bud+spoke*11.,2.,tint)
 			draw_line(p+Vector2(1,10),p+Vector2(14,4),tint,2.,true)
+		threads.FAIR:
+			draw_polyline(PackedVector2Array([p+Vector2(-18,-4),p+Vector2(-12,13),p+Vector2(12,13),p+Vector2(18,-4),p+Vector2(-18,-4)]),tint,2.4,true)
+			draw_arc(p+Vector2(0,-4),12.,PI,TAU,14,tint,2.,true)
+			for k in 4: draw_circle(p+Vector2(-9+6*k,4),2.5,threads.Errands.Tints[k])
 		threads.WORKSHOP:
 			for k in 4:
 				var d := Vector2.UP.rotated(k*PI*.5+.31)

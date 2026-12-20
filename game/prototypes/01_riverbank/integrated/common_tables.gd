@@ -9,6 +9,9 @@ const Shape := preload("shapes.gd")
 const Year := preload("res://systems/wind/almanac.gd")
 const CRAFT := Hills.Craft
 const FIRST := Hills.FIRST
+signal wrapped(route: int,item: Trade.Belonging,hour: float)
+signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool)
+var seasonal: Callable
 const SEATS := 4
 const PALETTE := [Color("be7346"),Color("46888b"),Color("a34d37"),Color("639759")]
 const ORIGINS := [0,1,4,4,4,0,0,2,3,0,4,1,3]
@@ -250,7 +253,9 @@ func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
 	var m := item.piece.matter
 	if m.provision>=0 or hour-m.shared_at<.47: return false
 	var t := places[route]
-	return wrap_parcel(t,item,hour,id,route>=FIRST and _hills.draw_stock(route,.54))
+	var packed := wrap_parcel(t,item,hour,id,route>=FIRST and _hills.draw_stock(route,.54))
+	if packed and id<0: wrapped.emit(route,item,hour)
+	return packed
 
 
 func wrap_parcel(t: Supper,item: Trade.Belonging,hour: float,id: int,from_yard := false) -> bool:
@@ -290,6 +295,7 @@ func open_parcel(t: Supper,item: Trade.Belonging,hour: float,carrier := -1) -> b
 	m.shared_at = hour
 	m.provision = -1
 	m.packed_by = -1
+	if t.route>=0 and t.route<places.size() and t==places[t.route]: opened.emit(t.route,item,hour,fresh)
 	_show(t)
 	return true
 

@@ -44,6 +44,7 @@ var years := preload("home_years.gd").new()
 var trails := preload("lived_paths.gd").new()
 var papers := preload("window_papers.gd").new()
 var play := preload("play_yards.gd").new()
+var errands := preload("seasonal_errands.gd").new()
 var habits := preload("household_habits.gd").new()
 var petals := preload("river_petals.gd").new()
 var spring := preload("flying_garden.gd").new()
@@ -115,6 +116,7 @@ func setup(journal: Callable) -> void:
 	var sound := get_node("../Soundscape") as Sound
 	sound.days = outings
 	habits.setup(outings,sound.close)
+	errands.setup(outings,system,traffic)
 	add_child(play)
 	play.setup(outings,habits)
 	add_child(company)
@@ -142,6 +144,7 @@ func setup(journal: Callable) -> void:
 	spring.birds = birds
 	add_child(petals)
 	petals.setup(spring,pools,sound.close)
+	errands.rustled.connect(petals.wheel_petals)
 	birds.forage = spring.forage
 	birds.landed.connect(spring.perch)
 	weather._silk.road = highlands.paint
@@ -217,6 +220,7 @@ func reset_simulation() -> void:
 	habits.reset()
 	play.reset()
 	outings.reset(_now())
+	errands.reset()
 	papers.reset(_now())
 	trails.reset(_now())
 	years.reset()
@@ -244,7 +248,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"signs":habits.signs.snapshot(),"play":play.snapshot(),"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"errands":errands.snapshot(),"signs":habits.signs.snapshot(),"play":play.snapshot(),"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -282,6 +286,7 @@ func restore(data: Dictionary) -> void:
 	system.field.climate.restore(data.get("climate",{}))
 	stitches.restore(data.get("stitches",[]))
 	outings.restore(data.get("outings",{}))
+	errands.restore(data.get("errands",{}))
 	play.restore(data.get("play",{}))
 	habits.signs.restore(data.get("signs",{}))
 	verge.restore(data.get("verge",[]))
@@ -329,6 +334,7 @@ func _physics_process(delta: float) -> void:
 	neighbours.advance(delta,now)
 	stitches.advance(delta)
 	outings.advance(delta,now)
+	errands.advance(delta,now)
 	habits.advance(delta,now)
 	play.advance(delta,now)
 	papers.advance(delta,now)

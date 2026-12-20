@@ -296,10 +296,11 @@ func _scatter_bank() -> void:
 
 
 # A flower grown by the player shares the same airborne pollen budget as the verge.
-func wheel_petals(hub: Vector3,dyes: Array[Color]) -> void:
+func wheel_petals(hub: Vector3,dyes: Array[Color],quarter := 0) -> void:
 	for i in mini(9,maxi(0,LIMIT-pieces.size())):
 		var f := _new(hub,dyes[i%dyes.size()])
 		f.paper = true
+		f.season = quarter
 		f.p = hub
 		f.v = Vector3.RIGHT.rotated(Vector3.UP,f.phase)*1.6+Vector3.UP*1.8
 		f.airborne = true

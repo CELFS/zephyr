@@ -4508,3 +4508,153 @@ msgstr "Four pennants on the wind"
 
 msgid "TEXT_RUB_ALBUM"
 msgstr "The cloth keeps its first village’s colour. The tails wear the colour of its new home."
+
+msgid "THREAD_FAIR"
+msgstr "Seasonal errands"
+
+msgid "FAIR_INVITE_FIRST_TEA"
+msgstr "Spring · Carry fresh tea from Tea Fold to another village table."
+
+msgid "FAIR_INVITE_SEA_SALT"
+msgstr "Summer · Take a parcel of salt from Salt Cove to another village."
+
+msgid "FAIR_INVITE_NEW_GRAIN"
+msgstr "Autumn · Bring new grain from Westmill to another village."
+
+msgid "FAIR_INVITE_WINTER_CUPS"
+msgstr "Winter · Take pottery from Redkiln to another village table."
+
+msgid "FAIR_NAME_FIRST_TEA"
+msgstr "Spring tea"
+
+msgid "FAIR_NAME_SEA_SALT"
+msgstr "Sea salt"
+
+msgid "FAIR_NAME_NEW_GRAIN"
+msgstr "New grain"
+
+msgid "FAIR_NAME_WINTER_CUPS"
+msgstr "Pottery"
+
+msgid "FAIR_FIND"
+msgstr "Fly to the dot. Right-click the loose object on the counter."
+
+msgid "FAIR_LOAD"
+msgstr "Bring the object close to the long counter to pack it."
+
+msgid "FAIR_DROP"
+msgstr "Hold the parcel just above the table centre. Right-click to drop."
+
+msgid "FAIR_RECLAIM"
+msgstr "Follow the dot. Right-click the parcel to pick it up again."
+
+msgid "FAIR_ANCHOR"
+msgstr "Fly close to the wind at the dot. Right-click to reclaim the parcel."
+
+msgid "FAIR_FULL"
+msgstr "The other tables have enough for now. Try after the next meal."
+
+msgid "FAIR_SHORT"
+msgstr "Stores are low. Blow on the wheel and give the workers time."
+
+msgid "FAIR_HANDS"
+msgstr "Put down what you are carrying and pick up an empty wrap."
+
+msgid "FAIR_SUPPER"
+msgstr "Delivery made. Stay for a meal or use Y to wait until mealtime."
+
+msgid "FAIR_TOMORROW"
+msgstr "Blow on the gift under the roof. Come back tomorrow for another trip."
+
+msgid "FAIR_TOTAL"
+msgstr "Trips %d · Gifts %d"
+
+msgid "SAY_OUT_FAIR_OFFER_FIRST_TEA"
+msgstr "Will you take some of our first tea to another village?"
+
+msgid "SAY_OUT_FAIR_OFFER_SEA_SALT"
+msgstr "The salt is dry. Take a parcel to another village table?"
+
+msgid "SAY_OUT_FAIR_OFFER_NEW_GRAIN"
+msgstr "Fresh from the mill! Could you carry a parcel for us?"
+
+msgid "SAY_OUT_FAIR_OFFER_WINTER_CUPS"
+msgstr "The bowls are ready for winter. Will you take some along?"
+
+msgid "SAY_OUT_FAIR_FIRST_TEA"
+msgstr "What fragrant tea! I tied two leaves under the roof for you."
+
+msgid "SAY_OUT_FAIR_SEA_SALT"
+msgstr "Just enough salt. The crystal under the roof is yours."
+
+msgid "SAY_OUT_FAIR_NEW_GRAIN"
+msgstr "There is grain to share. I saved this wheat charm for you."
+
+msgid "SAY_OUT_FAIR_WINTER_CUPS"
+msgstr "The new bowls are perfect for soup. The little pot is for you."
+
+msgid "SAY_OUT_FAIR_REMEMBER"
+msgstr "I remember your parcel. Stay with us next time."
+
+msgid "TITLE_FAIR_PACKED"
+msgstr "A parcel for the road"
+
+msgid "TEXT_FAIR_PACKED"
+msgstr "Follow Seasonal errands in C → Tab. Right-click above the next table to set the parcel down. Tea and grain can spoil."
+
+msgid "TITLE_FAIR_MULCH"
+msgstr "A late arrival"
+
+msgid "TEXT_FAIR_MULCH"
+msgstr "The contents had spoiled by the time I arrived. They went into the soil beside the shelter."
+
+msgid "TITLE_FAIR_FIRST_TEA"
+msgstr "Spring tea across the hills"
+
+msgid "TEXT_FAIR_FIRST_TEA"
+msgstr "The first tea from Tea Fold arrived. I wonder who will sit down for a cup."
+
+msgid "TITLE_FAIR_SEA_SALT"
+msgstr "A pinch of summer salt"
+
+msgid "TEXT_FAIR_SEA_SALT"
+msgstr "Salt from the coast is on the table. The next meal will taste of the sea."
+
+msgid "TITLE_FAIR_NEW_GRAIN"
+msgstr "Grain for the autumn table"
+
+msgid "TEXT_FAIR_NEW_GRAIN"
+msgstr "Westmill grain reached another village. There is enough for a few more portions."
+
+msgid "TITLE_FAIR_WINTER_CUPS"
+msgstr "Bowls for winter"
+
+msgid "TEXT_FAIR_WINTER_CUPS"
+msgstr "Pottery from Redkiln reached the table. The next diner can use a new bowl."
+
+msgid "TITLE_FAIR_GIFT"
+msgstr "A gift under the eaves"
+
+msgid "TEXT_FAIR_GIFT"
+msgstr "A diner used my delivery and hung a charm under the roof. A puff sends little paper shapes dancing."
+
+msgid "TITLE_FAIR_YEAR"
+msgstr "Four seasons at the table"
+
+msgid "TEXT_FAIR_YEAR"
+msgstr "Leaves, salt, wheat and a little pot. I have all four charms. Another delivery awaits each day."
+
+msgid "FAIR_RUSTLE"
+msgstr "Blow on the charm under the eaves to bring back its season."
+
+msgid "FAIR_PIN"
+msgstr "Enter   Find the gift"
+
+msgid "FAIR_PAIR"
+msgstr "Shared meals %d"
+
+msgid "TITLE_FAIR_TOGETHER"
+msgstr "Room for one more"
+
+msgid "TEXT_FAIR_TOGETHER"
+msgstr "There was company when my delivery came to the table. Both diners remembered the meal."

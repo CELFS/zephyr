@@ -80,11 +80,23 @@ func _outline(flow: Flow,near: bool,base: Color) -> void:
 	var spare := maxi(0,budget-minimum*n)
 	var edge := Color("114944")
 	var fade := flow.support
+	if near and flow.flourish>0.:
+		var age := 1.-flow.flourish
+		var count := 8 if volume.simple else 16
+		var shade := BLUE if flow.talent=="ACT_SURF" else Color("ffe29d")
+		for i in count:
+			var angle := TAU*i/count+age*signf(flow.gesture.x)*1.4
+			var ray := Vector3(cos(angle),0.,sin(angle))
+			var at := flow.center+ray*(.35+age)*scale_m
+			at.y += (.27*sin(angle*3.+age*4.)-.23)*scale_m
+			_mark(at,ray.cross(Vector3.UP)*.18*scale_m,.028*scale_m,Color(shade,.83*flow.flourish))
 	for j in n:
 		var part: Array = flow.design[j]
 		var fraction := flow.stroke_lengths[j]/maxf(.001,flow.total_length)
 		var samples := mini(42 if near else 16,minimum+floori(spare*fraction))
 		var tint := base.lerp([PALE,ROSE,BLUE,PEARL][int(part[1])],.62)
+		if j==flow.lead and flow.flourish>0.:
+			tint = tint.lerp(Color("ffe29d"),flow.flourish*.85)
 		var p := flow.spine(TAU*(j+.00001)/n)
 		for k in range(1,samples+1):
 			var q := flow.spine(TAU*(j+minf(.9999,float(k)/samples))/n)

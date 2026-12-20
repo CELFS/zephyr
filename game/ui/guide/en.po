@@ -3010,7 +3010,7 @@ msgid "SH_TITLE"
 msgstr "Shape the wind"
 
 msgid "SH_HELP"
-msgstr "Draw or drag · Scroll to resize · Ctrl / ⌘ + drag to bend"
+msgstr "Draw or drag · Ctrl / ⌘ + drag to bend · Choose a role above"
 
 msgid "SH_START"
 msgstr "Start with"
@@ -3094,10 +3094,10 @@ msgid "SH_FIND"
 msgstr "Fly closer with W. Right-click when the green ring appears."
 
 msgid "SH_IN_FLIGHT"
-msgstr "WASD to fly   ·   Space to rise   ·   1 to reshape   ·   N to let it roam"
+msgstr "WASD to fly   ·   2 to use a skill   ·   1 to reshape   ·   N to let it roam"
 
 msgid "SH_HELD"
-msgstr "1 to reshape   ·   F to leave it here   ·   N to let it roam"
+msgstr "2 to use a skill   ·   1 to reshape   ·   F to exhibit   ·   N to let it roam"
 
 msgid "SH_CENTER"
 msgstr "Click here to draw a shape"
@@ -3382,7 +3382,7 @@ msgid "SH_TAIL"
 msgstr "Tail"
 
 msgid "SH_PLAIN_TIP"
-msgstr "Click the part name to change its role. A free part can sway on its own."
+msgstr "Record a move. Press 2 to blow along it near a neighbour."
 
 msgid "SH_BODY_TIP"
 msgstr "Link limbs to this part so they turn with the body."
@@ -3391,16 +3391,16 @@ msgid "SH_HEAD_TIP"
 msgstr "Link eyes and ears to the head to make them nod together."
 
 msgid "SH_WING_TIP"
-msgstr "Glide in this body. Mirror the wing to give it a partner."
+msgstr "Press 2 to rise. Flutter at two different flowers to carry pollen."
 
 msgid "SH_FIN_TIP"
-msgstr "Fly forward just above water to skim along the surface."
+msgstr "Press 2 to skim and collect water. Press 2 again over grass to sprinkle it."
 
 msgid "SH_FOOT_TIP"
-msgstr "Face a steep wall in this body and hold W to climb."
+msgstr "Press 2 near the ground to pounce. Hold W against a steep wall to climb."
 
 msgid "SH_TAIL_TIP"
-msgstr "Link the base of the tail to the body, then record a flick."
+msgstr "Press 2 to stir a vortex. Record a left or right flick to choose its spin."
 
 msgid "SH_ORBIT_TIP"
 msgstr "Shift-drag to orbit. Linked children move with their parent. Right-click to undo."
@@ -5198,3 +5198,138 @@ msgstr "Release the left button and aim at the next lamp."
 
 msgid "PLAY_WRONG"
 msgstr "Set this down first. Gather petals, leaves or seeds for the wreath."
+
+msgid "SH_PAUSE"
+msgstr "Pause preview"
+
+msgid "SH_PLAY"
+msgstr "Play preview"
+
+msgid "SH_REDO"
+msgstr "Redo"
+
+msgid "SH_ASSIGN"
+msgstr "Role · %s"
+
+msgid "SH_ROLE_HELP"
+msgstr "Choose a role on the left. Press 2 in the valley to use this part’s skill."
+
+msgid "SH_LEAD"
+msgstr "Part %d · %s"
+
+msgid "SH_EXHIBIT"
+msgstr "Exhibit here"
+
+msgid "SH_EXHIBITED"
+msgstr "Puff at your exhibit to wake it."
+
+msgid "ACT_USE"
+msgstr "2   %s"
+
+msgid "ACT_SHOW"
+msgstr "Perform"
+
+msgid "ACT_LIFT"
+msgstr "Flutter"
+
+msgid "ACT_SURF"
+msgstr "Skim"
+
+msgid "ACT_POUNCE"
+msgstr "Pounce"
+
+msgid "ACT_TWIRL"
+msgstr "Twirl"
+
+msgid "ACT_WAIT"
+msgstr "Wait for the ring to fill."
+
+msgid "ACT_UP"
+msgstr "Lift off. Try it by a flower."
+
+msgid "ACT_SEEK"
+msgstr "Take pollen to another bloom."
+
+msgid "ACT_DUST"
+msgstr "Pollen! Flutter at another bloom."
+
+msgid "ACT_BLOOM"
+msgstr "A new shoot!"
+
+msgid "ACT_SPACE"
+msgstr "No room. Try another patch."
+
+msgid "ACT_FULL"
+msgstr "Water aboard. Press 2 over grass."
+
+msgid "ACT_DRY"
+msgstr "Press 2 low over the river."
+
+msgid "ACT_SOIL"
+msgstr "Fly low over level grass."
+
+msgid "ACT_RAIN"
+msgstr "The soil is wet."
+
+msgid "ACT_GROUND"
+msgstr "Get close to solid ground."
+
+msgid "ACT_JUMP"
+msgstr "A spring and a puff!"
+
+msgid "ACT_LEFT"
+msgstr "The tail spins left."
+
+msgid "ACT_RIGHT"
+msgstr "The tail spins right."
+
+msgid "ACT_DANCE"
+msgstr "Try it near a resting neighbour."
+
+msgid "ACT_APPLAUSE"
+msgstr "Someone stopped to watch."
+
+msgid "ACT_EXHIBIT"
+msgstr "Your exhibit answered."
+
+msgid "PAL_TRICK"
+msgstr "Answered a gentle call"
+
+msgid "TITLE_FIN_RAIN"
+msgstr "Rain from a fish"
+
+msgid "TEXT_FIN_RAIN"
+msgstr "I tucked river water into a fin.\nA little rain fell beyond the stones.\n\nNext time I’ll bring a seed."
+
+msgid "TITLE_WING_GARDEN"
+msgstr "Between blossoms"
+
+msgid "TEXT_WING_GARDEN"
+msgstr "Wings I drew carried pollen from flower\nto flower. A new shoot appeared beside\nthe second bloom."
+
+msgid "TITLE_LIVING_EXHIBIT"
+msgstr "A drawing answers"
+
+msgid "TEXT_LIVING_EXHIBIT"
+msgstr "I left a drawing in the air.\nA puff brought its favourite move to life.\n\nTo move it, come close and press F."
+
+msgid "TITLE_FRIEND_TRICK"
+msgstr "A familiar call"
+
+msgid "TEXT_FRIEND_TRICK"
+msgstr "I called softly. My companion answered\nwith a move of its own.\n\nLeave a little room when you visit.\nA strong gust can scare it away."
+
+msgid "ACT_ASK"
+msgstr "Ask around"
+
+msgid "ACT_POP"
+msgstr "Burst"
+
+msgid "ACT_FOLLOW"
+msgstr "Follow the mark to a free neighbour."
+
+msgid "ACT_BUSY"
+msgstr "Try again when someone is free."
+
+msgid "ACT_BURST"
+msgstr "Six gusts at once!"

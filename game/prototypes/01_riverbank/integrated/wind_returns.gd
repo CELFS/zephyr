@@ -70,6 +70,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_note = note
 	visit.get_parent().add_child(games)
 	games.setup(visit.river,life.system,life.plants,life.habits.sound,note)
+	life.moves.find_walker = _near_walker
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
 	life.errands.changed.connect(note)
@@ -92,6 +93,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 func reset() -> void:
 	selected = -1
 	games.reset()
+	if _life: _life.moves.seek_until = .0
 	stages.fill(0)
 	for route in colors:
 		_wheels[route].rotor.mesh = _wheels[route].paper

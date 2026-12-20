@@ -402,6 +402,11 @@ func _draw() -> void:
 		label = tr("ROSE_SELF")
 	if (control.field.player as FlightPlayer).riding:
 		label = tr("WIND_COAST")
+	if control.active and not control.active.talent.is_empty():
+		label = tr("ACT_USE")%tr(control.active.talent)
+		var remaining := control.active.next_move-control.field.elapsed
+		if remaining>0.:
+			draw_arc(pos,33.,-PI*.5,-PI*.5+TAU*clampf(1.-remaining/1.1,0.,1.),36,JADE,2.5,true)
 	if _motion>0.:
 		label = tr(_message)%[wind.strength,wind.radius] if _message=="POWER" else tr(_message)
 	if Input.is_action_pressed(&"toggle_look"):

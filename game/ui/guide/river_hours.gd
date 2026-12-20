@@ -723,6 +723,7 @@ func _draw_friend() -> void:
 		for p: Vector3 in part[0]: path.append(center+Vector2(-200,-44)+Vector2(p.x,-p.y)*78.)
 		draw_polyline(path,Brass if part[1]==0 else Silver,3.,true)
 	_label(tr("PAL_"+mind.mood),center+Vector2(-200,63),16,Milk)
+	_label(tr(flow.talent),center+Vector2(-200,89),15,Brass)
 	var row := 0
 	for j in range(mind.memories.size()-1,-1,-1):
 		var event: Array = mind.memories[j]

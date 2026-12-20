@@ -16,6 +16,9 @@ const LIMIT := 12
 const SLOTS := 6
 const TOOLS := ["SH_TURN_L","SH_TURN_R","SH_STRETCH","SH_SQUASH","SH_COPY","SH_PAIR"]
 var _tools := false
+var _roles := false
+var _still := false
+var _future: Array = []
 var _gallery := false
 var _category := 0
 var _cards: Array = []
@@ -29,7 +32,7 @@ var _append := false
 var _overwrite := -1
 var _title := ""
 const MOVES := ["SH_STILL","SH_SWAY","SH_BEAT","SH_BLOOM"]
-const FINISH := [&"shape",&"fly_shape",&"send_shape"]
+const FINISH := {"SH_APPLY":&"shape","SH_FLY":&"fly_shape","SH_SEND":&"send_shape","SH_EXHIBIT":&"exhibit_shape"}
 signal closed
 var control: Interaction
 var font: Font
@@ -99,6 +102,9 @@ func open(system: Interaction,face: Font) -> void:
 	lines = system.active.design.duplicate(true) if system.active else []
 	_title = system.active.breath.companion.title if system.active else ""
 	_history.clear()
+	_future.clear()
+	_roles = false
+	_still = false
 	_path.clear()
 	_drag = -1
 	_notice = ""
@@ -131,8 +137,23 @@ func open(system: Interaction,face: Font) -> void:
 
 
 func _keep() -> void:
+	_future.clear()
 	if _history.size()>=18: _history.pop_front()
 	_history.append([lines.duplicate(true),selected,_title])
+
+
+func _rewind(back: bool) -> void:
+	var source := _history if back else _future
+	var dest := _future if back else _history
+	if source.is_empty(): return
+	dest.append([lines,selected,_title])
+	var entry: Array = source.pop_back()
+	lines = entry[0]
+	selected = entry[1]
+	_title = entry[2]
+	_roles = false
+	_notice = ""
+	_canvas.queue_redraw()
 
 
 func _stroke(points: PackedVector3Array,motion: int) -> void:
@@ -183,10 +204,43 @@ func _preset(index: int) -> void:
 	if index==0:
 		lines[1][Rig.ROLE] = Rig.Role.TAIL
 		lines[2][Rig.ROLE] = Rig.Role.FIN
+		lines[3][Rig.ACTION] = "blink"
+		for i in 3:
+			var x := -.45+i*.21
+			_stroke([Vector3(x,.19,.1),Vector3(x+.085,.04,.16),Vector3(x,-.14,.1)],Flow.Motion.STILL)
+			lines[-1][Rig.PARENT] = 0
+			lines[-1][Rig.RADIUS] = .022
+			lines[-1][Rig.TINT] = Color("ffd591")
+		lines[0][Rig.TINT] = Color("71dfdc")
+		lines[1][Rig.TINT] = Color("ff9870")
 	elif index==1:
 		for j in [1,2]: lines[j][Rig.ROLE] = Rig.Role.WING
+		for side: int in [-1,1]:
+			_stroke([Vector3(0,.45,0),Vector3(side*.13,.67,.04),Vector3(side*.28,.71,.08)],Flow.Motion.STILL)
+			lines[-1][Rig.PARENT] = 0
+			lines[-1][Rig.RADIUS] = .025
+			var wing := 1 if side<0 else 2
+			lines[wing][Rig.TINT] = Color("89caff")
+			for y: float in [-.21,.21]:
+				_stroke([Vector3(side*.14,.0,0),Vector3(side*.44,y,.12),Vector3(side*.77,y*1.45,.19)],Flow.Motion.STILL)
+				lines[-1][Rig.PARENT] = wing
+				lines[-1][Rig.RADIUS] = .026
+				lines[-1][Rig.TINT] = Color("ffca77")
 	else:
 		lines[-1][Rig.ROLE] = Rig.Role.TAIL
+		lines[0][Rig.TINT] = Color("ffb77b")
+		for j in [2,4]:
+			lines[j][Rig.ACTION] = "blink"
+			lines[j][Rig.TINT] = Color("405176")
+		for side: int in [-1,1]:
+			_stroke([Vector3(side*.22,-.56,0),Vector3(side*.23,-.73,.1),Vector3(side*.38,-.73,.1)],Flow.Motion.STILL)
+			lines[-1][Rig.PARENT] = 0
+			lines[-1][Rig.ROLE] = Rig.Role.FOOT
+			lines[-1][Rig.ACTION] = "step" if side<0 else "stride"
+			lines[-1][Rig.TINT] = Color("fff1cb")
+		_stroke([Vector3(-.075,-.12,.24),Vector3(0,-.18,.24),Vector3(.075,-.12,.24)],Flow.Motion.STILL)
+		lines[-1][Rig.PARENT] = 0
+		lines[-1][Rig.TINT] = Color("ff887a")
 	selected = 0
 
 
@@ -334,6 +388,7 @@ func _browse_input(event: InputEvent) -> void:
 				_clock = .0
 				selected = 0
 				_tools = false
+				_roles = false
 				_view = 0
 				_notice = "PLAY_"+Flow.Catalogue.STYLES[_hover]
 				_browse(false)
@@ -345,6 +400,11 @@ func handle(event: InputEvent) -> void:
 		_browse_input(event)
 		return
 	if event.is_action_pressed(&"ui_cancel"):
+		if _roles and not _library:
+			_roles = false
+			_notice = ""
+			queue_redraw()
+			return
 		if _library:
 			_shelf(false)
 			return
@@ -352,6 +412,13 @@ func handle(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
 		_click("SH_SAVE" if _library else "SH_APPLY")
+		return
+	if event is InputEventKey and event.pressed and not event.echo and not _library:
+		if _drag>=0 or not _gesture.is_empty() or not _path.is_empty(): return
+		if event.keycode==KEY_SPACE: _click("SH_PAUSE")
+		elif event.keycode==KEY_Z and (event.ctrl_pressed or event.meta_pressed):
+			_click("SH_REDO" if event.shift_pressed else "SH_UNDO")
+		elif event.keycode in [KEY_DELETE,KEY_BACKSPACE] and selected>=0: _click("SH_REMOVE")
 		return
 	if not event is InputEventMouse: return
 	var p := get_global_transform_with_canvas().affine_inverse()*(event as InputEventMouse).position
@@ -405,6 +472,7 @@ func handle(event: InputEvent) -> void:
 					_stroke(_path,Flow.Motion.STILL)
 				_path.clear()
 				_drag = -1
+				_canvas.queue_redraw()
 			return
 		_notice = ""
 		if PAD.has_point(p) and (event.button_index==MOUSE_BUTTON_MIDDLE or (event.button_index==MOUSE_BUTTON_LEFT and event.shift_pressed)):
@@ -438,6 +506,7 @@ func handle(event: InputEvent) -> void:
 						_bend = k if event.ctrl_pressed or event.meta_pressed else -1
 			if _drag>=0:
 				selected = _drag
+				_canvas.queue_redraw()
 				_drag_started = false
 				_from = p
 			elif lines.size()<LIMIT: _path.append(_bounded(p))
@@ -457,6 +526,7 @@ func _thicken(direction: int) -> void:
 
 func _click(key: String) -> void:
 	queue_redraw()
+	_canvas.queue_redraw()
 	if key not in ["SH_RECORD","SH_APPEND"]:
 		_record = false
 		_append = false
@@ -466,12 +536,22 @@ func _click(key: String) -> void:
 		_shelf(not _library)
 	elif key=="SH_TOOLS":
 		_tools = not _tools
+		_roles = false
+	elif key=="SH_PAUSE":
+		_still = not _still
+	elif key=="SH_REDO":
+		_rewind(false)
 	elif key in TOOLS:
 		_tool(key)
 	elif key=="SH_ROLE" and selected>=0:
+		_roles = not _roles
+		_tools = false
+		_notice = "SH_ROLE_HELP" if _roles else ""
+	elif key.begins_with("role_") and selected>=0:
 		_keep()
-		var role: int = (lines[selected][Rig.ROLE]+1)%Rig.ROLES.size()
-		lines[selected][Rig.ROLE] = role
+		var role := int(key.substr(5))
+		Rig.assign(lines,selected,role)
+		_roles = false
 		_notice = Rig.ROLES[role]+"_TIP"
 	elif key=="SH_APPEND" and selected>=0:
 		if lines[selected][Rig.GESTURE].size()>=128:
@@ -499,17 +579,14 @@ func _click(key: String) -> void:
 		closed.emit()
 	elif key in ["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"]:
 		_keep()
+		_roles = false
 		_title = ""
 		if key=="SH_CLEAR":
 			lines = []
 			selected = -1
 		else: _preset(["SH_FISH","SH_WINGS","SH_CAT"].find(key))
 	elif key=="SH_UNDO":
-		if not _history.is_empty():
-			var previous: Array = _history.pop_back()
-			lines = previous[0]
-			selected = previous[1]
-			_title = previous[2]
+		_rewind(true)
 	elif key=="SH_SAVE":
 		_save_pattern()
 	elif key.begins_with("slot"):
@@ -520,19 +597,21 @@ func _click(key: String) -> void:
 			_title = control.pattern_names.get(slot,"")
 			Rig.prepare(lines)
 			selected = 0
-	elif key in ["SH_APPLY","SH_FLY","SH_SEND"]:
+	elif FINISH.has(key):
 		if lines.is_empty():
 			_notice = "SH_EMPTY"
 			return
 		control.draft = lines.duplicate(true)
 		control.draft_title = _title
-		control.queue_action(FINISH[["SH_APPLY","SH_FLY","SH_SEND"].find(key)])
+		control.queue_action(FINISH[key])
 		closed.emit()
+	elif key=="SH_NEXT" and selected>=0:
+		selected = (selected+1)%lines.size()
 	elif selected>=0:
 		_keep()
 		match key:
-			"SH_NEXT": selected = (selected+1)%lines.size()
 			"SH_REMOVE":
+				_roles = false
 				lines.remove_at(selected)
 				for part: Array in lines:
 					if part[Rig.PARENT]==selected: part[Rig.PARENT] = -1
@@ -567,9 +646,13 @@ func _process(delta: float) -> void:
 				_refresh = .066
 				queue_redraw()
 			return
-		if _drag<0 and not _rotating: _clock += delta
+		var moving := _drag>=0 or _rotating or not _path.is_empty() or not _gesture.is_empty()
+		if not _still and _drag<0 and not _rotating: _clock += delta
+		_refresh -= delta
+		if not moving and _refresh>0.: return
+		_refresh = .033
 		queue_redraw()
-		_canvas.queue_redraw()
+		if moving or not _still: _canvas.queue_redraw()
 
 
 func _screen(line: Array,index := -1) -> PackedVector2Array:
@@ -616,18 +699,24 @@ func _draw() -> void:
 	_button("SH_TOOLS",199,22,137,"",_tools)
 	_button("SH_LIBRARY",345,22,125)
 	if selected>=0:
-		_button("SH_ROLE",479,22,136,tr(Rig.ROLES[lines[selected][Rig.ROLE]]))
+		_button("SH_ROLE",479,22,136,tr("SH_ASSIGN")%tr(Rig.ROLES[lines[selected][Rig.ROLE]]),_roles)
 		_button("SH_APPEND",624,22,133,"",_append)
 	_button("CLOSE",787,22,146)
 	_box(PAD,Color("09272e"))
 	for x in range(222,750,32):
 		for y in range(106,404,32): draw_circle(Vector2(x,y),1.1,Color("375457"))
-	_button("SH_VIEW",26,83,148,tr(VIEWS[_view] if _view>=0 else "SH_ORBIT"),true)
+	if _roles:
+		for i in Rig.ROLES.size():
+			var label := tr(Rig.ROLES[i])+" · "+tr(Rig.TALENTS[i])
+			_button("role_"+str(i),26,83+i*48,148,label,i==lines[selected][Rig.ROLE])
+	else:
+		_button("SH_VIEW",26,83,148,tr(VIEWS[_view] if _view>=0 else "SH_ORBIT"),true)
 	if _tools:
 		for j in TOOLS.size(): _button(TOOLS[j],26,130+j*48,148)
-	else:
+	elif not _roles:
 		for j in 4: _button(["SH_FISH","SH_WINGS","SH_CAT","SH_CLEAR"][j],26,130+j*48,148)
-		_button("SH_UNDO",26,322,148)
+		_button("SH_UNDO",26,322,71)
+		_button("SH_REDO",103,322,71)
 		_button("SH_RECORD",26,372,148,"",_record)
 	_text(Vector2(780,102),tr("SH_PART")%[selected+1,lines.size()],153,15,FOG)
 	_button("SH_NEXT",780,130,153)
@@ -642,14 +731,20 @@ func _draw() -> void:
 		_button("SH_MORE",861,322,72,tr("SH_THICK"))
 		_button("SH_FLIP",780,372,72)
 		_button("SH_REMOVE",861,372,72)
-	_text(Vector2(36,446),tr("SH_DRAW_MOVE" if _record else (_notice if _notice!="" else ("SH_ORBIT_TIP" if _tools else "SH_HELP"))),888,16,SUN if _notice!="" else FOG)
+	_button("SH_PAUSE",26,428,148,tr("SH_PLAY" if _still else "SH_PAUSE"),_still)
+	var message := tr("SH_DRAW_MOVE" if _record else (_notice if _notice!="" else ("SH_ORBIT_TIP" if _tools else "SH_HELP")))
+	_text(Vector2(192,448),message,564,16,SUN if _notice!="" else FOG)
+	var lead := Rig.lead(lines)
+	if lead>=0:
+		_text(Vector2(767,448),tr("SH_LEAD")%[lead+1,tr(Flow.Catalogue.talent(lines,lead))],178,16,SUN)
 	for j in 3:
 		var index := j+(3 if slot>=3 else 0)
 		_button("slot"+str(index),26+j*52,485,44,str(index+1)+(" •" if _filled(index) else ""),slot==index)
-	_button("SH_SAVE",190,485,157)
-	_button("SH_APPLY",394,485,167)
-	_button("SH_SEND",573,485,163)
-	_button("SH_FLY",748,485,185,"",true)
+	_button("SH_SAVE",190,485,132)
+	_button("SH_APPLY",335,485,134)
+	_button("SH_EXHIBIT",479,485,132)
+	_button("SH_SEND",621,485,135)
+	_button("SH_FLY",766,485,167,"",true)
 
 
 func _draw_gallery() -> void:
@@ -683,7 +778,9 @@ func _draw_gallery() -> void:
 			draw_polyline(points,tint,width,true)
 			draw_circle(points[0],width*.5,tint)
 			draw_circle(points[-1],width*.5,tint)
-		_text(rect.position+Vector2(4,166),tr("MOTIF_"+name_key),229,18,SUN if active else PAPER)
+		var title := tr("MOTIF_"+name_key)
+		var move := tr(Flow.Catalogue.talent(parts,Rig.lead(parts)))
+		_text(rect.position+Vector2(4,166),title+" · "+move,229,17,SUN if active else PAPER)
 	_text(Vector2(30,521),tr("SH_GALLERY_TIP" if _hover.is_empty() else "PLAY_"+Flow.Catalogue.STYLES[_hover]),900,16,SUN)
 
 

@@ -31,7 +31,16 @@ const STYLES := {
 	"MOBIUS":"TURN", "INFINITY":"TURN", "SNOW":"TURN", "FLOW":"TURN"
 }
 const DUETS := {"QUESTION":"BANG","BANG":"QUESTION"}
+const TRICKS := {"ASK":"ACT_ASK","STARTLE":"ACT_POP","TURN":"ACT_TWIRL"}
 var lines: Array = []
+
+
+static func talent(parts: Array,lead: int) -> String:
+	if lead<0: return ""
+	var part: Array = parts[lead]
+	var role: String = Rig.TALENTS[part[Rig.ROLE]]
+	if part[Rig.LEAD] or role!="ACT_SHOW": return role
+	return TRICKS.get(STYLES.get(parts[0][Rig.PRESET],""),role)
 
 # Stroke coordinates use hundredths of a body unit. Each entry stays editable in the shape book.
 func _line(coords: Array,tint: Color,width := 5.,motion := "",role := Role.FREE,z := 0.) -> void:
@@ -293,4 +302,5 @@ func make(key: String) -> Array:
 		if key in ["MOBIUS","FLOW"]: lines[1][Rig.PARENT] = -1
 		if key=="DOTS":
 			for line: Array in lines: line[Rig.PARENT] = -1
+		Rig.prepare(lines)
 	return lines

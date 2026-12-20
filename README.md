@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.55.0 · Many ways to play with the wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.56.0 · The shape I want to be** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,18 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## The shape I want to be
+
+**Draw a tail that changes the wind.** Press **1**, clear the canvas and draw a curve. Choose **Role → Tail**. Record a flick to the left, choose **Fly as this shape** and press **2**. Watch the loose leaves turn. Record a flick to the right to reverse the vortex.
+
+**Change one part.** Pick a stroke and use **Role** to give it the lead. Its number and skill appear below the canvas. Other parts keep their movement and joints. Pause the preview with **Space** to bend a moving stroke. Use **Ctrl / ⌘ + Z** to undo, **Shift + Ctrl / ⌘ + Z** to redo and **Delete** to remove the selected stroke.
+
+**Try the same drawing three ways.** Give it a wing and press **2** to rise. Flutter beside one flower, then another, to carry pollen and start a new shoot where there is room. Choose a fin to skim the river and collect water, then press **2** low over level grass to sprinkle it. Choose a foot to spring away from solid ground. The ring around the wind symbol shows when the next move is ready.
+
+**Ask around.** Try **2** as a question mark. Look for a neighbour who can stop to watch, or follow the gold mark towards one. An exclamation mark sends six gusts out at once. To perform your own movement, give a free stroke the lead and record a gesture. Try it near a walker.
+
+**Exhibit here.** Place an animated drawing in front of you and give it a puff. Press **F** nearby to pick it up. Choose **Let it roam** for a companion instead. Call it with gentle puffs a few seconds apart. Once it trusts you, it can answer with its own move. Check its memories with **C → F**. Use **H → S** to save your patterns, exhibits and roaming companions.
 
 ## Many ways to play with the wind
 
@@ -164,7 +176,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Make a sequence.** Close **Sculpt** and choose **Record motion**. Draw the first swing, then use **Add motion** to continue from its end. Each part can play up to four strokes in sequence and retrace the path. The small ring marks a linked part's pivot.
 
-**Try a different body.** Click the part name along the top to cycle roles. Give a creature feet and choose **Fly as this shape**. Face a steep wall and hold **W** to climb. Try fins close to the river surface or wings for gliding. Thicker parts have more effect. With moisture in the current, choose **Water film** for skimming or **Cloud dew** for lift. Silt gives feet more grip and adds weight. These effects depend on the water and silt still in the current.
+**Try a different body.** Click **Role** along the top to choose a part's purpose. Give a creature feet and choose **Fly as this shape**. Face a steep wall and hold **W** to climb. Try fins close to the river surface or wings for gliding. Thicker parts have more effect. With moisture in the current, choose **Water film** for skimming or **Cloud dew** for lift. Silt gives feet more grip and adds weight. These effects depend on the water and silt still in the current.
 
 **Keep a favourite.** Open **Collection**, select a slot, enter a name and choose **Keep pattern**. Save again to confirm a replacement. Mark a favourite or use **Edit a copy** to bring it back to the canvas. Press **H** then **S** to save the journey.
 
@@ -534,6 +546,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 | C, then G | Choose a wind game, check records, play again or leave an activity. |
 | Y | Choose a later hour with the arrows or dial. Shift + Y selects the same hour next season. Enter confirms. |
 | 1 | Open the shape book. Enter carries your work in front of you. Esc closes the book. |
+| 2 | Use the lead part's skill while carrying or flying as a drawing. Choose Fly as this shape for movement skills. |
 | H / Esc | Open the field guide with H. Select a chapter with the left or right arrow. Return with H or Esc. |
 | J | Show or hide contextual hints. |
 | M | Toggle the integrated scene's sound. The setting survives a reset. |

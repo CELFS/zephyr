@@ -96,7 +96,7 @@ func _physics_process(delta: float) -> void:
 			_refresh_focus()
 	# Selection uses the physics space only during a physics tick.
 	for action in _actions:
-		if action==&"shape" or action==&"fly_shape" or action==&"send_shape":
+		if action in [&"shape",&"fly_shape",&"send_shape",&"exhibit_shape"]:
 			_make(action)
 			continue
 		if action==&"context" or action==&"single":
@@ -448,4 +448,17 @@ func _make(action: StringName) -> void:
 		wind_choice.emit(&"inhabit")
 	elif action==&"send_shape":
 		wind_choice.emit(&"send")
+	elif action==&"exhibit_shape":
+		var eye := camera.global_position
+		var front := eye-camera.global_basis.z*carry_distance
+		active.center = _path.constrain(camera.get_world_3d().direct_space_state,eye,front,active.radius)
+		active.breath.finish(active.center)
+		active.breath.roaming = false
+		active.breath.path.clear()
+		active.seasons = 0
+		active.anchored = true
+		active.flourish = 1.
+		active.next_move = field.elapsed+.36
+		_let_go()
+		feedback.emit("SH_EXHIBITED")
 	else: feedback.emit("SHAPED")

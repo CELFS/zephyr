@@ -173,12 +173,18 @@ func _shower(flow: Flow,hour: float) -> void:
 		return
 	_last_fall[air.identity] = hour+.038
 	var spot := flow.spine(fposmod(hour*13.7+air.identity,TAU))
+	sprinkle(flow,spot)
+
+
+func sprinkle(flow: Flow,spot: Vector3) -> bool:
+	var air := flow.breath
+	if air.water<.117: return false
 	var ground: Vector3 = _soil.call(spot)
 	if not ground.is_finite() or ground.y>spot.y+.04 or spot.y-ground.y>6.:
-		return
+		return false
 	var plants := _homes._trade._porch._story._home.village.plants
 	plants.water_soil(ground)
-	if deposition.is_valid(): deposition.call(flow,ground,hour)
+	if deposition.is_valid(): deposition.call(flow,ground,_now)
 	if air.pollen>=0:
 		_homes.exchange._root(ground,air.pollen)
 	if flow.form==Flow.Form.LANTERN and _homes._trade._porch._story._home.village.sky.dusk>.38:
@@ -186,6 +192,7 @@ func _shower(flow: Flow,hour: float) -> void:
 	air.water = maxf(.0,air.water-.117)
 	_silk.rain(spot,ground)
 	_near(ground,"FIRST_SHOWER")
+	return true
 
 
 func grow(flow: Flow,hour: float) -> void:

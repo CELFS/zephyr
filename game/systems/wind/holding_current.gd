@@ -49,10 +49,25 @@ var next_trick := .0
 var audience_until := .0
 var audience := -1
 var next_duet := .0
+var lead := -1
+var talent := ""
+var flourish := 0.
+var next_move := .0
+var pollen_source := Vector3.INF
+var gesture := Vector3.ZERO
 var design: Array = []:
 	set(value):
 		design = value
 		Rig.prepare(design)
+		lead = Rig.lead(design)
+		talent = Catalogue.talent(design,lead)
+		next_move = .0
+		flourish = 0.
+		pollen_source = Vector3.INF
+		gesture = Vector3.ZERO
+		if lead>=0:
+			for sample: Vector3 in design[lead][Rig.GESTURE]:
+				if sample.length_squared()>gesture.length_squared(): gesture = sample
 		audience_until = .0
 		audience = -1
 		motif = design[0][Rig.PRESET] if not design.is_empty() else ""
@@ -217,7 +232,8 @@ func trace() -> void:
 
 
 func reshape(delta: float) -> void:
-	_pulse += delta*breath.spin*breath.strength
+	flourish = maxf(0.,flourish-delta)
+	_pulse += delta*breath.spin*breath.strength*(1.+flourish*1.75)
 	breath.angle = fposmod(breath.angle+delta*SPIN*breath.spin*breath.strength,TAU)
 	if drift:
 		turn = fposmod(turn+delta*.54*breath.spin,TAU)

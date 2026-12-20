@@ -290,6 +290,10 @@ func _input(event: InputEvent) -> void:
 		memory.life.stitches.pen(false)
 		return
 	if not _open and not rose.opened:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_2 and control.active and not control.active.design.is_empty():
+			control.queue_action(&"perform")
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_1:
 			_edit_shape()
 			get_viewport().set_input_as_handled()
@@ -667,6 +671,9 @@ func _draw() -> void:
 		return
 	if rose.opened:
 		return
+	var moves := memory.life.moves
+	var seeking := _enabled and moves.seek_until>wind.field.elapsed and moves.audience.is_finite() and control.active and control.active.talent=="ACT_ASK"
+	if seeking: _bearing(moves.audience)
 	if _enabled and _bank_target.is_finite() and not entering:
 		_bearing(_bank_target)
 		var age := wind.field.elapsed-visit.last_push
@@ -717,7 +724,7 @@ func _draw() -> void:
 						draw_colored_polygon(PackedVector2Array([spot+Vector2(-4,-3),spot+Vector2(4,-3),spot+Vector2(0,5)]),Gold)
 				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
-		if not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
+		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)

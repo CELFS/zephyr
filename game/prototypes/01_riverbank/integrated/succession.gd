@@ -40,6 +40,7 @@ var self_wind := preload("res://systems/interaction/wind_self.gd").new()
 var contacts := preload("fabric_exchange.gd").new()
 var rain_threads := preload("rain_threads.gd").new()
 var company := preload("quiet_company.gd").new()
+var moves := preload("shape_moves.gd").new()
 var years := preload("home_years.gd").new()
 var trails := preload("lived_paths.gd").new()
 var papers := preload("window_papers.gd").new()
@@ -125,6 +126,7 @@ func setup(journal: Callable) -> void:
 	company.land = land
 	self_wind.released.connect(company.released)
 	self_wind.companion = company.visit
+	moves.setup(system,plants,weather,company,sound.close,_note)
 	add_child(papers)
 	papers.setup(outings,habits)
 	add_child(trails)
@@ -347,6 +349,7 @@ func _physics_process(delta: float) -> void:
 	spring.advance(delta,now)
 	petals.advance(delta,now)
 	company.advance(delta,now)
+	moves.advance(delta)
 	habits.Shift.present(outings)
 	contacts.advance(delta,now,system,traffic,_note)
 	relay.advance(delta)

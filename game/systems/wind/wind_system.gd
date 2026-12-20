@@ -28,6 +28,7 @@ var _swirl_bounds := AABB()
 var eddy_center := Vector3.ZERO
 var eddy_time := 0.
 var eddy_serial := 0
+var eddy_teaches := false
 var last_blow := -INF
 var eddy_spin := .0
 var eddy_radius := .0
@@ -78,7 +79,8 @@ func reset_simulation() -> void:
 	swirl_count = 0
 
 
-func turn_air(point: Vector3, radius: float, spin: float) -> void:
+func turn_air(point: Vector3, radius: float, spin: float,teaches := true) -> void:
+	eddy_teaches = teaches
 	eddy_serial += 1
 	eddy_center = point
 	eddy_radius = radius

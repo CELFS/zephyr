@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-20
+
+### Added
+
+- Choose the lead stroke in a drawing. Press **2** to flutter between flowers, skim and sprinkle water, pounce, stir a vortex or perform a recorded gesture.
+- Ask for company as a question mark, scatter nearby objects as an exclamation mark or spin the air with a mathematical shape.
+- Exhibit a drawing in the valley and wake it with a puff. Trusted companions can answer a gentle call with their own move and remember the encounter.
+- Pause the canvas, redo an edit and check a drawing's skill before leaving the shape book.
+
+### Changed
+
+- Give the fish scales and a blinking eye, the butterfly antennae and jointed wing markings, and the cat moving feet that support climbing and pouncing.
+- Limit preview updates between edits and reuse the wind's existing drawing budget for nearby skill effects.
+
 ## [0.55.0] - 2026-12-20
 
 ### Added

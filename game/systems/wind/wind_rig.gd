@@ -9,7 +9,9 @@ const TINT := 6
 const ROLE := 7
 const ACTION := 8
 const PRESET := 9
+const LEAD := 10
 enum Role { FREE, BODY, HEAD, WING, FIN, FOOT, TAIL }
+const TALENTS := ["ACT_SHOW","ACT_SHOW","ACT_SHOW","ACT_LIFT","ACT_SURF","ACT_POUNCE","ACT_TWIRL"]
 const ROLES := ["SH_PLAIN","SH_BODY","SH_HEAD","SH_WING","SH_FIN","SH_FOOT","SH_TAIL"]
 # River water and cloud droplets share the moisture that the current actually holds.
 const COATINGS := {
@@ -34,7 +36,25 @@ static func prepare(lines: Array) -> void:
 		if part.size()==7: part.append(Role.FREE)
 		if part.size()==8: part.append("")
 		if part.size()==9: part.append("")
+		if part.size()==10: part.append(false)
 		part[PARENT] = clampi(part[PARENT],-1,i-1)
+
+
+static func lead(lines: Array) -> int:
+	for j in lines.size():
+		if lines[j].size()>LEAD and lines[j][LEAD]: return j
+	for role in [Role.WING,Role.FIN,Role.FOOT,Role.TAIL]:
+		for j in lines.size():
+			if lines[j][ROLE]==role: return j
+	for j in lines.size():
+		if lines[j][GESTURE].size()>1: return j
+	return 0 if not lines.is_empty() else -1
+
+
+static func assign(lines: Array,index: int,role: int) -> void:
+	for part: Array in lines: part[LEAD] = false
+	lines[index][ROLE] = role
+	lines[index][LEAD] = true
 
 
 # All descendants follow their parent in stroke order, including nested joints.
@@ -58,6 +78,7 @@ static func copy_branch(lines: Array, root: int, mirror: bool, limit: int) -> in
 	var copies := {}
 	for j in indices:
 		var line: Array = lines[j].duplicate(true)
+		if line.size()>LEAD: line[LEAD] = false
 		line[PARENT] = copies.get(line[PARENT],line[PARENT])
 		var points: PackedVector3Array = line[0]
 		for k in points.size():

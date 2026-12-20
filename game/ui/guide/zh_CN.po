@@ -3010,7 +3010,7 @@ msgid "SH_TITLE"
 msgstr "风的形状"
 
 msgid "SH_HELP"
-msgstr "空白处画一笔，拖动移位，滚轮缩放，按住 Ctrl 或 ⌘ 拖动可弯折。"
+msgstr "空白处画，拖动移位，Ctrl / ⌘ 拖动弯折。点上方用途选本领。"
 
 msgid "SH_START"
 msgstr "从这里开始"
@@ -3094,10 +3094,10 @@ msgid "SH_FIND"
 msgstr "按 W 靠近花草，看到青色圈时点右键。"
 
 msgid "SH_IN_FLIGHT"
-msgstr "WASD 飞行   ·   空格升高   ·   1 重新塑形   ·   N 放它远行"
+msgstr "WASD 飞行   ·   2 施展本领   ·   1 重新塑形   ·   N 放它远行"
 
 msgid "SH_HELD"
-msgstr "1 重新塑形   ·   F 留在这里   ·   N 放它远行"
+msgstr "2 施展本领   ·   1 重新塑形   ·   F 展出   ·   N 放它远行"
 
 msgid "SH_CENTER"
 msgstr "点这里给风塑形"
@@ -3382,7 +3382,7 @@ msgid "SH_TAIL"
 msgstr "尾巴"
 
 msgid "SH_PLAIN_TIP"
-msgstr "点上方部件名称切换用途。普通部件可以自由摆动。"
+msgstr "录一段动作，按 2 朝挥动的方向吹风。试试给路人看。"
 
 msgid "SH_BODY_TIP"
 msgstr "让四肢连到身体上，转动身体就能带着它们一起转。"
@@ -3391,16 +3391,16 @@ msgid "SH_HEAD_TIP"
 msgstr "把眼睛和耳朵连到头上，一起点头。"
 
 msgid "SH_WING_TIP"
-msgstr "化形后滑翔。试试复制出另一侧的翅膀。"
+msgstr "按 2 振翅升高。在两朵不同的花旁振翅，带去花粉。"
 
 msgid "SH_FIN_TIP"
-msgstr "贴近水面向前飞，鱼鳍能推着你沿水滑行。"
+msgstr "按 2 贴水冲刺，再飞到草地上按 2 洒水。"
 
 msgid "SH_FOOT_TIP"
-msgstr "化形后贴近陡壁，朝墙按住 W 向上攀。"
+msgstr "贴地按 2 飞扑，朝陡壁按住 W 攀爬。"
 
 msgid "SH_TAIL_TIP"
-msgstr "把尾巴的起笔处连到身体，再录一段甩尾动作。"
+msgstr "按 2 甩尾卷风。录一笔向左或向右的动作，改变旋转方向。"
 
 msgid "SH_ORBIT_TIP"
 msgstr "按住 Shift 拖动可转视角。塑形会带动相连的子部件，右键撤销。"
@@ -5198,3 +5198,138 @@ msgstr "这盏灯带动了邻灯。松开左键，瞄准下一盏。"
 
 msgid "PLAY_WRONG"
 msgstr "花环只接花瓣、落叶和种子。先放下手中的东西吧。"
+
+msgid "SH_PAUSE"
+msgstr "暂停预览"
+
+msgid "SH_PLAY"
+msgstr "继续预览"
+
+msgid "SH_REDO"
+msgstr "重做"
+
+msgid "SH_ASSIGN"
+msgstr "用途 · %s"
+
+msgid "SH_ROLE_HELP"
+msgstr "选择左边的用途，让这笔带头。化形后按 2 使出它的本领。"
+
+msgid "SH_LEAD"
+msgstr "第 %d 笔 · %s"
+
+msgid "SH_EXHIBIT"
+msgstr "原地展出"
+
+msgid "SH_EXHIBITED"
+msgstr "朝作品轻吹，唤醒它。"
+
+msgid "ACT_USE"
+msgstr "2   %s"
+
+msgid "ACT_SHOW"
+msgstr "表演"
+
+msgid "ACT_LIFT"
+msgstr "振翅"
+
+msgid "ACT_SURF"
+msgstr "戏水"
+
+msgid "ACT_POUNCE"
+msgstr "飞扑"
+
+msgid "ACT_TWIRL"
+msgstr "旋风"
+
+msgid "ACT_WAIT"
+msgstr "等圆环蓄满再试。"
+
+msgid "ACT_UP"
+msgstr "振翅升高。贴近花朵再试。"
+
+msgid "ACT_SEEK"
+msgstr "带着花粉去另一朵花。"
+
+msgid "ACT_DUST"
+msgstr "沾上花粉了！换朵花振翅。"
+
+msgid "ACT_BLOOM"
+msgstr "新芽冒出来了。"
+
+msgid "ACT_SPACE"
+msgstr "没有空地，试试另一片花丛。"
+
+msgid "ACT_FULL"
+msgstr "带上水了。飞到草地上按 2。"
+
+msgid "ACT_DRY"
+msgstr "贴近河面，按 2 带水。"
+
+msgid "ACT_SOIL"
+msgstr "找一片平缓的草地，飞低些。"
+
+msgid "ACT_RAIN"
+msgstr "这块地浇过水了。"
+
+msgid "ACT_GROUND"
+msgstr "靠近地面再起跳。"
+
+msgid "ACT_JUMP"
+msgstr "蹬地扑出，惊动了风。"
+
+msgid "ACT_LEFT"
+msgstr "尾巴向左卷起风。"
+
+msgid "ACT_RIGHT"
+msgstr "尾巴向右卷起风。"
+
+msgid "ACT_DANCE"
+msgstr "在闲下来的邻居身旁试试。"
+
+msgid "ACT_APPLAUSE"
+msgstr "有人停下来看了。"
+
+msgid "ACT_EXHIBIT"
+msgstr "作品回应了你的风。"
+
+msgid "PAL_TRICK"
+msgstr "回应了一声轻唤"
+
+msgid "TITLE_FIN_RAIN"
+msgstr "鱼带来的雨"
+
+msgid "TEXT_FIN_RAIN"
+msgstr "把河水藏进鳍里，越过岸边的石头。\n一阵小雨落在了草地上。\n\n下次，带一颗种子过来吧。"
+
+msgid "TITLE_WING_GARDEN"
+msgstr "两朵花之间"
+
+msgid "TEXT_WING_GARDEN"
+msgstr "一双画出来的翅膀，从这朵花飞到那朵。\n落下的花粉旁，长出了一抹新绿。"
+
+msgid "TITLE_LIVING_EXHIBIT"
+msgstr "会动的展品"
+
+msgid "TEXT_LIVING_EXHIBIT"
+msgstr "把作品留在了风里。\n轻轻一吹，它又做了一遍自己的拿手动作。\n\n想换个地方时，靠近它，按 F 带走。"
+
+msgid "TITLE_FRIEND_TRICK"
+msgstr "它听懂了"
+
+msgid "TEXT_FRIEND_TRICK"
+msgstr "我轻轻唤了一声，伙伴用自己的动作回答。\n\n再来看它时，记得留一点距离。\n风太急，它会躲开。"
+
+msgid "ACT_ASK"
+msgstr "问路"
+
+msgid "ACT_POP"
+msgstr "炸开"
+
+msgid "ACT_FOLLOW"
+msgstr "跟着金色标记找位闲人。"
+
+msgid "ACT_BUSY"
+msgstr "大家正忙，过会儿再问。"
+
+msgid "ACT_BURST"
+msgstr "六股风一起炸开了！"

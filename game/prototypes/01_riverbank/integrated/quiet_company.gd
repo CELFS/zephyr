@@ -14,6 +14,7 @@ const LIMIT := 18
 const Mask := preload("res://systems/interaction/carry_path.gd")
 
 signal sketched(person: Days.Local)
+signal answered_call(flow: Flow)
 signal response(key: String)
 signal playful_reply(key: String,point: Vector3)
 
@@ -494,7 +495,7 @@ func _notice_player(flow: Flow,time: float) -> void:
 		response.emit("PAL_REUNION")
 		mind.follow_until = time+3.+mind.trust
 		mind.next_thought = .0
-	if wind.eddy_time>0. and mind.last_loop!=wind.eddy_serial and flow.center.distance_to(wind.eddy_center)<wind.eddy_radius+.7 and _clear_path(flow.center,wind.eddy_center):
+	if wind.eddy_teaches and wind.eddy_time>0. and mind.last_loop!=wind.eddy_serial and flow.center.distance_to(wind.eddy_center)<wind.eddy_radius+.7 and _clear_path(flow.center,wind.eddy_center):
 		# Count a closed stroke once, regardless of its duration or frame rate.
 		mind.last_loop = wind.eddy_serial
 		var direction := int(signf(wind.eddy_spin))
@@ -522,6 +523,7 @@ func _notice_player(flow: Flow,time: float) -> void:
 		mind.follow_until = time+3.+mind.trust
 		mind.trust = mini(4,mind.trust+1)
 		mind.next_thought = .0
+		if mind.trust>=2: answered_call.emit(flow)
 
 
 func _place(flow: Flow) -> Vector3:
@@ -789,12 +791,16 @@ func _play_along(flow: Flow,a: Days.Local,hour: float) -> void:
 	if a.body.position.distance_squared_to(_ear)<64.: playful_reply.emit("SAY_OUT_"+line,a.body.position)
 
 
-func _watch_shape(hour: float) -> void:
+func perform_for_neighbour(flow: Flow) -> bool:
+	return _watch_shape(days._clock,flow)
+
+
+func _watch_shape(hour: float,performer: Flow = null) -> bool:
 	# Share one resident scan across all nearby drawings per observation tick.
 	var currents := days._wind.currents
-	for j in currents.size():
-		_watch_cursor = (_watch_cursor+1)%currents.size()
-		var flow := currents[_watch_cursor]
+	for j in (1 if performer else currents.size()):
+		if not performer: _watch_cursor = (_watch_cursor+1)%currents.size()
+		var flow := performer if performer else currents[_watch_cursor]
 		if flow.design.is_empty() or flow.releasing or flow.center.distance_squared_to(_ear)>625.: continue
 		if flow.audience_until>days._wind.elapsed or flow.breath.companion.mood=="DUET": continue
 		var a: Days.Local
@@ -829,7 +835,8 @@ func _watch_shape(hour: float) -> void:
 				air.companion.remember("WAVE",hour)
 			if playing: days._note.call("SEEN_STITCH")
 			else: days._say(a,"SKETCH","SEEN_STITCH")
-		return
+		return true
+	return false
 
 
 func advance(dt: float,hour: float) -> void:

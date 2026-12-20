@@ -9,12 +9,17 @@ const Shape := preload("shapes.gd")
 const Year := preload("res://systems/wind/almanac.gd")
 const CRAFT := Hills.Craft
 const FIRST := Hills.FIRST
+const YARD_COST := .54
+const TABLE_COST := .74
+const RESERVE := 1.
+const WORK_TARGET := RESERVE+YARD_COST
 signal wrapped(route: int,item: Trade.Belonging,hour: float)
 signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: float)
 signal supplied(source: int,route: int,carrier: int,hour: float)
 var seasonal: Callable
 var gathering: Callable
 var partners: Callable
+var road_priority: Callable
 const SEATS := 4
 const PALETTE := [Color("be7346"),Color("46888b"),Color("a34d37"),Color("639759")]
 const ORIGINS := [0,1,4,4,4,0,0,2,3,0,4,1,3]
@@ -259,22 +264,25 @@ func desire(route: int,kind: int) -> float:
 	return (1.-smoothstep(.0,1.6,t.pantry[kind]))*(.53+.26*minf(1.,complement)+(.32 if familiar else .0))
 
 
+func _can_spare(t: Supper) -> bool:
+	var stock := _hills.yards[t.local].stock
+	var food := t.pantry[t.local]
+	return stock>=WORK_TARGET or food>=RESERVE+TABLE_COST or (food>=RESERVE and stock>=YARD_COST)
+
+
 func trade_pull(source: int,route: int,hour: float) -> float:
 	if source<FIRST or route<FIRST or source==route: return .0
 	var t := places[source]
 	var k := t.local
-	if hour-t.sent<24. or places[route].pantry[k]>=.74: return .0
-	var stock := _hills.yards[k].stock
-	if stock<1.54 and t.pantry[k]<1.74: return .0
-	return desire(route,k)
+	if hour-t.sent<24. or places[route].pantry[k]>=TABLE_COST or not _can_spare(t): return .0
+	var invitation: float = road_priority.call(source,route,hour) if road_priority.is_valid() else .0
+	return desire(route,k)+invitation
 
 
 func dispatch(source: int,route: int,item: Trade.Belonging,hour: float,id: int) -> bool:
 	if trade_pull(source,route,hour)<=.0: return false
 	var t := places[source]
-	if _hills.yards[t.local].stock>=1.54:
-		if not pack(source,item,hour,id): return false
-	elif not wrap_parcel(t,item,hour,id): return false
+	if not pack(source,item,hour,id): return false
 	t.sent = hour
 	t.courier = id
 	t.bound_for = route
@@ -285,7 +293,8 @@ func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
 	var m := item.piece.matter
 	if m.provision>=0 or hour-m.shared_at<.47: return false
 	var t := places[route]
-	var packed := wrap_parcel(t,item,hour,id,route>=FIRST and _hills.draw_stock(route,.54))
+	if route>=FIRST and id>=0 and not _can_spare(t): return false
+	var packed := wrap_parcel(t,item,hour,id,route>=FIRST and _hills.draw_stock(route,YARD_COST))
 	if packed and id<0: wrapped.emit(route,item,hour)
 	return packed
 
@@ -296,7 +305,7 @@ func wrap_parcel(t: Supper,item: Trade.Belonging,hour: float,id: int,from_yard :
 	var k := t.local
 	if not from_yard:
 		if t.pantry[k]<1.45: return false
-		t.pantry[k] -= .74
+		t.pantry[k] -= TABLE_COST
 		_show(t)
 	m.provision = k
 	m.packed_at = hour

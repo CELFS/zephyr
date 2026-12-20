@@ -265,6 +265,7 @@ func handle(event: InputEvent) -> bool:
 				tracking = null
 				threads.workshops().prints.pinned = -1
 				threads.errands().pinned = q
+				threads.errands().roads.pinned_route = threads.errands().roads.latest.x if _garland_page() else -1
 				threads.selected = threads.FAIR
 				threads.target = Vector3.INF
 				following.emit(threads.selected)
@@ -401,6 +402,10 @@ func _draw() -> void:
 
 func trail_hint() -> String:
 	var key := threads.hint()
+	if key=="FAIR_STIR":
+		var errands := threads.errands()
+		var span: Vector2 = errands.Gatherings[errands.Year.quarter((sky.day-1)*24.+sky.hour)]
+		return tr(key)%[int(span.x),int(span.y)]
 	if key=="FAIR_FIND" and threads.errands().next_relay()>=0: return tr("FAIR_TRACK")
 	if key=="FAIR_SUPPER":
 		var errands := threads.errands()
@@ -425,15 +430,48 @@ func _road_record(note: Vector2) -> void:
 	_label(tr("FAIR_COUNTS")%[errands.carried,errands.joined],note+Vector2(0,146),15,Silver)
 	var route := errands.next_relay()
 	var next := tr("FAIR_REST")
-	if route>=0:
+	if errands.roads.origin>=0 and errands.returning():
+		next = tr("FAIR_FOUR_BACK")%_village_name(last.z)
+	elif route>=0:
 		next = tr("FAIR_NEXT")%[_village_name(threads.Villages.FIRST+errands.Goods[errands.season]),_village_name(route)]
 	_label(next,note+Vector2(0,171),16,Brass)
+
+
+func _garland_page() -> bool:
+	return notes[page] in ["FAIR_GARLAND","FAIR_ALL_ECHOES","FAIR_REPLY"] or notes[page].begins_with("FAIR_ECHO_")
+
+
+func _four_record(note: Vector2) -> void:
+	var errands := threads.errands()
+	var roads := errands.roads
+	var hour := (sky.day-1)*24.+sky.hour
+	var line := tr("FAIR_REST")
+	if _garland_page() and roads.latest.x>=0:
+		line = tr("FAIR_AT")%[_village_name(roads.latest.x),roads.finishes,roads.replies]
+	else:
+		for source: int in roads.requests:
+			var dest: int = roads.requests[source].to
+			if roads.open(source,dest,hour):
+				line = tr("FAIR_ONWARD")%[_village_name(source),_village_name(dest)]
+				break
+		for route: int in errands._imports:
+			if errands._invited_dish(route,hour)>=0:
+				line = tr("FAIR_DINING")%_village_name(route)
+				break
+	_label(line,note+Vector2(0,95),16,Milk)
+	for q in errands.Tags.size():
+		var col := note+Vector2((q-1.5)*146,125)
+		var span: Vector2 = errands.Gatherings[q]
+		_label(tr("FAIR_NAME_"+errands.Tags[q]),col,15,errands.Tints[q].lightened(.28))
+		_label("%02d–%02d"%[int(span.x),int(span.y)],col+Vector2(0,21),14,Silver)
+		_label(tr("FAIR_VISITS")%roads.visits[q],col+Vector2(0,42),14,Brass)
 
 
 func _gift_page() -> int:
 	if not notes[page].begins_with("FAIR_"): return -1
 	var errands := threads.errands()
 	if errands.parcel: return -1
+	if _garland_page(): return errands.roads.latest.y
 	for q in errands.Tags.size():
 		if notes[page]=="FAIR_"+errands.Tags[q] and errands.gifts[q]>=0: return q
 	return -1
@@ -529,7 +567,9 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
-	if notes[page] in ["FAIR_ROAD","FAIR_TRAIL","FAIR_BRAID"] or notes[page].begins_with("FAIR_FEAST_"):
+	if _garland_page() or notes[page] in ["FAIR_FOUR","FAIR_FOUR_ARRIVED"]:
+		_four_record(note)
+	elif notes[page] in ["FAIR_ROAD","FAIR_TRAIL","FAIR_BRAID"] or notes[page].begins_with("FAIR_FEAST_"):
 		_road_record(note)
 	elif notes[page].begins_with("FAIR_"):
 		var errands := threads.errands()
@@ -560,7 +600,7 @@ func _journal() -> void:
 	px = 21
 	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" or notes[page].begins_with("FAIR_") else 187.): px -= 1
 	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
-	if _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN"),true)
+	if _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN_RING" if _garland_page() else "FAIR_PIN"),true)
 	elif _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
 	else: _label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
 	_button(_left,tr("EARLIER"))

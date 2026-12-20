@@ -50,6 +50,7 @@ class Belonging:
 	var use: int
 	var first_owner: int
 	var home: Node3D
+	var rack := -1
 	var owner: int
 	var origin: int
 	var holder := -1

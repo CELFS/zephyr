@@ -50,6 +50,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Three village colours.** Once someone uses your share, look for a tassel under the eaves. Stir it with a puff to see all three colours. The table now favours both villages’ goods. A shared meal at the right time brings the diners closer. The journal keeps your last relay alongside the latest delivery on foot.
 
+**The fourth village.** After a three-colour tassel appears, take a return parcel back that day. Once the return gift is used, travellers leaving that table favour the road to the fourth village for four days. They still need a spare container, surplus goods and a neighbour running low. If stores are short, help the workshop wheel. Check the journal for the next destination.
+
+**A ring of four colours.** When someone uses that last delivery, a ring appears under the fourth shelter. Press **Enter** on its journal page to find it. Blow on it during the hours shown for the current season. Each ring answers once per season. For two days, travellers favour the return road. The journal counts a return parcel only when it reaches the other table.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

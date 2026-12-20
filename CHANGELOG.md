@@ -28,12 +28,15 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Bring local goods back on the return trip. Keep matching knots at both shelters and see familiar goods influence later meals and journeys.
 - Let travellers take surplus goods to neighbouring workshops. Follow up with a third village’s seasonal parcel and keep a three-colour tassel at the table.
 - Discover four shared meals after a relay. See the latest resident delivery and your last three-village route in the journal.
+- Carry a return gift after a relay to encourage a fourth village delivery. Follow the shipment and find a four-colour ring after a diner uses it.
+- Revisit rings in four seasonal time windows. Stir paper shapes with a puff, hear nearby seasonal sounds and see which return parcels reached a neighbour.
 
 ### Fixed
 
 - Set salt pans on stepped stone foundations so the slope no longer hides the working surface.
 - Keep brush strokes at the height of workshop racks, salt pans and wheels.
 - Keep seasonal blends in range when a hillside’s local time falls just before the turn of the year.
+- Give workers time to reach a workshop running low. Leave a spare container on the rack and let travellers bring empty containers home.
 
 ## [0.52.0] - 2026-12-20
 

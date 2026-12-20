@@ -14,6 +14,7 @@ const Memory := preload("social_memory.gd")
 const Scent := preload("res://systems/wind/fragrance.gd")
 const LIMIT := 88
 const SECONDS := 52.
+const RUSTLES := [Sounds.Kind.FLUTTER,Sounds.Kind.BEAD,Sounds.Kind.REEDS,Sounds.Kind.POWDER]
 
 class Fleck:
 	var p: Vector3
@@ -281,7 +282,7 @@ func _scatter_bank() -> void:
 			2: h.seed_head -= cost*count
 			3: air.snow[slot] -= cost*count
 		if not heard:
-			_sound.hit(start,[Sounds.Kind.FLUTTER,Sounds.Kind.BEAD,Sounds.Kind.REEDS,Sounds.Kind.POWDER][season],.13)
+			_sound.hit(start,RUSTLES[season],.13)
 			heard = true
 		budget -= count
 		for k in count:
@@ -293,6 +294,11 @@ func _scatter_bank() -> void:
 			f.p = start+Vector3.RIGHT.rotated(Vector3.UP,f.phase)*.11
 			f.v = push.limit_length(5.)+Vector3.UP*(.81+.46*cos(f.phase))
 			if season==0: f.scent.x = .18
+
+
+func shelter_petals(hub: Vector3,dyes: Array[Color],quarter: int) -> void:
+	_sound.hit(hub,RUSTLES[quarter],.18)
+	wheel_petals(hub,dyes,quarter)
 
 
 # A flower grown by the player shares the same airborne pollen budget as the verge.

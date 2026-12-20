@@ -480,6 +480,11 @@ func _begin(a: Local,choice: int) -> void:
 	a.trips += 1
 	a.returning = false
 	a.stop = _clock+(.31+.053*posmod(5*a.id+3*a.trips,8))*(.89+.49*a.rhythm.patience)
+	if choice==Hobby.TEND and a.route==a.home and a.hunger<.65 and a.tired<.65:
+		var yard := villages.yards[a.route-Hills.FIRST]
+		if yard.stock<tables.WORK_TARGET:
+			var walk := absf(a.at-yard.at)/(60.*a.rhythm.stride)
+			a.stop = maxf(a.stop,_clock+minf(walk,1.5)+.48)
 	a.catch_at = _clock+.086+.035*(a.id%4)
 	a.bite = .0
 	a.raised = false
@@ -630,6 +635,8 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				var yard := villages.yards[a.route-Hills.FIRST]
 				if not yard.crew.has(-1) and not yard.crew.has(a.id): continue
 				var need := villages.need(a.route)
+				if a.route==a.home and a.tired<.65 and a.hunger<.65 and rain<.62 and habit.expected<0:
+					score += .46*(1.-smoothstep(.0,tables.WORK_TARGET,yard.stock))*(1.-minf(1.,yard.labour))
 				if yard.stage==Hills.Stage.FREE and a.route==a.home and habit.expected<0 and a.hunger<.65 and a.tired<.65 and a.source_bed<0 and rain<.62:
 					var short := a.room.pantry[yard.kind]<1.45
 					if short: score += a.room.wind_memory(_clock)*.72
@@ -999,7 +1006,10 @@ func _rack_parcel(route: int) -> Trade.Belonging:
 	var choice: Trade.Belonging
 	for item in villages.yards[route-Hills.FIRST].containers:
 		var p := item.piece
-		if p.current or p.dormant or p.state!=Trade.Parts.State.ATTACHED or p.carrier!=item.home: continue
+		if p.current or p.dormant: continue
+		if p.state==Trade.Parts.State.RESTING:
+			if not p.placed or p.pose.origin.distance_squared_to(item.start.origin)>.01: continue
+		elif p.state!=Trade.Parts.State.ATTACHED or p.carrier!=item.home: continue
 		if item.holder>=0 or p.matter.provision>=0 or _clock-p.matter.shared_at<.47: continue
 		# Leave one container on the rack for the next visitor.
 		if choice: return choice
@@ -1008,6 +1018,9 @@ func _rack_parcel(route: int) -> Trade.Belonging:
 
 
 func _parcel_at(a: Local) -> Trade.Belonging:
+	if a.link<0: return null
+	var dest := paths.passes[a.link].other(a.route)
+	var trading := tables.trade_pull(a.route,dest,_clock)>.0
 	var center := _counter(a.route)
 	var best := .0
 	var choice: Trade.Belonging
@@ -1017,14 +1030,17 @@ func _parcel_at(a: Local) -> Trade.Belonging:
 		if p.pose.origin.distance_squared_to(center)>1.38: continue
 		if _clock-item.since<.61 and p.pose.origin.distance_squared_to(item.start.origin)>.01: continue
 		var cargo := p.matter.provision
-		var want := tables.desire(paths.passes[a.link].other(a.route),cargo) if a.link>=0 else .0
+		if cargo<0 and item.rack>=0:
+			if item.rack==a.route and p.pose.origin.distance_squared_to(item.start.origin)<=.01: continue
+			if item.rack!=dest and not trading and item.design.is_empty(): continue
+		var want := tables.desire(dest,cargo)
 		var weight := 1.+want+(.41 if not item.design.is_empty() else .0)+(.62 if not p.matter.burr.is_empty() else .0)
+		if item.rack==dest and cargo<0: weight += .7
 		if item.wet>.54: weight -= .38
 		if weight>best:
 			best = weight
 			choice = item
-	if not choice and a.link>=0 and tables.trade_pull(a.route,paths.passes[a.link].other(a.route),_clock)>.0:
-		return _rack_parcel(a.route)
+	if not choice and trading: return _rack_parcel(a.route)
 	return choice
 
 
@@ -1069,22 +1085,24 @@ func _collect(a: Local,near: bool) -> void:
 	if near: _say(a,"PARCEL","ROAD_PARCEL")
 
 
+func _clear_slot(item: Trade.Belonging,point: Vector3) -> bool:
+	for other in _homes._trade.goods:
+		if other!=item and not other.piece.dormant and other.piece.pose.origin.distance_squared_to(point)<.112: return false
+	return true
+
+
 func _deliver(a: Local,near: bool) -> void:
 	var item := a.package
 	if item:
 		var p := item.piece
 		var center := _counter(a.route)
 		var side := walks.seats[a.route].basis.x if a.route<Hills.FIRST else villages.yards[a.route-Hills.FIRST].root.basis.x
-		var point := center
-		var free := false
+		var point := item.start.origin if item.rack==a.route else center
+		var free := item.rack==a.route and _clear_slot(item,point)
 		for k: int in [0,-1,1,-2,2]:
+			if free: break
 			var trial := center+side*.39*k if a.route>=Hills.FIRST else center-side*.365*absf(k)
-			var clear := true
-			for other in _homes._trade.goods:
-				if other!=item and not other.piece.dormant and other.piece.pose.origin.distance_squared_to(trial)<.112:
-					clear = false
-					break
-			if clear:
+			if _clear_slot(item,trial):
 				point = trial
 				free = true
 				break
@@ -1474,7 +1492,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 			_begin(a,Hobby.WALK)
 			return
 		var station := yard.station(slot)
-		if joining and yard.stage==Hills.Stage.FREE and yard.stock>=1. and a.hunger<.61 and a.tired<.62 and a.rhythm.expected<0:
+		if joining and yard.stage==Hills.Stage.FREE and a.hunger<.61 and a.tired<.62 and a.rhythm.expected<0:
 			a.stop = maxf(a.stop,_clock+.26+.19*a.rhythm.patience)
 		focus = station-yard.root.basis.z*.62+Vector3.UP*.84
 		point = position_now.move_toward(station,dt*1.17)

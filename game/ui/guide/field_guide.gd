@@ -620,6 +620,7 @@ func _draw() -> void:
 			var source: int = errands.Goods[q]
 			title = tr("FAIR_NAME_"+errands.Tags[q])
 			var route := errands.guide_route()
+			if errands.roads.pinned_route>=0: title = tr("FAIR_RING_NAME")
 			if errands.pinned<0 and errands.returning(): title = tr("FAIR_BACK_NAME")
 			title += " · "+tr("TITLE_"+str(places[route-hours.threads.Villages.FIRST if route>=0 else source].key))
 		if choice==hours.threads.WORKSHOP:

@@ -4826,3 +4826,90 @@ msgstr "The neighbours’ parcel had already found a use when bowls from Redkiln
 
 msgid "FAIR_LAST_RELAY"
 msgstr "Last relay   %s → %s ← %s (you)"
+
+msgid "TITLE_FAIR_FOUR"
+msgstr "One more village"
+
+msgid "TEXT_FAIR_FOUR"
+msgstr "The return gift found a use. For four days, travellers favour a fourth village if it needs supplies. A gust at the workshop wheel can help workers replenish stores."
+
+msgid "TITLE_FAIR_FOUR_ARRIVED"
+msgstr "Beyond the pass"
+
+msgid "TEXT_FAIR_FOUR_ARRIVED"
+msgstr "A traveller walked the last stretch. Check under the fourth shelter once someone uses the delivery."
+
+msgid "TITLE_FAIR_GARLAND"
+msgstr "A ring of four colours"
+
+msgid "TEXT_FAIR_GARLAND"
+msgstr "Press Enter to find the ring. Stir it once a season during the hours below. For two days, travellers with spare goods will favour the road back."
+
+msgid "SAY_OUT_FAIR_GARLAND"
+msgstr "Remember your return gift? The trail reached us, and now we have all four colours."
+
+msgid "FAIR_STIR"
+msgstr "Blow on the four-colour ring between %02d:00 and %02d:00 this season."
+
+msgid "FAIR_AT"
+msgstr "Latest ring at %s · Trips %d · Return parcels %d"
+
+msgid "FAIR_ONWARD"
+msgstr "Awaiting a traveller   %s → %s"
+
+msgid "FAIR_DINING"
+msgstr "Delivered to %s · Waiting for a meal"
+
+msgid "FAIR_VISITS"
+msgstr "Replies %d"
+
+msgid "FAIR_PIN_RING"
+msgstr "Enter   Find the ring"
+
+msgid "FAIR_RING_NAME"
+msgstr "Four colours"
+
+msgid "TITLE_FAIR_ECHO_FIRST_TEA"
+msgstr "Morning leaves"
+
+msgid "TEXT_FAIR_ECHO_FIRST_TEA"
+msgstr "Spring air lifted paper flowers from the ring. Someone heading back across the pass may take a gift along."
+
+msgid "TITLE_FAIR_ECHO_SEA_SALT"
+msgstr "Salt in the sun"
+
+msgid "TEXT_FAIR_ECHO_SEA_SALT"
+msgstr "Paper droplets scattered at midday. Travellers are thinking of what the neighbours might need on the way home."
+
+msgid "TITLE_FAIR_ECHO_NEW_GRAIN"
+msgstr "Wheat at dusk"
+
+msgid "TEXT_FAIR_ECHO_NEW_GRAIN"
+msgstr "An autumn gust swept the colours of wheat across the table. If the workshop can spare a parcel, a neighbour may get it on the next trip."
+
+msgid "TITLE_FAIR_ECHO_WINTER_CUPS"
+msgstr "A winter glow"
+
+msgid "TEXT_FAIR_ECHO_WINTER_CUPS"
+msgstr "Clay-red paper drifted down from the winter eaves. Travellers will wait until there is enough to share."
+
+msgid "TITLE_FAIR_ALL_ECHOES"
+msgstr "A year in the wind"
+
+msgid "TEXT_FAIR_ALL_ECHOES"
+msgstr "I’ve seen the ring in every season. Each new season brings another chance to send a greeting back along the road."
+
+msgid "TITLE_FAIR_REPLY"
+msgstr "An answer by road"
+
+msgid "TEXT_FAIR_REPLY"
+msgstr "After I stirred the ring, a traveller carried a local speciality back over the pass. The parcel reached the neighbours’ table."
+
+msgid "SAY_OUT_FAIR_REPLY"
+msgstr "I took a parcel back after you stirred the ring. They got it!"
+
+msgid "FAIR_FOUR_FIND"
+msgstr "Right-click an empty item. A return trip today could reach a fourth village."
+
+msgid "FAIR_FOUR_BACK"
+msgstr "Take a gift back to %s. Travellers may reach a fourth village."

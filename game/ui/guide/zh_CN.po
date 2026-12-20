@@ -4826,3 +4826,90 @@ msgstr "邻村送来的东西已经用上，红窑村的新碗也赶上了冬夜
 
 msgid "FAIR_LAST_RELAY"
 msgstr "上次接力　%s → %s ← %s（我）"
+
+msgid "TITLE_FAIR_FOUR"
+msgstr "再往前一村"
+
+msgid "TEXT_FAIR_FOUR"
+msgstr "回礼上了桌。接下来四天，若邻村缺货，居民会优先考虑顺路捎一包。有风轮的工坊缺货时，我也能去帮忙。"
+
+msgid "TITLE_FAIR_FOUR_ARRIVED"
+msgstr "山路尽头的包裹"
+
+msgid "TEXT_FAIR_FOUR_ARRIVED"
+msgstr "这次是居民自己走完了最后一段路。等这份东西在第四村用上，去饭棚下看看。"
+
+msgid "TITLE_FAIR_GARLAND"
+msgstr "四村一环"
+
+msgid "TEXT_FAIR_GARLAND"
+msgstr "按回车去看四色环。每季在下方时段吹响一次，接下来两天，居民有余货时更愿意往回捎一份。"
+
+msgid "SAY_OUT_FAIR_GARLAND"
+msgstr "还记得你捎的回礼吗？一路传到这儿，凑齐了四种颜色。"
+
+msgid "FAIR_STIR"
+msgstr "当季 %02d–%02d 时，朝四色环吹一口风。"
+
+msgid "FAIR_AT"
+msgstr "最近一环在%s · 四村连通 %d 次 · 居民回送 %d 次"
+
+msgid "FAIR_ONWARD"
+msgstr "等待居民捎货　%s → %s"
+
+msgid "FAIR_DINING"
+msgstr "%s已收到，等人用餐。"
+
+msgid "FAIR_VISITS"
+msgstr "回应 %d 次"
+
+msgid "FAIR_PIN_RING"
+msgstr "回车   去看四色环"
+
+msgid "FAIR_RING_NAME"
+msgstr "四色环"
+
+msgid "TITLE_FAIR_ECHO_FIRST_TEA"
+msgstr "早茶的回声"
+
+msgid "TEXT_FAIR_ECHO_FIRST_TEA"
+msgstr "清早的风掀起四色环，纸花从檐下飘落。回村的路上，也许会多一份春天的心意。"
+
+msgid "TITLE_FAIR_ECHO_SEA_SALT"
+msgstr "午后的盐花"
+
+msgid "TEXT_FAIR_ECHO_SEA_SALT"
+msgstr "夏日午间，水珠般的纸片从四色环下散开。往回走的人也开始惦记邻村缺什么。"
+
+msgid "TITLE_FAIR_ECHO_NEW_GRAIN"
+msgstr "暮色里的麦穗"
+
+msgid "TEXT_FAIR_ECHO_NEW_GRAIN"
+msgstr "秋日傍晚，风把麦穗的颜色吹过长桌。若工坊里还有余货，下一趟就能捎给邻村。"
+
+msgid "TITLE_FAIR_ECHO_WINTER_CUPS"
+msgstr "冬夜的陶红"
+
+msgid "TEXT_FAIR_ECHO_WINTER_CUPS"
+msgstr "冬夜里，陶红色的纸片从檐下飘落。雪天路慢，居民等有余货再捎回去。"
+
+msgid "TITLE_FAIR_ALL_ECHOES"
+msgstr "风走完了一年"
+
+msgid "TEXT_FAIR_ALL_ECHOES"
+msgstr "四个时节的颜色都见过了。再回到挂环的村庄，下一季还能让风沿着山路送回一声问候。"
+
+msgid "TITLE_FAIR_REPLY"
+msgstr "山路上有了回信"
+
+msgid "TEXT_FAIR_REPLY"
+msgstr "吹动四色环之后，有人带着本村的特产走了回头路。那一包已经送上了邻村的饭桌。"
+
+msgid "SAY_OUT_FAIR_REPLY"
+msgstr "上回你吹动了环，我也往那边送了一包。他们收到了！"
+
+msgid "FAIR_FOUR_FIND"
+msgstr "右键带上空物件。今天捎回礼，还有机会接上第四村。"
+
+msgid "FAIR_FOUR_BACK"
+msgstr "把回礼送到%s，等居民接力去第四村。"

@@ -144,7 +144,7 @@ func setup(journal: Callable) -> void:
 	spring.birds = birds
 	add_child(petals)
 	petals.setup(spring,pools,sound.close)
-	errands.rustled.connect(petals.wheel_petals)
+	errands.rustled.connect(petals.shelter_petals)
 	birds.forage = spring.forage
 	birds.landed.connect(spring.perch)
 	weather._silk.road = highlands.paint

@@ -15,6 +15,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Bring drawings, paper boats and newly rooted flowers to the remaining playgrounds after finishing the three-colour wheel. Each story leaves a different pennant that lifts in the wind.
 - Let children invite the player to share stories during outdoor play. Remember visits and invitations across saves.
 - Unlock six-colour petal loops over water and keep the first full ring in the journal.
+- Meet neighbours looking for help with a door sign. Choose their sketch with a puff or leave a hand-drawn stroke. Follow the journal back to see the finished sign the next morning.
+- Find a blue butterfly on bright days and guide it between nearby flowers. Pollen reaches the next flower when the butterfly lands.
 
 ## [0.52.0] - 2026-12-20
 

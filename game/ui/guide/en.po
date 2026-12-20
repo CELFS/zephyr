@@ -4199,3 +4199,96 @@ msgstr "A ring of petals"
 
 msgid "TEXT_FLAG_RIVER"
 msgstr "The colours of six yards met on the water.\nI can bring them back with another loop."
+
+msgid "THREAD_SIGN"
+msgstr "A sign for home"
+
+msgid "THREAD_SIGN_0"
+msgstr "Fly along village paths by day. Listen for a request for a sign."
+
+msgid "THREAD_SIGN_1"
+msgstr "Find the board by the door before 7 pm the day after the request."
+
+msgid "THREAD_SIGN_2"
+msgstr "The sign needs time. Use Y to wait until six the next morning."
+
+msgid "THREAD_SIGN_3"
+msgstr "The sign is up! Follow the dot to see your work by the door."
+
+msgid "SIGN_CLOSE"
+msgstr "Hold left click on the sign for its motif, or draw near it with U."
+
+msgid "SIGN_SEEN"
+msgstr "The sign is here to stay. Try the village paths another day."
+
+msgid "SAY_OUT_SIGN_BIRD"
+msgstr "Breeze, help me choose a sign for my door. I sketched a swallow."
+
+msgid "SAY_OUT_SIGN_BLOOM"
+msgstr "My door needs a sign. I drew a flower. Want to try?"
+
+msgid "SAY_OUT_SIGN_THANKS"
+msgstr "My friends can spot my door now. Thank you!"
+
+msgid "SIGN_ASK"
+msgstr "Someone needs a hand. Open C → Tab and choose A sign for home."
+
+msgid "SIGN_PUFF"
+msgstr "You chose the sketch. Come back after six tomorrow morning."
+
+msgid "SIGN_SKETCH"
+msgstr "Your stroke is on the sign. Come back after six tomorrow morning."
+
+msgid "SIGN_DAWN"
+msgstr "The sign is ready. Find it under C → Tab → A sign for home."
+
+msgid "SIGN_VISIT"
+msgstr "Recognise the design? This sign will stay here."
+
+msgid "TITLE_SIGN_ASK"
+msgstr "An unpainted board"
+
+msgid "TEXT_SIGN_ASK"
+msgstr "A neighbour asked me to choose a sign. Open C → Tab → A sign for home. Before seven the next evening, blow on the board to keep the sketch or hold U to draw beside it."
+
+msgid "TITLE_SIGN_PUFF"
+msgstr "The wind chose"
+
+msgid "TEXT_SIGN_PUFF"
+msgstr "A puff set the board swinging. I kept the sketch its owner made. Tomorrow morning I will see it in colour."
+
+msgid "TITLE_SIGN_SKETCH"
+msgstr "A stroke in wood"
+
+msgid "TEXT_SIGN_SKETCH"
+msgstr "I lifted my hand and the line stayed on the wood. I wonder how it will look tomorrow morning."
+
+msgid "TITLE_SIGN_DAWN"
+msgstr "Colour by the door"
+
+msgid "TEXT_SIGN_DAWN"
+msgstr "The sign is painted. Open C → Tab → A sign for home and follow the gold dot back to the door."
+
+msgid "TITLE_SIGN_VISIT"
+msgstr "A familiar door"
+
+msgid "TEXT_SIGN_VISIT"
+msgstr "The board wears the colours of the house. I will recognise this door next time I pass."
+
+msgid "SIGN_TODAY"
+msgstr "Reach the sign by the gold dot before seven this evening."
+
+msgid "BLUE_LEAD"
+msgstr "While the blue butterfly rests, hold U and draw to another bloom."
+
+msgid "TITLE_BLUE_VISITOR"
+msgstr "Blue among the flowers"
+
+msgid "TEXT_BLUE_VISITOR"
+msgstr "On some bright days a blue butterfly visits the bank.\nWhen it lands, hold U and draw from its side to another nearby flower."
+
+msgid "TITLE_BLUE_CROSSING"
+msgstr "A gift of pollen"
+
+msgid "TEXT_BLUE_CROSSING"
+msgstr "It followed my stroke and landed on another flower.\nWith moisture and sunlight, new shoots may appear along the bank."

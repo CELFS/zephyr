@@ -93,6 +93,9 @@ func _ready() -> void:
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
 	hours.following.connect(_follow)
+	memory.life.habits.signs.changed.connect(func(key: String) -> void:
+		if not hours.tracking and key in ["SIGN_ASK","SIGN_DAWN","SIGN_SKETCH","SIGN_PUFF","SIGN_VISIT"]:
+			_notify(tr(key),5.))
 	hours.threads.story_ready.connect(func() -> void:
 		if not hours.tracking: _notify(tr("FLAG_READY"),5.))
 	hours.seeking.connect(_seek)
@@ -459,6 +462,7 @@ func _context() -> String:
 		if not _stroke and not _moved: return tr("FIRST")
 		if control.focus: return tr("WIND_ONE" if Input.is_action_pressed(&"brake") else "SH_PICK")
 		if not _moved: return tr("SH_FIND")
+	if memory.life.verge.watching_blue(eye): return tr("BLUE_LEAD")
 	var post := memory.life.highlands.hint(eye)
 	if not post.is_empty(): return tr(post)
 	if encounters.kite.celebration > 0.0:

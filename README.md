@@ -26,6 +26,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Draw on the river.** After all three flags are up, fly low over open water. Hold **U**, trace a broad loop and release near the start. Look for petals in the colours of all six yards and a matching flower in the journal. Open strokes keep their usual colours.
 
+**A sign for home.** Listen for a neighbour waving on a village path in daylight. Open **C → Tab → A sign for home** to find their door. Before seven the following evening, face the little wooden board and hold the left button to keep their swallow or flower. To leave your own design, hold **U** and draw a stroke across the board instead. Look for the painted sign after six the next morning. **Y** lets you wait. Finished signs stay on the houses.
+
+**Blue among the flowers.** On some bright days, look for blue wings along the riverbank. Wait for the butterfly to settle. Hold **U** and draw from its side to a different bloom nearby. Watch for it to land and carry pollen across. Moist soil and a mild season help the flowers spread.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

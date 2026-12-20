@@ -10,6 +10,7 @@ const Moment := Memory.Moment
 const FOOD := [Rooms.Tables.CRAFT.MILL,Rooms.Tables.CRAFT.SALT,Rooms.Tables.CRAFT.TEA]
 enum Gesture { NONE, WAVE, SERVE, WARM, FOLD, SHADE, EXAMINE, LISTEN, PUZZLED, STARTLED, CATCH_BREATH, FAN }
 
+var signs := preload("door_signs.gd").new()
 var days: Days
 var sound: Sounds
 var _delay := .0
@@ -18,6 +19,7 @@ var _passing: Array[Days.Local] = []
 
 func setup(walks: Days,voices: Sounds) -> void:
 	days = walks
+	signs.setup(walks)
 	sound = voices
 	days.encounter.connect(_meet)
 	days.elapsed_step.connect(_elapsed_step)
@@ -54,6 +56,7 @@ func _elapsed_step(seconds: float,hour: float) -> void:
 
 
 func reset() -> void:
+	signs.reset()
 	_delay = .0
 	_passing.clear()
 
@@ -630,6 +633,8 @@ func advance(dt: float,hour: float) -> void:
 	if scan:
 		_delay = .39
 		for room in days.hearths.rooms: _expire(room,hour)
+	signs.advance(dt,hour)
+	var asking := scan and signs.can_offer(hour)
 	Shift.advance(days,dt,hour,scan)
 	for a in days.people:
 		if a.freight or a.unpacking: continue
@@ -641,7 +646,11 @@ func advance(dt: float,hour: float) -> void:
 			continue
 		if a.rhythm.wind_days>0 and days._wind.count>days._wind.swirl_count: _old_breeze(a,hour)
 		if scan and a.rhythm.wind_days>=2: _look_for_wind(a,hour)
-		if scan and not a.indoors: _pause(a,hour)
+		if scan and not a.indoors:
+			if asking and a.body.position.distance_squared_to(days._wind.player.position)<49. and signs.offer(a,hour):
+				asking = false
+				_hand(a,Gesture.WAVE,2.16)
+			_pause(a,hour)
 		if (a.pause>.0 or a.bench>.96) and days._wind.count>days._wind.swirl_count and _near(a.body.position):
 			_cool_down(a,hour)
 		if a.rhythm.gesture<=.0: continue

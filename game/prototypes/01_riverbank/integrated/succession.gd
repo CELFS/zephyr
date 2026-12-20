@@ -244,7 +244,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"play":play.snapshot(),"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"signs":habits.signs.snapshot(),"play":play.snapshot(),"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -283,6 +283,7 @@ func restore(data: Dictionary) -> void:
 	stitches.restore(data.get("stitches",[]))
 	outings.restore(data.get("outings",{}))
 	play.restore(data.get("play",{}))
+	habits.signs.restore(data.get("signs",{}))
 	verge.restore(data.get("verge",[]))
 	highlands.restore(data.get("highlands",{}),_now()-hours)
 	perfume.restore(data.get("perfume",{}),_now()-hours)

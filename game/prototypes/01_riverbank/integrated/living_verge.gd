@@ -45,6 +45,12 @@ class Visitor:
 var nectar: Callable
 var patches: Array[Patch] = []
 var insects: Array[Visitor] = []
+var _amber: Mesh
+var _azure: Mesh
+var _blue: Visitor
+var _blue_day := -1
+var _guided := -1
+var _noticed := false
 var drops: Array[Drop] = []
 var _flowers: MultiMesh
 var _stems: MultiMesh
@@ -130,7 +136,9 @@ func setup(paths: Paths,plants: Plants,pools: Pools,pen: Pen,note: Callable,sow:
 	_sparks = _batch(fleck.finish(gleam),patches.size()*3)
 	_wander.resize(patches.size()*3)
 	_motion.resize(patches.size()*3)
-	var wing := Art.wing()
+	_amber = Art.wing()
+	_azure = Art.wing(true)
+	pen.completed.connect(_lead)
 	for j in 6:
 		var b := Visitor.new()
 		insects.append(b)
@@ -140,7 +148,7 @@ func setup(paths: Paths,plants: Plants,pools: Pools,pen: Pen,note: Callable,sow:
 		for side: int in [-1,1]:
 			body.rod(Vector3.FORWARD*.04,Vector3(side*.035,.025,-.073),.0019,Art.STEM)
 			var fin := MeshInstance3D.new()
-			fin.mesh = wing
+			fin.mesh = _amber
 			fin.scale.x = side
 			b.body.add_child(fin)
 			b.wings.append(fin)
@@ -150,6 +158,10 @@ func setup(paths: Paths,plants: Plants,pools: Pools,pen: Pen,note: Callable,sow:
 
 func reset() -> void:
 	drops.clear()
+	_blue_day = -1
+	_blue = null
+	_guided = -1
+	_noticed = false
 	_last_flower.clear()
 	_touching.clear()
 	_wander.fill(Vector3.ZERO)
@@ -174,6 +186,7 @@ func reset() -> void:
 		h.visits = 0
 	for j in insects.size():
 		var b := insects[j]
+		for wing in b.wings: wing.mesh = _amber
 		b.target = (9+j*7)%patches.size()
 		b.source = -1
 		b.rest = .0
@@ -272,7 +285,47 @@ func _fall(dt: float) -> void:
 		drops.remove_at(j)
 
 
+func _visitor(day: int) -> void:
+	if day==_blue_day: return
+	if _blue:
+		for wing in _blue.wings: wing.mesh = _amber
+	_blue_day = day
+	_guided = -1
+	_blue = null
+	# A visitor may be absent for a whole day, including after a reload.
+	var slot := hash(Vector2i(day,191))%(insects.size()*2)
+	if slot>=insects.size(): return
+	_blue = insects[slot]
+	for wing in _blue.wings: wing.mesh = _azure
+
+
+func watching_blue(eye: Vector3) -> bool:
+	return _blue!=null and _blue.body.is_visible_in_tree() and _blue.rest>.0 and eye.distance_squared_to(_blue.body.position)<12.25
+
+
+func _lead(line: Pen.Stroke) -> void:
+	if not _blue or not _blue.body.is_visible_in_tree() or line.points.size()<2: return
+	if _blue.rest<=.0 and _blue.source<0: return
+	if line.points[0].distance_squared_to(_blue.body.position)>2.25: return
+	var end := line.points[-1]
+	var best := 1.44
+	var destination := -1
+	for j in patches.size():
+		var h := patches[j]
+		if j==_blue.target or h.bloom<.38 or h.petal.distance_squared_to(_blue.body.position)>49.: continue
+		var gap := end.distance_squared_to(h.petal)
+		if gap<best:
+			best = gap
+			destination = j
+	if destination<0 or _field.climate.rainfall(patches[destination].petal)>.42: return
+	if _blue.rest>.0: _blue.source = _blue.target
+	_blue.rest = .0
+	_blue.target = destination
+	_guided = destination
+
+
 func _seek(b: Visitor) -> void:
+	if b==_blue: _guided = -1
 	var next := b.target
 	var best := INF
 	for j in patches.size():
@@ -292,6 +345,9 @@ func _seek(b: Visitor) -> void:
 func _visit(b: Visitor,dt: float,t: float,check: bool) -> void:
 	var p := b.body.position
 	var h := patches[b.target]
+	if b==_blue and check and not _noticed and p.distance_squared_to(_pilot.position)<16.:
+		_noticed = true
+		_note.call("BLUE_VISITOR")
 	var gust := _field.sample_at(p)
 	var drift := gust.limit_length(3.)
 	var target := h.petal+Vector3.UP*.026
@@ -309,7 +365,10 @@ func _visit(b: Visitor,dt: float,t: float,check: bool) -> void:
 		b.rest = 1.5+1.2*sin(t+b.phase)
 		b.velocity = Vector3.ZERO
 		h.visits = mini(h.visits+1,24)
-		if b.source>=0:
+		if b==_blue and _guided==b.target:
+			_guided = -1
+			if b.source>=0 and b.source!=b.target: _note.call("BLUE_CROSSING")
+		if b.source>=0 and b.source!=b.target:
 			h.pollen = minf(1.,h.pollen+.21)
 			h.bloom = minf(1.,h.bloom+.03)
 	else:
@@ -443,9 +502,10 @@ func advance(delta: float) -> void:
 		if h.wet>.08:
 			_bead(h.tip,.019+.039*h.wet,beads)
 			beads += 1
+	if check: _visitor(floori(_field.climate.clock/24.))
 	for b in insects:
-		b.body.visible = day
-		if day: _visit(b,dt,t,check)
+		b.body.visible = day and (b!=_blue or _field.climate.sun>.31 and _field.climate.shower<.32)
+		if b.body.visible: _visit(b,dt,t,check)
 	_fall(dt)
 	for d in drops:
 		_bead(d.p,.023+.094*d.amount,beads)

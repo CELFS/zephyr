@@ -93,7 +93,7 @@ static func stones(parent: Node3D,points: PackedVector3Array) -> void:
 	moss.place(parent,Vector3.ZERO,foliage()).visibility_range_end = 43.
 
 
-static func wing() -> Mesh:
+static func wing(blue := false) -> Mesh:
 	var s := Shape.new()
 	for k in 2:
 		var root := Vector3(.008,0,.021*k)
@@ -105,7 +105,11 @@ static func wing() -> Mesh:
 			var p := center+radius*Vector3(cos(a),0,sin(a))
 			var q := center+radius*Vector3(cos(b),0,sin(b))
 			s.triangle(root,p,q,Color("452e28"))
-			s.triangle(root,root.lerp(p,.81)+Vector3.UP*.001,root.lerp(q,.79)+Vector3.UP*.001,HONEY.lerp(Color("e36628"),.35*k+.12*(j%3)))
+			var shade := HONEY.lerp(Color("e36628"),.35*k+.12*(j%3))
+			if blue: shade = Color("3272c1").lerp(Color("77ebda"),.37*k+.17*(j%3))
+			s.triangle(root,root.lerp(p,.81)+Vector3.UP*.001,root.lerp(q,.79)+Vector3.UP*.001,shade)
+			if blue and j%2==0:
+				s.triangle(root+Vector3.UP*.0014,root.lerp(p,.78)+Vector3.UP*.0014,root.lerp(p.lerp(q,.11),.78)+Vector3.UP*.0014,Color("244777"))
 			if j%2==0:
 				s.oval(root.lerp(p,.89),Vector3.ONE*.0034,IVORY,0,4)
 	return s.finish(foliage())

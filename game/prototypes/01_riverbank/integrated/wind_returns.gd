@@ -8,7 +8,8 @@ const Visit := preload("boat_visit.gd")
 const Shapes := preload("shapes.gd")
 const Villages := preload("village_lanes.gd")
 const Yards := preload("play_yards.gd")
-const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS"]
+const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN"]
+const SIGN := 4
 const COLORS := 3
 const Flags := [
 	{"stage":2,"key":"FLAG_SKETCH"},
@@ -23,7 +24,7 @@ var _wheels: Dictionary[int,Yards.Yard] = {}
 var _next_wheel := -1
 const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
 var selected := -1
-var stages := PackedInt32Array([0,0,0,0])
+var stages := PackedInt32Array([0,0,0,0,0])
 var target := Vector3.INF
 var _life: Life
 var _visit: Visit
@@ -58,6 +59,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_note = note
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
+	life.habits.signs.changed.connect(note)
 	life.petals.garland_painted.connect(_painted)
 	for y in life.play.courts:
 		_wheels[y.room.route] = y
@@ -344,6 +346,7 @@ func _find_seed(eye: Vector3) -> Vector3:
 
 func hint() -> String:
 	if selected<0: return ""
+	if selected==SIGN: return _life.habits.signs.hint()
 	if selected==COLORS:
 		if stages[COLORS]==3: return flag_hint()
 		if colors.size()<3 and target.is_finite() and target.distance_squared_to(_life.system.field.player.position)<100.:
@@ -424,6 +427,8 @@ func advance(dt: float,eye: Vector3) -> void:
 	var t := field.elapsed
 	_tricks(eye,t)
 	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
+	stages[SIGN] = _life.habits.signs.stage
+	if selected==SIGN: target = _life.habits.signs.target()
 	if stages[0]>=2 and not _sheets.is_empty():
 		var nearest := INF
 		for sheet in _sheets:
@@ -534,6 +539,7 @@ func restore(data: Dictionary,notes: Array[String]) -> void:
 			_invitations(data.get("ready_flag",-1))
 			painted = flags.size()==Flags.size() and notes.has("FLAG_RIVER")
 	elif not colors.is_empty(): stages[COLORS] = 1
+	stages[SIGN] = _life.habits.signs.stage
 	if stages[1]==1: _visit.cleared_bend = true
 	_witness = data.get("witness",-1)
 	_portrait = data.get("print",PackedByteArray())

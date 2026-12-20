@@ -4199,3 +4199,96 @@ msgstr "花瓣绕成的圈"
 
 msgid "TEXT_FLAG_RIVER"
 msgstr "六处院子的颜色，在水面上碰头了。\n以后在水上画圈，还能看见它们。"
+
+msgid "THREAD_SIGN"
+msgstr "谁家的门牌"
+
+msgid "THREAD_SIGN_0"
+msgstr "白天沿村路飞，留意向你招手、想做门牌的居民。"
+
+msgid "THREAD_SIGN_1"
+msgstr "循金点找门边木牌，在相遇次日晚七点前帮忙。"
+
+msgid "THREAD_SIGN_2"
+msgstr "门牌还在上色。按 Y 等到次日清晨六点，再来看。"
+
+msgid "THREAD_SIGN_3"
+msgstr "新门牌挂好了！循金点回到门前，看看你的作品。"
+
+msgid "SIGN_CLOSE"
+msgstr "对准门牌按住左键选原图，或在牌前按住 U 画一笔。"
+
+msgid "SIGN_SEEN"
+msgstr "这户人家有了自己的门牌。改天再沿村路走走吧。"
+
+msgid "SAY_OUT_SIGN_BIRD"
+msgstr "风呀，能帮我家门口的小木牌选个花样吗？我画了只燕子。"
+
+msgid "SAY_OUT_SIGN_BLOOM"
+msgstr "想给家门做个记号。我画了朵花，你也来试试？"
+
+msgid "SAY_OUT_SIGN_THANKS"
+msgstr "多亏了你，朋友们一下就认出我家了！"
+
+msgid "SIGN_ASK"
+msgstr "有人请你帮忙。按 C → Tab，选「谁家的门牌」。"
+
+msgid "SIGN_PUFF"
+msgstr "选好了原图。明早六点后，回来看看门牌吧。"
+
+msgid "SIGN_SKETCH"
+msgstr "留下了你的笔迹。明早六点后，再来看看。"
+
+msgid "SIGN_DAWN"
+msgstr "新门牌挂好了。按 C → Tab，选「谁家的门牌」回访。"
+
+msgid "SIGN_VISIT"
+msgstr "认得这道笔迹吗？门牌会一直留在这里。"
+
+msgid "TITLE_SIGN_ASK"
+msgstr "一块没上色的木牌"
+
+msgid "TEXT_SIGN_ASK"
+msgstr "路上有人请我帮忙选个门牌花样。\n按 C → Tab 选「谁家的门牌」。在相遇次日晚七点前，吹一下木牌选原图，或按住 U 在牌前画一笔。"
+
+msgid "TITLE_SIGN_PUFF"
+msgstr "风选的花样"
+
+msgid "TEXT_SIGN_PUFF"
+msgstr "轻轻吹一口气，木牌晃了晃。\n我选了主人画的花样，等明早再来看它的颜色。"
+
+msgid "TITLE_SIGN_SKETCH"
+msgstr "留在木头上的一笔"
+
+msgid "TEXT_SIGN_SKETCH"
+msgstr "手一抬，风里的那道线留在了木牌上。\n等到明早，看看它会变成什么样。"
+
+msgid "TITLE_SIGN_DAWN"
+msgstr "门前添了颜色"
+
+msgid "TEXT_SIGN_DAWN"
+msgstr "到了清晨，门牌已经上好颜色。\n按 C → Tab 选「谁家的门牌」，跟着金点回去看看。"
+
+msgid "TITLE_SIGN_VISIT"
+msgstr "认得的那扇门"
+
+msgid "TEXT_SIGN_VISIT"
+msgstr "门边的小木牌换上了这家人喜欢的颜色。\n以后路过，我一眼就能认出来。"
+
+msgid "SIGN_TODAY"
+msgstr "今天傍晚七点前，循金点去帮忙选门牌。"
+
+msgid "BLUE_LEAD"
+msgstr "趁蓝蝶歇脚，按住 U 从它身边画到附近另一朵花。"
+
+msgid "TITLE_BLUE_VISITOR"
+msgstr "花间一抹蓝"
+
+msgid "TEXT_BLUE_VISITOR"
+msgstr "有些晴日，河岸的花丛里会多一抹蓝。\n等蓝蝶落下，按住 U 从它身旁画到附近另一朵花，试着给它引路。"
+
+msgid "TITLE_BLUE_CROSSING"
+msgstr "蓝蝶捎来的花粉"
+
+msgid "TEXT_BLUE_CROSSING"
+msgstr "它顺着风的笔迹，落在另一朵花上。\n等水分和阳光都合适，这里的种子也许会在岸边发芽。"

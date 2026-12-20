@@ -109,6 +109,33 @@ static func pinwheel(dyes: Array[Color]) -> Mesh:
 	return rotor.finish()
 
 
+static func story_flag(motif: int,dye: Color) -> Mesh:
+	var s := Shape.new()
+	var left := Vector3(-.39,0,0)
+	var right := Vector3(.02,0,0)
+	var hem := Vector3(-.182,-.49,.056)
+	s.rod(left,right,.011,Honey)
+	s.triangle(left,right,hem,Cream)
+	s.triangle(left+Vector3(.023,-.011,.004),right+Vector3(-.023,-.011,.004),hem+Vector3(0,.034,.004),dye.darkened(.21))
+	var p := Vector3(-.182,-.157,.034)
+	match motif:
+		0:
+			for k: float in [-1.,1.]:
+				s.triangle(p,p+Vector3(.094*k,.067,0),p+Vector3(.072*k,-.022,.004),Cream)
+				s.triangle(p,p+Vector3(.056*k,-.082,.01),p+Vector3(.072*k,-.022,.004),Honey)
+			s.rod(p+Vector3.DOWN*.05,p+Vector3.UP*.044,.009,Ink)
+		1:
+			s.quad(p+Vector3(-.102,0,0),p+Vector3(.102,0,0),p+Vector3(.05,-.054,.009),p+Vector3(-.05,-.054,.009),Cream)
+			s.triangle(p+Vector3.UP*.094,p+Vector3(-.064,.012,0),p+Vector3(.064,.012,0),Honey)
+		2:
+			for i in 6:
+				var d := Vector3.UP.rotated(Vector3.BACK,i*TAU/6.)
+				var w := d.cross(Vector3.BACK)*.024
+				s.quad(p,p+d*.055+w,p+d*.092,p+d*.055-w,Cream)
+			s.oval(p,Vector3.ONE*.022,Honey,.0,5)
+	return s.finish()
+
+
 static func play_set() -> Node3D:
 	var root := Node3D.new()
 	var wheel := MeshInstance3D.new()

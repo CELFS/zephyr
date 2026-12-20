@@ -4114,7 +4114,7 @@ msgid "TITLE_THREAD_THREE_DYES"
 msgstr "我折的风车"
 
 msgid "TEXT_THREAD_THREE_DYES"
-msgstr "第一架风车换上了我一路带回的颜色。\n往后再来吹一吹，它还会撒出三色花瓣。"
+msgstr "第一架风车换上了我一路带回的颜色。\n再吹就有彩瓣。按 C → Tab 看「六院故事旗」，把故事送去另外三处院子。"
 
 msgid "THREAD_RIVER"
 msgstr "河岸秋千"
@@ -4127,3 +4127,75 @@ msgstr "靠近风车，对准彩色叶片按住左键。"
 
 msgid "THREAD_TRY"
 msgstr "C → Tab   去找三色风车"
+
+msgid "FLAG_HEADING"
+msgstr "六院故事旗"
+
+msgid "FLAG_SKETCH_FIND"
+msgstr "C → Tab 选「画在谁家窗前」，让居民把画带回家。"
+
+msgid "FLAG_BOAT_FIND"
+msgstr "C → Tab 选「第二只纸船」，等孩子放出新船。"
+
+msgid "FLAG_SEED_FIND"
+msgstr "C → Tab 选「一朵花的去处」，让一颗种子生根。"
+
+msgid "FLAG_SKETCH"
+msgstr "窗前画能做成蝶旗了。循金点，按住左键吹转风车。"
+
+msgid "FLAG_BOAT"
+msgstr "纸船旗准备好了。循金点，按住左键吹转风车。"
+
+msgid "FLAG_SEED"
+msgstr "小花旗准备好了。循金点，按住左键吹转风车。"
+
+msgid "FLAG_PAINT"
+msgstr "六色齐了！贴近水面，按住 U 画一圈，松开看花瓣。"
+
+msgid "SAY_OUT_FLAG_INVITE"
+msgstr "风呀，别的院子有什么故事？也给我们带一个吧！"
+
+msgid "SAY_OUT_FLAG_SKETCH"
+msgstr "窗前那幅画，我也想看！吹一吹风车，挂上蝶旗吧。"
+
+msgid "SAY_OUT_FLAG_BOAT"
+msgstr "小船漂到哪里了？让它也在我们的风车下航行吧！"
+
+msgid "SAY_OUT_FLAG_SEED"
+msgstr "听说你的种子发芽了！给我们的风车也开朵花吧。"
+
+msgid "TITLE_FLAG_SKETCH"
+msgstr "风车下的蝴蝶"
+
+msgid "TEXT_FLAG_SKETCH"
+msgstr "窗前的画到了另一处院子，变成一只布蝴蝶。\n风停下来时，它就收着翅膀等我。"
+
+msgid "TITLE_FLAG_BOAT"
+msgstr "离水的小船"
+
+msgid "TEXT_FLAG_BOAT"
+msgstr "孩子放下的第二只船，在这里有了一面帆。\n风一来，船就从院子里出发。"
+
+msgid "TITLE_FLAG_SEED"
+msgstr "开在旗上的花"
+
+msgid "TEXT_FLAG_SEED"
+msgstr "那颗种子扎了根。远处的风车下，也开出了一朵布做的小花。"
+
+msgid "TITLE_FLAG_GARLAND"
+msgstr "六种颜色的河流"
+
+msgid "TEXT_FLAG_GARLAND"
+msgstr "三处院子的颜色，三处院子的故事。\n贴着水面按住 U 画个圈，再松开，六色花瓣便会顺着笔迹漂流。"
+
+msgid "FLAG_READY"
+msgstr "有故事可以送去了！按 C → Tab，选「六院故事旗」。"
+
+msgid "FLAG_FINISHED"
+msgstr "六色花瓣已记入手记。按 C → Tab 换条线索，或再画一圈。"
+
+msgid "TITLE_FLAG_RIVER"
+msgstr "花瓣绕成的圈"
+
+msgid "TEXT_FLAG_RIVER"
+msgstr "六处院子的颜色，在水面上碰头了。\n以后在水上画圈，还能看见它们。"

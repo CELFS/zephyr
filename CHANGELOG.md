@@ -12,6 +12,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Show the next landmark and collected colours in flight. Follow a detour when another unvisited wheel comes into view.
 - Give each playground a folded pinwheel in its own colour. Keep the finished pattern on the wheel and in the journal across saves.
 - Let a returning puff scatter short-lived paper petals within the existing valley particle limit.
+- Bring drawings, paper boats and newly rooted flowers to the remaining playgrounds after finishing the three-colour wheel. Each story leaves a different pennant that lifts in the wind.
+- Let children invite the player to share stories during outdoor play. Remember visits and invitations across saves.
+- Unlock six-colour petal loops over water and keep the first full ring in the journal.
 
 ## [0.52.0] - 2026-12-20
 

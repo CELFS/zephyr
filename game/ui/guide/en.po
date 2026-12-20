@@ -4114,7 +4114,7 @@ msgid "TITLE_THREAD_THREE_DYES"
 msgstr "The wheel I folded"
 
 msgid "TEXT_THREAD_THREE_DYES"
-msgstr "My first wheel wears the colours I brought home.\nWhenever I return, a puff sends petals of all three colours dancing."
+msgstr "My first wheel wears the colours I brought home.\nBlow again for petals. Open Flags of six yards with C → Tab to bring stories to three more yards."
 
 msgid "THREAD_RIVER"
 msgstr "Riverside swing"
@@ -4127,3 +4127,75 @@ msgstr "Fly close. Aim at the coloured blades and hold left click."
 
 msgid "THREAD_TRY"
 msgstr "C → Tab   Find the pinwheels"
+
+msgid "FLAG_HEADING"
+msgstr "Flags of six yards"
+
+msgid "FLAG_SKETCH_FIND"
+msgstr "C → Tab · Follow the drawing until it hangs at a home."
+
+msgid "FLAG_BOAT_FIND"
+msgstr "C → Tab · Follow the paper boat until the child launches another."
+
+msgid "FLAG_SEED_FIND"
+msgstr "C → Tab · Follow the flower and help a seed take root."
+
+msgid "FLAG_SKETCH"
+msgstr "Follow the dot. Hold left click on the wheel to fly a butterfly flag."
+
+msgid "FLAG_BOAT"
+msgstr "Follow the dot. Hold left click on the wheel to fly a boat flag."
+
+msgid "FLAG_SEED"
+msgstr "Follow the dot. Hold left click on the wheel to fly a flower flag."
+
+msgid "FLAG_PAINT"
+msgstr "Fly low over water. Hold U to draw a loop, then release for petals."
+
+msgid "SAY_OUT_FLAG_INVITE"
+msgstr "Breeze, bring us a story from another yard!"
+
+msgid "SAY_OUT_FLAG_SKETCH"
+msgstr "I want to see that window picture! Spin the wheel for a butterfly flag."
+
+msgid "SAY_OUT_FLAG_BOAT"
+msgstr "Where did the boat go? Let it sail under our wheel too!"
+
+msgid "SAY_OUT_FLAG_SEED"
+msgstr "Your seed has sprouted! Can you make our wheel bloom?"
+
+msgid "TITLE_FLAG_SKETCH"
+msgstr "A butterfly beneath the wheel"
+
+msgid "TEXT_FLAG_SKETCH"
+msgstr "The window picture travelled to another yard as a cloth butterfly.\nWhen the wind falls still, it waits for me."
+
+msgid "TITLE_FLAG_BOAT"
+msgstr "A boat on dry land"
+
+msgid "TEXT_FLAG_BOAT"
+msgstr "The second paper boat has a sail here.\nEach breeze sends it out from the yard."
+
+msgid "TITLE_FLAG_SEED"
+msgstr "A flower on a flag"
+
+msgid "TEXT_FLAG_SEED"
+msgstr "The seed took root. Far away, a flower made of cloth opened beneath a pinwheel."
+
+msgid "TITLE_FLAG_GARLAND"
+msgstr "A river of six colours"
+
+msgid "TEXT_FLAG_GARLAND"
+msgstr "Three yards gave me colours. Three kept my stories.\nFly low over water, hold U to trace a loop and release. Petals in all six colours follow the stroke."
+
+msgid "FLAG_READY"
+msgstr "A story is ready! Open C → Tab and choose Flags of six yards."
+
+msgid "FLAG_FINISHED"
+msgstr "Your journal holds all six colours. Draw again or use C → Tab."
+
+msgid "TITLE_FLAG_RIVER"
+msgstr "A ring of petals"
+
+msgid "TEXT_FLAG_RIVER"
+msgstr "The colours of six yards met on the water.\nI can bring them back with another loop."

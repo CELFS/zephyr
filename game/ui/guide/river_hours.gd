@@ -391,6 +391,15 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	if notes[page]=="FLAG_RIVER":
+		var inks := threads.palette()
+		for i in inks.size():
+			var ray := Vector2.UP.rotated(i*TAU/inks.size())
+			var side := ray.orthogonal()*8.
+			var p := note+Vector2(0,140)
+			draw_colored_polygon(PackedVector2Array([p,p+ray*16.+side,p+ray*30.,p+ray*16.-side]),inks[i])
+	if notes[page]=="FLAG_GARLAND":
+		for i in threads.Flags.size(): _stamp(i,note+Vector2((i-1)*88,140),Brass)
 	if notes[page]=="THREAD_THREE_DYES": _stamp(threads.COLORS,note+Vector2(0,136),Brass)
 	if notes[page]=="THREAD_ALBUM":
 		for i in threads.Notes.size():
@@ -441,7 +450,7 @@ func _draw_friend() -> void:
 func choose(value: bool) -> void:
 	_visiting = false
 	choosing = value
-	_cursor = threads.selected if threads.selected>=0 else (threads.COLORS if threads.stages[threads.COLORS]<3 else 0)
+	_cursor = threads.selected if threads.selected>=0 else (threads.COLORS if threads.flags.size()<threads.Flags.size() else 0)
 	queue_redraw()
 
 
@@ -452,16 +461,18 @@ func _draw_choices() -> void:
 		var point := box.position
 		var stage := threads.stages[i]
 		var key: String = threads.Paths[i]
+		var sharing := i==threads.COLORS and stage==3
 		_panel(box,Color("315a58") if i==_cursor else Color("183b43"))
 		var active := i==threads.selected
 		if i==_cursor: draw_line(point+Vector2(2,17),point+Vector2(2,67),Brass,4.,true)
 		_stamp(i,point+Vector2(43,37),Brass if i==_cursor or stage==3 else Silver)
-		draw_string(font,point+Vector2(82,31),tr(key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
+		draw_string(font,point+Vector2(82,31),tr("FLAG_HEADING" if sharing else key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
 		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,26),15,Brass)
 		for k in 3:
 			var dot := point+Vector2(555+k*25,26)
-			draw_circle(dot,6.,Brass if stage>k else Silver,stage>k,-1. if stage>k else 1.3,true)
-		var line := tr(key+"_"+str(stage))
+			var done := threads.flags.has(k) if sharing else stage>k
+			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)
+		var line := tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
 		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
 		if active and stage<3: line = tr(threads.hint())
 		var px := 16

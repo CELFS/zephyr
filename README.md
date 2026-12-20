@@ -22,6 +22,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Bring the colours home.** Spin the first wheel again to fold the three colours into its blades. The journal keeps a matching stamp. Come back and blow across it for a shower of petals. Press **H → S** to save the journey.
 
+**Flags of six yards.** Once you finish your wheel, its entry under **C → Tab** opens the next part of the journey. Let a neighbour hang your drawing, watch the child launch a second boat or help a seed take root. Earlier discoveries count. Select **Flags of six yards** and blow on a wheel outside your first three yards. The first story leaves a flag there. Take the other two to different yards. Listen for invitations when children are outside playing. You can also visit a quiet yard on your own.
+
+**Draw on the river.** After all three flags are up, fly low over open water. Hold **U**, trace a broad loop and release near the start. Look for petals in the colours of all six yards and a matching flower in the journal. Open strokes keep their usual colours.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

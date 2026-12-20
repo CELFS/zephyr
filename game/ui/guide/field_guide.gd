@@ -93,6 +93,8 @@ func _ready() -> void:
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
 	hours.following.connect(_follow)
+	hours.threads.story_ready.connect(func() -> void:
+		if not hours.tracking: _notify(tr("FLAG_READY"),5.))
 	hours.seeking.connect(_seek)
 	add_child(card)
 	card.setup(control,memory.life.traffic,_font)
@@ -611,7 +613,10 @@ func _draw() -> void:
 			for i in 3:
 				var spot := _threads_button.position+Vector2(width+20.*i,19)
 				draw_circle(spot,7.,Paper,false,1.4,true)
-				if i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
+				if hours.threads.stages[choice]==3:
+					if hours.threads.flags.has(i):
+						draw_colored_polygon(PackedVector2Array([spot+Vector2(-4,-3),spot+Vector2(4,-3),spot+Vector2(0,5)]),Gold)
+				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
 		if (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)

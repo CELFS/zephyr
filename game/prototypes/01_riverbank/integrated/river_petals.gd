@@ -1,5 +1,7 @@
 extends Node3D
 
+signal garland_painted
+
 const Spring := preload("flying_garden.gd")
 const Pools := preload("shallows.gd")
 const Pen := preload("wind_stitches.gd")
@@ -30,6 +32,7 @@ class Fleck:
 	var season := 0
 
 var pieces: Array[Fleck] = []
+var wheel_inks := PackedColorArray()
 var _garden: Spring
 var _pools: Pools
 var _sound: Sounds
@@ -99,17 +102,22 @@ func _new(p: Vector3,tone: Color) -> Fleck:
 
 func _paint(line: Pen.Stroke) -> void:
 	var first := true
+	var painted := 0
+	var garland := not wheel_inks.is_empty() and line.looped()
 	var stride := maxi(1,ceili(line.points.size()/26.))
 	for j in range(0,line.points.size(),stride):
 		if pieces.size()>=LIMIT-16: break
 		var p := line.points[j]
 		if not _water(p) or p.y-_pools.valley.waterline(p.z)>1.46: continue
-		var f := _new(p,line.tone(j).lerp(Herb.IVORY,.32))
+		var tone := wheel_inks[painted%wheel_inks.size()] if garland else line.tone(j)
+		var f := _new(p,tone.lerp(Herb.IVORY,.16 if garland else .32))
+		painted += 1
 		f.stroke = line
 		f.cursor = j
 		f.scent = line.perfume*.24
 		if first: _lap(f.p,.29)
 		first = false
+	if garland and painted>=wheel_inks.size(): garland_painted.emit()
 
 
 func _water(p: Vector3) -> bool:

@@ -32,6 +32,9 @@ class Yard:
 	var greeting_for := -1
 	var rotor: MeshInstance3D
 	var paper: Mesh
+	var flag: MeshInstance3D
+	var invitation := ""
+	var invited := -1000.
 	var last_spin := -INF
 	var ball: Node3D
 	var dog: Node3D
@@ -89,6 +92,12 @@ func setup(walks: Days,routines: Habits) -> void:
 		var type: Kind = SITES[y.room.route][1]
 		y.paper = Art.pinwheel([SITES[y.room.route][2],Art.Cream])
 		y.rotor.mesh = y.paper
+		y.flag = MeshInstance3D.new()
+		y.flag.position = Vector3(1.68,1.13,-.61)
+		y.flag.visibility_range_end = 26.
+		y.flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		y.flag.hide()
+		y.root.add_child(y.flag)
 		Ride.build(y.root,type)
 		y.ride.setup(y.root,type,y.children)
 		y.plank = y.root.get_node_or_null("Beam")
@@ -207,12 +216,15 @@ func reset() -> void:
 		y.rotor.rotation.z = .0
 		y.rotor.mesh = y.paper
 		y.last_spin = -INF
+		y.invited = -1000.
+		y.invitation = ""
+		y.flag.hide()
 
 
 func snapshot() -> Dictionary:
 	var rows := {}
 	for y in courts:
-		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite,y.ride.save(),y.greetings.duplicate(),y.family_time,y.greeting_for,y.bow,y.walk.save(),y.kin.save()]
+		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite,y.ride.save(),y.greetings.duplicate(),y.family_time,y.greeting_for,y.bow,y.walk.save(),y.kin.save(),y.invited]
 	return rows
 
 
@@ -253,16 +265,19 @@ func restore(rows: Dictionary) -> void:
 			y.bow = data[27]
 			if data.size()>28: y.walk.restore(data[28],days,y.room,y.root,y.entry)
 			if data.size()>29: y.kin.restore(data[29],y.room)
+			if data.size()>30: y.invited = data[30]
 		elif not y.plank:
 			y.last = -1000.
 		if y.plank: y.plank.rotation.z = y.tilt
 
 
-func _say(who: Node3D,key: String) -> void:
+func _say(who: Node3D,key: String) -> bool:
 	var story := days._homes._trade._porch._story
 	if story.caption_time<=.0 and days._quiet<=.0 and habits._near(who.global_position):
 		story.say(who,"OUT_"+key)
 		days._quiet = 4.3
+		return true
+	return false
 
 
 func _praise(y: Yard,adult: Days.Local,i: int) -> void:
@@ -428,7 +443,7 @@ func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
 			y.last_spin = wind.elapsed
 			wheel_spun.emit(y.room.route)
 		y.air = minf(9.,y.air+puff*.36)
-		if playing and hour-y.helped>.12:
+		if playing and y.walk.stage==Walk.Stage.HOME and hour-y.helped>.12:
 			y.ride.wind_day = floori(hour/24.)
 			y.helped = hour
 			_say(y.children[y.turn],"SLIDE_SPIN" if y.ride.kind==Kind.SLIDE else "PLAY_SPIN")
@@ -737,7 +752,10 @@ func advance(delta: float,hour: float) -> void:
 			_walk(y,dt,hour,playing,outside,scan)
 			if y.walk.together(): ride = false
 		if dist<196.: _wind(y,hour,playing,outside)
-		if dist<49. and playing and (y.seated>.95 or y.ride.step==Ride.Step.RIDING) and hour-maxf(y.invite,y.helped)>20.:
+		if y.flag.visible and dist<676.:
+			var lift := minf(.96,.09*y.air+.064*y.breeze)
+			y.flag.rotation.x = -lift*(.84+.16*sin(y.phase*6.))
+		if dist<49. and playing and y.invitation.is_empty() and (y.seated>.95 or y.ride.step==Ride.Step.RIDING) and hour-maxf(y.invite,y.helped)>20.:
 			if days._quiet<=.0 and days._homes._trade._porch._story.caption_time<=.0:
 				y.invite = hour
 				_say(y.children[1],"PLAY_INVITE")
@@ -754,6 +772,11 @@ func advance(delta: float,hour: float) -> void:
 		var both := true
 		for i in 2:
 			if not _kid(y,i,dt,playing,ride): both = false
+		if scan and dist<64. and playing and y.walk.stage==Walk.Stage.HOME and not y.invitation.is_empty() and hour-y.invited>=20.:
+			var child := y.children[y.turn]
+			if child.is_visible_in_tree() and _say(child,y.invitation):
+				y.invited = hour
+				y.invite = hour
 		if y.plank:
 			y.seated = move_toward(y.seated,1. if ride and both else .0,dt*2.47)
 			var push := sin(y.phase*3.1)*y.seated*(1.53+minf(.64,y.air*.12))

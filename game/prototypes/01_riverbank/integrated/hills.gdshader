@@ -112,7 +112,22 @@ void fragment() {
 	clay = mix(clay,clay*vec3(1.17,1.19,1.23),tread);
 	turf = mix(turf,clay*(.78+.28*flecks+.16*herbs),smoothstep(.08,.86,worn+.12*(herbs-.5)));
 	vec2 cell_uv = (p/25.+vec2(16.5))/vec2(33.);
-	float depth_snow = texture(powder,cell_uv).r;
+	vec4 habitat = texture(powder,cell_uv);
+	float depth_snow = habitat.r;
+	// Preserve trail wear and the edge of the water across seasonal transitions.
+	float open_soil = (1.-worn)*(1.-rock)*smoothstep(.01,.31,terrain.y-level);
+	float grove_floor = habitat.g*open_soil*(1.-beach);
+	float reeds = habitat.b*open_soil*(1.-smoothstep(.36,2.6,terrain.y-level))*(1.-habitat.a);
+	float scree = rock*smoothstep(17.,42.,terrain.y);
+	vec3 moss = mix(vec3(.024,.072,.046),vec3(.197,.24,.072),herbs);
+	moss += vec3(.093,.14,.028)*seasons.x*flecks;
+	moss = mix(moss,vec3(.26,.116,.037),seasons.z*(.35+.49*patch));
+	turf = mix(turf,moss,grove_floor*.64);
+	vec3 rush = mix(vec3(.047,.159,.122),vec3(.243,.291,.067),herbs);
+	rush = mix(rush,vec3(.34,.23,.083),seasons.z+.54*seasons.w);
+	turf = mix(turf,rush,reeds*.73);
+	turf *= 1.+scree*(vec3(.16,.067,.014)*seasons.z-vec3(.17,.09,.0)*seasons.w);
+	turf += beach*habitat.a*(1.-worn)*vec3(.102,.074,.031)*seasons.y*flecks;
 	// A continuous layer of flattened litter remains between the live grass clumps.
 	float meadow = (1.-max(max(beach,rock),max(bank,dust)))*(1.-smoothstep(.05,.59,worn));
 	float near_field = 1.-smoothstep(10.,42.,length(VERTEX));
@@ -129,6 +144,7 @@ void fragment() {
 	}
 	float dusting = smoothstep(.025,.48,depth_snow+.27*seasons.w+seasons.w*.24*(patch-.45)-.36*slope-.11*worn-.32*tread);
 	turf = mix(turf,turf*vec3(1.42,.86,.57)+vec3(.055,.011,.0),seasons.z*(1.-beach));
+	dusting *= 1.-.85*washline;
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
 	turf *= 1.-wetness*(.12+.17*worn+.063*low+.31*tread);
 	ROUGHNESS = .94-wetness*(.17+.32*low);

@@ -522,6 +522,10 @@ func _context() -> String:
 	if control.recall and not control.active:
 		if control.recall.breath.roaming and not control.recall.design.is_empty(): return tr("PAL_CALL")
 		return tr("RETURN")
+	if not control.active and not control.focus:
+		var walks := hours.threads.games.walks
+		var region := walks.nearby(eye)
+		if region>=0: return tr("WALK_NEAR")%tr(walks.Keys[region])
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
 		if control.carrying and hours.threads.stages[hours.threads.SEED]==0 and plants.sprouts.size()<plants.GARDEN_SIZE:
 			if hours.threads.carries_seed(control.active): return tr("THREAD_SOW")
@@ -724,6 +728,11 @@ func _draw() -> void:
 						draw_colored_polygon(PackedVector2Array([spot+Vector2(-4,-3),spot+Vector2(4,-3),spot+Vector2(0,5)]),Gold)
 				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
+		if choice==hours.threads.GAMES and not games.finished and games.walks.region>=0 and games.walks.meter>=.0:
+			var bar := _threads_button.position+Vector2(22.,32.)
+			var span := Vector2(width-44.,0.)
+			draw_line(bar,bar+span,Color(Paper,.24),2.)
+			draw_line(bar,bar+span*games.walks.meter,Gold,2.5)
 		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)

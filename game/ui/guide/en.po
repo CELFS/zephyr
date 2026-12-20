@@ -5333,3 +5333,138 @@ msgstr "Try again when someone is free."
 
 msgid "ACT_BURST"
 msgstr "Six gusts at once!"
+
+msgid "WALK_TITLE"
+msgstr "Woods and seasons"
+
+msgid "WALK_PAGE"
+msgstr "→   Seasonal walks"
+
+msgid "WALK_BACK"
+msgstr "←   River games"
+
+msgid "WALK_PROGRESS"
+msgstr "%s   %d / 4    ·    Visit all four places to earn a journal page"
+
+msgid "WALK_CALENDAR"
+msgstr "Dots run from spring to winter. Y → Shift + Y → Enter skips one season."
+
+msgid "WALK_FOREST"
+msgstr "Winged seeds"
+
+msgid "WALK_FOREST_HOW"
+msgstr "Blow a winged seed off a branch in the west woods. Fly to catch it."
+
+msgid "WALK_CATCH"
+msgstr "Fly into the spinning seed before it lands."
+
+msgid "WALK_MISS"
+msgstr "It landed. Try a gentler puff at the branch."
+
+msgid "WALK_GORGE"
+msgstr "Canyon echo"
+
+msgid "WALK_GORGE_HOW"
+msgstr "Watch the wheels flash in the northern gorge. Puff in the same order."
+
+msgid "WALK_LOOK"
+msgstr "Remember the order of the gold flashes. Wait before blowing."
+
+msgid "WALK_REPLY"
+msgstr "Tap the wheels in order. Let go between puffs."
+
+msgid "WALK_REPEAT"
+msgstr "That was out of order. Watch again and start from the first flash."
+
+msgid "WALK_MARSH"
+msgstr "Reed watcher"
+
+msgid "WALK_MARSH_HOW"
+msgstr "Face the marsh bird from 2–6 m away. Hold X to stop."
+
+msgid "WALK_STILL"
+msgstr "It has settled. Keep watching without blowing."
+
+msgid "WALK_SPOOK"
+msgstr "You startled it. Back away and let it settle."
+
+msgid "WALK_FLIGHT"
+msgstr "Follow it to the next reeds. Give it room."
+
+msgid "WALK_COAST"
+msgstr "Home with the tide"
+
+msgid "WALK_COAST_HOW"
+msgstr "Wait inland of each shell. Blow out to sea when the foam reaches it."
+
+msgid "WALK_PUSH"
+msgstr "Now! Aim at the shell and puff out to sea."
+
+msgid "WALK_EARLY"
+msgstr "Let go. Puff towards the sea as the foam reaches the shell."
+
+msgid "TITLE_WALK_FOREST"
+msgstr "Little wings"
+
+msgid "TEXT_WALK_FOREST"
+msgstr "Two little wings spun free of a branch.\nI turned with them and caught them\njust above the grass."
+
+msgid "TITLE_WALK_GORGE"
+msgstr "What the gorge remembers"
+
+msgid "TEXT_WALK_GORGE"
+msgstr "Three wheels flashed in the gorge.\nI sent the glints back one by one\nand heard the valley answer."
+
+msgid "TITLE_WALK_MARSH"
+msgstr "A visitor to the reeds"
+
+msgid "TEXT_WALK_MARSH"
+msgstr "Each time I stopped, it folded its wings.\nBy its third perch I knew the colour\nof the feathers on its breast."
+
+msgid "TITLE_WALK_COAST"
+msgstr "Before the ebb"
+
+msgid "TEXT_WALK_COAST"
+msgstr "Three shells slipped into the foam,\none after another.\nThree faint marks stayed in the sand."
+
+msgid "TITLE_WALK_ALBUM_0"
+msgstr "Four places in spring"
+
+msgid "TEXT_WALK_ALBUM_0"
+msgstr "Green crept from the trees into the gorge.\nA pair of wings in the reeds\nsaw me off to the spring tide."
+
+msgid "TITLE_WALK_ALBUM_1"
+msgstr "Four places in summer"
+
+msgid "TEXT_WALK_ALBUM_1"
+msgstr "Shade stretched into the hills.\nThe bird lingered. A slow wave came ashore\nand I slowed down too."
+
+msgid "TITLE_WALK_ALBUM_2"
+msgstr "Four places in autumn"
+
+msgid "TEXT_WALK_ALBUM_2"
+msgstr "The seeds flew far. The echo grew longer.\nThe reeds turned copper\nand the waves came close together."
+
+msgid "TITLE_WALK_ALBUM_3"
+msgstr "Four places in winter"
+
+msgid "TEXT_WALK_ALBUM_3"
+msgstr "A seed turned slowly in the cold.\nI heard the echo out and let the bird rest\nbefore sending the last shell to sea."
+
+msgid "WALK_NEAR"
+msgstr "%s nearby   ·   C → G → Enter to try it"
+
+msgid "WALK_RELEASE"
+msgstr "Release the button, then try a short puff with the next wave."
+
+msgid "WALK_WEATHER_0"
+msgstr "Spring seeds drift gently. The wheels flash just three times."
+
+msgid "WALK_WEATHER_1"
+msgstr "The bird rests longer in summer. Waves take their time coming in."
+
+msgid "WALK_WEATHER_2"
+msgstr "Autumn seeds fly fast. Remember five flashes and watch for quick waves."
+
+msgid "WALK_WEATHER_3"
+msgstr "Winter seeds fall slowly. Stay still a little longer by the reeds."

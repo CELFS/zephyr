@@ -27,6 +27,7 @@ var _switch := Rect2()
 var choosing := false
 var playing := false
 var _games_button := Rect2()
+var _game_page := Rect2()
 var _game_rows: Array[Rect2] = []
 var _game := 0
 var _leave_game := Rect2()
@@ -137,9 +138,10 @@ func resize_book(bounds: Vector2) -> void:
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_nearby_button = Rect2(size*.5+Vector2(178,-192),Vector2(172,36))
 	_games_button = Rect2(size*.5+Vector2(-350,-192),Vector2(166,36))
+	_game_page = Rect2(size*.5+Vector2(166,-192),Vector2(184,36))
 	_leave_game = Rect2(size*.5+Vector2(175,183),Vector2(160,44))
 	_game_rows.clear()
-	for i in threads.games.Keys.size():
+	for i in maxi(threads.games.RiverKeys.size(),threads.games.Walks.Keys.size()):
 		_game_rows.append(Rect2(size*.5+Vector2(-322,-145+i*62),Vector2(644,57)))
 	_choices.clear()
 	for i in threads.Paths.size():
@@ -258,11 +260,16 @@ func handle(event: InputEvent) -> bool:
 		if threads.games.mode>=0 and click and _leave_game.has_point(get_local_mouse_position()):
 			_stop_game()
 			return true
-		if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_left"): _game = posmod(_game-1,_game_rows.size())
-		if event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"ui_right"): _game = (_game+1)%_game_rows.size()
+		var split := threads.games.RiverKeys.size()
+		var start := split if _game>=split else 0
+		var count := threads.games.Walks.Keys.size() if start else split
+		if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right") or (click and _game_page.has_point(get_local_mouse_position())):
+			_game = 0 if start else split
+		if event.is_action_pressed(&"ui_up"): _game = start+posmod(_game-start-1,count)
+		if event.is_action_pressed(&"ui_down"): _game = start+(_game-start+1)%count
 		if click:
-			for i in _game_rows.size():
-				if _game_rows[i].has_point(get_local_mouse_position()): _game = i
+			for i in count:
+				if _game_rows[i].has_point(get_local_mouse_position()): _game = start+i
 		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
 			_play(_game)
 			return true
@@ -758,7 +765,11 @@ func show_games(value: bool) -> void:
 	playing = value
 	_visiting = false
 	choosing = false
-	if threads.games.mode>=0: _game = threads.games.mode
+	if threads.games.mode>=0:
+		_game = threads.games.mode
+	elif value:
+		var region := threads.games.walks.nearby(field.player.global_position)
+		if region>=0: _game = threads.games.RiverKeys.size()+region
 	queue_redraw()
 
 
@@ -788,9 +799,14 @@ func _score(i: int,value: int) -> String:
 
 func _draw_games() -> void:
 	var games := threads.games
-	_label(tr("PLAY_MENU"),size*.5+Vector2(0,-174),22,Milk)
-	for i in _game_rows.size():
-		var box := _game_rows[i]
+	var start := games.RiverKeys.size() if _game>=games.RiverKeys.size() else 0
+	var count := games.Walks.Keys.size() if start else games.RiverKeys.size()
+	var season := games.walks.quarter()
+	_button(_game_page,tr("WALK_BACK" if start else "WALK_PAGE"))
+	_label(tr("WALK_TITLE" if start else "PLAY_MENU"),size*.5+Vector2(0,-174),22,Milk)
+	for row in count:
+		var i := start+row
+		var box := _game_rows[row]
 		var p := box.position
 		_panel(box,Color("315a58") if i==_game else Color("183b43"))
 		if i==_game: draw_line(p+Vector2(2,10),p+Vector2(2,47),Brass,4.,true)
@@ -801,12 +817,27 @@ func _draw_games() -> void:
 		_label(str(i+1),mark,17,ink)
 		draw_string(font,p+Vector2(65,23),tr(games.Keys[i]),HORIZONTAL_ALIGNMENT_LEFT,300,20,Brass if i==_game else Milk)
 		var record := tr("PLAY_UNTRIED") if games.wins[i]==0 else tr("PLAY_BEST")%[_score(i,games.records[i]),games.wins[i]]
+		if start:
+			var scores: Vector4i = games.walks.stamps.get(games.Keys[i],Vector4i.ZERO)
+			var best := _score(i,scores[season]) if scores[season]>0 else tr("PLAY_UNTRIED")
+			record = tr(Daylight.Year.NAMES[season])+"  ·  "+best
+			for q in 4:
+				var center := p+Vector2(302+q*18,17)
+				draw_circle(center,5.,games.Walks.Art.Dyes[q],scores[q]>0,-1. if scores[q]>0 else 1.4,true)
+				if q==season: draw_line(center+Vector2(-5,9),center+Vector2(5,9),Milk,1.5)
 		if games.mode==i and not games.finished: record = tr("THREAD_ACTIVE")
 		draw_string(font,p+Vector2(377,22),record,HORIZONTAL_ALIGNMENT_RIGHT,245,15,ink)
 		var line := tr(games.Keys[i]+"_HOW")
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>558.: px -= 1
 		draw_string(font,p+Vector2(65,46),line,HORIZONTAL_ALIGNMENT_LEFT,558,px,Milk)
+	if start:
+		var found := 0
+		for key: String in games.Walks.Keys:
+			if games.walks.stamps.get(key,Vector4i.ZERO)[season]>0: found += 1
+		_label(tr("WALK_PROGRESS")%[tr(Daylight.Year.NAMES[season]),found],size*.5+Vector2(0,115),16,Brass)
+		_label(tr("WALK_WEATHER_"+str(season)),size*.5+Vector2(0,139),15,Milk)
+		_label(tr("WALK_CALENDAR"),size*.5+Vector2(0,163),14,Silver)
 	var action := "PLAY_START"
 	if games.mode==_game: action = "PLAY_AGAIN" if games.finished else "PLAY_STOP"
 	_button(_pin,tr(action),true)

@@ -275,7 +275,7 @@ func _lily() -> Mesh:
 		var mid := axis * 0.083 + Vector3.UP * 0.042
 		shape.quad(Vector3.ZERO, mid + side, axis * 0.138 + Vector3.UP * (0.14 - i * 0.009), mid - side, Color("ffd7ce").lightened(i * 0.02))
 	shape.clump(Vector3.UP * 0.054, Vector3.ONE * 0.048, Color("ffc449"), 0.3)
-	return shape.finish()
+	return shape.finish(Surfaces.paint(Surfaces.Kind.LILY))
 
 
 func _dry_grass() -> Mesh:
@@ -407,7 +407,7 @@ func set_distance(forest: float,detail: float) -> void:
 
 
 func _range(group: MultiMeshInstance3D,kind: int) -> void:
-	var split := _detail+minf(43.,_forest_distance*.22)
+	var split := _detail+minf(43.,minf(_detail,_forest_distance*.22))
 	if _silhouettes.has(kind):
 		var far := group.multimesh.mesh==_silhouettes[kind]
 		group.visibility_range_begin = split if far else .0

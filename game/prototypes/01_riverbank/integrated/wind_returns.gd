@@ -70,6 +70,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_note = note
 	visit.get_parent().add_child(games)
 	games.setup(visit.river,life.system,life.plants,life.habits.sound,note)
+	games.walks.setup(games,life.outings.paths,life.system,life.habits.sound)
 	life.moves.find_walker = _near_walker
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)

@@ -139,6 +139,8 @@ func restore() -> bool:
 			return false
 	if data.flowers.size()>plants._reserve.size() or data.currents.size()>23 or data.sheets.size()>3:
 		return false
+	# The saved flowers replace every occupied growth slot, even on a warm load.
+	if not plants.sprouts.is_empty(): plants.reset_simulation()
 	book.sky._skipped = (int(data.day)-1)*24.+float(data.hour)-book.sky.start_hour
 	book.sky._update_time()
 	for item: Array in data.flowers:

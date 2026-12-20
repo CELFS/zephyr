@@ -5059,7 +5059,7 @@ msgid "BANK_SOIL"
 msgstr "种子飘下去了。落到平缓的空草地上，才有机会生根。"
 
 msgid "PLAY_OFFER"
-msgstr "C → G   五种玩法"
+msgstr "C → G   风的游戏"
 
 msgid "PLAY_OPEN"
 msgstr "G   风的游戏"
@@ -5333,3 +5333,138 @@ msgstr "大家正忙，过会儿再问。"
 
 msgid "ACT_BURST"
 msgstr "六股风一起炸开了！"
+
+msgid "WALK_TITLE"
+msgstr "山林与四季"
+
+msgid "WALK_PAGE"
+msgstr "→   山林与四季"
+
+msgid "WALK_BACK"
+msgstr "←   河岸游戏"
+
+msgid "WALK_PROGRESS"
+msgstr "%s季足迹   %d / 4    ·    走完四地，留下一页当季日记"
+
+msgid "WALK_CALENDAR"
+msgstr "圆点从左到右是春夏秋冬。Y → Shift + Y → Enter 去下一季。"
+
+msgid "WALK_FOREST"
+msgstr "林间接翅果"
+
+msgid "WALK_FOREST_HOW"
+msgstr "到西林枝头，左键吹落翅果，再飞过去接住它。"
+
+msgid "WALK_CATCH"
+msgstr "快追上旋转的翅果，落地前碰到它。"
+
+msgid "WALK_MISS"
+msgstr "翅果落地了。回到枝头，轻轻吹一口再试。"
+
+msgid "WALK_GORGE"
+msgstr "山谷的回声"
+
+msgid "WALK_GORGE_HOW"
+msgstr "到北面山谷记住风轮亮起的顺序，再依次轻吹。"
+
+msgid "WALK_LOOK"
+msgstr "看三架风轮，记住金光的顺序。等它们停下再吹。"
+
+msgid "WALK_REPLY"
+msgstr "按刚才的顺序轻点左键。每次松开，等风散去。"
+
+msgid "WALK_REPEAT"
+msgstr "顺序不对。看一遍回声，从头再来。"
+
+msgid "WALK_MARSH"
+msgstr "苇间观鸟"
+
+msgid "WALK_MARSH_HOW"
+msgstr "到湿地，隔两到六米看着枝头的小鸟。按 X 停稳。"
+
+msgid "WALK_STILL"
+msgstr "它安心了。继续看着它，别吹风。"
+
+msgid "WALK_SPOOK"
+msgstr "小鸟受惊了。退开一点，等它落下。"
+
+msgid "WALK_FLIGHT"
+msgstr "跟到下一处芦苇，留点距离。"
+
+msgid "WALK_COAST"
+msgstr "送贝归海"
+
+msgid "WALK_COAST_HOW"
+msgstr "到西岸，站在贝壳靠陆地的一侧。等白浪靠近再朝海吹。"
+
+msgid "WALK_PUSH"
+msgstr "浪到了！对准贝壳，朝海面轻点左键。"
+
+msgid "WALK_EARLY"
+msgstr "松开左键。等浪花碰到贝壳，再朝海吹。"
+
+msgid "TITLE_WALK_FOREST"
+msgstr "掌心里的小翅膀"
+
+msgid "TEXT_WALK_FOREST"
+msgstr "一对小翅膀从枝头转下来。\n我追着它打了个弯，\n恰好在草尖上方接住了它。"
+
+msgid "TITLE_WALK_GORGE"
+msgstr "山谷还记得"
+
+msgid "TEXT_WALK_GORGE"
+msgstr "三架风轮轮流亮起。\n我把那串金光吹了回去，\n山谷里又响了一遍。"
+
+msgid "TITLE_WALK_MARSH"
+msgstr "芦苇上的客人"
+
+msgid "TEXT_WALK_MARSH"
+msgstr "每次我停下，它也收起翅膀。\n三次落脚之后，\n我终于看清了它胸前的颜色。"
+
+msgid "TITLE_WALK_COAST"
+msgstr "退潮之前"
+
+msgid "TEXT_WALK_COAST"
+msgstr "浪边的三枚贝壳，\n一枚一枚翻进白沫里。\n沙滩上还剩三道浅浅的印子。"
+
+msgid "TITLE_WALK_ALBUM_0"
+msgstr "春日四地"
+
+msgid "TEXT_WALK_ALBUM_0"
+msgstr "新绿从林梢爬上山谷。\n芦苇间一双小翅膀，\n送我到春潮边上。"
+
+msgid "TITLE_WALK_ALBUM_1"
+msgstr "夏日四地"
+
+msgid "TEXT_WALK_ALBUM_1"
+msgstr "树荫连着山影，鸟儿停得久。\n海浪慢悠悠地上岸，\n我也跟着慢了下来。"
+
+msgid "TITLE_WALK_ALBUM_2"
+msgstr "秋日四地"
+
+msgid "TEXT_WALK_ALBUM_2"
+msgstr "翅果飞得远，回声多了一拍。\n芦苇换了颜色，\n浪花一趟比一趟急。"
+
+msgid "TITLE_WALK_ALBUM_3"
+msgstr "冬日四地"
+
+msgid "TEXT_WALK_ALBUM_3"
+msgstr "翅果在冷风里缓缓转。\n我听完回声，等那只鸟歇够，\n才把最后一枚贝壳送回海里。"
+
+msgid "WALK_NEAR"
+msgstr "附近可以玩「%s」   ·   C → G → Enter 试一试"
+
+msgid "WALK_RELEASE"
+msgstr "先松开左键，等下一道浪再轻点一下。"
+
+msgid "WALK_WEATHER_0"
+msgstr "春风轻，翅果飘得慢。山谷的风轮只亮三次。"
+
+msgid "WALK_WEATHER_1"
+msgstr "夏日的鸟儿歇得久，海浪也来得慢。"
+
+msgid "WALK_WEATHER_2"
+msgstr "秋风送翅果飞得快，山谷回响五次，浪也来得急。"
+
+msgid "WALK_WEATHER_3"
+msgstr "冬天的翅果慢慢落。到芦苇旁，多陪小鸟待一会儿。"

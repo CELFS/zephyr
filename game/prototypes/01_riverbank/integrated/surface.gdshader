@@ -13,6 +13,13 @@ varying vec3 direction;
 void vertex() {
 	local = VERTEX;
 	direction = NORMAL;
+	if (finish_kind == 11) {
+		// Petals emerge after the pads and close before the winter dieback.
+		float flower = smoothstep(.16,.42,COLOR.r);
+		float bloom = .47*seasons.x+seasons.y+.12*seasons.z;
+		VERTEX *= mix(1.-seasons.w,bloom,flower);
+		VERTEX.y -= .12*seasons.w;
+	}
 	if (river_stone) {
 		// World scale grain and a common wet line across stones of different sizes.
 		vec3 at = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -25,7 +32,21 @@ void fragment() {
 	vec3 tint = COLOR.rgb;
 	vec2 plane = vec2(local.x + .61*local.z,local.y + .16*local.z);
 	float tone;
-	if (finish_kind == 7) {
+	if (finish_kind == 11) {
+		tint = mix(tint,vec3(.34,.177,.025),.74*seasons.z);
+		tone = .91+.17*seasons.y;
+		BACKLIGHT = tint*.19;
+		ROUGHNESS = .58;
+	} else if (finish_kind == 10) {
+		float leaf = smoothstep(.003,.045,tint.g-tint.r);
+		float fibre = texture(grain,plane*vec2(3.6,.68)).r;
+		tint *= mix(vec3(1.),vec3(.79,1.14,1.11),leaf*seasons.y);
+		tint = mix(tint,vec3(.54,.24,.043),seasons.z*leaf*(.7+.3*fibre));
+		tint = mix(tint,vec3(.32,.27,.17),leaf*seasons.w);
+		tint = mix(tint,vec3(.82,.88,.91),seasons.w*smoothstep(.23,.8,direction.y));
+		tone = .72+.54*fibre;
+		ROUGHNESS = .89;
+	} else if (finish_kind == 7) {
 		vec2 face = local.xz+local.y*vec2(.37,.76);
 		float worn = texture(grain,face*.63).r;
 		float speck = texture(grain,face*2.41+direction.xy*.014).r;

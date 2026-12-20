@@ -4,6 +4,22 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-20
+
+### Added
+
+- Catch spinning seeds in the western woods, repeat a sequence of flashes in the gorge, watch a bird settle among the reeds and send shells out on the tide.
+- Choose a seasonal walk in the journal or discover it in the valley. Each walk keeps a separate best result for each season. Visiting all four places successfully earns a seasonal journal page.
+
+### Changed
+
+- Give forest floors, high rock faces, wet margins and coastal sand distinct seasonal colours. Water lilies bloom in summer and recede in winter.
+- Switch distant woodland clusters to their lighter silhouettes earlier on Performance.
+
+### Fixed
+
+- Loading a journey with flowers already growing replaces the previous sprouts without filling the same planting slots twice.
+
 ## [0.57.0] - 2026-12-20
 
 ### Changed

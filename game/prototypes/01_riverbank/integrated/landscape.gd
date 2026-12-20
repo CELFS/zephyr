@@ -2,7 +2,8 @@ extends Node3D
 
 const Arbor := preload("arbor.gd")
 const Climate := preload("res://systems/wind/air_mass.gd")
-var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_R8)
+# Share the climate grid across snow cover, woodlands, water margins and coastal terraces.
+var _powder := Image.create(Climate.WIDTH,Climate.ROWS,false,Image.FORMAT_RGBA8)
 var _cover := ImageTexture.new()
 var _last_snow := -100.
 var _banks: Array[MultiMeshInstance3D] = []
@@ -111,9 +112,10 @@ func _process(_delta: float) -> void:
 	if not is_equal_approx(_last_snow,sky.clock):
 		_last_snow = sky.clock
 		for i in sky.SIZE:
-			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],0,0))
+			var cell := sky.terrain[i]
+			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],cell.z,cell.y,cell.w))
 		_cover.update(_powder)
-		for paint: ShaderMaterial in [hills,leaf_paint,foliage,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE)]:
+		for paint: ShaderMaterial in [hills,leaf_paint,foliage,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE),Surfaces.paint(Surfaces.Kind.VERGE),Surfaces.paint(Surfaces.Kind.LILY)]:
 			paint.set_shader_parameter("seasons",sky.season)
 		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18

@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.57.0 · A summer to remember** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.58.0 · Woods and seasons** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,20 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Woods and seasons
+
+**Choose a walk.** Press **C → G → Right** for Seasonal walks. Up and Down select a place. Press **Enter** and follow the gold mark. If you find a site on your own, **C → G** selects the nearby walk. You can visit the four places in any order.
+
+**Winged seeds.** Find the low branches along the western woodland trail. Blow a seed loose, follow its spin and fly into it before it lands. Catch one from each branch. Autumn seeds drift farther with the wind.
+
+**Canyon echo.** Fly to the stone cairns at the northern pass. Watch the wheels turn gold. Once they stop, tap the left button to send a puff to each in the same order. Give the wind time to clear between puffs. A mistake repeats the sequence. Wait to see the remaining flashes again.
+
+**Reed watcher.** Find the bird in the western side channel. Face it from two to six metres away and hold **X** to stop. Follow it between three perches. A gust or a close approach startles it. Give it extra time in winter.
+
+**Home with the tide.** Approach the shells from the dry side of the western beach. Aim out to sea. When the white foam reaches a shell, give it a short puff. Wait for a fresh wave at the next shell. Summer waves come further apart.
+
+**Fill a season.** The four dots by each walk run from spring to winter. A filled dot marks a win. Complete all four places in one season to earn its journal page. **H → S** saves your seasonal bests. **Y → Shift + Y → Enter** moves the valley forward two days. A change of season restarts an unfinished walk with the new conditions.
 
 ## A summer to remember
 
@@ -36,7 +50,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## Many ways to play with the wind
 
-**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Use the arrows and **Enter** to start any of the five games. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
+**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Left and Right switch between the five river games and four seasonal walks. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
 
 **Buoy run.** Fly upstream to the race boat. Get behind the stern and blow towards the gap between the red and green flags. Change sides to steer through three gates. The clock starts with the first forward push. A missed gate sends the boat back to the last crossing. The flags change sides on the next run.
 

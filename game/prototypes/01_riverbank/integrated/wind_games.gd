@@ -10,9 +10,12 @@ const River := preload("../water/riverbank_water.gd")
 const Plants := preload("../lightweight_objects/riverbank_plants.gd")
 const Sounds := preload("close_sounds.gd")
 enum Game { SAIL, GLIDE, FLOWERS, DOVE, LIGHTS }
-const Keys := ["PLAY_SAIL","PLAY_GLIDE","PLAY_FLOWERS","PLAY_DOVE","PLAY_LIGHTS"]
-const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]
-const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]
+const Walks := preload("season_walks.gd")
+const RiverKeys := ["PLAY_SAIL","PLAY_GLIDE","PLAY_FLOWERS","PLAY_DOVE","PLAY_LIGHTS"]
+const Keys := RiverKeys+Walks.Keys
+const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units
+const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds
+var walks := Walks.new()
 const Radius := 2.2
 const Pad := 1.55
 const Span := 1.85
@@ -71,6 +74,7 @@ func setup(river: River,control: ControlAir,plants: Plants,sound: Sounds,note: C
 
 func reset() -> void:
 	stop()
+	walks.stamps.clear()
 	records.resize(Keys.size())
 	records.fill(0)
 	wins.resize(Keys.size())
@@ -79,6 +83,9 @@ func reset() -> void:
 
 func restore(data: Dictionary) -> void:
 	reset()
+	var seasons: Dictionary = data.get("seasons",{})
+	for key: String in Walks.Keys:
+		if seasons.get(key) is Vector4i: walks.stamps[key] = seasons[key]
 	for i in Keys.size():
 		var result: Vector2i = data.get(Keys[i],Vector2i.ZERO)
 		records[i] = maxi(0,result.x)
@@ -86,7 +93,7 @@ func restore(data: Dictionary) -> void:
 
 
 func snapshot() -> Dictionary:
-	var data := {}
+	var data := {"seasons":walks.stamps.duplicate()}
 	for i in Keys.size():
 		if wins[i]>0: data[Keys[i]] = Vector2i(records[i],wins[i])
 	return data
@@ -94,6 +101,7 @@ func snapshot() -> Dictionary:
 
 func stop() -> void:
 	set_physics_process(false)
+	walks.clear()
 	if mode==Game.FLOWERS: _control.preferred_batches.clear()
 	if _props:
 		_props.queue_free()
@@ -183,6 +191,10 @@ func start(index: int) -> void:
 			total = _marks.size()
 			_show_lights()
 			target = _marks[1]
+		_:
+			walks.start(index-RiverKeys.size(),_props,wins[index])
+			target = walks.target
+			total = walks.total
 	set_physics_process(true)
 
 
@@ -199,6 +211,9 @@ func _win(value: int,at: Vector3) -> void:
 	if best: records[mode] = score
 	wins[mode] += 1
 	_note.call(Keys[mode])
+	if walks.region>=0:
+		best = walks.record()
+		if walks.complete(walks.season): _note.call("WALK_ALBUM_"+str(walks.season))
 	_sound.hit(at,Effects[mode],.54)
 	if mode==Game.FLOWERS: _control.preferred_batches.clear()
 	target = Vector3.INF
@@ -230,6 +245,15 @@ func _physics_process(delta: float) -> void:
 		Game.FLOWERS: _float_petals(eye,delta)
 		Game.DOVE: _fly_with(eye,delta)
 		Game.LIGHTS: _lights(eye,delta)
+		_:
+			if walks.season!=walks.quarter():
+				start(mode)
+				return
+			walks.advance(eye,delta)
+			target = walks.target
+			progress = walks.progress
+			hint = walks.hint
+			if walks.result>0: _win(walks.result,eye)
 	_last = eye
 	if clock<_until: hint = _notice
 

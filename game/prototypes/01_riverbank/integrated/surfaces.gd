@@ -1,6 +1,6 @@
 extends RefCounted
 
-enum Kind { BARK, CANOPY, COAT, TIMBER, LIME, TILE, PINE, STONE, WEAVE, PORTRAIT }
+enum Kind { BARK, CANOPY, COAT, TIMBER, LIME, TILE, PINE, STONE, WEAVE, PORTRAIT, VERGE, LILY }
 static var _paints: Dictionary[int,ShaderMaterial] = {}
 
 

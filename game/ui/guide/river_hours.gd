@@ -232,6 +232,7 @@ func handle(event: InputEvent) -> bool:
 		if event.is_action_pressed(&"ui_left") or (click and _left.has_point(get_local_mouse_position())): _friend = posmod(_friend-1,_friends.size())
 		if event.is_action_pressed(&"ui_right") or (click and _right.has_point(get_local_mouse_position())): _friend = (_friend+1)%_friends.size()
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
+			threads.workshops().prints.pinned = -1
 			tracking = null if tracking==_friends[_friend] else _friends[_friend]
 			threads.selected = -1
 			threads.target = Vector3.INF
@@ -247,6 +248,7 @@ func handle(event: InputEvent) -> bool:
 				if _choices[i].has_point(get_local_mouse_position()): _cursor = i
 		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
 			tracking = null
+			threads.workshops().prints.pinned = -1
 			threads.selected = -1 if threads.selected==_cursor else _cursor
 			threads.target = Vector3.INF
 			following.emit(threads.selected)
@@ -254,6 +256,15 @@ func handle(event: InputEvent) -> bool:
 		queue_redraw()
 		return false
 	if reading:
+		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
+			var origin := _print_page()
+			if _can_return(origin):
+				tracking = null
+				threads.workshops().prints.pinned = origin
+				threads.selected = threads.WORKSHOP
+				threads.target = Vector3.INF
+				following.emit(threads.selected)
+				return true
 		var previous := event.is_action_pressed(&"ui_left",true) or event.is_action_pressed(&"ui_up",true)
 		var next := event.is_action_pressed(&"ui_right",true) or event.is_action_pressed(&"ui_down",true)
 		if previous or (click and _left.has_point(get_local_mouse_position())): page = maxi(0,page-1)
@@ -376,6 +387,81 @@ func _draw() -> void:
 	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)
 
 
+func _print_page() -> int:
+	for i in threads.Villages.PLACES.size():
+		if notes[page]=="PRINT_"+str(threads.Villages.PLACES[i].key): return i
+	return -1
+
+
+func _can_return(origin: int) -> bool:
+	if origin<0: return false
+	var prints := threads.workshops().prints
+	return prints.carrying<0 and prints.copies.has(origin) and prints.copies[origin].hung
+
+
+func _print_record(origin: int,center: Vector2) -> void:
+	var stories := threads.workshops()
+	var totals := stories.readership(origin)
+	var counts := tr("RUB_COUNTS")%[totals.x,totals.y,totals.z]
+	var prints := stories.prints
+	var route := tr("TITLE_"+str(threads.Villages.PLACES[origin].key))
+	var status := "RUB_LOCAL"
+	var shade: Color = threads.Villages.PLACES[origin].paint
+	if prints.copies.has(origin):
+		var c := prints.copies[origin]
+		status = "RUB_CARRIED" if prints.carrying==origin else "RUB_BOARD"
+		if c.destination>=0:
+			route += "   →   "+tr("TITLE_"+str(threads.Villages.PLACES[c.destination].key))
+			status = "RUB_POSTED" if c.dawn<0 else "RUB_MAKING" if not c.hung else "RUB_FLYING"
+	_panel(Rect2(center-Vector2(303,47),Vector2(606,94)),Ink)
+	draw_circle(center-Vector2(273,18),9.,shade.lightened(.25),true,-1.,true)
+	_label(route,center-Vector2(0,25),18,Brass)
+	_label(tr(status),center+Vector2(0,1),16,Milk)
+	_label(counts,center+Vector2(0,25),15,Silver)
+
+
+func _pennant_mark(p: Vector2,craft: int) -> void:
+	match craft:
+		threads.Villages.Craft.MILL:
+			for j in 4:
+				var d := Vector2.UP.rotated(j*PI*.5+.27)
+				draw_colored_polygon(PackedVector2Array([p,p+d*19.,p+d*15.+d.orthogonal()*8.]),Milk)
+		threads.Villages.Craft.SALT:
+			for j in 6:
+				var d := Vector2.UP.rotated(j*TAU/6.)
+				draw_colored_polygon(PackedVector2Array([p+d*5.,p+d*19.,p+d.rotated(.52)*12.]),Milk)
+		threads.Villages.Craft.CLAY:
+			draw_colored_polygon(PackedVector2Array([p+Vector2(-7,-14),p+Vector2(7,-14),p+Vector2(15,0),p+Vector2(9,15),p+Vector2(-9,15),p+Vector2(-15,0)]),Milk)
+			draw_line(p+Vector2(-10,-14),p+Vector2(10,-14),Brass,3.)
+		threads.Villages.Craft.TEA:
+			for side in [-1,1]:
+				draw_colored_polygon(PackedVector2Array([p+Vector2(0,6),p+Vector2(5*side,-10),p+Vector2(18*side,-15),p+Vector2(12*side,0)]),Milk)
+			draw_line(p,p+Vector2(0,15),Brass,2.)
+	draw_circle(p,3.,Brass)
+
+
+func _pennants(center: Vector2) -> void:
+	var prints := threads.workshops().prints
+	var places := threads.Villages.PLACES
+	for i in places.size():
+		if not prints.copies.has(i): continue
+		var c := prints.copies[i]
+		if c.destination<0: continue
+		var pos := center+Vector2((i-(places.size()-1)*.5)*106.,.0)
+		var dye: Color = places[i].paint
+		var trim: Color = places[c.destination].paint
+		draw_colored_polygon(PackedVector2Array([pos+Vector2(-26,0),pos+Vector2(26,0),pos+Vector2(26,38),pos+Vector2(0,25),pos+Vector2(-26,38)]),trim)
+		draw_rect(Rect2(pos-Vector2(26,29),Vector2(52,52)),dye)
+		draw_line(pos+Vector2(-31,-29),pos+Vector2(31,-29),Brass,3.,true)
+		if c.line.size()>=2:
+			var stroke := PackedVector2Array()
+			for v in c.line: stroke.append(pos+Vector2(v.x,-v.y)*125.)
+			draw_polyline(stroke,Milk,2.,true)
+		else:
+			_pennant_mark(pos,places[i].craft)
+		_label(tr("TITLE_"+str(places[c.destination].key)),pos+Vector2(0,54),14,Silver)
+
+
 func _journal() -> void:
 	var note := size*.5
 	_label(tr("JOURNAL"),note+Vector2(0,-186),17,Brass)
@@ -391,6 +477,7 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	if notes[page]=="RUB_ALBUM": _pennants(note+Vector2(0,111))
 	if notes[page]=="FLAG_RIVER":
 		var inks := threads.palette()
 		for i in inks.size():
@@ -404,12 +491,15 @@ func _journal() -> void:
 	if notes[page]=="THREAD_ALBUM":
 		for i in threads.Notes.size():
 			_stamp(i,note+Vector2((i-1)*88,129),Brass)
+	var origin := _print_page()
+	if origin>=0: _print_record(origin,note+Vector2(0,124))
 	var entry := tr("TEXT_"+notes[page])
 	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
 	px = 21
-	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>187.: px -= 1
+	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" else 187.): px -= 1
 	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
-	_label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
+	if _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
+	else: _label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
 	_button(_left,tr("EARLIER"))
 	_button(_right,tr("NEXT_NOTE"))
 
@@ -452,6 +542,7 @@ func choose(value: bool) -> void:
 	choosing = value
 	_cursor = threads.selected if threads.selected>=0 else (threads.COLORS if threads.flags.size()<threads.Flags.size() else 0)
 	if threads.selected<0 and threads.stages[threads.SIGN] in [1,3]: _cursor = threads.SIGN
+	if threads.selected<0 and threads.workshops().prints.carrying>=0: _cursor = threads.WORKSHOP
 	queue_redraw()
 
 
@@ -479,6 +570,9 @@ func _draw_choices() -> void:
 				var dye: Color = threads.Villages.PLACES[k].paint
 				draw_circle(dot,7.,Brass if step==3 else Silver,false,1.4,true)
 				if step>0: draw_circle(dot,5. if step>=2 else 2.,dye.lightened(.32),true,-1.,true)
+				var prints := threads.workshops().prints
+				if prints.copies.has(k) and prints.copies[k].hung:
+					draw_polyline(PackedVector2Array([dot+Vector2(-4,0),dot+Vector2(-1,3),dot+Vector2(4,-3)]),Milk,1.7,true)
 				continue
 			var done := threads.flags.has(k) if sharing else stage>k
 			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)

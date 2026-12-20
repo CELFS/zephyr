@@ -4418,3 +4418,93 @@ msgstr "四乡来信"
 
 msgid "TEXT_CRAFT_ALL"
 msgstr "磨坊、盐池、陶窑和茶架旁的故事，都有人接着讲了下去。再沿村路飞一遍，还能认出那些门牌。"
+
+msgid "RUB_TAKE"
+msgstr "在成品门牌前按住左键，带走一张拓印。"
+
+msgid "RUB_DELIVER"
+msgstr "对准异村作坊的长桌按住左键。也可改送另一村。"
+
+msgid "RUB_RETURN"
+msgstr "挂旗做好了！吹一吹看彩瓣，或按住 U 从旗面取色。"
+
+msgid "RUB_WAIT"
+msgstr "等工人收下拓印，次日清晨再去长桌看挂旗。"
+
+msgid "RUB_FINISH"
+msgstr "四张拓印都到了新家。按住 U 从挂旗上取色作画。"
+
+msgid "RUB_LISTENER"
+msgstr "金点旁的居民听过作坊的故事。飞近一些，等对方招手。"
+
+msgid "RUB_TAKEN"
+msgstr "拓印随风出发。按 C → Tab 选「四乡风物」找另一村。"
+
+msgid "RUB_SENT"
+msgstr "拓印留在长桌上了。等工人上工来收。"
+
+msgid "RUB_DAWN"
+msgstr "长桌前多了一面挂旗。按 C → Tab 跟随「四乡风物」。"
+
+msgid "RUB_BLOOM"
+msgstr "两地的颜色汇到了一起。按住 U 从挂旗上取色。"
+
+msgid "SAY_OUT_RUB_HEARD"
+msgstr "原来桌前的花样是从别的村子拓来的！"
+
+msgid "RUB_COUNTS"
+msgstr "亲眼见过 %d 人  ·  听说过 %d 人  ·  知道挂旗 %d 人"
+
+msgid "RUB_LOCAL"
+msgstr "作坊已有纹样，等有人把故事带回家。"
+
+msgid "RUB_BOARD"
+msgstr "门牌已挂好，吹一吹就能取拓。"
+
+msgid "RUB_CARRIED"
+msgstr "拓印在风里，等你选一处异村作坊。"
+
+msgid "RUB_POSTED"
+msgstr "拓印在长桌上，工人还没来。"
+
+msgid "RUB_MAKING"
+msgstr "工人已收下，明早六点挂出。"
+
+msgid "RUB_FLYING"
+msgstr "挂旗已做好，可在旗面取色。"
+
+msgid "TITLE_RUB_TAKEN"
+msgstr "随风的拓印"
+
+msgid "TEXT_RUB_TAKEN"
+msgstr "木牌还在原来的门边，我带走了它的花样。\n按 C → Tab 选「四乡风物」，在异村作坊的长桌前吹一口气。"
+
+msgid "TITLE_RUB_SENT"
+msgstr "长桌上的纸卷"
+
+msgid "TEXT_RUB_SENT"
+msgstr "拓印放好了。工人上工收下它之后，次日清晨六点，长桌前就会挂出一面新旗。"
+
+msgid "TITLE_RUB_DAWN"
+msgstr "另一村的挂旗"
+
+msgid "TEXT_RUB_DAWN"
+msgstr "门牌上的花样，如今在另一村的长桌前迎风招展。\n翻回各村作坊的那一页，可以看到它走了多远。"
+
+msgid "TITLE_RUB_BLOOM"
+msgstr "两乡的颜色"
+
+msgid "TEXT_RUB_BLOOM"
+msgstr "吹一吹，彩瓣从旗边飞了出来。\n按住 U 从旗面起笔，上方是故乡的颜色，下方是新家的颜色。"
+
+msgid "RUB_PIN"
+msgstr "回车   回访挂旗"
+
+msgid "RUB_ALBUM"
+msgstr "四面挂旗都见过了。翻开手记，看看它们去了哪里。"
+
+msgid "TITLE_RUB_ALBUM"
+msgstr "四乡的风，四面的旗"
+
+msgid "TEXT_RUB_ALBUM"
+msgstr "旗面留着出发地的颜色，旗尾染上了落脚处的颜色。"

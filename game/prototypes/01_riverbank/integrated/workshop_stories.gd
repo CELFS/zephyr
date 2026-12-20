@@ -14,6 +14,7 @@ const TARGETS := {
 	Craft.TEA:Vector3(.72,1.47,-.89)
 }
 enum Step { FIND, HELPED, PRINTED, HOME }
+var prints := preload("travelling_prints.gd").new()
 var progress := PackedInt32Array()
 var focus := -1
 var _days: Days
@@ -25,6 +26,8 @@ var _invited := {}
 
 func setup(days: Days) -> void:
 	_days = days
+	prints.setup(days,emblem)
+	prints.changed.connect(changed.emit)
 	days.encounter.connect(_talk)
 	days.elapsed_step.connect(_watch)
 	days.stitches.completed.connect(_drawn)
@@ -40,6 +43,7 @@ func setup(days: Days) -> void:
 
 
 func reset() -> void:
+	prints.reset()
 	progress.resize(_badges.size())
 	progress.fill(Step.FIND)
 	focus = -1
@@ -54,12 +58,13 @@ func printed_count() -> int:
 
 
 func snapshot() -> Dictionary:
-	return {"steps":progress.duplicate(),"news":_news.duplicate(true),"invited":_invited.duplicate(),"focus":focus}
+	return {"prints":prints.snapshot(),"steps":progress.duplicate(),"news":_news.duplicate(true),"invited":_invited.duplicate(),"focus":focus}
 
 
 func restore(data: Dictionary) -> void:
 	reset()
 	if data.is_empty(): return
+	prints.restore(data.get("prints",{}))
 	var steps: PackedInt32Array = data.steps
 	for i in mini(steps.size(),progress.size()):
 		progress[i] = steps[i]
@@ -80,6 +85,8 @@ func _site(y: Hills.Yard) -> Vector3:
 
 
 func target(eye: Vector3) -> Vector3:
+	var parcel := prints.target(eye)
+	if parcel.is_finite(): return parcel
 	var best := INF if focus<0 or progress[focus]>=Step.PRINTED else 19.*19.
 	if best==INF: focus = -1
 	for i in progress.size():
@@ -94,6 +101,8 @@ func target(eye: Vector3) -> Vector3:
 
 
 func hint() -> String:
+	var parcel := prints.hint()
+	if prints.focus>=0 or (printed_count()==progress.size() and not parcel.is_empty()): return parcel
 	if progress.count(Step.HOME)==progress.size(): return "CRAFT_COMPLETE"
 	if focus<0: return "CRAFT_TALK" if printed_count()==progress.size() else "CRAFT_FIND"
 	if progress[focus]==Step.HELPED: return "CRAFT_DRAW"
@@ -131,18 +140,28 @@ func _help(i: int,y: Hills.Yard) -> void:
 
 func _watch(_dt: float,hour: float) -> void:
 	for i in progress.size():
-		if progress[i]!=Step.PRINTED: continue
+		if progress[i]!=Step.PRINTED and prints.copies.is_empty(): continue
 		var y := _days.villages.yards[i]
 		for id in y.crew:
 			if id<0: continue
 			var worker := _days.people[id]
 			if worker.action!=Days.Hobby.TEND or worker.route!=Places.FIRST+i or worker.body.position.distance_squared_to(y.worker)>1.2: continue
-			if not _news.has(id): _news[id] = {}
-			if not _news[id].has(i):
-				_news[id][i] = [0,hour]
+			if progress[i]==Step.PRINTED: _learn(id,i,hour)
+			if prints.copies.is_empty(): continue
+			prints.witness(i,hour)
+			for origin in prints.copies:
+				var copy := prints.copies[origin]
+				if copy.destination==i and copy.hung and hour>=copy.dawn:
+					_learn(id,origin+progress.size(),hour)
+
+
+func _learn(id: int,topic: int,hour: float) -> void:
+	if not _news.has(id): _news[id] = {}
+	if not _news[id].has(topic): _news[id][topic] = [0,hour]
 
 
 func advance(dt: float,hour: float) -> void:
+	prints.advance(dt,hour)
 	_delay -= dt
 	var wind := _days._wind
 	var scan := _delay<=.0
@@ -178,18 +197,38 @@ func _pass(a: Days.Local,b: Days.Local,hour: float) -> void:
 	if not _news.has(a.id): return
 	for i: int in _news[a.id]:
 		var heard: Array = _news[a.id][i]
-		if progress[i]!=Step.PRINTED or heard[0]>=2 or hour-heard[1]<.08: continue
+		var travelled := i>=progress.size()
+		if not travelled and progress[i]!=Step.PRINTED: continue
+		if heard[0]>=2 or hour-heard[1]<.08: continue
 		if not _news.has(b.id): _news[b.id] = {}
 		if _news[b.id].has(i) and _news[b.id][i][0]<=heard[0]+1: continue
-		_news[b.id][i] = [heard[0]+1,hour]
-		if b.body.visible and _days._quiet<=.0: _days._say(b,"CRAFT_HEARD")
+		_news[b.id][i] = [heard[0]+1,hour,a.id]
+		if b.body.visible and _days._quiet<=.0: _days._say(b,"RUB_HEARD" if travelled else "CRAFT_HEARD")
 		break
+
+
+func listeners() -> PackedInt32Array:
+	var ids := PackedInt32Array()
+	for id: int in _news:
+		if request(id)>=0: ids.append(id)
+	return ids
+
+
+# Count only while the journal is open. Each person counts once per edition.
+func readership(i: int) -> Vector3i:
+	var totals := Vector3i.ZERO
+	for entries: Dictionary in _news.values():
+		if entries.has(i):
+			if entries[i][0]==0: totals.x += 1
+			else: totals.y += 1
+		if entries.has(i+progress.size()): totals.z += 1
+	return totals
 
 
 func request(id: int) -> int:
 	if _news.has(id):
 		for i: int in _news[id]:
-			if progress[i]==Step.PRINTED and _news[id][i][0]>0: return i
+			if i<progress.size() and progress[i]==Step.PRINTED and _news[id][i][0]>0: return i
 	return -1
 
 

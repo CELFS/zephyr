@@ -34,6 +34,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Follow the story home.** Workers who see a finished wheel can tell other people they meet. A neighbour who heard the story may ask for a matching door sign. The trail points to that door while the request is open and again when the paint is dry. Keep the local emblem with a puff or draw your own. The four dots in the journal fill as you mark the wheels. A gold rim means the story reached a home.
 
+**Carry a rubbing.** Blow on a finished workshop sign to take its design with you. Under **C → Tab → Four village crafts**, follow the gold dot to another village or fly to a different worktable. Choose a village other than the one where the pattern started or the one where the sign hangs. Blow on the table to leave a paper roll. After a worker collects it, a pennant appears at six the following morning.
+
+**Borrow both colours.** Blow on the pennant to scatter petals. Hold **U** to draw from its upper or lower edge and pick up colours from the two villages. Visit all four pennants for a keepsake page. Go back to any original workshop page in **C** to see the route and how many people have seen or heard the story. Press **Enter** there to find the finished pennant again.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

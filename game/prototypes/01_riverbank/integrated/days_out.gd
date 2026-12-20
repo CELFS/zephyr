@@ -181,6 +181,7 @@ var people: Array[Local] = []
 var grove := preload("year_grove.gd").new()
 var paths := Paths.new()
 var looms := Looms.new()
+var print_dye: Callable
 var stitches: Looms.Stitches
 var walks := Walks.new()
 var _homes: Homes
@@ -2259,6 +2260,9 @@ func _above_road(point: Vector3) -> bool:
 
 
 func _shared_colour(point: Vector3) -> Color:
+	if print_dye.is_valid():
+		var dyed: Color = print_dye.call(point)
+		if dyed.a>.0: return dyed
 	var tint := gardens.pigment(point)
 	if tint.a>.0: return tint
 	tint = mobiles.pigment(point)

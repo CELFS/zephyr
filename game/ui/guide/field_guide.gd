@@ -611,6 +611,11 @@ func _draw() -> void:
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
 		if choice<0 and _first_flight and hours.threads.colors.is_empty(): title = tr("THREAD_TRY")
 		if choice==hours.threads.COLORS: title = tr(hours.threads.wheel_place())
+		if choice==hours.threads.WORKSHOP:
+			var prints := hours.threads.workshops().prints
+			if prints.carrying>=0 and prints.suggested>=0:
+				var places := hours.threads.Villages.PLACES
+				title = tr("TITLE_"+str(places[prints.carrying].key))+" → "+tr("TITLE_"+str(places[prints.suggested].key))
 		if hours.tracking: title = tr("PAL_"+hours.tracking.breath.companion.mood)
 		_pill(_threads_button,Dark)
 		var width := _threads_button.size.x

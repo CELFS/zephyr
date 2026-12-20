@@ -19,6 +19,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Find a blue butterfly on bright days and guide it between nearby flowers. Pollen reaches the next flower when the butterfly lands.
 - Help the mill, salt pans, kiln and tea racks. Draw on each workshop wheel and follow its story through workers and neighbours to a household sign.
 - Remember each workshop’s progress and who heard the story across saves.
+- Carry a rubbing of a finished door sign to another village. Workers turn it into a pennant with the player’s drawing or the original craft emblem and can pass its story on to neighbours.
+- Pick up both village colours with a brush stroke, scatter petals with a puff and collect a keepsake after visiting all four pennants.
+- Track the route, workshop visits and conversations on each craft page. Return to a finished pennant directly from the journal.
 
 ### Fixed
 

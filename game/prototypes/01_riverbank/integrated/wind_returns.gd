@@ -6,6 +6,7 @@ const Life := preload("succession.gd")
 const Days := preload("days_out.gd")
 const Visit := preload("boat_visit.gd")
 const Shapes := preload("shapes.gd")
+const Stories := preload("workshop_stories.gd")
 const Villages := preload("village_lanes.gd")
 const Yards := preload("play_yards.gd")
 const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN","THREAD_WORKSHOP"]
@@ -62,6 +63,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	life.play.wheel_spun.connect(_spin)
 	life.habits.signs.changed.connect(note)
 	life.habits.signs.stories.changed.connect(note)
+	life.habits.signs.stories.prints.unfolded.connect(life.petals.wheel_petals)
 	life.petals.garland_painted.connect(_painted)
 	for y in life.play.courts:
 		_wheels[y.room.route] = y
@@ -346,15 +348,17 @@ func _find_seed(eye: Vector3) -> Vector3:
 	return _seed_site
 
 
+func workshops() -> Stories:
+	return _life.habits.signs.stories
+
+
 func workshop_step(i: int) -> int:
 	return _life.habits.signs.stories.progress[i]
 
 
 func hint() -> String:
 	if selected<0: return ""
-	if selected==WORKSHOP:
-		var signs := _life.habits.signs
-		return signs.hint() if signs.follow_up() else signs.stories.hint()
+	if selected==WORKSHOP: return _life.habits.signs.workshop_hint()
 	if selected==SIGN: return _life.habits.signs.hint()
 	if selected==COLORS:
 		if stages[COLORS]==3: return flag_hint()
@@ -438,9 +442,7 @@ func advance(dt: float,eye: Vector3) -> void:
 	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
-	if selected==WORKSHOP:
-		var signs := _life.habits.signs
-		target = signs.target() if signs.follow_up() else signs.stories.target(eye)
+	if selected==WORKSHOP: target = _life.habits.signs.workshop_target(eye)
 	if selected==SIGN: target = _life.habits.signs.target()
 	if stages[0]>=2 and not _sheets.is_empty():
 		var nearest := INF

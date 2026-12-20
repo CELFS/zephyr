@@ -4418,3 +4418,93 @@ msgstr "Word from four villages"
 
 msgid "TEXT_CRAFT_ALL"
 msgstr "Stories from the mill, salt pans, kiln and tea racks have all found a home. I can still recognise those doors along the paths."
+
+msgid "RUB_TAKE"
+msgstr "Hold left click in front of the finished sign to take a rubbing."
+
+msgid "RUB_DELIVER"
+msgstr "Blow on the worktable. You can choose another village on the way."
+
+msgid "RUB_RETURN"
+msgstr "Blow on the pennant for petals or start a U stroke on it for colour."
+
+msgid "RUB_WAIT"
+msgstr "Once a worker takes the print, look for a pennant the next morning."
+
+msgid "RUB_FINISH"
+msgstr "All four prints found new homes. Hold U to paint from a pennant."
+
+msgid "RUB_LISTENER"
+msgstr "This neighbour heard the story. Fly closer and wait for a wave."
+
+msgid "RUB_TAKEN"
+msgstr "Rubbing collected. Open C → Tab → Four village crafts to travel."
+
+msgid "RUB_SENT"
+msgstr "The print is on the table, ready for the next worker."
+
+msgid "RUB_DAWN"
+msgstr "A pennant is up. Open C → Tab → Four village crafts to visit."
+
+msgid "RUB_BLOOM"
+msgstr "Two village colours met. Start a U stroke on the pennant."
+
+msgid "SAY_OUT_RUB_HEARD"
+msgstr "So that pattern on the table came from another village!"
+
+msgid "RUB_COUNTS"
+msgstr "At the wheel %d  ·  By word of mouth %d  ·  Pennant story %d"
+
+msgid "RUB_LOCAL"
+msgstr "The workshop has a pattern. Watch for a sign request."
+
+msgid "RUB_BOARD"
+msgstr "The sign is up. Blow on it for a rubbing."
+
+msgid "RUB_CARRIED"
+msgstr "You are carrying the print. Pick a workshop in another village."
+
+msgid "RUB_POSTED"
+msgstr "The rubbing is waiting on the worktable."
+
+msgid "RUB_MAKING"
+msgstr "A worker has the print. The pennant goes up at six next morning."
+
+msgid "RUB_FLYING"
+msgstr "The pennant is up. Draw from it to pick up colour."
+
+msgid "TITLE_RUB_TAKEN"
+msgstr "A rubbing on the wind"
+
+msgid "TEXT_RUB_TAKEN"
+msgstr "The sign stayed by the door. Its pattern came with me.\nOpen C → Tab → Four village crafts. Blow on the worktable in another village."
+
+msgid "TITLE_RUB_SENT"
+msgstr "A roll on the table"
+
+msgid "TEXT_RUB_SENT"
+msgstr "The rubbing is on the table. Once a worker collects it, the new pennant goes up at six the following morning."
+
+msgid "TITLE_RUB_DAWN"
+msgstr "A pennant in another village"
+
+msgid "TEXT_RUB_DAWN"
+msgstr "The design from the door now flutters at another workshop.\nLook back at the original workshop page to follow its journey."
+
+msgid "TITLE_RUB_BLOOM"
+msgstr "Two village colours"
+
+msgid "TEXT_RUB_BLOOM"
+msgstr "Petals rose from the pennant. Hold U to begin a stroke on the fabric. The top carries the colour of its first village, the bottom its new one."
+
+msgid "RUB_PIN"
+msgstr "Enter   Visit pennant"
+
+msgid "RUB_ALBUM"
+msgstr "All four pennants are in your journal. See where they travelled."
+
+msgid "TITLE_RUB_ALBUM"
+msgstr "Four pennants on the wind"
+
+msgid "TEXT_RUB_ALBUM"
+msgstr "The cloth keeps its first village’s colour. The tails wear the colour of its new home."

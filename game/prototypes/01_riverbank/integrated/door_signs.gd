@@ -27,6 +27,8 @@ var _finished := {}
 var _boards: Array[MeshInstance3D] = []
 var _sway := .0
 var _next_look := .0
+var _next_walk := .0
+var _listener := -1
 
 
 func setup(days: Days) -> void:
@@ -52,6 +54,8 @@ func reset() -> void:
 	_last_day = -1
 	_sway = .0
 	_next_look = .0
+	_next_walk = .0
+	_listener = -1
 	due = .0
 
 
@@ -92,12 +96,42 @@ func can_offer(hour: float) -> bool:
 	return time>=8. and time<18.5 and floori(hour/24.)>_last_day
 
 
-func offer(a: Days.Local,hour: float) -> bool:
+func _free(a: Days.Local,hour: float) -> bool:
 	if a.action!=Days.Hobby.WALK or a.homeward or a.returning or a.heading_out or a.crossing or a.doorstep>.0: return false
 	if a.route!=a.home or a.pause>.0 or a.social.partner>=0 or a.social.visit>=0 or a.social.quiet_until>hour: return false
 	if a.hook or a.package or a.source_bed>=0 or a.dish>=0 or a.rhythm.harvest>0 or a.rhythm.bundle>=0: return false
 	if a.rhythm.expected>=0 or a.rhythm.gesture>.0 or a.hunger>.68 or a.tired>.7 or _days._bedtime(a): return false
-	if _days._quiet>.0 or _days._homes._trade._porch._story.caption_time>.0 or _finished.has(_address(a)): return false
+	return not a.indoors and not a.freight and not a.unpacking and not _finished.has(_address(a))
+
+
+func workshop_target(eye: Vector3) -> Vector3:
+	if follow_up() and stories.prints.carrying<0 and stories.prints.pinned<0: return target()
+	var goal := stories.target(eye)
+	if goal.is_finite() or not can_offer(_days._clock):
+		_listener = -1
+		return goal
+	if _days._wind.elapsed>=_next_walk:
+		_next_walk = _days._wind.elapsed+.86
+		_listener = -1
+		var best := INF
+		for id in stories.listeners():
+			var person := _days.people[id]
+			var gap := person.body.position.distance_squared_to(eye)
+			if gap>=best or not _free(person,_days._clock): continue
+			if _days._wind.climate.rainfall(person.body.position)>.36: continue
+			best = gap
+			_listener = id
+	return _days.people[_listener].body.position+Vector3.UP*1.28 if _listener>=0 else Vector3.INF
+
+
+func workshop_hint() -> String:
+	if follow_up() and stories.prints.carrying<0 and stories.prints.pinned<0: return hint()
+	if _listener>=0: return "RUB_LISTENER"
+	return stories.hint()
+
+
+func offer(a: Days.Local,hour: float) -> bool:
+	if not _free(a,hour) or _days._quiet>.0 or _days._homes._trade._porch._story.caption_time>.0: return false
 	var day := floori(hour/24.)
 	var roll := hash(Vector3i(_salt,day,a.id))
 	var craft := stories.request(a.id)
@@ -183,7 +217,9 @@ func advance(dt: float,hour: float) -> void:
 		_board.mesh = _carve(a,motif,drawing,true)
 		a.rhythm.know_wind(due,"SIGN_THANKS")
 		changed.emit("SIGN_DAWN")
-		stories.hung(motif-Stories.OFFSET)
+		if motif>=Stories.OFFSET:
+			stories.prints.register(motif-Stories.OFFSET,a.home,_board,drawing)
+			stories.hung(motif-Stories.OFFSET)
 	if stage==Stage.HUNG and visited and floori(hour/24.)>floori(due/24.):
 		_board.rotation.x = .0
 		_clear()
@@ -234,6 +270,7 @@ func restore(data: Dictionary) -> void:
 		var a := _days.people[row[0]]
 		var board := _place(a)
 		board.mesh = _carve(a,row[1],row[2],true)
+		if row[1]>=Stories.OFFSET: stories.prints.register(row[1]-Stories.OFFSET,a.home,board,row[2])
 		if stage==Stage.HUNG and host==a.id: _board = board
 	if stage==Stage.ASK or stage==Stage.DRY:
 		var a := _days.people[host]

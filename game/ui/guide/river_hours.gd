@@ -25,6 +25,11 @@ var reading := false
 var threads := preload("res://prototypes/01_riverbank/integrated/wind_returns.gd").new()
 var _switch := Rect2()
 var choosing := false
+var playing := false
+var _games_button := Rect2()
+var _game_rows: Array[Rect2] = []
+var _game := 0
+var _leave_game := Rect2()
 const Flow := preload("res://systems/wind/holding_current.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
 var field: Wind
@@ -131,6 +136,11 @@ func resize_book(bounds: Vector2) -> void:
 	_paths_button = Rect2(size*.5+Vector2(-176,-252),Vector2(185,38))
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_nearby_button = Rect2(size*.5+Vector2(178,-192),Vector2(172,36))
+	_games_button = Rect2(size*.5+Vector2(-350,-192),Vector2(166,36))
+	_leave_game = Rect2(size*.5+Vector2(175,183),Vector2(160,44))
+	_game_rows.clear()
+	for i in threads.games.Keys.size():
+		_game_rows.append(Rect2(size*.5+Vector2(-322,-145+i*62),Vector2(644,57)))
 	_choices.clear()
 	for i in threads.Paths.size():
 		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*48),Vector2(644,45)))
@@ -209,6 +219,7 @@ func over_clock(point: Vector2) -> bool:
 
 
 func expand(value: bool,journal := false) -> void:
+	playing = false
 	_sighting = -1
 	choosing = false
 	reading = value and journal
@@ -231,13 +242,31 @@ func handle(event: InputEvent) -> bool:
 	if click and _switch.has_point(get_local_mouse_position()):
 		expand(true,not reading)
 		return false
+	if reading and ((click and not _visiting and _games_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"wind_self")):
+		show_games(not playing)
+		return false
 	if reading and not _friends.is_empty() and ((click and _friends_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"anchor")):
+		playing = false
 		_visiting = not _visiting
 		choosing = false
 		queue_redraw()
 		return false
 	if reading and ((click and _paths_button.has_point(get_local_mouse_position())) or (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB)):
 		choose(not choosing)
+		return false
+	if playing:
+		if threads.games.mode>=0 and click and _leave_game.has_point(get_local_mouse_position()):
+			_stop_game()
+			return true
+		if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_left"): _game = posmod(_game-1,_game_rows.size())
+		if event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"ui_right"): _game = (_game+1)%_game_rows.size()
+		if click:
+			for i in _game_rows.size():
+				if _game_rows[i].has_point(get_local_mouse_position()): _game = i
+		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
+			_play(_game)
+			return true
+		queue_redraw()
 		return false
 	if _visiting:
 		if event.is_action_pressed(&"ui_left") or (click and _left.has_point(get_local_mouse_position())): _friend = posmod(_friend-1,_friends.size())
@@ -391,7 +420,9 @@ func _draw() -> void:
 	if reading:
 		_button(_paths_button,tr("THREAD_BOOK" if choosing else "THREAD_OPEN"))
 		if not _friends.is_empty(): _button(_friends_button,tr("PAL_BACK" if _visiting else "PAL_OPEN"))
-		if _visiting: _draw_friend()
+		if not _visiting: _button(_games_button,tr("PLAY_BOOK" if playing else "PLAY_OPEN"))
+		if playing: _draw_games()
+		elif _visiting: _draw_friend()
 		elif choosing: _draw_choices()
 		else: _journal()
 		return
@@ -424,6 +455,11 @@ func _draw() -> void:
 
 
 func trail_hint() -> String:
+	if threads.selected==threads.GAMES:
+		var game := threads.games
+		if game.finished:
+			return tr("PLAY_NEW" if game.best else "PLAY_DONE")%_score(game.mode,game.score)
+		return tr(game.hint)
 	var key := threads.hint()
 	if key=="FAIR_STIR":
 		var errands := threads.errands()
@@ -702,7 +738,7 @@ func _draw_friend() -> void:
 
 
 func suggested() -> int:
-	if threads.selected>=0: return threads.selected
+	if threads.selected>=0 and threads.selected<threads.GAMES: return threads.selected
 	if threads.workshops().prints.carrying>=0: return threads.WORKSHOP
 	if threads.stages[threads.SIGN] in [1,3]: return threads.SIGN
 	if threads.stages[threads.BOAT]<3: return threads.BOAT
@@ -710,10 +746,70 @@ func suggested() -> int:
 
 
 func choose(value: bool) -> void:
+	playing = false
 	_visiting = false
 	choosing = value
 	_cursor = suggested()
 	queue_redraw()
+
+
+func show_games(value: bool) -> void:
+	playing = value
+	_visiting = false
+	choosing = false
+	if threads.games.mode>=0: _game = threads.games.mode
+	queue_redraw()
+
+
+func _stop_game() -> void:
+	threads.selected = -1
+	threads.target = Vector3.INF
+	following.emit(threads.selected)
+
+
+func _play(index: int) -> void:
+	tracking = null
+	var game := threads.games
+	if index==game.mode and not game.finished:
+		_stop_game()
+		return
+	threads.selected = threads.GAMES
+	game.start(index)
+	threads.target = game.target
+	following.emit(threads.selected)
+
+
+func _score(i: int,value: int) -> String:
+	var unit: String = threads.games.Units[i]
+	if unit=="PLAY_SECONDS": return tr(unit)%(value*.1)
+	return tr(unit)%value
+
+
+func _draw_games() -> void:
+	var games := threads.games
+	_label(tr("PLAY_MENU"),size*.5+Vector2(0,-174),22,Milk)
+	for i in _game_rows.size():
+		var box := _game_rows[i]
+		var p := box.position
+		_panel(box,Color("315a58") if i==_game else Color("183b43"))
+		if i==_game: draw_line(p+Vector2(2,10),p+Vector2(2,47),Brass,4.,true)
+		var mark := p+Vector2(33,28)
+		var ink := Brass if games.wins[i]>0 else Silver
+		draw_circle(mark,18.,Ink)
+		draw_arc(mark,17.,-PI*.5,PI*1.5,32,ink,1.6,true)
+		_label(str(i+1),mark,17,ink)
+		draw_string(font,p+Vector2(65,23),tr(games.Keys[i]),HORIZONTAL_ALIGNMENT_LEFT,300,20,Brass if i==_game else Milk)
+		var record := tr("PLAY_UNTRIED") if games.wins[i]==0 else tr("PLAY_BEST")%[_score(i,games.records[i]),games.wins[i]]
+		if games.mode==i and not games.finished: record = tr("THREAD_ACTIVE")
+		draw_string(font,p+Vector2(377,22),record,HORIZONTAL_ALIGNMENT_RIGHT,245,15,ink)
+		var line := tr(games.Keys[i]+"_HOW")
+		var px := 16
+		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>558.: px -= 1
+		draw_string(font,p+Vector2(65,46),line,HORIZONTAL_ALIGNMENT_LEFT,558,px,Milk)
+	var action := "PLAY_START"
+	if games.mode==_game: action = "PLAY_AGAIN" if games.finished else "PLAY_STOP"
+	_button(_pin,tr(action),true)
+	if games.mode>=0 and action!="PLAY_STOP": _button(_leave_game,tr("PLAY_LEAVE"))
 
 
 func _draw_choices() -> void:

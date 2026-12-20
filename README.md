@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.54.0 · I am the wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.55.0 · Many ways to play with the wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,22 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Many ways to play with the wind
+
+**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Use the arrows and **Enter** to start any of the five games. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
+
+**Buoy run.** Fly upstream to the race boat. Get behind the stern and blow towards the gap between the red and green flags. Change sides to steer through three gates. The clock starts with the first forward push. A missed gate sends the boat back to the last crossing. The flags change sides on the next run.
+
+**Leaf slalom.** Fly downstream through five spinning rings. The first starts the clock. Each crossing gives you a tailwind towards the next ring. If you miss one, circle back upstream of it and try again.
+
+**Petal toss.** Right-click a flower, a leaf or a dandelion. Fly low over the moving wreath, then right-click to drop your handful. Try a gentle puff before it lands. The closer a piece lands to the centre, the higher the score, up to 100 points.
+
+**Dove flight.** Join the grey dove above the upper river. Keep two to seven metres away and follow its turns for 34 metres. Give it room if it startles. It waits if you fall behind. Try to finish with fewer stops.
+
+**River lights.** Aim at one of four floating lamps and give it a short puff. It changes colour along with its immediate neighbours. Release the button between puffs. Turn all four gold in as few moves as possible. The starting pattern changes after a win.
+
+**Play again.** Open **C → G** to replay, change games or end a round. Each first win leaves a journal entry. **H → S** saves your best results and win counts. Loading a journey ends any unfinished round.
 
 ## I am the wind
 
@@ -515,6 +531,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 | Input | Action |
 | --- | --- |
 | C | Read the latest journal entry. Choose By the river for nearby events. Turn pages with the arrow keys. |
+| C, then G | Choose a wind game, check records, play again or leave an activity. |
 | Y | Choose a later hour with the arrows or dial. Shift + Y selects the same hour next season. Enter confirms. |
 | 1 | Open the shape book. Enter carries your work in front of you. Esc closes the book. |
 | H / Esc | Open the field guide with H. Select a chapter with the left or right arrow. Return with H or Esc. |

@@ -362,7 +362,8 @@ func _input(event: InputEvent) -> void:
 		var point := get_local_mouse_position()
 		if not _open and _offer_threads() and not player.looking and _threads_button.has_point(point):
 			_set_open(true,true,true)
-			hours.choose(true)
+			if _offer_games(): hours.show_games(true)
+			else: hours.choose(true)
 		elif not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
 		elif _open and Rect2(size*.5+Vector2(-444,-231),Vector2(888,42)).has_point(point):
@@ -498,6 +499,7 @@ func _bank_guidance() -> String:
 
 func _context() -> String:
 	var eye := player.global_position
+	if hours.threads.selected==hours.threads.GAMES: return hours.trail_hint()
 	if _until > wind.field.elapsed and (not control.active or not control.active.style.is_empty()) and not hours.dial:
 		return _notice
 	if hours.tracking:
@@ -624,6 +626,12 @@ func _context() -> String:
 	return tr("SWITCH") if player.looking else tr("FIND")
 
 
+func _offer_games() -> bool:
+	var trails := hours.threads
+	if trails.selected>=0: return trails.selected==trails.GAMES
+	return not hours.tracking and trails.stages[trails.BOAT]!=1
+
+
 func _offer_threads() -> bool:
 	return _enabled and (hours.tracking or not _first_flight or visit.cleared_bend or _carried or hours.threads.selected>=0 or (_moved and _bank_hint.is_empty()))
 
@@ -674,8 +682,11 @@ func _draw() -> void:
 		_line(_caption,at+Vector2(0,28),18,Paper,span)
 	if _offer_threads():
 		var choice := hours.threads.selected
-		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
-		if choice<0 and visit.cleared_bend and hours.suggested()==hours.threads.BOAT: title = tr("SAIL_TRAIL")
+		var games := hours.threads.games
+		var title := tr("PLAY_OFFER" if _offer_games() else "SAIL_TRAIL")
+		if choice==hours.threads.GAMES:
+			title = tr(games.Keys[games.mode])+"   "+str(games.progress)+" / "+str(games.total)
+		elif choice>=0: title = tr(hours.threads.Paths[choice])
 		if choice==hours.threads.COLORS: title = tr(hours.threads.wheel_place())
 		if choice==hours.threads.FAIR:
 			var errands := hours.threads.errands()

@@ -5057,3 +5057,144 @@ msgstr "Want to grow a flower? Fly to the gold mark with W and right-click the d
 
 msgid "BANK_SOIL"
 msgstr "The seeds are drifting down. They need a clear, level spot on the grass to take root."
+
+msgid "PLAY_OFFER"
+msgstr "C → G   Wind games"
+
+msgid "PLAY_OPEN"
+msgstr "G   Wind games"
+
+msgid "PLAY_BOOK"
+msgstr "G   Journal"
+
+msgid "PLAY_MENU"
+msgstr "What shall we play?"
+
+msgid "PLAY_UNTRIED"
+msgstr "No record yet"
+
+msgid "PLAY_START"
+msgstr "Enter   Start"
+
+msgid "PLAY_AGAIN"
+msgstr "Enter   Play again"
+
+msgid "PLAY_STOP"
+msgstr "Enter   End this round"
+
+msgid "PLAY_LEAVE"
+msgstr "Leave activity"
+
+msgid "PLAY_NEW"
+msgstr "New best  %s   ·   C → G to replay or switch"
+
+msgid "PLAY_DONE"
+msgstr "Finished  %s   ·   C → G to replay or switch"
+
+msgid "PLAY_SECONDS"
+msgstr "%.1f s"
+
+msgid "PLAY_POINTS"
+msgstr "%d pts"
+
+msgid "PLAY_MOVES"
+msgstr "%d moves"
+
+msgid "PLAY_BEST"
+msgstr "Best %s   ·   Wins %d"
+
+msgid "PLAY_SAIL"
+msgstr "Buoy run"
+
+msgid "PLAY_SAIL_HOW"
+msgstr "Get behind the boat. Hold left click to sail through three gates."
+
+msgid "PLAY_SAIL_STEER"
+msgstr "Fly to one side of the stern and blow across it to steer."
+
+msgid "PLAY_SAIL_PASS"
+msgstr "Through! Follow the stern to the next gate."
+
+msgid "PLAY_SAIL_RETRY"
+msgstr "Missed the gate. Try a different angle from the last crossing."
+
+msgid "PLAY_GLIDE"
+msgstr "Leaf slalom"
+
+msgid "PLAY_GLIDE_HOW"
+msgstr "Fly downstream through five rings with W. The first starts the clock."
+
+msgid "PLAY_GLIDE_BACK"
+msgstr "Turn back and fly through the marked ring from upstream."
+
+msgid "PLAY_GLIDE_LIFT"
+msgstr "A tailwind! Aim for the next ring."
+
+msgid "PLAY_FLOWERS"
+msgstr "Petal toss"
+
+msgid "PLAY_FLOWERS_HOW"
+msgstr "Right-click petals, leaves or seeds. Land them inside the drifting wreath."
+
+msgid "PLAY_FLOWERS_DROP"
+msgstr "Skim the water and right-click to drop. Aim for the centre."
+
+msgid "PLAY_FLOWERS_DRIFT"
+msgstr "Wait for the splash. Puff while the pieces are in the air to steer them."
+
+msgid "PLAY_FLOWERS_MISS"
+msgstr "The pieces drifted away. Gather more and wait for the wreath."
+
+msgid "PLAY_DOVE"
+msgstr "Dove flight"
+
+msgid "PLAY_DOVE_HOW"
+msgstr "Join the dove upstream. Fly alongside it from two to seven metres away."
+
+msgid "PLAY_DOVE_PACE"
+msgstr "Stay close. Tap W to keep pace and X to slow down."
+
+msgid "PLAY_DOVE_SPACE"
+msgstr "The dove startled. Give it some room and let it settle."
+
+msgid "PLAY_LIGHTS"
+msgstr "River lights"
+
+msgid "PLAY_LIGHTS_HOW"
+msgstr "Tap left to flip one lamp and its neighbours. Turn all four gold."
+
+msgid "TITLE_PLAY_SAIL"
+msgstr "Between the buoys"
+
+msgid "TEXT_PLAY_SAIL"
+msgstr "Three pairs of buoys, one paper boat.\nA breath across the stern and the bow\nslipped between the last two flags."
+
+msgid "TITLE_PLAY_GLIDE"
+msgstr "A little faster"
+
+msgid "TEXT_PLAY_GLIDE"
+msgstr "Five circles of leaves turned above the water.\nThe wind caught me as I passed through.\nI looked back. The bridge was far behind."
+
+msgid "TITLE_PLAY_FLOWERS"
+msgstr "A flower on the stream"
+
+msgid "TEXT_PLAY_FLOWERS"
+msgstr "What I carried came to rest on the river.\nThe wreath turned slowly.\nAnother flower opened on the water."
+
+msgid "TITLE_PLAY_DOVE"
+msgstr "A wing apart"
+
+msgid "TEXT_PLAY_DOVE"
+msgstr "I held back my gusts and banked with the dove.\n\nThe valley narrowed.\nThere was still room beside those wings."
+
+msgid "TITLE_PLAY_LIGHTS"
+msgstr "A row of gold"
+
+msgid "TEXT_PLAY_LIGHTS"
+msgstr "Each time I blew, the lamps next door turned too.\nAt last four gold reflections met on the stream.\n\nCould I do it in fewer breaths?"
+
+msgid "PLAY_LIGHTS_TURN"
+msgstr "Release the left button and aim at the next lamp."
+
+msgid "PLAY_WRONG"
+msgstr "Set this down first. Gather petals, leaves or seeds for the wreath."

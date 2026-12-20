@@ -29,7 +29,12 @@ var colors: Array[int] = []
 var _wheels: Dictionary[int,Yards.Yard] = {}
 var _next_wheel := -1
 const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","FIRST_SAIL","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
-var selected := -1
+const GAMES := FAIR+1
+var games := preload("wind_games.gd").new()
+var selected := -1:
+	set(value):
+		if selected==GAMES and value!=GAMES: games.stop()
+		selected = value
 var stages := PackedInt32Array([0,0,0,0,0,0,0])
 var target := Vector3.INF
 var _life: Life
@@ -63,6 +68,8 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_life = life
 	_visit = visit
 	_note = note
+	visit.get_parent().add_child(games)
+	games.setup(visit.river,life.system,life.plants,life.habits.sound,note)
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
 	life.errands.changed.connect(note)
@@ -84,6 +91,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 
 func reset() -> void:
 	selected = -1
+	games.reset()
 	stages.fill(0)
 	for route in colors:
 		_wheels[route].rotor.mesh = _wheels[route].paper
@@ -370,6 +378,7 @@ func workshop_step(i: int) -> int:
 
 func hint() -> String:
 	if selected<0: return ""
+	if selected==GAMES: return games.hint
 	if selected==FAIR: return _life.errands.hint()
 	if selected==WORKSHOP: return _life.habits.signs.workshop_hint()
 	if selected==SIGN: return _life.habits.signs.hint()
@@ -453,6 +462,7 @@ func advance(dt: float,eye: Vector3) -> void:
 	var t := field.elapsed
 	_tricks(eye,t)
 	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
+	if selected==GAMES: target = games.target
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
 	stages[FAIR] = 4-_life.errands.thanks.count(0)
@@ -545,11 +555,12 @@ func snapshot() -> Dictionary:
 			slots[key] = album.size()
 			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
 		rows.append([door,slots[key]])
-	return {"selected":selected,"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
 
 
 func restore(data: Dictionary,notes: Array[String]) -> void:
 	reset()
+	games.restore(data.get("games",{}))
 	selected = clampi(data.get("selected",-1),-1,Paths.size()-1)
 	var saved: PackedInt32Array = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
 	for i in mini(Notes.size(),saved.size()): stages[i] = saved[i]

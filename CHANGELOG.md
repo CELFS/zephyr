@@ -4,6 +4,17 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-20
+
+### Added
+
+- Open **Wind games** from the journal with **C → G**. Choose any of five repeatable activities from the start of a journey.
+- Steer a separate paper boat through three buoy gates or catch a tailwind through five rings of leaves above the river.
+- Drop gathered petals, leaves or seeds through a drifting wreath. The landing point determines the score and the winning piece colours the flower.
+- Keep pace with a grey dove on its way upstream. A close approach or a strong gust can startle it.
+- Solve a four-lamp puzzle with short puffs. Each lamp also turns its neighbours.
+- Keep best times, scores, fewest moves and win counts in each save slot. Each activity adds one journal entry on the first win.
+
 ## [0.54.0] - 2026-12-20
 
 ### Added

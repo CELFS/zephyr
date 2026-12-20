@@ -5057,3 +5057,144 @@ msgstr "也可以种一朵花。按 W 飞向金色标记，右键卷起蒲公英
 
 msgid "BANK_SOIL"
 msgstr "种子飘下去了。落到平缓的空草地上，才有机会生根。"
+
+msgid "PLAY_OFFER"
+msgstr "C → G   五种玩法"
+
+msgid "PLAY_OPEN"
+msgstr "G   风的游戏"
+
+msgid "PLAY_BOOK"
+msgstr "G   回日记"
+
+msgid "PLAY_MENU"
+msgstr "今天怎么玩？"
+
+msgid "PLAY_UNTRIED"
+msgstr "尚未完成"
+
+msgid "PLAY_START"
+msgstr "Enter   去玩"
+
+msgid "PLAY_AGAIN"
+msgstr "Enter   再玩一次"
+
+msgid "PLAY_STOP"
+msgstr "Enter   结束本局"
+
+msgid "PLAY_LEAVE"
+msgstr "结束游玩"
+
+msgid "PLAY_NEW"
+msgstr "新纪录  %s   ·   C → G 再玩或换一项"
+
+msgid "PLAY_DONE"
+msgstr "完成  %s   ·   C → G 再玩或换一项"
+
+msgid "PLAY_SECONDS"
+msgstr "%.1f 秒"
+
+msgid "PLAY_POINTS"
+msgstr "%d 分"
+
+msgid "PLAY_MOVES"
+msgstr "%d 步"
+
+msgid "PLAY_BEST"
+msgstr "最佳 %s   ·   完成 %d 次"
+
+msgid "PLAY_SAIL"
+msgstr "浮标之间"
+
+msgid "PLAY_SAIL_HOW"
+msgstr "跟到船尾，按住左键，把纸船依次吹过三对浮标。"
+
+msgid "PLAY_SAIL_STEER"
+msgstr "往左飞，从船尾斜着吹，船就向右转。反过来也一样。"
+
+msgid "PLAY_SAIL_PASS"
+msgstr "过标了！跟紧船尾，找下一对浮标。"
+
+msgid "PLAY_SAIL_RETRY"
+msgstr "错过了。纸船已回到上一处，调整方向再吹。"
+
+msgid "PLAY_GLIDE"
+msgstr "穿过叶环"
+
+msgid "PLAY_GLIDE_HOW"
+msgstr "按 W 顺流穿过五道叶环。穿过第一道时开始计时。"
+
+msgid "PLAY_GLIDE_BACK"
+msgstr "从上游重新穿过金色标记处的叶环。"
+
+msgid "PLAY_GLIDE_LIFT"
+msgstr "借到一阵顺风！看准下一道叶环。"
+
+msgid "PLAY_FLOWERS"
+msgstr "落花入环"
+
+msgid "PLAY_FLOWERS_HOW"
+msgstr "右键卷起花瓣、落叶或种子，送进水面上漂动的花环。"
+
+msgid "PLAY_FLOWERS_DROP"
+msgstr "贴近水面，瞄准花环，右键放下。越靠近圆心分越高。"
+
+msgid "PLAY_FLOWERS_DRIFT"
+msgstr "等它落水。还在半空时，可以轻吹调整落点。"
+
+msgid "PLAY_FLOWERS_MISS"
+msgstr "飘远了。再捎一把，等花环漂过来。"
+
+msgid "PLAY_DOVE"
+msgstr "与鸽同行"
+
+msgid "PLAY_DOVE_HOW"
+msgstr "追上灰鸽，保持两到七米的距离，陪它飞过上游。"
+
+msgid "PLAY_DOVE_PACE"
+msgstr "它在等你同行。轻按 W 跟上，按 X 减速。"
+
+msgid "PLAY_DOVE_SPACE"
+msgstr "灰鸽受惊了。退开一点，等它平静下来。"
+
+msgid "PLAY_LIGHTS"
+msgstr "四盏河灯"
+
+msgid "PLAY_LIGHTS_HOW"
+msgstr "轻点左键翻转一盏灯和相邻灯的颜色。让四盏都变金。"
+
+msgid "TITLE_PLAY_SAIL"
+msgstr "一线水路"
+
+msgid "TEXT_PLAY_SAIL"
+msgstr "三对浮标，一只纸船。\n最后一个弯，我从船尾斜斜地吹了一口。\n\n下次再来，试试从另一侧走。"
+
+msgid "TITLE_PLAY_GLIDE"
+msgstr "风把我往前送"
+
+msgid "TEXT_PLAY_GLIDE"
+msgstr "叶子在半空转成了五个圆。\n我从中间穿过，一阵风托了我一下。\n回头看，桥已经很远了。"
+
+msgid "TITLE_PLAY_FLOWERS"
+msgstr "落在圆心附近"
+
+msgid "TEXT_PLAY_FLOWERS"
+msgstr "带来的那一把落到了水里。\n编好的花环轻轻一转，\n水面又开了一朵花。"
+
+msgid "TITLE_PLAY_DOVE"
+msgstr "隔着一双翅膀"
+
+msgid "TEXT_PLAY_DOVE"
+msgstr "我收起急风，跟灰鸽一起转弯。\n\n河谷越飞越窄，\n它还留着一小段空当给我。"
+
+msgid "TITLE_PLAY_LIGHTS"
+msgstr "一排金色"
+
+msgid "TEXT_PLAY_LIGHTS"
+msgstr "每吹一下，隔壁的灯也会翻面。\n最后四片金色倒影连在了一起。\n\n再来一次，能少吹一口吗？"
+
+msgid "PLAY_LIGHTS_TURN"
+msgstr "这盏灯带动了邻灯。松开左键，瞄准下一盏。"
+
+msgid "PLAY_WRONG"
+msgstr "花环只接花瓣、落叶和种子。先放下手中的东西吧。"

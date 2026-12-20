@@ -39,6 +39,7 @@ var drawing_tool := false
 var sowing := false
 var focus: Parts.Part
 var focus_kind := ""
+var preferred_batches: Array[Parts] = []
 var _focus_batch: Parts
 var recall: Current
 var _aim := Vector3.ZERO
@@ -310,6 +311,7 @@ func _target(screen: Vector2, single: bool, loose := false, preview := false) ->
 	for batch in plants.get_children():
 		if not batch is Parts:
 			continue
+		var preferred := preview and batch in preferred_batches
 		for part: Parts.Part in batch.parts:
 			if part.current != (null if loose else active) or part.state == Parts.State.REGROWING or part.dormant:
 				continue
@@ -317,6 +319,8 @@ func _target(screen: Vector2, single: bool, loose := false, preview := false) ->
 			if offset.length_squared() > reach * reach:
 				continue
 			var score := direction.dot(offset.normalized())
+			# Resolve close calls in favour of the material the player is looking for.
+			if preferred and score>.988: score += .014
 			if not single and batch.gather_separately and score > (0.98 if direct else 0.93):
 				score += .002 if direct else .09
 			if score > best and _visible(part.pose.origin):

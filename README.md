@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.60.0 · They really live here** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.61.0 · Farther afield** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,18 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Farther afield
+
+Open **C → G → Islands** and follow the gold mark out to sea. Hold **Shift** to cross the open water. Or fly south past the lighthouse and find the islands on your own. **P** opens the map. Near an island, **C → G** selects its game when no other game is active.
+
+**Basalt Gates · Ride the spray.** Start at the low mark, facing the first arch. Skim five metres within 2.2 metres of the water. When the bar fills, rise between the yellow flags. Dip again after each arch. If you miss one, circle back to its approach. After a win the course runs the other way.
+
+**Crescent Cay · Clear the beach.** Get to one side of the driftwood and blow across the hatchlings’ trail. Clear all three logs in any order. If the turtles tuck in, stop blowing and watch them creep down to the bay.
+
+**Ochre Steps · Split the spring.** Tap a red paddle, then let go. The upper fork picks a side. The lower fork on that side picks a flower bed. Follow the blue water and wait for the flowers to open. Try to water all four beds in four puffs.
+
+Look for pennants above the channel and the beach and flowers on the terrace after a win. Finish all three games for **South of the lighthouse** in the journal.
 
 ## They really live here · At home
 
@@ -68,7 +80,7 @@ Open **C → G → At home**. The gold mark follows the ball, yarn or pinwheel. 
 
 ## Many ways to play with the wind
 
-**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Click a tab or use Left and Right to switch between **River games**, **Woods and seasons**, **Sky and water** and **At home**. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
+**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Click a tab or use Left and Right to switch between **River games**, **Woods and seasons**, **Sky and water**, **At home** and **Islands**. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
 
 **Buoy run.** Fly upstream to the race boat. Get behind the stern and blow towards the gap between the red and green flags. Change sides to steer through three gates. The clock starts with the first forward push. A missed gate sends the boat back to the last crossing. The flags change sides on the next run.
 

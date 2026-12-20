@@ -5,9 +5,10 @@ uniform vec2 eye;
 uniform float span;
 void fragment() {
 	vec2 q = (UV-.5)/.45;
-	vec2 p = (eye+q*span)/vec2(800.)+.5;
+	vec2 metres = eye+q*span+vec2(400.);
+	vec2 p = metres/(vec2(textureSize(TEXTURE,0))*2.);
 	vec3 ink = texture(TEXTURE,p).rgb;
-	float path = texture(paths,p).r;
+	float path = metres.y<800. ? texture(paths,metres/800.).r : 0.;
 	ink = mix(ink,vec3(.97,.86,.59),smoothstep(.02,.55,path));
 	ink = mix(mix(ink,vec3(.84,.79,.63),.7),ink,texture(encounters,p).r);
 	vec2 edge = abs(p-.5);

@@ -52,6 +52,7 @@ func _ready() -> void:
 				sheet.extra_cull_margin = .25
 				water.add_child(sheet)
 			# Beyond the shallows the water is opaque, even when viewed from a ridge.
+			if section.get_aabb().position.z>185.: continue
 			var gravel := MeshInstance3D.new()
 			gravel.mesh = section
 			gravel.material_override = _bed
@@ -138,7 +139,8 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 			var rate := clampf(2.6/arm.y,.46,1.18) if side else 1.
 			mesh.set_color(Color(clampf(.5+tangent*.15,0.,1.),rate*.8,.0))
 			mesh.set_uv(Vector2((x-arm.x)/arm.y if side else (x-mid)/half,z))
-			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
+			var shallows := 8. if z>Valley.HALF_LENGTH else 3.6
+			mesh.set_uv2(Vector2(clampf(1.+distance/shallows,0.,1.),grade))
 			mesh.set_normal(Vector3(0,1,grade).normalized())
 			mesh.add_vertex(Vector3(x,base,z))
 		# Join the narrow channel to the wider bay without a seam.
@@ -155,7 +157,7 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 					mesh.add_index(b+k+1)
 					mesh.add_index(b+k)
 		# Repeat the boundary row exactly so the two reaches share wave phases.
-		if z-start>=52. and z<420.:
+		if z-start>=52. and z<Valley.Country.Isles.EDGE:
 			_reaches.append(mesh.commit())
 			mesh = SurfaceTool.new()
 			mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -166,7 +168,10 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 		previous = cuts
 		first += cuts+1
 		row += 1
-		z += 88. if z>=420. else (.25 if absf(z)<33. else (.55 if absf(z)<112. else spacing))
+		if z>=Valley.HALF_LENGTH:
+			z += 88. if z>=Valley.Country.Isles.EDGE else 4.
+		else:
+			z += .25 if absf(z)<33. else (.55 if absf(z)<112. else spacing)
 	return mesh.commit()
 
 
@@ -226,7 +231,13 @@ func across_at(point: Vector3) -> float:
 func current_at(point: Vector3) -> Vector3:
 	if valley.braided and point.z>181.:
 		var sea := Vector3(-.32+.17*cos(point.z*.06),0,.25+.13*sin(point.x*.1))
-		var offshore := point-Valley.Country.LIGHT
+		var centre := Valley.Country.LIGHT
+		if point.z>Valley.HALF_LENGTH:
+			var i := Valley.Country.Isles.at(Vector2(point.x,point.z))
+			if i>=0:
+				var p: Vector2 = Valley.Country.Isles.CENTRES[i]
+				centre = Vector3(p.x,Valley.Country.SEA,p.y)
+		var offshore := point-centre
 		offshore.y = .0
 		var shoal := 1.-smoothstep(26.,57.,offshore.length())
 		if shoal>.0:
@@ -344,6 +355,7 @@ func drift_piece(part: Parts.Part,delta: float,waiting := false) -> bool:
 		target.y += clampf((part.matter.buoyancy-.74)*.057-part.matter.moisture*.024,-.046,.032)
 	_obstacle.from = point
 	_obstacle.to = target
+	if target.z>Valley.HALF_LENGTH and valley.braided and valley.water_distance(target)>=.0: return false
 	if absf(across_at(target))>=1. or not get_world_3d().direct_space_state.intersect_ray(_obstacle).is_empty():
 		return false
 	part.pose.origin = target

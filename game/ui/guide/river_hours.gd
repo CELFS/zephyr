@@ -138,10 +138,7 @@ func resize_book(bounds: Vector2) -> void:
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_nearby_button = Rect2(size*.5+Vector2(178,-192),Vector2(172,36))
 	_games_button = Rect2(size*.5+Vector2(-350,-192),Vector2(166,36))
-	_game_tabs.clear()
-	var span := 528./threads.games.Pages.size()
-	for j in threads.games.Pages.size():
-		_game_tabs.append(Rect2(size*.5+Vector2(-176.+j*span,-192),Vector2(span-6.,36)))
+	_layout_games()
 	_leave_game = Rect2(size*.5+Vector2(175,183),Vector2(160,44))
 	_game_rows.clear()
 	var rows := 0
@@ -772,15 +769,31 @@ func choose(value: bool) -> void:
 	queue_redraw()
 
 
+func _layout_games() -> void:
+	_game_tabs.clear()
+	var room := 528.
+	var widths := PackedFloat32Array()
+	for key: String in threads.games.Titles:
+		var width := font.get_string_size(tr(key),HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+16.
+		widths.append(width)
+		room -= width
+	var x := -176.
+	for width in widths:
+		var span := width+room/widths.size()
+		_game_tabs.append(Rect2(size*.5+Vector2(x,-192),Vector2(span-6.,36)))
+		x += span
+
+
 func show_games(value: bool) -> void:
+	if value: _layout_games()
 	playing = value
 	_visiting = false
 	choosing = false
 	if threads.games.mode>=0:
 		_game = threads.games.mode
 	elif value:
-		var region := threads.games.walks.nearby(field.player.global_position)
-		if region>=0: _game = threads.games.first(threads.games.Page.SEASONS)+region
+		var local := threads.games.nearby(field.player.global_position)
+		if local>=0: _game = local
 	queue_redraw()
 
 
@@ -843,10 +856,10 @@ func _draw_games() -> void:
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>558.: px -= 1
 		draw_string(font,p+Vector2(65,46),line,HORIZONTAL_ALIGNMENT_LEFT,558,px,Milk)
-	if group in [games.Page.SKY,games.Page.FAMILY]:
+	if group in [games.Page.SKY,games.Page.FAMILY,games.Page.ISLANDS]:
 		var path: String = games.Keys[_game]
 		for j in 3:
-			var y := 17.+j*49.
+			var y := 62.+j*41. if count==3 else 17.+j*49.
 			var pos := size*.5+Vector2(-284.,y)
 			draw_circle(pos,13.,Ink)
 			_label(str(j+1),pos,15,Brass)

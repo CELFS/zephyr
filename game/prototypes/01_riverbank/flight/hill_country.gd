@@ -10,6 +10,7 @@ const FOLDS := [
 	{"key":"MIST_PAPER","at":Vector2(239,-309),"floor":34.,"bearing":-.85,"local":3,"route":11,"dye":Color("378686")}
 ]
 const SEA := -1.12
+const Isles := preload("outer_isles.gd")
 const PORT := Vector3(51.,1.24,233.)
 const LIGHT := Vector3(-73.,9.5,353.)
 const RIDGE := Vector3(-192.,48.,-74.)

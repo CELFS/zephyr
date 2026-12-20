@@ -14,12 +14,14 @@ const Walks := preload("season_walks.gd")
 const RiverKeys := ["PLAY_SAIL","PLAY_GLIDE","PLAY_FLOWERS","PLAY_DOVE","PLAY_LIGHTS"]
 const Weather := preload("weather_games.gd")
 const Family := preload("family_games.gd")
-const Keys := RiverKeys+Walks.Keys+Weather.Keys+Family.Keys
-const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units+Weather.Units+Family.Units
-const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds+Weather.Effects+Family.Effects
-enum Page { RIVER, SEASONS, SKY, FAMILY }
-const Pages := [RiverKeys,Walks.Keys,Weather.Keys,Family.Keys]
-const Titles := ["SKY_RIVER_PAGE","WALK_TITLE","SKY_TITLE","HOME_PAGE"]
+const Islands := preload("island_games.gd")
+const Keys := RiverKeys+Walks.Keys+Weather.Keys+Family.Keys+Islands.Keys
+const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units+Weather.Units+Family.Units+Islands.Units
+const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds+Weather.Effects+Family.Effects+Islands.Effects
+enum Page { RIVER, SEASONS, SKY, FAMILY, ISLANDS }
+const Pages := [RiverKeys,Walks.Keys,Weather.Keys,Family.Keys,Islands.Keys]
+const Titles := ["SKY_RIVER_PAGE","WALK_TITLE","SKY_TITLE","HOME_PAGE","ISLE_PAGE"]
+var islands := Islands.new()
 var family := Family.new()
 var weather := Weather.new()
 var walks := Walks.new()
@@ -74,6 +76,7 @@ func setup(river: River,control: ControlAir,plants: Plants,sound: Sounds,note: C
 	_plants = plants
 	_sound = sound
 	_note = note
+	islands.setup(self,river.field,sound,river.valley.get_node("Terrain"))
 	control.dispersing.connect(_release)
 	control.scattered.connect(_scatter)
 	reset()
@@ -92,6 +95,13 @@ func first(group: int) -> int:
 	return offset
 
 
+func nearby(eye: Vector3) -> int:
+	var i := islands.nearby(eye)
+	if i>=0: return first(Page.ISLANDS)+i
+	i = walks.nearby(eye)
+	return first(Page.SEASONS)+i if i>=0 else -1
+
+
 func reset() -> void:
 	stop()
 	walks.stamps.clear()
@@ -100,6 +110,7 @@ func reset() -> void:
 	records.fill(0)
 	wins.resize(Keys.size())
 	wins.fill(0)
+	islands.restore(wins,first(Page.ISLANDS))
 
 
 func restore(data: Dictionary) -> void:
@@ -112,6 +123,7 @@ func restore(data: Dictionary) -> void:
 		var result: Vector2i = data.get(Keys[i],Vector2i.ZERO)
 		records[i] = maxi(0,result.x)
 		wins[i] = maxi(0,result.y)
+	islands.restore(wins,first(Page.ISLANDS))
 
 
 func snapshot() -> Dictionary:
@@ -126,6 +138,7 @@ func stop() -> void:
 	walks.clear()
 	weather.stop()
 	family.stop()
+	islands.stop()
 	if mode==Game.FLOWERS: _control.preferred_batches.clear()
 	if _props:
 		_props.queue_free()
@@ -216,7 +229,11 @@ func start(index: int) -> void:
 			_show_lights()
 			target = _marks[1]
 		_:
-			if page(index)==Page.FAMILY:
+			if page(index)==Page.ISLANDS:
+				islands.start(index-first(Page.ISLANDS),_props,wins[index])
+				target = islands.target
+				total = islands.total
+			elif page(index)==Page.FAMILY:
 				family.start(index-first(Page.FAMILY),_last)
 				target = family.target
 				total = family.total
@@ -245,6 +262,8 @@ func _win(value: int,at: Vector3) -> void:
 	if best: records[mode] = score
 	wins[mode] += 1
 	_note.call(Keys[mode])
+	if islands.mode>=0 and not wins.slice(first(Page.ISLANDS),first(Page.ISLANDS)+Islands.Keys.size()).has(0):
+		_note.call("ISLE_ALBUM")
 	if walks.region>=0:
 		best = walks.record()
 		if walks.complete(walks.season): _note.call("WALK_ALBUM_"+str(walks.season))
@@ -273,6 +292,13 @@ func _physics_process(delta: float) -> void:
 			_boat = null
 		return
 	var eye := _river.field.player.global_position
+	if islands.mode>=0:
+		islands.advance(eye,delta)
+		target = islands.target
+		progress = islands.progress
+		hint = islands.hint
+		if islands.result>0: _win(islands.result,target)
+		return
 	if family.mode>=0:
 		family.advance(delta)
 		target = family.target

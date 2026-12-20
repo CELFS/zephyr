@@ -5630,3 +5630,114 @@ msgstr "是你呀！小狗还在风车下等球呢。"
 
 msgid "SAY_OUT_HOME_YARN"
 msgstr "那天的线团，猫还给你留着呢。"
+
+msgid "ISLE_PAGE"
+msgstr "外海群岛"
+
+msgid "TITLE_BLACK_GATES"
+msgstr "玄岩海门"
+
+msgid "TITLE_MOON_SAND"
+msgstr "月牙沙洲"
+
+msgid "TITLE_OCHRE_STEPS"
+msgstr "丹霞梯岛"
+
+msgid "ISLE_FAR"
+msgstr "跟着金标飞往外海，按住 Shift 加速。"
+
+msgid "ISLE_SURF"
+msgstr "海门掠浪"
+
+msgid "ISLE_SURF_HOW"
+msgstr "贴着海面向石门飞，掠过五米水面蓄力。"
+
+msgid "ISLE_SURF_STEP_0"
+msgstr "往西南飞到玄岩海门。从金标处进入石柱之间的水道。"
+
+msgid "ISLE_SURF_STEP_1"
+msgstr "贴水向前飞，金条蓄满后稍稍抬头，穿过石门中间。"
+
+msgid "ISLE_SURF_STEP_2"
+msgstr "过门后再压低，连续穿过三道门。重玩时从另一头出发。"
+
+msgid "ISLE_RISE"
+msgstr "抬头一点，穿过两面黄旗之间！"
+
+msgid "ISLE_RETRY"
+msgstr "错过了。回到金标处，从水面重新起飞。"
+
+msgid "ISLE_TURTLE"
+msgstr "幼龟归海"
+
+msgid "ISLE_TURTLE_HOW"
+msgstr "从漂木侧面吹，把它推到幼龟的路外。"
+
+msgid "ISLE_TURTLE_STEP_0"
+msgstr "往南飞到月牙沙洲。落到带黄旗的漂木旁。"
+
+msgid "ISLE_TURTLE_STEP_1"
+msgstr "绕到左边或右边，对准漂木轻吹，别对着幼龟吹。"
+
+msgid "ISLE_TURTLE_STEP_2"
+msgstr "挪开三根漂木，等三只幼龟游进海湾。"
+
+msgid "ISLE_SIDE"
+msgstr "绕到漂木侧面，横着吹。"
+
+msgid "ISLE_SWIM"
+msgstr "路通了，跟着幼龟去水边吧。"
+
+msgid "ISLE_STILL"
+msgstr "幼龟缩起来了。收住风，等它们探头。"
+
+msgid "ISLE_WATER"
+msgstr "引泉浇花"
+
+msgid "ISLE_WATER_HOW"
+msgstr "轻吹红色拨片，让水流到四块花田。"
+
+msgid "ISLE_WATER_STEP_0"
+msgstr "往东南飞上丹霞梯岛。上方拨片选择左、右水渠。"
+
+msgid "ISLE_WATER_STEP_1"
+msgstr "下方拨片选择花田。吹一下就松开，等水流到花根。"
+
+msgid "ISLE_WATER_STEP_2"
+msgstr "四处开花就完成了。试试能用几口风浇完。"
+
+msgid "ISLE_FILL"
+msgstr "先别吹，等花开。"
+
+msgid "ISLE_SPLIT"
+msgstr "这一边浇好了，吹上游的拨片换一边。"
+
+msgid "ISLE_LOWER"
+msgstr "吹这边的下游拨片，把水引到另一块花田。"
+
+msgid "TITLE_ISLE_SURF"
+msgstr "浪尖上的风"
+
+msgid "TEXT_ISLE_SURF"
+msgstr "第三道石门过后，\n回头看见一串彩旗。\n原来浪花也能托我一程。"
+
+msgid "TITLE_ISLE_TURTLE"
+msgstr "沙上的小脚印"
+
+msgid "TEXT_ISLE_TURTLE"
+msgstr "三行小脚印走到水边，\n一朵浪花卷过，\n海湾里多了三颗小脑袋。"
+
+msgid "TITLE_ISLE_WATER"
+msgstr "山顶的一捧水"
+
+msgid "TEXT_ISLE_WATER"
+msgstr "一条水渠分成两条，\n两条又分作四条。\n红岩上的花一起开了。"
+
+msgid "TITLE_ISLE_ALBUM"
+msgstr "灯塔以南"
+
+msgid "TEXT_ISLE_ALBUM"
+msgstr "黑石门、金色的沙湾、\n一座长满花的红山。\n再飞过灯塔，我就认得路了。"
+
+msgid "ISLE_START"
+msgstr "先飞到金标处，转身对准第一道石门。"

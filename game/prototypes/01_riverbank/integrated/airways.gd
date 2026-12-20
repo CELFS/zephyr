@@ -41,7 +41,7 @@ func setup(player: FlightPlayer, clock: SkyClock, valley: Valley) -> void:
 func _updraft(eye: Vector3) -> float:
 	var climate := _sky.field.climate
 	if not climate.ready or not _land.fitted_ground.is_valid() or eye.y<3.: return .0
-	if absf(eye.x)>Valley.HALF_WIDTH-5. or absf(eye.z)>Valley.HALF_LENGTH-5.: return .0
+	if absf(eye.x)>Valley.HALF_WIDTH-5. or eye.z<5.-Valley.HALF_LENGTH or eye.z>Valley.Country.Isles.EDGE: return .0
 	var center := Vector2(eye.x,eye.z)
 	var ground: Vector3 = _land.fitted_ground.call(center)
 	var clearance := eye.y-ground.y

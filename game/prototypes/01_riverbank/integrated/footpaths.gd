@@ -175,6 +175,8 @@ func overlaps_trail(p: Vector3,radius: float) -> bool:
 
 
 func ground(p: Vector2,gradient: GroundGradient = null,sign_x := .0) -> Vector3:
+	if p.y>land.HALF_LENGTH:
+		return Vector3(p.x,Country.SEA+Country.Isles.relief(p),p.y)
 	var r := clampi(_rows.bsearch(p.y)-1,0,_rows.size()-2)
 	var v := inverse_lerp(_rows[r],_rows[r+1],p.y)
 	var dx := p.x-lerpf(land.stream_x(_rows[r]),land.stream_x(_rows[r+1]),v)

@@ -523,9 +523,9 @@ func _context() -> String:
 		if control.recall.breath.roaming and not control.recall.design.is_empty(): return tr("PAL_CALL")
 		return tr("RETURN")
 	if not control.active and not control.focus:
-		var walks := hours.threads.games.walks
-		var region := walks.nearby(eye)
-		if region>=0: return tr("WALK_NEAR")%tr(walks.Keys[region])
+		var games := hours.threads.games
+		var local := games.nearby(eye)
+		if local>=0: return tr("WALK_NEAR")%tr(games.Keys[local])
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
 		if control.carrying and hours.threads.stages[hours.threads.SEED]==0 and plants.sprouts.size()<plants.GARDEN_SIZE:
 			if hours.threads.carries_seed(control.active): return tr("THREAD_SOW")
@@ -730,6 +730,7 @@ func _draw() -> void:
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
 		var meter := games.weather.meter if games.weather.mode>=0 else games.walks.meter
 		if games.family.mode>=0: meter = float(games.progress)/games.total
+		if games.islands.mode>=0: meter = games.islands.meter
 		if choice==hours.threads.GAMES and not games.finished and meter>=.0:
 			var bar := _threads_button.position+Vector2(22.,32.)
 			var span := Vector2(width-44.,0.)

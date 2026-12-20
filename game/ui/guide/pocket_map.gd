@@ -7,7 +7,9 @@ const Country := preload("res://prototypes/01_riverbank/flight/hill_country.gd")
 const INK := Color("153c40")
 const PAPER := Color("ffedc5")
 const MID := Vector2(100,100)
-const SIZE := Vector2i(400,400)
+const Isles := Country.Isles
+const SIZE := Vector2i(400,(400+Isles.EDGE)/2)
+const CELLS := Vector2i(160,(400+Isles.EDGE)/5)
 var _sheet := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
 var _paper := TextureRect.new()
 var _ink := ShaderMaterial.new()
@@ -19,7 +21,7 @@ var _row := 0
 var _start_row := 0
 var _column := 0
 var _preview := ImageTexture.new()
-var _visited := Image.create(160,160,false,Image.FORMAT_R8)
+var _visited := Image.create(CELLS.x,CELLS.y,false,Image.FORMAT_R8)
 var _veil := ImageTexture.new()
 var _last := Vector2i(-99,-99)
 var _tick := .0
@@ -48,12 +50,13 @@ func setup(paths: Paths,wind: Wind,font: Font) -> void:
 
 
 func restore(bytes: PackedByteArray) -> void:
-	if bytes.size()==25600:
-		_visited.set_data(160,160,false,Image.FORMAT_R8,bytes)
-	elif bytes.size()==16000:
+	if bytes.size()==CELLS.x*CELLS.y:
+		_visited.set_data(CELLS.x,CELLS.y,false,Image.FORMAT_R8,bytes)
+	elif bytes.size() in [16000,25600]:
 		_visited.fill(Color.BLACK)
-		var old := Image.create_from_data(100,160,false,Image.FORMAT_R8,bytes)
-		_visited.blit_rect(old,Rect2i(0,0,100,160),Vector2i(30,0))
+		var columns := 100 if bytes.size()==16000 else 160
+		var old := Image.create_from_data(columns,160,false,Image.FORMAT_R8,bytes)
+		_visited.blit_rect(old,Rect2i(0,0,columns,160),Vector2i((CELLS.x-columns)/2,0))
 	else:
 		_visited.fill(Color.BLACK)
 	_veil.update(_visited)
@@ -68,7 +71,7 @@ func _mark() -> void:
 	for x in range(-9,10):
 		for y in range(-9,10):
 			var at := cell+Vector2i(x,y)
-			if at.x<0 or at.y<0 or at.x>=160 or at.y>=160: continue
+			if at.x<0 or at.y<0 or at.x>=CELLS.x or at.y>=CELLS.y: continue
 			var weight := 1.-smoothstep(4.,9.,Vector2(x,y).length())
 			if weight>_visited.get_pixelv(at).r:
 				_visited.set_pixelv(at,Color(weight,0,0))
@@ -97,7 +100,9 @@ func _paint() -> void:
 		for x in range(_column,SIZE.x):
 			var px := x*2.-399.
 			var d: float
-			if z>156. and absf(px-river_x)>4. and absf(px)<374.:
+			if z>400.:
+				d = Isles.shore(Vector2(px,z))
+			elif z>156. and absf(px-river_x)>4. and absf(px)<374.:
 				d = (_paths.ground(Vector2(px,z)).y-surface)*4.
 			else:
 				d = land.water_distance(Vector3(px,0,z))
@@ -106,6 +111,8 @@ func _paint() -> void:
 				tone = Color("72bfb3").lerp(Color("367e92"),smoothstep(.0,32.,-d))
 			elif d<2.7:
 				tone = Color("e3c98e")
+			elif z>400.:
+				tone = [Color("61757b"),Color("dfc780"),Color("c3724d")][Isles.at(Vector2(px,z))].lightened(.17*smoothstep(3.,22.,d))
 			else:
 				var gx := px/sky.CELL+sky.HALF.x
 				var i := first+floori(gx)
@@ -138,7 +145,7 @@ func _process(delta: float) -> void:
 		return
 	_tick = .08
 	var p := _pilot.position
-	var altitude := maxf(.0,p.y-_wind.climate.terrain[_wind.climate.slot(p)].x)
+	var altitude := maxf(.0,_wind.climate.altitude(p))
 	radius = clampf(42.+altitude*2.35,42.,400.)
 	_ink.set_shader_parameter("eye",Vector2(p.x,p.z))
 	_ink.set_shader_parameter("span",radius)
@@ -160,6 +167,10 @@ func _draw() -> void:
 	var places: Array[Vector3] = [Country.LIGHT,Country.PORT,Country.LOOM,Country.RIDGE,_paths.land.porch(),_paths.land.quay()]
 	for village in _paths.hamlets: places.append(village)
 	var passes: Dictionary[Vector3,String] = {}
+	for i in Isles.CENTRES.size():
+		var p := _paths.ground(Isles.CENTRES[i])
+		passes[p] = Isles.NAMES[i]
+		places.append(p)
 	for spec: Dictionary in Country.FOLDS:
 		var p := _paths.ground(spec.at)
 		passes[p] = spec.key
@@ -175,6 +186,10 @@ func _draw() -> void:
 				var left := clampf(at.x-pad*.5,28.,172.-pad)
 				draw_string(_font,Vector2(left+1,at.y-8),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,PAPER)
 				draw_string(_font,Vector2(left,at.y-9),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,INK)
+			if place.z>400.:
+				draw_circle(at,5.,PAPER)
+				draw_colored_polygon(PackedVector2Array([at+Vector2(-4,2),at+Vector2(0,-4),at+Vector2(4,2)]),INK)
+				continue
 			draw_rect(Rect2(at-Vector2(3,2),Vector2(6,5)),PAPER)
 			draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-1),at+Vector2(0,-6),at+Vector2(5,-1)]),Color("9b452e"))
 	for flow in _wind.currents:

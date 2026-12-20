@@ -69,7 +69,9 @@ func _physics_process(delta: float) -> void:
 			if absf(region.y-base) >= region.w:
 				continue
 			var point := Vector3(region.x,base+.05,region.z)
-			if absf(river.across_at(point)) > 0.97 or absf(point.z) > Valley.HALF_LENGTH:
+			if point.z>Valley.HALF_LENGTH and river.valley.braided:
+				if point.z>Valley.Country.Isles.EDGE or river.valley.water_distance(point)>-.3: continue
+			elif absf(river.across_at(point)) > 0.97 or absf(point.z) > Valley.HALF_LENGTH:
 				continue
 			var air := field.sample_at(point, false)
 			if air.length_squared() > 5.0:
@@ -87,7 +89,9 @@ func _scatter(point: Vector3, air: Vector3) -> void:
 			continue
 		var outward := Vector3.RIGHT.rotated(Vector3.UP, _rng.randf() * TAU)
 		var origin := point + outward * _rng.randf_range(0.08, 0.58)
-		if absf(river.across_at(origin)) >= 0.98:
+		if origin.z>Valley.HALF_LENGTH and river.valley.braided:
+			if river.valley.water_distance(origin)>=.0: continue
+		elif absf(river.across_at(origin)) >= 0.98:
 			continue
 		part.dormant = false
 		part.lift(null)

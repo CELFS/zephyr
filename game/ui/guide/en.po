@@ -5630,3 +5630,114 @@ msgstr "You’re back! Remember that game of fetch by the pinwheel?"
 
 msgid "SAY_OUT_HOME_YARN"
 msgstr "The cat saved that ball of yarn for you."
+
+msgid "ISLE_PAGE"
+msgstr "Islands"
+
+msgid "TITLE_BLACK_GATES"
+msgstr "Basalt Gates"
+
+msgid "TITLE_MOON_SAND"
+msgstr "Crescent Cay"
+
+msgid "TITLE_OCHRE_STEPS"
+msgstr "Ochre Steps"
+
+msgid "ISLE_FAR"
+msgstr "Follow the gold mark out to sea. Hold Shift to fly faster."
+
+msgid "ISLE_SURF"
+msgstr "Ride the spray"
+
+msgid "ISLE_SURF_HOW"
+msgstr "Skim five metres of water on the way to each arch."
+
+msgid "ISLE_SURF_STEP_0"
+msgstr "Fly southwest to Basalt Gates. Start at the gold mark."
+
+msgid "ISLE_SURF_STEP_1"
+msgstr "Skim low. When the bar fills, aim up through the arch."
+
+msgid "ISLE_SURF_STEP_2"
+msgstr "Dip back down after each gate. Replay in reverse."
+
+msgid "ISLE_RISE"
+msgstr "Rise a little and pass between the yellow flags!"
+
+msgid "ISLE_RETRY"
+msgstr "Missed it. Return to the mark and start low."
+
+msgid "ISLE_TURTLE"
+msgstr "Clear the beach"
+
+msgid "ISLE_TURTLE_HOW"
+msgstr "Blow each log sideways to clear the hatchlings’ path."
+
+msgid "ISLE_TURTLE_STEP_0"
+msgstr "Fly south to Crescent Cay. Find the log with a yellow flag."
+
+msgid "ISLE_TURTLE_STEP_1"
+msgstr "Puff from the left or right. Keep the gust off the turtles."
+
+msgid "ISLE_TURTLE_STEP_2"
+msgstr "Move all three logs, then watch the turtles reach the bay."
+
+msgid "ISLE_SIDE"
+msgstr "Fly around the log and blow across the trail."
+
+msgid "ISLE_SWIM"
+msgstr "The way is clear. Follow the hatchlings to the bay."
+
+msgid "ISLE_STILL"
+msgstr "They tucked their heads in. Let the wind settle."
+
+msgid "ISLE_WATER"
+msgstr "Split the spring"
+
+msgid "ISLE_WATER_HOW"
+msgstr "Puff at the red paddles to water all four beds."
+
+msgid "ISLE_WATER_STEP_0"
+msgstr "Fly southeast to Ochre Steps. The top paddle picks a side."
+
+msgid "ISLE_WATER_STEP_1"
+msgstr "Tap a lower paddle to pick a bed. Wait for it to bloom."
+
+msgid "ISLE_WATER_STEP_2"
+msgstr "Grow all four patches. How few puffs can you use?"
+
+msgid "ISLE_FILL"
+msgstr "Let the water run until the flowers open."
+
+msgid "ISLE_SPLIT"
+msgstr "This side is in bloom. Switch sides at the top paddle."
+
+msgid "ISLE_LOWER"
+msgstr "Tap the lower paddle to reach the other bed."
+
+msgid "TITLE_ISLE_SURF"
+msgstr "Over the spray"
+
+msgid "TEXT_ISLE_SURF"
+msgstr "Beyond the third arch I looked back.\nThree pennants waved over the spray.\nThe sea had given me a lift."
+
+msgid "TITLE_ISLE_TURTLE"
+msgstr "Tracks in the sand"
+
+msgid "TEXT_ISLE_TURTLE"
+msgstr "Three trails ended at the water.\nA wave swept up the beach.\nThree little heads bobbed in the bay."
+
+msgid "TITLE_ISLE_WATER"
+msgstr "A spring on the ridge"
+
+msgid "TEXT_ISLE_WATER"
+msgstr "One stream became two.\nTwo streams became four.\nThe red cliffs burst into bloom."
+
+msgid "TITLE_ISLE_ALBUM"
+msgstr "South of the lighthouse"
+
+msgid "TEXT_ISLE_ALBUM"
+msgstr "Dark arches, a bay of gold,\na red hill brushed with flowers.\nI know my way past the lighthouse now."
+
+msgid "ISLE_START"
+msgstr "Fly to the gold mark and turn towards the first arch."

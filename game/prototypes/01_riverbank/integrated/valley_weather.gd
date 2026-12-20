@@ -21,6 +21,7 @@ func setup(field: Wind,land: Valley,homes: Homes,note: Callable,hour: float) -> 
 	_homes = homes
 	_note = note
 	air = field.climate
+	air.offshore_floor = func(p: Vector2) -> float: return Country.SEA+maxf(.0,Country.Isles.relief(p))
 	for i in Climate.SIZE:
 		var p := air.position(i)
 		var dx := p.x-land.stream_x(p.z)

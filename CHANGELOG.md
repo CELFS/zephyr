@@ -4,6 +4,19 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-20
+
+### Added
+
+- Fly past the lighthouse to three islands. Skim the channel under the arches at Basalt Gates, clear driftwood for hatchlings on Crescent Cay and divert a spring into flower beds on Ochre Steps.
+- Find three games on the Islands page, with a reverse course, different nesting sites and changing water routes on replay. Collect island pennants, a flowering terrace and a shared journal entry.
+
+### Changed
+
+- Extend the pocket map 240 metres south. Keep earlier exploration marks and select the local game when opening Wind games near an island.
+- Follow island slopes with updrafts, carry sea spray ashore and sow seeds away from the turtle trail and irrigation channels.
+- Limit the drawing distance of small island details by quality setting and skip the gravel bed under opaque offshore water.
+
 ## [0.60.0] - 2026-12-20
 
 ### Added

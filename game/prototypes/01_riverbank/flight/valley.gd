@@ -111,6 +111,7 @@ func width_at(z: float) -> float:
 func water_distance(point: Vector3) -> float:
 	if braided and point.z>157.:
 		var p := Vector2(point.x,point.z)
+		if point.z>HALF_LENGTH: return Country.Isles.shore(p)
 		# Beyond the last incised cross section the sea mesh also runs under dry land.
 		var width := width_at(point.z) if point.z<243. else minf(width_at(point.z),30.)
 		var d := minf(Country.shore(point.x)-point.z,absf(point.x-stream_x(point.z))-width)
@@ -266,6 +267,7 @@ func quay() -> Vector3:
 func cultivated(point: Vector3, margin := .0) -> bool:
 	if not braided:
 		return false
+	if point.z>HALF_LENGTH: return Country.Isles.reserved(Vector2(point.x,point.z),margin)
 	if point.z< -225.:
 		for fold: Dictionary in Country.FOLDS:
 			if Vector2(point.x,point.z).distance_to(fold.at)<18.+margin: return true

@@ -25,6 +25,7 @@ var shower := .0
 var sun := .0
 var clock := .0
 var ready := false
+var offshore_floor: Callable
 
 
 func _init() -> void:
@@ -43,6 +44,8 @@ func position(i: int) -> Vector3:
 
 # Cloud decks follow the regional relief. Round-to-cell heights jump along ridges.
 func altitude(p: Vector3) -> float:
+	if p.z>HALF.y*CELL and offshore_floor.is_valid():
+		return p.y-float(offshore_floor.call(Vector2(p.x,p.z)))
 	var x := clampf(p.x/CELL+HALF.x,0.,WIDTH-1.001)
 	var z := clampf(p.z/CELL+HALF.y,0.,ROWS-1.001)
 	var i := floori(z)*WIDTH+floori(x)

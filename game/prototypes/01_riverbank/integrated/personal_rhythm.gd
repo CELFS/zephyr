@@ -36,6 +36,8 @@ var wind_days := 0
 var wind_seen := -1000.
 var wind_greeted := -1000.
 var wind_story := ""
+var wind_search := -1000.
+var fish_for_cat := -1000.
 # A meal is recorded once. Only the reach and the wrapping are transient.
 var passing_to := -1
 var passing_age := .0
@@ -137,7 +139,7 @@ func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
 		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with,thanked_at,gesture_age,
-		cool_seat,cooled_at,revisited,packed_for,helped_yard,helped_at,worked_again,wind_days,wind_seen,wind_greeted,wind_story]
+		cool_seat,cooled_at,revisited,packed_for,helped_yard,helped_at,worked_again,wind_days,wind_seen,wind_greeted,wind_story,wind_search,fish_for_cat]
 
 
 func restore(row: Array) -> void:
@@ -192,3 +194,5 @@ func restore(row: Array) -> void:
 	wind_seen = row[44] if row.size()>46 else -1000.
 	wind_greeted = row[45] if row.size()>46 else -1000.
 	wind_story = row[46] if row.size()>46 else ""
+	wind_search = row[47] if row.size()>47 else -1000.
+	fish_for_cat = row[48] if row.size()>48 else -1000.

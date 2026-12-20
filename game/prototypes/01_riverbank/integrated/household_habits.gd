@@ -221,7 +221,16 @@ func _portion(a: Days.Local,guest: int,hour: float) -> void:
 
 func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	var h := a.rhythm
-	if r.cat and a.room==r and not a.freight and not days._bedtime(a) and hour-r.welcome>1.:
+	if r.cat and a.room==r and not a.freight and hour-r.cat_fed>8. and hour-h.fish_for_cat<4. and not days._bedtime(a):
+		h.fish_for_cat = -1000.
+		r.cat_fed = hour
+		r.keeper = a.id
+		r.pounce = .0
+		a.glance = r.fish.global_position
+		a.pause = 1.65
+		_hand(a,Gesture.SERVE,1.54)
+		if a.body.visible: days._say(a,"CAT_FISH")
+	elif r.cat and a.room==r and not a.freight and not days._bedtime(a) and hour-r.welcome>1.:
 		r.welcome = hour
 		r.flick = .73
 		if a.body.visible and h.bundle<0 and a.dish<0:
@@ -355,7 +364,7 @@ func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 
 
 func _play_with_cat(a: Days.Local,r: Rooms.Room,hour: float) -> void:
-	if not a.body.visible or a.room!=r or a.package or a.freight or a.unpacking or a.hunger>.65 or a.tired>.78: return
+	if hour-r.cat_fed<.16 or not a.body.visible or a.room!=r or a.package or a.freight or a.unpacking or a.hunger>.65 or a.tired>.78: return
 	var feet := r.root.to_local(a.body.position)
 	if feet.y>.18 or feet.x<.0: return
 	var spot := (feet+Vector3(-.37,.0,.19)).clamp(Vector3(.35,.05,.27),Vector3(r.width-.5,.05,1.32))
@@ -566,6 +575,34 @@ func _cool_down(a: Days.Local,hour: float) -> void:
 	days.reply(a,"BREEZE_THANKS")
 
 
+# Look along the lane for the player without interrupting travel or appointments.
+func _look_for_wind(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	if h.wind_days<2 or not h.recognises(hour) or floori(h.wind_search/24.)>=floori(hour/24.): return
+	if a.action!=Pastime.WALK or a.homeward or a.indoors or a.returning or a.crossing or a.heading_out or a.doorstep>.0: return
+	if a.social.partner>=0 or h.expected>=0 or h.gesture>.0 or a.pause>.0 or a.social.quiet_until>hour or days._bedtime(a): return
+	if a.package or a.hook or a.source_bed>=0 or h.harvest>0 or h.bundle>=0 or a.hunger>.68 or a.tired>.7 or a.stop-hour<.09: return
+	var eye := days._wind.player.position
+	var point := a.body.position+Vector3.UP*1.26
+	if point.distance_squared_to(eye)>81. or absf(point.y-eye.y)>3. or days._quiet>.0 or days._homes._trade._porch._story.caption_time>.0: return
+	if days._wind.climate.rainfall(point)>.48: return
+	var lane := days.paths.tracks[a.route]
+	var offset := lane.get_closest_offset(eye)
+	if absf(offset-a.at)>8. or lane.sample_baked(offset).distance_squared_to(eye)>18.: return
+	var ray := PhysicsRayQueryParameters3D.create(point,eye,1)
+	if not a.body.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): return
+	if absf(offset-a.at)>2.4:
+		a.direction = signf(offset-a.at)
+		a.glance = eye
+		return
+	h.wind_search = hour
+	a.glance = eye
+	a.pause = 2.22
+	a.heart.smile = .89
+	_hand(a,Gesture.WAVE,1.75)
+	days._say(a,h.wind_story)
+
+
 func _old_breeze(a: Days.Local,hour: float) -> void:
 	var h := a.rhythm
 	if not h.recognises(hour) or floori(hour/24.)<=floori(h.wind_greeted/24.): return
@@ -603,6 +640,7 @@ func advance(dt: float,hour: float) -> void:
 			a.rhythm.gesture = .0
 			continue
 		if a.rhythm.wind_days>0 and days._wind.count>days._wind.swirl_count: _old_breeze(a,hour)
+		if scan and a.rhythm.wind_days>=2: _look_for_wind(a,hour)
 		if scan and not a.indoors: _pause(a,hour)
 		if (a.pause>.0 or a.bench>.96) and days._wind.count>days._wind.swirl_count and _near(a.body.position):
 			_cool_down(a,hour)

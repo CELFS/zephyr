@@ -882,6 +882,8 @@ func _catch_fish(a: Local,near: bool) -> void:
 	a.catch_at = _clock+.15+.04*posmod(a.id+a.landed,4)
 	a.bite = 1.
 	a.landed += 1
+	if a.landed%2==1 and a.room.cat and _clock-a.room.cat_fed>8.:
+		a.rhythm.fish_for_cat = _clock
 	a.recall.x = minf(1.,a.recall.x+.2)
 	if a.landed%2==0 and tables.contribute(a.route,1,a.id,.53):
 		if near: _say(a,"FISH_SHARE","RIVER_SUPPER")
@@ -2051,6 +2053,8 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
 	if a.freight or a.unpacking:
 		target = r.stand()
+	elif r.supper_guest==a.id and not guest and not a.heading_out:
+		target = r.stand()
 	elif r.answering==a.id and not guest and not a.heading_out:
 		target = Vector3(.0,.03,1.48)
 	elif not guest and r.folding>.0 and p.distance_squared_to(r.by_window())<.08:
@@ -2080,7 +2084,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
-		if _clock>=a.work and not a.freight and not a.unpacking and r.folding<=.0 and r.answering!=a.id:
+		if _clock>=a.work and not a.freight and not a.unpacking and r.folding<=.0 and r.answering!=a.id and r.supper_guest!=a.id:
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
@@ -2090,7 +2094,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if a.pause>0.: focus = a.glance
 	var point := r.root.to_global(step)
 	if near:
-		if a.freight or a.unpacking: focus = r.board()
+		if a.freight or a.unpacking or r.supper_guest==a.id: focus = r.board()
 		elif r.answering==a.id: focus = r.root.to_global(Vector3(0,1.,2.71))
 		elif r.towel and target==r.by_window(): focus = r.towel.global_position
 		elif r.cat and r.playmate==a.id and _clock-r.played<.052: focus = r.cat.global_position

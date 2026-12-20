@@ -21,6 +21,7 @@ class Yard:
 	var root: Node3D
 	var ride := Ride.new()
 	var walk := Walk.new()
+	var kin := preload("family_keepsakes.gd").new()
 	var plank: Node3D
 	var greetings: Dictionary[int,float] = {}
 	var family_time := -1000.
@@ -87,6 +88,7 @@ func setup(walks: Days,routines: Habits) -> void:
 		y.plank = y.root.get_node_or_null("Beam")
 		_place(y)
 		y.walk.setup(y.root,y.room,y.children,y.dog)
+		y.kin.setup(y.room,y.root)
 		y.root.hide()
 
 
@@ -175,6 +177,7 @@ func _surface(parent: StaticBody3D,center: Vector3,frame: Basis,size: Vector3) -
 func reset() -> void:
 	for y in courts:
 		y.ride.restore([])
+		y.kin.restore([],y.room)
 		y.walk.restore([],days,y.room,y.root,y.entry)
 		y.greetings.clear()
 		y.family_time = -1000.
@@ -201,7 +204,7 @@ func reset() -> void:
 func snapshot() -> Dictionary:
 	var rows := {}
 	for y in courts:
-		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite,y.ride.save(),y.greetings.duplicate(),y.family_time,y.greeting_for,y.bow,y.walk.save()]
+		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite,y.ride.save(),y.greetings.duplicate(),y.family_time,y.greeting_for,y.bow,y.walk.save(),y.kin.save()]
 	return rows
 
 
@@ -241,6 +244,7 @@ func restore(rows: Dictionary) -> void:
 			y.greeting_for = data[26]
 			y.bow = data[27]
 			if data.size()>28: y.walk.restore(data[28],days,y.room,y.root,y.entry)
+			if data.size()>29: y.kin.restore(data[29],y.room)
 		elif not y.plank:
 			y.last = -1000.
 		if y.plank: y.plank.rotation.z = y.tilt
@@ -273,6 +277,7 @@ func _arrange(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 		if trip.pressed<=trip.shown or hour-trip.pressed>20.: return
 		if r.root.to_local(a.body.position).distance_squared_to(r.desk) > 2.12: return
 		trip.shown = hour
+		y.kin.hang_print()
 		if floori(trip.thanked/24.)==floori(trip.picked/24.): a.rhythm.know_wind(hour,"WIND_FLOWERS")
 		trip.vase.show()
 		a.glance = trip.vase.global_position
@@ -285,6 +290,7 @@ func _arrange(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 
 func _set_out(y: Yard,hour: float,time: float,playing: bool,outside: bool) -> void:
 	var walk := y.walk
+	if y.kin.served>y.kin.fed or y.kin.solo>.0 or y.kin.adult>=0: return
 	if not outside or y.rain>.29 or y.carrying or y.chasing or y.called>.0 or walk.stage!=Walk.Stage.HOME: return
 	if playing and y.seated<=.0 and y.ride.step==Ride.Step.FREE and walk.outing_day<floori(hour/24.):
 		if (time>=9. and time<10.4) or (time>=15.35 and time<16.93):
@@ -293,13 +299,16 @@ func _set_out(y: Yard,hour: float,time: float,playing: bool,outside: bool) -> vo
 			return
 	if hour-walk.last_follow<2.5 or time>18.65: return
 	var at_gate := days.paths.gate_at(days.paths.tracks[y.room.route],y.room.door)
+	var companion := -1
 	for id in y.room.family:
 		var a := days.people[id]
 		if a.indoors or a.homeward or a.crossing or a.route!=y.room.route or a.action!=Days.Hobby.WALK or a.package or a.freight: continue
 		if absf(a.at-at_gate)>3.2 or a.stop-hour<.16 or a.rhythm.expected>=0 or a.social.partner>=0: continue
-		walk.start_walk(days,y.room,y.root,y.entry,hour,id)
-		if a.body.visible: days._say(a,"PUP_FOLLOW")
-		return
+		if companion<0 or id==y.kin.best_friend: companion = id
+	if companion>=0:
+		walk.start_walk(days,y.room,y.root,y.entry,hour,companion)
+		var chosen := days.people[companion]
+		if chosen.body.visible: days._say(chosen,"PUP_FOLLOW")
 
 
 func _walk(y: Yard,dt: float,hour: float,playing: bool,outside: bool,scan: bool) -> void:
@@ -314,6 +323,8 @@ func _walk(y: Yard,dt: float,hour: float,playing: bool,outside: bool,scan: bool)
 		allowed = days._wind.climate.rainfall(y.dog.global_position)<.46
 	var last_drink := w.drink
 	var line := w.advance(days,y.room,dt,hour,ready,allowed)
+	var drawing := y.kin.draw_together(days,w,hour)
+	if not drawing.is_empty(): _say(y.kin.guest,drawing)
 	if w.drink>last_drink and habits._near(w.water.global_position):
 		habits.sound.hit(w.water.global_position,Sounds.Kind.LAP,.17)
 	if w.stem.visible:
@@ -338,12 +349,14 @@ func _homecoming(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	for y in courts:
 		if y.room!=r: continue
 		y.greetings[a.id] = hour
-		if y.walk.refill(hour):
-			a.glance = y.walk.water.global_position
+		var meal := y.kin.serve_pet(days,a,hour)
+		var refilled := y.walk.refill(hour)
+		if meal or refilled:
+			a.glance = y.kin.dog_food.global_position if meal else y.walk.water.global_position
 			a.pause = 1.79
 			habits._hand(a,Habits.Gesture.SERVE,1.65)
 			if a.body.visible and habits._near(a.body.position):
-				days._say(a,"PUP_WATER")
+				days._say(a,"PUP_FOOD" if meal else "PUP_WATER")
 				habits.sound.hit(y.walk.water.global_position,Sounds.Kind.BOWL,.14)
 			return
 		if hour-y.family_time<.5 or y.ride.first<0: return
@@ -366,6 +379,7 @@ func _notice(y: Yard,hour: float) -> void:
 		if p.z<2. or p.length_squared()>34.: continue
 		var score := p.length_squared()
 		if a.room==y.room: score -= 13.
+		score -= minf(9.,y.kin.pet_days.get(a.id,0)*2.)
 		if hour-y.greetings.get(a.id,-1000.)<96.: score -= 6.
 		if score<best:
 			best = score
@@ -447,12 +461,17 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 	var seat := y.plank.transform*Vector3(1.04*side,.086,0) if y.plank else Vector3.ZERO
 	var goal := Vector3(seat.x,0,0) if ride else Vector3(1.39*side,0,1.23)
 	var outing := y.walk.together()
+	var supper := y.kin.adult>=0
+	var indoors := y.room.root.to_local(kid.global_position).z<2.35
 	if outing: goal = y.walk.target(i)
 	elif taking_turn: goal = y.ride.mark(i)
+	elif supper:
+		var station := y.room.desk+y.room.BOARD+Vector3(.45*side,-.795,0)
+		goal = y.root.to_local(y.room.root.to_global(station))
 	elif not playing: goal = y.door
 	var distance := kid.position.distance_to(goal)
 	var was_visible := kid.visible
-	kid.visible = outing or playing or distance>.06
+	kid.visible = supper or outing or playing or distance>.06
 	if not kid.visible:
 		if not playing and distance<=.06 and was_visible and _unshared_turn(y,i):
 			for id in y.room.company:
@@ -467,7 +486,8 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 	if playing and i==1 and y.rest>2.51 and kid.position==y.door:
 		kid.hide()
 		return false
-	var waypoint := goal if outing else _path(y,kid.position,goal,not playing and not taking_turn)
+	var waypoint := goal if outing or indoors else _path(y,kid.position,goal,not playing and not taking_turn)
+	if supper and not indoors and kid.position.distance_squared_to(y.door)<.025: waypoint = goal
 	if taking_turn and absf(kid.position.x)<=2.001:
 		# Approach beside the ride and return along the outer rail.
 		if i!=y.ride.rider and kid.position.z<1.55: waypoint = Vector3(kid.position.x,0,1.59)
@@ -477,6 +497,8 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 	var look := step-kid.position if moving else Vector3(-side,0,0)
 	if not moving and outing:
 		look = y.walk.stem.position-kid.position if y.walk.stage==Walk.Stage.LOOK else y.children[1-i].position-kid.position
+	if outing and i==0 and y.walk.stage==Walk.Stage.CALL: look = y.root.to_local(y.kin.sketch.global_position)-step
+	if not moving and supper: look = y.root.to_local(y.room.board())-step
 	if not moving and taking_turn and i!=y.ride.rider:
 		look = y.children[y.ride.rider].position-kid.position
 	if look.slide(Vector3.UP).length_squared()>.00001:
@@ -499,7 +521,13 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 			leg.rotation.x += .94*sin(PI*y.kick/.43)
 		arm.rotation.x = lerpf(-.52*cos(phase) if moving else .17,1.05,y.seated)
 		arm.rotation.z = .0
-		if outing and j==1 and y.walk.flowers[i].visible: arm.rotation.x = 1.
+		if supper and not moving:
+			chest.rotation.x = -.16
+			arm.rotation.x = 1.18+.22*sin(y.phase*3.+i+j)
+		elif outing and y.walk.stage==Walk.Stage.CALL and i==0:
+			arm.rotation.x = 1.18+.31*sin(y.walk.timer*4.+PI*j)
+			chest.rotation.x = -.22
+		elif outing and j==1 and y.walk.flowers[i].visible: arm.rotation.x = 1.
 		elif outing and not moving and y.walk.stage==Walk.Stage.LOOK:
 			chest.rotation.x = -.47
 			arm.rotation.x = .58
@@ -512,14 +540,24 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	var dog := y.dog
 	var target := Vector3(1.76,0,.47)
 	var on_walk := y.walk.stage!=Walk.Stage.HOME
-	var play := not on_walk and playing and y.seated<=.0 and y.ride.step==Ride.Step.FREE
+	var food := not on_walk and y.kin.served>y.kin.fed and not y.carrying and not y.chasing
+	var play := not food and not on_walk and playing and y.seated<=.0 and y.ride.step==Ride.Step.FREE
 	if play and not y.chasing and not y.carrying and y.rest<=.0 and y.children[y.turn].position.distance_to(y.ball.position)<.88:
 		y.chasing = true
 		y.kick = .43
 		y.rolling = Vector3(2.74*(1-2*y.turn),0,.28)
 		habits.sound.hit(y.ball.global_position,Sounds.Kind.CLOTH,.21)
+	if not playing and outside and not food and not on_walk and y.visitor<0 and y.called<=.0 and hour-y.kin.last_game>1.3:
+		y.kin.last_game = hour
+		y.kin.solo = 8.
 	if on_walk:
 		target = y.walk.target(2)
+	elif food:
+		target = y.door
+	elif y.kin.solo>.0 and outside:
+		target = y.ball.position.slide(Vector3.UP)
+		if dog.position.distance_squared_to(target)<.11 and y.rolling.length()<.14:
+			y.rolling = Vector3(-1.84 if target.x>.0 else 1.84,0,.31 if target.z<1.24 else -.31)
 	elif not outside:
 		target = y.door
 		y.carrying = false
@@ -537,16 +575,20 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	elif fmod(y.phase,17.)<8.:
 		target = Vector3(1.49*sin(y.phase*.76),0,1.83)
 	var moving := dog.position.distance_squared_to(target)>(.0001 if on_walk else .012)
-	if y.walk.drink>.0:
+	y.kin.feed(dt,hour,food and not moving)
+	if food and not moving:
+		var dish := y.root.to_local(y.kin.dog_food.global_position)-dog.position
+		dog.rotation.y = lerp_angle(dog.rotation.y,atan2(-dish.x,-dish.z),1.-exp(-dt*9.))
+	elif y.walk.drink>.0:
 		var pool := y.root.to_local(y.walk.water.global_position)-dog.position
 		dog.rotation.y = lerp_angle(dog.rotation.y,atan2(-pool.x,-pool.z),1.-exp(-dt*9.))
 	elif on_walk and not moving and y.walk.leader>=0:
 		var owner := y.root.to_local(days.people[y.walk.leader].body.position)-dog.position
 		dog.rotation.y = lerp_angle(dog.rotation.y,atan2(-owner.x,-owner.z),1.-exp(-dt*7.))
-	dog.visible = on_walk or outside or moving
+	dog.visible = food or on_walk or outside or moving
 	if not dog.visible: return
 	if moving:
-		if not on_walk: target = _path(y,dog.position,target,not outside)
+		if not on_walk: target = _path(y,dog.position,target,food or not outside)
 		var delta := target-dog.position
 		dog.rotation.y = lerp_angle(dog.rotation.y,atan2(-delta.x,-delta.z),1.-exp(-dt*14.))
 		var old := dog.position
@@ -581,11 +623,11 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	var bow := sin(PI*y.bow/1.28) if not moving else .0
 	body.rotation.x = -.22*bow
 	head.rotation.x += .49*bow
-	if y.walk.drink>.0:
+	if y.walk.drink>.0 or food and not moving:
 		body.rotation.x = -.45
 		head.rotation.x = -.64+.072*sin(y.phase*18.)
 	head.rotation.z = .18*sin(y.phase*3.) if y.called>.0 or bow>.0 or on_walk and not moving else .0
-	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or hour-y.greetings.get(y.visitor,-1000.)<96. else .46)
+	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or y.kin.pet_days.has(y.visitor) or hour-y.greetings.get(y.visitor,-1000.)<96. else .46)
 	body.position.y = .026*absf(sin(y.stride.z)) if moving else .006*sin(y.phase*3.)
 	for j in 4:
 		var leg := body.get_child(j+2) as Node3D
@@ -597,6 +639,7 @@ func advance(delta: float,hour: float) -> void:
 	var eye := days._wind.player.position
 	for y in courts:
 		var dist := eye.distance_squared_to(y.root.position)
+		if y.kin.adult>=0 and (hour-y.kin.last_table>.21 or dist>=42.*42.): y.kin.close_table(y.room)
 		if y.walk.shown>=.0: y.walk.vase.visible = hour>=y.walk.shown and hour-y.walk.shown<48.
 		if y.walk.stage!=Walk.Stage.HOME:
 			dist = minf(dist,eye.distance_squared_to(y.dog.global_position))
@@ -624,6 +667,9 @@ func advance(delta: float,hour: float) -> void:
 			if y.walk.together() and floori(y.walk.picked/24.)!=y.walk.outing_day:
 				y.walk.outing_day = -1
 			y.walk.finish()
+			y.kin.guest.hide()
+			y.kin.sketch.hide()
+			y.kin.solo = .0
 			y.walk.vase.visible = hour>=y.walk.shown and hour-y.walk.shown<48.
 			y.ride.stop()
 			y.seated = .0
@@ -649,8 +695,9 @@ func advance(delta: float,hour: float) -> void:
 					kid.position = Vector3(1.04*side,0,0) if y.plank and cycle<18. else Vector3(1.39*side,0,1.23)
 					kid.rotation.y = PI*.5*side
 					y.seated = 1. if y.plank and cycle<18. else .0
+		y.kin.solo = maxf(.0,y.kin.solo-dt) if not playing and outside and y.visitor<0 and y.called<=.0 else .0
 		if not playing:
-			y.rolling = Vector3.ZERO
+			if y.kin.solo<=.0: y.rolling = Vector3.ZERO
 			if y.carrying: y.ball.position = BALL
 			y.chasing = false
 			y.carrying = false
@@ -670,6 +717,8 @@ func advance(delta: float,hour: float) -> void:
 		var scan := y.scan<=.0
 		if scan:
 			y.scan = .41
+			var home := not playing and y.walk.stage==Walk.Stage.HOME and not y.children[0].visible and not y.children[1].visible
+			y.kin.table(days,y.room,hour,home or y.kin.adult>=0 and not playing)
 			_set_out(y,hour,time,playing,outside)
 			if outside and dist<225. and y.walk.stage==Walk.Stage.HOME: _notice(y,hour)
 			else: y.visitor = -1

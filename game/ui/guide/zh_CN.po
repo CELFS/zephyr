@@ -4052,3 +4052,24 @@ msgstr "听见这阵风，我就知道是老朋友来了。"
 
 msgid "SAY_OUT_PUP_WATER"
 msgstr "跑了这么远，给你添点水。"
+
+msgid "SAY_OUT_CAT_FISH"
+msgstr "给你留了条小鱼，慢点吃。"
+
+msgid "SAY_OUT_PUP_FOOD"
+msgstr "你的那份放在门口了。"
+
+msgid "SAY_OUT_DRAW_HELLO"
+msgstr "我有纸，你们带了花。一起印一张吧！"
+
+msgid "SAY_OUT_DRAW_AGAIN"
+msgstr "上回那张画，还能添一朵吧？"
+
+msgid "SAY_OUT_DRAW_KEEP"
+msgstr "印好啦，带回家挂起来吧。"
+
+msgid "SAY_OUT_TABLE_STORY"
+msgstr "边吃边说吧，画上那朵花是谁印的？"
+
+msgid "SAY_OUT_TABLE_SHARE"
+msgstr "都洗好手啦？来，趁热吃。"

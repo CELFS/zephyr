@@ -13,9 +13,9 @@ const Ink := Color("332838")
 const SKIN := Color("e6a270")
 
 
-static func child(second: bool) -> Node3D:
+static func child(second: bool,visitor := false) -> Node3D:
 	var kid := Node3D.new()
-	var dye := Teal if second else Red
+	var dye := Color("576da2") if visitor else Teal if second else Red
 	var hair := Color("513226") if second else Color("382c32")
 	var s := Shape.new()
 	Tailoring.garment(s,[Vector4(-.076,.209,.157,.016),Vector4(.066,.187,.151,.012),Vector4(.29,.16,.127,0),Vector4(.35,.181,.11,0),Vector4(.399,.084,.08,0)],dye,.036)
@@ -40,6 +40,9 @@ static func child(second: bool) -> Node3D:
 		s.rod(Vector3.UP*.68,Vector3.UP*.713,.205,Honey,.95,14)
 		s.oval(Vector3(0,.708,-.132),Vector3(.192,.016,.13),Honey)
 		s.oval(Vector3(0,.702,.009),Vector3(.192,.115,.18),Honey)
+	if visitor:
+		s.rod(Vector3.UP*.641,Vector3.UP*.672,.195,Cream,1.,14)
+		s.oval(Vector3(.117,.682,-.15),Vector3.ONE*.044,Red)
 	var torso := s.place(kid,Vector3.UP*.51)
 	for side: int in [-1,1]:
 		var arm := Shape.new()

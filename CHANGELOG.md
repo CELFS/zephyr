@@ -29,6 +29,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Follow two children and their puppy along the lane to gather flowers and visit a neighbour. Families display the flowers at home and refill the puppy's water bowl after walks.
 - Let puppies follow a member of the household for a short walk and turn back when the weather changes.
 - Remember a helpful breeze across visits on different days. Familiar residents recall where they met the player and remember favourite resting places and workshops for longer.
+- Let familiar walkers turn towards the player and recall an earlier encounter when the path is clear and they have time to stop.
+- Make flower prints with children from neighbouring homes, add to them on later visits and display them at home.
+- Share a family meal from household stores. Puppies remember who feeds them and play with the ball on their own. Anglers can bring a fresh catch home for the cat.
 
 ### Changed
 

@@ -28,6 +28,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **An old friend.** After helping someone cool down or turning the sails while they work, look for the same person on another day. When they have a moment to spare, aim a gentle puff at their shoulders. They may remember where you met. Visit on several different days and listen for a more familiar greeting.
 
+**A familiar face.** Once a neighbour knows you from two different days, try hovering near their path on a later walk. With a clear view and time to spare, they may turn towards you and wave before you send a puff.
+
+**A print to take home.** Follow the children to a neighbour's door in the hillside villages. A child from the other household may bring out paper for a flower print. Look for it on the wall when the family puts the flowers in water. Visit the same door on another day to add a flower.
+
+**A place at the table.** Look in around noon or after evening play. If someone is home and there is grain to spare, the children may join them for a meal. Watch which neighbour the puppy follows after several days of feeding, or look for it nudging the ball around on its own.
+
 **A ball of yarn.** In a house with a ginger cat, look for a little red ball on the floor. Blow it across the boards and wait for a paw to send it back. When someone at home rolls the yarn, watch where the cat settles after the game.
 
 **A pause on the hill.** Follow two walkers up a steep path. When one starts to tire, a companion may stop to let them catch their breath. Watch who speaks first and who nods in reply. A hungry walker or someone on an errand will keep moving.

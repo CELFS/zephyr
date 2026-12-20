@@ -4052,3 +4052,24 @@ msgstr "I’d know that breeze anywhere. Hello, old friend!"
 
 msgid "SAY_OUT_PUP_WATER"
 msgstr "That was quite a walk. Let me top up your bowl."
+
+msgid "SAY_OUT_CAT_FISH"
+msgstr "I saved a little fish for you. Take your time."
+
+msgid "SAY_OUT_PUP_FOOD"
+msgstr "Your bowl is by the door."
+
+msgid "SAY_OUT_DRAW_HELLO"
+msgstr "I have paper and you have flowers. Let’s make a print!"
+
+msgid "SAY_OUT_DRAW_AGAIN"
+msgstr "Shall we add another flower to our print?"
+
+msgid "SAY_OUT_DRAW_KEEP"
+msgstr "It’s ready! Take it home and hang it up."
+
+msgid "SAY_OUT_TABLE_STORY"
+msgstr "Tell me over supper. Who printed that flower?"
+
+msgid "SAY_OUT_TABLE_SHARE"
+msgstr "Hands washed? Come and eat while it’s warm."

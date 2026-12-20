@@ -183,6 +183,7 @@ var grove := preload("year_grove.gd").new()
 var paths := Paths.new()
 var looms := Looms.new()
 var print_dye: Callable
+var cloth_dye: Callable
 var stitches: Looms.Stitches
 var walks := Walks.new()
 var _homes: Homes
@@ -2308,6 +2309,9 @@ func _above_road(point: Vector3) -> bool:
 
 
 func _shared_colour(point: Vector3) -> Color:
+	if cloth_dye.is_valid():
+		var thread: Color = cloth_dye.call(point)
+		if thread.a>.0: return thread
 	if print_dye.is_valid():
 		var dyed: Color = print_dye.call(point)
 		if dyed.a>.0: return dyed

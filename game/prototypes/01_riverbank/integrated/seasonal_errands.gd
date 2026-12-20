@@ -21,6 +21,8 @@ var gifts := PackedInt32Array([-1,-1,-1,-1])
 var pinned := -1:
 	set(value):
 		pinned = value
+		cloth.pinned = -1
+		cloth.request = -1
 		if value<0: roads.pinned_route = -1
 var shared := PackedInt32Array([0,0,0,0])
 var round_trips := PackedInt32Array([0,0,0,0])
@@ -29,6 +31,7 @@ var joined := 0
 var latest := Vector2i(-1,-1)
 var last_relay := Vector3i(-1,-1,-1)
 var roads := preload("road_invitations.gd").new()
+var cloth := preload("travelling_cloth.gd").new()
 var _imports := {}
 var _leads := {}
 var _promised := {}
@@ -71,7 +74,10 @@ func setup(days: Days,control: ControlWind,trade: Trade) -> void:
 	days.tables.seasonal = _menu
 	days.tables.gathering = _interest
 	days.tables.partners = _partners
-	days.tables.road_priority = roads.priority
+	days.tables.road_priority = _road_priority
+	cloth.setup(days,_charms,Tints)
+	cloth.changed.connect(changed.emit)
+	cloth.unfolded.connect(rustled.emit)
 	for i in Goods.size(): _meshes.append(_charm(i))
 
 
@@ -91,6 +97,7 @@ func reset() -> void:
 	latest = Vector2i(-1,-1)
 	last_relay = Vector3i(-1,-1,-1)
 	roads.restore({})
+	cloth.restore({})
 	_imports.clear()
 	_leads.clear()
 	_promised.clear()
@@ -125,6 +132,7 @@ func snapshot() -> Dictionary:
 		"pairs":_pairs.duplicate(),"trips":round_trips.duplicate(),"request":_request,
 		"carried":carried,"joined":joined,"latest":latest,"last_relay":last_relay,"imports":_imports.duplicate(true),
 		"roads":roads.snapshot(),
+		"cloth":cloth.snapshot(),
 		"leads":_leads.duplicate(true),"promised":_promised.duplicate(),"braids":_braids.duplicate(),
 		"offer":_offer,"return_kind":_return_kind,"waiting":_waiting,
 		"item":key,"packed":_packed,"charms":_charms.keys()}
@@ -160,6 +168,7 @@ func restore(data: Dictionary) -> void:
 	for key: Vector2i in data.charms: _hang(key.x,key.y)
 	gifts = data.get("gifts",gifts).duplicate()
 	pinned = data.get("pinned",-1)
+	cloth.restore(data.get("cloth",{}))
 	shared = data.get("shared",shared).duplicate()
 	_diners = data.get("diners",{}).duplicate(true)
 	if not data.item.is_empty():
@@ -183,6 +192,12 @@ func _partners(route: int,kind: int) -> bool:
 	return false
 
 
+func _road_priority(source: int,route: int,hour: float) -> float:
+	var urge := roads.priority(source,route,hour)
+	if cloth.new_stop(source,route): urge += .81 if cloth.calling(source,hour) else .28
+	return urge
+
+
 func _supplied(source: int,route: int,carrier: int,hour: float) -> void:
 	carried += 1
 	latest = Vector2i(source,route)
@@ -196,6 +211,7 @@ func _supplied(source: int,route: int,carrier: int,hour: float) -> void:
 		changed.emit("FAIR_REPLY")
 	if onward: changed.emit("FAIR_FOUR_ARRIVED")
 	elif not reply: changed.emit("FAIR_ROAD")
+	cloth.receive(source,route,hour)
 
 
 func _share_import(a: Days.Local,hour: float,clay: bool) -> void:
@@ -243,6 +259,7 @@ func _choose(kind: int) -> int:
 		var distance := table.root.global_position.distance_to(_days.villages.yards[kind].worker)
 		var need := table.pantry[kind]+distance*.0001+(.1 if route==last_table else .0)+(.16 if _partners(route,kind) else .0)
 		if relay(route,kind,_days._clock): need -= 1.2
+		if table.pantry[kind]<Tables.TABLE_COST and cloth.new_stop(Tables.FIRST+kind,route): need -= .22
 		if need<best:
 			best = need
 			choice = route
@@ -251,7 +268,7 @@ func _choose(kind: int) -> int:
 
 func next_relay() -> int:
 	var hour := _days._clock
-	if _leads.is_empty() or last_day==floori(hour/24.) or _return_kind>=0: return -1
+	if _leads.is_empty() or last_day==floori(hour/24.) or _return_kind>=0 or carrying_cloth(): return -1
 	var kind: int = Goods[season]
 	var route := destination if parcel else _choose(kind)
 	return route if relay(route,kind,hour) else -1
@@ -265,7 +282,10 @@ func _packed_by_wind(route: int,item: Trade.Belonging,hour: float) -> void:
 	if parcel or not _control.active or item.piece.current!=_control.active: return
 	var kind := item.piece.matter.provision
 	if route!=Tables.FIRST+kind: return
-	if last_day==floori(hour/24.):
+	if route==cloth.request and cloth.calling(route,hour) and cloth.destination(route)>=0:
+		cloth.freight = route
+		destination = cloth.destination(route)
+	elif last_day==floori(hour/24.):
 		if route!=_offer or not _can_return(hour): return
 		_return_kind = kind
 		destination = Tables.FIRST+Goods[season]
@@ -279,11 +299,13 @@ func _packed_by_wind(route: int,item: Trade.Belonging,hour: float) -> void:
 		roads.origin = -1
 		_waiting = -1
 	parcel = item
+	cloth.pack(route)
 	pinned = -1
 	_packed = item.piece.matter.packed_at
 	_wrap = null
 	_search = .0
-	changed.emit("FAIR_BACK" if _return_kind>=0 else "FAIR_PACKED")
+	if cloth.freight>=0: changed.emit("FAIR_CLOTH_PACKED")
+	else: changed.emit("FAIR_BACK" if _return_kind>=0 else "FAIR_PACKED")
 
 
 func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: float) -> void:
@@ -293,8 +315,13 @@ func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: fl
 	_search = .0
 	var back := _return_kind
 	_return_kind = -1
+	var from_cloth := cloth.freight
+	cloth.freight = -1
 	if not fresh:
 		changed.emit("FAIR_MULCH")
+		return
+	if from_cloth>=0:
+		cloth.receive(from_cloth,route,hour,true)
 		return
 	if back>=0:
 		if route!=Tables.FIRST+Goods[season] or pending.has(route): return
@@ -303,6 +330,7 @@ func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: fl
 		roads.origin = -1
 		_waiting = route
 		changed.emit("FAIR_HOME")
+		cloth.receive(Tables.FIRST+back,route,hour,true)
 		return
 	if route<Tables.FIRST or route==Tables.FIRST+Goods[season] or pending.has(route): return
 	last_day = floori(hour/24.)
@@ -314,6 +342,7 @@ func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: fl
 		_leads.erase(route)
 	pending[route] = [season,hour]
 	changed.emit("FAIR_"+Tags[season])
+	cloth.receive(Tables.FIRST+Goods[season],route,hour,true)
 
 
 func _preference(route: int,hour: float) -> int:
@@ -333,6 +362,7 @@ func _interest(route: int,hour: float) -> float:
 		var order: Array = pending[route]
 		return .62 if order.size()==2 and _in_window(order[0],hour) else .34
 	if _invited_dish(route,hour)>=0: return .52
+	if cloth.dish(route,hour)>=0 and _in_window(Year.quarter(hour),hour): return .48
 	if not _diners.has(route): return .0
 	var row: Array = _diners[route]
 	if hour<row[2] or hour-row[2]>1. or not _in_window(row[1],hour): return .0
@@ -350,10 +380,15 @@ func _invited_dish(route: int,hour: float) -> int:
 
 func _menu(route: int,hour: float) -> int:
 	var kind := _preference(route,hour)
-	return kind if kind>=0 else _invited_dish(route,hour)
+	if kind<0: kind = _invited_dish(route,hour)
+	return kind if kind>=0 else cloth.dish(route,hour)
 
 
 func _served(a: Days.Local,hour: float,used_clay: bool) -> void:
+	var q := Year.quarter(hour)
+	if cloth.meal(a,hour,used_clay,_in_window(q,hour)):
+		changed.emit("FAIR_CLOTH_"+Tags[q])
+		if cloth.seasons[q]==1 and not cloth.seasons.has(0): changed.emit("FAIR_CLOTH_YEAR")
 	if _diners.has(a.route): _company(a,hour)
 	if _imports.has(a.route): _share_import(a,hour,used_clay)
 	var kind := _preference(a.route,hour)
@@ -488,9 +523,14 @@ func _stir(key: Vector2i,p: Vector3,hour: float) -> void:
 
 func advance(dt: float,hour: float) -> void:
 	var wind := _days._wind
+	if pinned<0 and wind.elapsed>=_next_rustle and not cloth.panels.is_empty():
+		if cloth.advance(hour):
+			_next_rustle = wind.elapsed+1.8
+			if cloth.request>=0: _search = .0
 	for key in _nearby:
 		var node := _charms[key]
 		node.rotation.x = -.14+.12*sin(wind.elapsed*2.6+key.y)
+		if cloth.pinned>=0: continue
 		if pinned>=0 and key!=Vector2i(guide_route(),pinned): continue
 		if wind.elapsed<_next_rustle or wind.count<=wind.swirl_count: continue
 		var p := node.to_global(Vector3.DOWN*.34)
@@ -507,10 +547,14 @@ func advance(dt: float,hour: float) -> void:
 	if parcel:
 		var m := parcel.piece.matter
 		var cargo: int = _return_kind if _return_kind>=0 else Goods[season]
+		if cloth.freight>=0: cargo = cloth.freight-Tables.FIRST
 		if parcel.piece.dormant or m.provision!=cargo or m.packed_at!=_packed or hour-_packed>=Year.HOURS:
 			parcel = null
 			destination = -1
 			_return_kind = -1
+			cloth.freight = -1
+		elif cloth.freight>=0:
+			destination = cloth.destination(cloth.freight,true)
 		elif _return_kind>=0:
 			var home: int = Tables.FIRST+Goods[season]
 			destination = home if _eligible(home,cargo) else -1
@@ -518,7 +562,11 @@ func advance(dt: float,hour: float) -> void:
 	if not parcel and last_day!=floori(hour/24.) and season!=Year.quarter(hour):
 		season = Year.quarter(hour)
 		_search = .0
-	_invite(hour)
+	if cloth.request>=0:
+		if not cloth.calling(cloth.request,hour) or cloth.destination(cloth.request)<0:
+			cloth.request = -1
+			_search = .0
+	if not carrying_cloth(): _invite(hour)
 	if not _leads.is_empty():
 		for route in _leads.keys():
 			if hour-_leads[route][1]>=Year.HOURS*2: _leads.erase(route)
@@ -539,11 +587,17 @@ func _marker(route: int,quarter: int) -> Vector3:
 	return _days.tables.places[route].root.to_global(Hook+Vector3.RIGHT*(quarter-1.5)*.4)
 
 
+func carrying_cloth() -> bool:
+	return cloth.request>=0 or cloth.freight>=0
+
+
 func returning() -> bool:
 	return _return_kind>=0 or (not parcel and _can_return(_days._clock))
 
 
 func guide_route() -> int:
+	if cloth.pinned>=0: return cloth.pinned
+	if cloth.request>=0: return cloth.request
 	if pinned>=0: return roads.pinned_route if roads.pinned_route>=0 else gifts[pinned]
 	if parcel: return Tables.FIRST+Goods[season] if _return_kind>=0 else destination
 	if last_day==floori(_days._clock/24.):
@@ -553,6 +607,9 @@ func guide_route() -> int:
 
 
 func target() -> Vector3:
+	if cloth.pinned>=0:
+		_hint = "FAIR_CLOTH_PUFF"
+		return cloth.target()
 	if pinned>=0:
 		var route := guide_route()
 		_hint = "FAIR_STIR" if roads.garlands.has(Vector2i(route,pinned)) else "FAIR_RUSTLE"
@@ -569,10 +626,12 @@ func target() -> Vector3:
 		if destination<0:
 			_hint = "FAIR_FULL"
 			return Vector3.INF
-		_hint = "FAIR_RELAY" if _return_kind<0 and relay(destination,kind,hour) else "FAIR_DROP"
+		_hint = "FAIR_RELAY" if cloth.freight<0 and _return_kind<0 and relay(destination,kind,hour) else "FAIR_DROP"
 		return _days.tables.places[destination].root.to_global(Vector3(0,.98,.18))
 	var back := _can_return(hour)
-	if back:
+	if cloth.request>=0:
+		kind = cloth.request-Tables.FIRST
+	elif back:
 		kind = _offer-Tables.FIRST
 	elif last_day==floori(hour/24.):
 		var route := guide_route()
@@ -582,7 +641,7 @@ func target() -> Vector3:
 		_hint = "FAIR_TOMORROW"
 		if route==_waiting: return _marker(route,Goods.find(last_table-Tables.FIRST))+Vector3.DOWN*.34
 		return _marker(last_table,season)+Vector3.DOWN*.34
-	if not back and _choose(kind)<0:
+	if cloth.request<0 and not back and _choose(kind)<0:
 		_hint = "FAIR_FULL"
 		return Vector3.INF
 	var source := Tables.FIRST+kind
@@ -610,6 +669,7 @@ func target() -> Vector3:
 				_wrap = item
 	_hint = "FAIR_RETURN_FIND" if back else "FAIR_FIND"
 	if back and roads.origin>=0: _hint = "FAIR_FOUR_FIND"
+	if cloth.request>=0: _hint = "FAIR_CLOTH_FIND"
 	return _wrap.piece.pose.origin if _wrap else counter
 
 

@@ -30,6 +30,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Discover four shared meals after a relay. See the latest resident delivery and your last three-village route in the journal.
 - Carry a return gift after a relay to encourage a fourth village delivery. Follow the shipment and find a four-colour ring after a diner uses it.
 - Revisit rings in four seasonal time windows. Stir paper shapes with a puff, hear nearby seasonal sounds and see which return parcels reached a neighbour.
+- Draw a flag beside a shelter charm. Follow the design through shipments, call a traveller or carry a parcel beyond the direct road.
+- Preview the latest flag in the journal, see which villages received it and collect seasonal stitches as diners learn the design.
 
 ### Fixed
 

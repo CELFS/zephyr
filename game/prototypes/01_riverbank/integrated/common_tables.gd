@@ -16,6 +16,7 @@ const WORK_TARGET := RESERVE+YARD_COST
 signal wrapped(route: int,item: Trade.Belonging,hour: float)
 signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: float)
 signal supplied(source: int,route: int,carrier: int,hour: float)
+signal dispatched(source: int,route: int,carrier: int,hour: float)
 var seasonal: Callable
 var gathering: Callable
 var partners: Callable
@@ -47,6 +48,7 @@ class Supper:
 	var flowers: Array[MeshInstance3D] = []
 	var hearth: MeshInstance3D
 	var bunting: MeshInstance3D
+	var visiting_flag: MeshInstance3D
 	var pattern := PackedByteArray()
 	var painted := -1.
 	var cover := .0
@@ -286,6 +288,7 @@ func dispatch(source: int,route: int,item: Trade.Belonging,hour: float,id: int) 
 	t.sent = hour
 	t.courier = id
 	t.bound_for = route
+	dispatched.emit(source,route,id,hour)
 	return true
 
 
@@ -475,6 +478,9 @@ func advance(dt: float,hour: float) -> void:
 			if eye.distance_squared_to(p)<100.: _note.call("SUPPER_CLOTH")
 		var wind := (field.sample_at(p+Vector3.UP)+field.climate.flow(p)*.36).limit_length(4.)
 		t.bunting.rotation.x = PI*.5+.045*wind.length()*sin(now*3.+t.route)
+		if t.visiting_flag and eye.distance_squared_to(p)<1444.:
+			var gust := wind.dot(t.root.global_basis.x)
+			t.visiting_flag.rotation.x = PI*.5+.033*gust*sin(now*3.4+t.route)
 		if t.steam>.0 or t.pantry.w>.34:
 			for j in 12:
 				var u := fposmod(j/12.+now*.48,1.)

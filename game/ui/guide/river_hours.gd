@@ -261,10 +261,11 @@ func handle(event: InputEvent) -> bool:
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
 			var origin := _print_page()
 			var q := _gift_page()
-			if q>=0:
+			if q>=0 or _cloth_page():
 				tracking = null
 				threads.workshops().prints.pinned = -1
 				threads.errands().pinned = q
+				if _cloth_page(): threads.errands().cloth.pinned = threads.errands().cloth.last
 				threads.errands().roads.pinned_route = threads.errands().roads.latest.x if _garland_page() else -1
 				threads.selected = threads.FAIR
 				threads.target = Vector3.INF
@@ -467,6 +468,31 @@ func _four_record(note: Vector2) -> void:
 		_label(tr("FAIR_VISITS")%roads.visits[q],col+Vector2(0,42),14,Brass)
 
 
+func _cloth_page() -> bool:
+	return notes[page].begins_with("FAIR_CLOTH") and threads.errands().cloth.last>=0 and not threads.errands().parcel
+
+
+func _cloth_record(note: Vector2) -> void:
+	var errands := threads.errands()
+	var cloth := errands.cloth
+	if cloth.last<0: return
+	var row: Dictionary = cloth.panels[cloth.last]
+	var frame := Rect2(note+Vector2(-294,80),Vector2(160,96))
+	draw_texture_rect(cloth.texture(),frame,false)
+	draw_rect(frame,Brass,false,1.5)
+	var middle := note+Vector2(84,91)
+	_label(tr("FAIR_CLOTH_HERE")%_village_name(cloth.last),middle,16,Milk)
+	for i in threads.Villages.PLACES.size():
+		var spot := middle+Vector2((i-1.5)*103,33)
+		var route := threads.Villages.FIRST+i
+		var reached := (int(row.seen)&(1<<i))!=0
+		draw_circle(spot-Vector2(0,8),5.,Brass if reached else Silver,reached,-1. if reached else 1.3,true)
+		_label(_village_name(route),spot+Vector2(0,9),14,Milk if reached else Silver)
+	var q := errands.Year.quarter((sky.day-1)*24.+sky.hour)
+	var span: Vector2 = errands.Gatherings[q]
+	_label(tr("FAIR_CLOTH_TOTAL")%[cloth.journeys,cloth.seasons.size()-cloth.seasons.count(0),int(span.x),int(span.y)],middle+Vector2(0,72),14,Brass)
+
+
 func _gift_page() -> int:
 	if not notes[page].begins_with("FAIR_"): return -1
 	var errands := threads.errands()
@@ -567,7 +593,9 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
-	if _garland_page() or notes[page] in ["FAIR_FOUR","FAIR_FOUR_ARRIVED"]:
+	if notes[page].begins_with("FAIR_CLOTH"):
+		_cloth_record(note)
+	elif _garland_page() or notes[page] in ["FAIR_FOUR","FAIR_FOUR_ARRIVED"]:
 		_four_record(note)
 	elif notes[page] in ["FAIR_ROAD","FAIR_TRAIL","FAIR_BRAID"] or notes[page].begins_with("FAIR_FEAST_"):
 		_road_record(note)
@@ -600,7 +628,8 @@ func _journal() -> void:
 	px = 21
 	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" or notes[page].begins_with("FAIR_") else 187.): px -= 1
 	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
-	if _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN_RING" if _garland_page() else "FAIR_PIN"),true)
+	if _cloth_page(): _button(_friend_pin(),tr("FAIR_CLOTH_PIN"),true)
+	elif _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN_RING" if _garland_page() else "FAIR_PIN"),true)
 	elif _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
 	else: _label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
 	_button(_left,tr("EARLIER"))

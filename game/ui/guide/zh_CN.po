@@ -4636,7 +4636,7 @@ msgid "TITLE_FAIR_GIFT"
 msgstr "檐下的回礼"
 
 msgid "TEXT_FAIR_GIFT"
-msgstr "有人用上了我送来的东西，在饭棚前挂了一件小饰物。吹一吹，会有当季的纸花飘下来。"
+msgstr "有人用上了我送来的东西，在棚前挂了一件小饰物。吹一吹会飘下纸花，按住 U 在旁边画一笔，还能做一面行旅旗。"
 
 msgid "TITLE_FAIR_YEAR"
 msgstr "四季同桌"
@@ -4913,3 +4913,93 @@ msgstr "右键带上空物件。今天捎回礼，还有机会接上第四村。
 
 msgid "FAIR_FOUR_BACK"
 msgstr "把回礼送到%s，等居民接力去第四村。"
+
+msgid "TITLE_FAIR_CLOTH"
+msgstr "我画的行旅旗"
+
+msgid "TEXT_FAIR_CLOTH"
+msgstr "我在檐下挂饰旁画的图案，成了饭棚侧面的旗。按回车找到它，吹一口气，让顺路的人捎走花样。"
+
+msgid "TITLE_FAIR_CLOTH_CALL"
+msgstr "托人捎个花样"
+
+msgid "TEXT_FAIR_CLOTH_CALL"
+msgstr "接下来两天，若邻村缺货，居民会优先考虑把花样随货送过去。作坊存货少时，可以给风轮送点风。"
+
+msgid "TITLE_FAIR_CLOTH_CROSS"
+msgstr "山路之外"
+
+msgid "TEXT_FAIR_CLOTH_CROSS"
+msgstr "村民没法直达下一站。两天内循金点到本村作坊装货，带到没见过这面旗的饭桌。"
+
+msgid "TITLE_FAIR_CLOTH_WAIT"
+msgstr "等一趟顺路的货"
+
+msgid "TEXT_FAIR_CLOTH_WAIT"
+msgstr "已经托了人，或别村眼下不缺这份货。等居民用过饭，再来看吧。"
+
+msgid "TITLE_FAIR_CLOTH_PACKED"
+msgstr "把旗样带过山"
+
+msgid "TEXT_FAIR_CLOTH_PACKED"
+msgstr "包裹里有一份出发时的旗样。在金点旁的饭桌中央上方点右键，把包裹放下。"
+
+msgid "TITLE_FAIR_CLOTH_TRAVEL"
+msgstr "另一座饭棚的旗"
+
+msgid "TEXT_FAIR_CLOTH_TRAVEL"
+msgstr "我的图案随货到了新地方。用上这份货的居民会学画，赶上当季饭点还会绣一枚彩印。金点标出图案到过的村子。"
+
+msgid "TITLE_FAIR_CLOTH_MAP"
+msgstr "一幅画走过四村"
+
+msgid "TEXT_FAIR_CLOTH_MAP"
+msgstr "同一个花样走过了四座村子。再到檐下的挂饰旁按住 U 画一笔，就能送出下一幅。"
+
+msgid "TITLE_FAIR_CLOTH_FIRST_TEA"
+msgstr "春芽针脚"
+
+msgid "TEXT_FAIR_CLOTH_FIRST_TEA"
+msgstr "赶上春日早饭，旗边添了一点嫩绿。有人把我的花样学去了。"
+
+msgid "TITLE_FAIR_CLOTH_SEA_SALT"
+msgstr "晴蓝针脚"
+
+msgid "TEXT_FAIR_CLOTH_SEA_SALT"
+msgstr "午饭桌旁，夏天的蓝色绣进了旗边。学会花样的人也能带它回家。"
+
+msgid "TITLE_FAIR_CLOTH_NEW_GRAIN"
+msgstr "金穗针脚"
+
+msgid "TEXT_FAIR_CLOTH_NEW_GRAIN"
+msgstr "秋日傍晚，旗边多了一枚麦穗色的彩印。下一包货也能捎上它。"
+
+msgid "TITLE_FAIR_CLOTH_WINTER_CUPS"
+msgstr "陶红针脚"
+
+msgid "TEXT_FAIR_CLOTH_WINTER_CUPS"
+msgstr "冬夜的饭桌旁，有人给我的图案添上了陶红色的针脚。"
+
+msgid "TITLE_FAIR_CLOTH_YEAR"
+msgstr "绣过四季"
+
+msgid "TEXT_FAIR_CLOTH_YEAR"
+msgstr "四种针脚都见过了。挂在不同饭棚的旗，记着各自赶上的饭点。"
+
+msgid "FAIR_CLOTH_NAME"
+msgstr "行旅旗"
+
+msgid "FAIR_CLOTH_PIN"
+msgstr "回车   去看行旅旗"
+
+msgid "FAIR_CLOTH_PUFF"
+msgstr "靠近饭棚侧面的旗，按住左键吹一口气。"
+
+msgid "FAIR_CLOTH_FIND"
+msgstr "右键带上空物件，到本村作坊装货，帮旗样去下一站。"
+
+msgid "FAIR_CLOTH_HERE"
+msgstr "最近一站 · %s"
+
+msgid "FAIR_CLOTH_TOTAL"
+msgstr "随货抵达 %d 次 · 四季针脚 %d/4 · 饭点 %02d–%02d 时"

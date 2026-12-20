@@ -4636,7 +4636,7 @@ msgid "TITLE_FAIR_GIFT"
 msgstr "A gift under the eaves"
 
 msgid "TEXT_FAIR_GIFT"
-msgstr "A diner used my delivery and hung a charm under the roof. A puff sends little paper shapes dancing."
+msgstr "A diner hung a charm under the roof. Blow on it for paper petals or hold U and draw beside it to make a travelling flag."
 
 msgid "TITLE_FAIR_YEAR"
 msgstr "Four seasons at the table"
@@ -4913,3 +4913,93 @@ msgstr "Right-click an empty item. A return trip today could reach a fourth vill
 
 msgid "FAIR_FOUR_BACK"
 msgstr "Take a gift back to %s. Travellers may reach a fourth village."
+
+msgid "TITLE_FAIR_CLOTH"
+msgstr "My travelling flag"
+
+msgid "TEXT_FAIR_CLOTH"
+msgstr "My drawing beside the charm became a flag on the side of the shelter. Press Enter to find it and blow on it to ask a traveller to take the pattern along."
+
+msgid "TITLE_FAIR_CLOTH_CALL"
+msgstr "A pattern for the road"
+
+msgid "TEXT_FAIR_CLOTH_CALL"
+msgstr "For two days, travellers favour a neighbouring village that needs goods and hasn’t seen this design. Help the workshop wheel if supplies run low."
+
+msgid "TITLE_FAIR_CLOTH_CROSS"
+msgstr "Beyond the road"
+
+msgid "TEXT_FAIR_CLOTH_CROSS"
+msgstr "The road stops here. Within two days, pack local goods at the workshop and follow the gold dot to a table that hasn’t seen this flag."
+
+msgid "TITLE_FAIR_CLOTH_WAIT"
+msgstr "Waiting for a shipment"
+
+msgid "TEXT_FAIR_CLOTH_WAIT"
+msgstr "A request is already out, or the other villages have enough for now. Check again after a meal."
+
+msgid "TITLE_FAIR_CLOTH_PACKED"
+msgstr "Over the pass"
+
+msgid "TEXT_FAIR_CLOTH_PACKED"
+msgstr "The parcel carries the design as it looked when I left. Right-click above the centre of the marked table to set it down."
+
+msgid "TITLE_FAIR_CLOTH_TRAVEL"
+msgstr "A flag at another table"
+
+msgid "TEXT_FAIR_CLOTH_TRAVEL"
+msgstr "My pattern travelled with the goods. A diner can learn it and add a stitch at the seasonal meal. Gold dots mark villages that have seen this design."
+
+msgid "TITLE_FAIR_CLOTH_MAP"
+msgstr "One drawing, four villages"
+
+msgid "TEXT_FAIR_CLOTH_MAP"
+msgstr "The same design reached all four villages. Hold U beside a charm under the eaves to start another drawing on its travels."
+
+msgid "TITLE_FAIR_CLOTH_FIRST_TEA"
+msgstr "A spring stitch"
+
+msgid "TEXT_FAIR_CLOTH_FIRST_TEA"
+msgstr "At spring breakfast a diner learned my design and edged it with a stitch of green."
+
+msgid "TITLE_FAIR_CLOTH_SEA_SALT"
+msgstr "A summer stitch"
+
+msgid "TEXT_FAIR_CLOTH_SEA_SALT"
+msgstr "A diner stitched summer blue along the edge at lunch. They can take the design home."
+
+msgid "TITLE_FAIR_CLOTH_NEW_GRAIN"
+msgstr "An autumn stitch"
+
+msgid "TEXT_FAIR_CLOTH_NEW_GRAIN"
+msgstr "A wheat-gold stitch appeared at autumn supper. The next parcel from here can carry it along."
+
+msgid "TITLE_FAIR_CLOTH_WINTER_CUPS"
+msgstr "A winter stitch"
+
+msgid "TEXT_FAIR_CLOTH_WINTER_CUPS"
+msgstr "At the winter table someone added a clay-red stitch to my drawing."
+
+msgid "TITLE_FAIR_CLOTH_YEAR"
+msgstr "Four seasons in thread"
+
+msgid "TEXT_FAIR_CLOTH_YEAR"
+msgstr "I’ve seen all four colours of thread. Each shelter’s flag remembers the meals it reached."
+
+msgid "FAIR_CLOTH_NAME"
+msgstr "Travelling flag"
+
+msgid "FAIR_CLOTH_PIN"
+msgstr "Enter   Find the flag"
+
+msgid "FAIR_CLOTH_PUFF"
+msgstr "Hold the left mouse button to blow on the flag beside the shelter."
+
+msgid "FAIR_CLOTH_FIND"
+msgstr "Right-click an empty item and take it to the workshop to pack the flag pattern."
+
+msgid "FAIR_CLOTH_HERE"
+msgstr "Latest stop · %s"
+
+msgid "FAIR_CLOTH_TOTAL"
+msgstr "Arrivals %d · Stitches %d/4 · Mealtime %02d–%02d"

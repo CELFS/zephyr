@@ -54,6 +54,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **A ring of four colours.** When someone uses that last delivery, a ring appears under the fourth shelter. Press **Enter** on its journal page to find it. Blow on it during the hours shown for the current season. Each ring answers once per season. For two days, travellers favour the return road. The journal counts a return parcel only when it reaches the other table.
 
+**A travelling flag.** Hold **U** to draw a stroke beside a gift under the eaves. Your design hangs on the side of the shelter. Travellers can carry it with a shipment to a village that hasn’t seen it. The cloth goes with the goods as they were packed, so a later drawing stays behind for the next trip.
+
+**Follow your drawing.** Open a travelling flag page in **C** and press **Enter**. Blow on the side flag to call a traveller. If a village needs supplies beyond the direct road, follow the gold dot to pack local goods and fly them there yourself. This request lasts two valley days. Gold dots in the journal show where the current design has been.
+
+**Seasonal stitches.** Watch for the first diner who uses the delivery. They can learn the pattern and share it at home. A spring breakfast, summer lunch, autumn supper or winter meal can add a coloured stitch to the flag. Try taking one design to all four villages, or collect all four stitch colours across different designs.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

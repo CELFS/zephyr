@@ -208,8 +208,11 @@ func _physics_process(delta: float) -> void:
 		if glide_seconds > 0.0:
 			glide_rate = maxf(glide_rate, velocity.length() / glide_seconds)
 		glide_rate *= 1.+body_load*.36-body_glide*.36
-		if free_flight and not riding and velocity.length()<pace*2.1:
-			glide_rate = maxf(glide_rate,velocity.length()/.095)
+		if free_flight and not riding and body_glide<=0.:
+			var speed := velocity.length()
+			var coast := lerpf(.095,.24,smoothstep(2.1,cruise_speed,speed/pace))
+			var precision := 1.-smoothstep(cruise_speed,cruise_speed*1.5,speed/pace)
+			glide_rate = lerpf(glide_rate,maxf(glide_rate,speed/coast),precision)
 
 
 func _steer(direction: Vector3, speed: float, delta: float) -> void:

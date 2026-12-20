@@ -46,6 +46,9 @@ var page := 0
 var keepsake: Array = []
 var notes: Array[String] = []
 var times: Array[String] = []
+var sightings: Dictionary[String,String] = {}
+var _sighting := -1
+var _nearby_button := Rect2()
 var _moon := false
 var _pointer := Vector2.ZERO
 var _toast := 0.0
@@ -99,11 +102,11 @@ func setup(world: Node, face: Font) -> void:
 	village.answered.connect(remember.bind("FLAGS"))
 	village.washed.connect(remember.bind("RINSE"))
 	pools = world.get_node("Shallows") as Shallows
-	pools.followed.connect(remember.bind("SCALES"))
+	pools.followed.connect(remember.bind("SCALES",true))
 	pools.water_garden.connect(remember.bind("PADS"))
 	pools.frogs_returned.connect(remember.bind("RETURN"))
 	watch = world.get_node("StarWatch") as StarWatch
-	watch.plume_found.connect(remember.bind("PLUME"))
+	watch.plume_found.connect(remember.bind("PLUME",true))
 	watch.dial_awake.connect(remember.bind("WATCH"))
 	watch.sighting.connect(remember.bind("WHALE"))
 	watch.star_garden.connect(remember.bind("CONSTELLATION"))
@@ -116,7 +119,6 @@ func setup(world: Node, face: Font) -> void:
 	post.letter_opened.connect(remember.bind("LETTER"))
 	post.sail_raised.connect(remember.bind("TWO"))
 	post.places.kite.drawing_received.connect(remember.bind("SKETCH"))
-	world.get_node("BoatVisit").connect("launched", remember.bind("PAPER"))
 	reset_book()
 
 
@@ -128,6 +130,7 @@ func resize_book(bounds: Vector2) -> void:
 	_switch = Rect2(size*.5+Vector2(-352,-252),Vector2(166,38))
 	_paths_button = Rect2(size*.5+Vector2(-176,-252),Vector2(185,38))
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
+	_nearby_button = Rect2(size*.5+Vector2(178,-192),Vector2(172,36))
 	_choices.clear()
 	for i in threads.Paths.size():
 		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*48),Vector2(644,45)))
@@ -150,11 +153,16 @@ func remember_shape(lines: Array) -> void:
 	remember("OWN_SHAPE")
 
 
-func remember(key: String) -> void:
-	if notes.has(key):
+func remember(key: String,nearby := false) -> void:
+	if notes.has(key) or (nearby and sightings.has(key)):
 		return
+	var stamp := tr("DATE") % sky.day + "   /   " + Daylight.stamp(sky.hour)
+	if nearby:
+		sightings[key] = stamp
+		return
+	sightings.erase(key)
 	notes.append(key)
-	times.append(tr("DATE") % sky.day + "   /   " + Daylight.stamp(sky.hour))
+	times.append(stamp)
 	page = notes.size() - 1
 	_toast = 4.0 if sky.field.elapsed>12. else .0
 	queue_redraw()
@@ -167,6 +175,8 @@ func reset_book() -> void:
 	_visiting = false
 	keepsake = []
 	notes.clear()
+	sightings.clear()
+	_sighting = -1
 	times.clear()
 	remember("ON_BANK")
 	_toast = 0.0
@@ -199,6 +209,7 @@ func over_clock(point: Vector2) -> bool:
 
 
 func expand(value: bool,journal := false) -> void:
+	_sighting = -1
 	choosing = false
 	reading = value and journal
 	_visiting = false
@@ -258,6 +269,17 @@ func handle(event: InputEvent) -> bool:
 		queue_redraw()
 		return false
 	if reading:
+		if click and not sightings.is_empty() and _nearby_button.has_point(get_local_mouse_position()):
+			_sighting = sightings.size()-1 if _sighting<0 else -1
+			queue_redraw()
+			return false
+		if _sighting>=0:
+			if event.is_action_pressed(&"ui_left",true) or event.is_action_pressed(&"ui_up",true) or (click and _left.has_point(get_local_mouse_position())):
+				_sighting = maxi(0,_sighting-1)
+			if event.is_action_pressed(&"ui_right",true) or event.is_action_pressed(&"ui_down",true) or (click and _right.has_point(get_local_mouse_position())):
+				_sighting = mini(sightings.size()-1,_sighting+1)
+			queue_redraw()
+			return false
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
 			var origin := _print_page()
 			var q := _gift_page()
@@ -580,13 +602,21 @@ func _pennants(center: Vector2) -> void:
 
 func _journal() -> void:
 	var note := size*.5
-	_label(tr("JOURNAL"),note+Vector2(0,-186),17,Brass)
-	_label(times[page],note+Vector2(0,-152),16,Silver)
-	var title := tr("TITLE_"+notes[page])
+	if not sightings.is_empty(): _button(_nearby_button,tr("BANK_NEWS" if _sighting<0 else "BANK_MINE"))
+	var key: String = sightings.keys()[_sighting] if _sighting>=0 else notes[page]
+	_label(tr("BANK_NEWS" if _sighting>=0 else "JOURNAL"),note+Vector2(0,-186),17,Brass)
+	_label(sightings[key] if _sighting>=0 else times[page],note+Vector2(0,-152),16,Silver)
+	var title := tr("TITLE_"+key)
 	var px := 29
 	while px>14 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>640.: px -= 1
 	_label(title,note-Vector2(0,99),px)
 	draw_line(note+Vector2(-38,-61),note+Vector2(38,-61),Brass,1.4)
+	_button(_left,tr("EARLIER"))
+	_button(_right,tr("NEXT_NOTE"))
+	if _sighting>=0:
+		_entry_text(key,note,187.)
+		_label("%d   /   %d" % [_sighting+1,sightings.size()],note+Vector2(0,212),15,Silver)
+		return
 	if notes[page]=="OWN_SHAPE" and not keepsake.is_empty():
 		for stroke: Array in keepsake:
 			var path := PackedVector2Array()
@@ -623,17 +653,19 @@ func _journal() -> void:
 			_stamp(i,note+Vector2((i-1)*88,129),Brass)
 	var origin := _print_page()
 	if origin>=0: _print_record(origin,note+Vector2(0,124))
-	var entry := tr("TEXT_"+notes[page])
-	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
-	px = 21
-	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>(84. if origin>=0 or notes[page]=="RUB_ALBUM" or notes[page].begins_with("FAIR_") else 187.): px -= 1
-	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
+	_entry_text(key,note,84. if origin>=0 or key=="RUB_ALBUM" or key.begins_with("FAIR_") else 187.)
 	if _cloth_page(): _button(_friend_pin(),tr("FAIR_CLOTH_PIN"),true)
 	elif _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN_RING" if _garland_page() else "FAIR_PIN"),true)
 	elif _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
 	else: _label("%d   /   %d" % [page+1,notes.size()],note+Vector2(0,212),15,Silver)
-	_button(_left,tr("EARLIER"))
-	_button(_right,tr("NEXT_NOTE"))
+
+
+func _entry_text(key: String,note: Vector2,height: float) -> void:
+	var entry := tr("TEXT_"+key)
+	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+	var px := 21
+	while px>13 and font.get_multiline_string_size(entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,flags).y>height: px -= 1
+	draw_multiline_string(font,note+Vector2(-307,-12),entry,HORIZONTAL_ALIGNMENT_CENTER,614.,px,-1,Milk,flags)
 
 
 func _friend_pin() -> Rect2:
@@ -669,12 +701,18 @@ func _draw_friend() -> void:
 	_button(_friend_pin(),tr("THREAD_STOP" if tracking==flow else "PAL_FIND"),true)
 
 
+func suggested() -> int:
+	if threads.selected>=0: return threads.selected
+	if threads.workshops().prints.carrying>=0: return threads.WORKSHOP
+	if threads.stages[threads.SIGN] in [1,3]: return threads.SIGN
+	if threads.stages[threads.BOAT]<3: return threads.BOAT
+	return threads.COLORS if threads.flags.size()<threads.Flags.size() else 0
+
+
 func choose(value: bool) -> void:
 	_visiting = false
 	choosing = value
-	_cursor = threads.selected if threads.selected>=0 else (threads.COLORS if threads.flags.size()<threads.Flags.size() else 0)
-	if threads.selected<0 and threads.stages[threads.SIGN] in [1,3]: _cursor = threads.SIGN
-	if threads.selected<0 and threads.workshops().prints.carrying>=0: _cursor = threads.WORKSHOP
+	_cursor = suggested()
 	queue_redraw()
 
 

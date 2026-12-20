@@ -155,7 +155,7 @@ func _trace(step: Vector2) -> void:
 
 func blow() -> void:
 	field.last_blow = field.elapsed
-	_force = lerpf(2.45,4.6,smoothstep(.0,1.,pressure)) if _holding else 4.6
+	_force = lerpf(3.15,4.6,smoothstep(.0,1.,pressure)) if _holding else 4.6
 	_send(-camera.global_basis.z)
 	_pulse = .11
 
@@ -180,7 +180,7 @@ func _physics_process(delta: float) -> void:
 		if brush:
 			return
 	if _player.free_flight and _holding:
-		pressure = minf(1.,pressure+delta/.42)
+		pressure = minf(1.,pressure+delta/.36)
 		_pulse -= delta
 		if _pulse<=0.:
 			blow()
@@ -355,6 +355,6 @@ func _paint(mark: Vector4) -> void:
 			direction = (right*stroke.x-camera.global_basis.y*stroke.y).normalized()
 		center += normal*.22
 	var force := clampf(stroke.length()*68./get_viewport().get_visible_rect().size.y,.32,6.)
-	field.emit_gust(center-direction*.26,direction,force*strength,radius)
+	field.emit_gust(center-direction*.26,direction,force*strength,radius).brush_from_player = true
 	if force>=.85:
 		wind_sent.emit()

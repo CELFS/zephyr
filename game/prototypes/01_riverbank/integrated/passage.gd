@@ -177,10 +177,10 @@ func say(actor: Node3D,key: String) -> void:
 	caption_time = 3.9
 
 
-func remember(key: String) -> void:
+func remember(key: String,nearby := false) -> void:
 	if not _visited.has(key):
 		_visited[key] = true
-		_note.call(key)
+		_note.call(key,nearby)
 
 
 func _store() -> void:

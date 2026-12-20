@@ -144,6 +144,6 @@ func advance(delta: float,hour: float) -> void:
 	if _roof:
 		air.shower = 0.
 	if air.mist>.53:
-		_note.call("WHITE_BANK")
+		_note.call("WHITE_BANK",true)
 	if air.shower>.24:
-		_note.call("FLAKE" if air.frost>.48 else "FIRST_FRONT")
+		_note.call("FLAKE" if air.frost>.48 else "FIRST_FRONT",true)

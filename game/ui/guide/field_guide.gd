@@ -46,6 +46,10 @@ var _open := false
 var _quiet_view := false
 var _enabled := true
 var _first_flight := true
+var _bank_target := Vector3.INF
+var _bank_hint := ""
+var _let_go_at := -INF
+var _sowing := false
 var _carried := false
 var _stroke := false
 var _moved := false
@@ -119,6 +123,10 @@ func _ready() -> void:
 	rose.press = hours.village.can_print
 	rose.impress = hours.village.imprint
 	wind.wind_sent.connect(_on_stroke)
+	control.dispersing.connect(func(flow: Interaction.Current,drop: bool) -> void:
+		if drop:
+			_let_go_at = wind.field.elapsed
+			_sowing = hours.threads.carries_seed(flow))
 	control.nothing_in_reach.connect(_missed)
 	control.form_changed.connect(_changed_shape)
 	get_viewport().size_changed.connect(_resize)
@@ -156,6 +164,10 @@ func reset_simulation() -> void:
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
 	_first_flight = true
+	_bank_target = Vector3.INF
+	_bank_hint = ""
+	_let_go_at = -INF
+	_sowing = false
 	_carried = false
 	_moved = false
 	_looked = false
@@ -380,7 +392,7 @@ func _save_valley() -> void:
 
 func _toggle() -> void:
 	_enabled = not _enabled
-	hours.show_notices = true
+	hours.show_notices = _enabled
 	hours.queue_redraw()
 	_age = 0.0
 	queue_redraw()
@@ -393,7 +405,7 @@ func _physics_process(delta: float) -> void:
 		_loaded = true
 		if FileAccess.file_exists(memory.path):
 			if memory.restore():
-				_first_flight = false
+				_first_flight = hours.threads.stages[hours.threads.BOAT]==0 and not hours.notes.has("OWN_SHAPE")
 				if hours.threads.selected>=0: _follow(hours.threads.selected)
 				rose.notice("RESTORED_WORLD")
 			else:
@@ -427,6 +439,7 @@ func _physics_process(delta: float) -> void:
 		_notify(tr("POWER") % [wind.strength, wind.radius], 2.4)
 	var count := control.held_count()
 	_carried = _carried or control.carrying
+	_bank_hint = _bank_guidance() if _enabled and not entering else ""
 	if count != _last_count or _drawing != Input.is_action_pressed(&"trace_current"):
 		_last_count = count
 		_drawing = Input.is_action_pressed(&"trace_current")
@@ -435,13 +448,52 @@ func _physics_process(delta: float) -> void:
 	if next != _hint:
 		_hint = next
 		_age = 0.0
-		_opacity = 0.0
 	queue_redraw()
 
 
 func _notify(message: String, seconds: float) -> void:
 	_notice = message
 	_until = wind.field.elapsed + seconds
+
+
+func _bank_guidance() -> String:
+	_bank_target = Vector3.INF
+	if control.active or control.recall or wind.brush or hours.tracking: return ""
+	var trail := hours.threads
+	var pinned := trail.selected==trail.BOAT
+	if not pinned and (trail.selected>=0 or not _first_flight or _carried): return ""
+	var eye := player.global_position
+	if not pinned and eye.distance_squared_to(_origin)>64.: return ""
+	var elapsed := wind.field.elapsed
+	if trail.stages[trail.BOAT]==1:
+		if pinned: return ""
+		if visit.stage==Visit.Stage.WAIT: return "SAIL_CLEAR"
+		_bank_target = visit._child.global_position+Vector3.UP
+		return "SAIL_FOLLOW"
+	if trail.stages[trail.BOAT]>=2:
+		if control.focus: return ""
+		if not pinned and visit.stage==Visit.Stage.WATCH:
+			_bank_target = visit.paper_position()
+			return "SAIL_TWO"
+		if not pinned and trail.stages[trail.SEED]==0 and plants.sprouts.size()<plants.GARDEN_SIZE:
+			var tuft := trail.nearby_seed(eye)
+			if eye.distance_squared_to(tuft)<144. and (not _moved or -player.camera.global_basis.z.dot(eye.direction_to(tuft))>.72):
+				_bank_target = tuft
+				return "BANK_SEED"
+		return ""
+	var hull := boat.global_position+Vector3.UP*.16
+	var vector := hull-player.camera.global_position
+	var facing := -player.camera.global_basis.z.dot(vector.normalized())
+	if not pinned and facing<.92 and (control.focus or _moved): return ""
+	_bank_target = hull
+	if elapsed-visit.last_push<.85: return "SAIL_PUSH"
+	var spread := wind.radius*(.44 if Input.is_action_pressed(&"brake") else 1.)
+	if facing<.94 or vector.cross(player.camera.global_basis.z).length()>spread*.65: return "SAIL_AIM"
+	if vector.length()>wind.field.gust_duration*wind.field.propagation_speed*.85: return "SAIL_NEAR"
+	if not control._visible(hull): return "SAIL_BLOCKED"
+	if elapsed-wind.field.last_blow<.75: return "SAIL_WIND"
+	if visit.last_push>-INF: return "SAIL_MORE"
+	return "SAIL_AIM" if _stroke else "FIRST"
 
 
 func _context() -> String:
@@ -451,20 +503,26 @@ func _context() -> String:
 	if hours.tracking:
 		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
 		return tr("PAL_ROUTE")
+	if not _bank_hint.is_empty(): return tr(_bank_hint)
 	if hours.threads.selected>=0: return hours.trail_hint()
 	if control.active and not control.active.style.is_empty() and not control.embodied:
 		return tr("PLAY_"+control.active.style)
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
 	if control.active and not control.active.design.is_empty(): return tr("SH_HELD")
 	if wind.brush: return tr("WIND_LOOP")
+	if not control.active and wind.field.elapsed-_let_go_at<3.:
+		if not _sowing: return tr("BANK_DROP")
+		if hours.threads.stages[hours.threads.SEED]==0: return tr("BANK_SOIL")
 	if control.recall and not control.active:
 		if control.recall.breath.roaming and not control.recall.design.is_empty(): return tr("PAL_CALL")
 		return tr("RETURN")
 	if _first_flight and eye.distance_squared_to(_origin)<100.:
+		if control.carrying and hours.threads.stages[hours.threads.SEED]==0 and plants.sprouts.size()<plants.GARDEN_SIZE:
+			if hours.threads.carries_seed(control.active): return tr("THREAD_SOW")
 		if control.active: return tr("SH_INVITE")
-		if _carried and not _moved: return tr("WIND_AGAIN")
-		if not _stroke and not _moved: return tr("FIRST")
 		if control.focus: return tr("WIND_ONE" if Input.is_action_pressed(&"brake") else "SH_PICK")
+		if _carried and not _moved: return tr("WIND_AGAIN")
+		if visit.cleared_bend and not _moved: return tr("BANK_CHOICE")
 		if not _moved: return tr("SH_FIND")
 	if memory.life.verge.watching_blue(eye): return tr("BLUE_LEAD")
 	var post := memory.life.highlands.hint(eye)
@@ -548,8 +606,6 @@ func _context() -> String:
 		return tr("PRESS_HINT" if hours.house.turned else "BOOK_HINT")
 	if visit.stage == Visit.Stage.WALK:
 		return tr("FOLLOW")
-	if not _stroke and not _moved:
-		return tr("FIRST")
 	if not _moved:
 		return tr("FLY")
 	var nearby := encounters.nearby_hint(eye)
@@ -569,7 +625,7 @@ func _context() -> String:
 
 
 func _offer_threads() -> bool:
-	return _enabled and (hours.tracking or not _first_flight or _moved or _carried or hours.threads.selected>=0)
+	return _enabled and (hours.tracking or not _first_flight or visit.cleared_bend or _carried or hours.threads.selected>=0 or (_moved and _bank_hint.is_empty()))
 
 
 func _process(delta: float) -> void:
@@ -577,7 +633,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if hours.tracking or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if not _bank_hint.is_empty() or hours.tracking or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -603,6 +659,14 @@ func _draw() -> void:
 		return
 	if rose.opened:
 		return
+	if _enabled and _bank_target.is_finite() and not entering:
+		_bearing(_bank_target)
+		var age := wind.field.elapsed-visit.last_push
+		if age<.86 and not player.camera.is_position_behind(_bank_target) and not visit.cleared_bend:
+			var at := get_global_transform_with_canvas().affine_inverse()*player.camera.unproject_position(_bank_target)
+			var radius := 23.+age*33.
+			for side in [0.,PI]:
+				draw_arc(at,radius,side+.28,side+PI-.28,24,Color(Gold,1.-age/.86),2.2,true)
 	if not _caption.is_empty() and not (_first_flight and not _moved):
 		var span := _font.get_string_size(_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+48.
 		var at := Vector2((size.x-span)*.5,size.y-153.)
@@ -611,7 +675,7 @@ func _draw() -> void:
 	if _offer_threads():
 		var choice := hours.threads.selected
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
-		if choice<0 and _first_flight and hours.threads.colors.is_empty(): title = tr("THREAD_TRY")
+		if choice<0 and visit.cleared_bend and hours.suggested()==hours.threads.BOAT: title = tr("SAIL_TRAIL")
 		if choice==hours.threads.COLORS: title = tr(hours.threads.wheel_place())
 		if choice==hours.threads.FAIR:
 			var errands := hours.threads.errands()
@@ -642,7 +706,7 @@ func _draw() -> void:
 						draw_colored_polygon(PackedVector2Array([spot+Vector2(-4,-3),spot+Vector2(4,-3),spot+Vector2(0,5)]),Gold)
 				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
-		if (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
+		if not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)

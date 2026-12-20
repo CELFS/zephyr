@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "Strength  %.2f     ·     Radius  %.2f m"
 
 msgid "FIRST"
-msgstr "You are the wind. Tap left to puff. Hold to scatter petals."
+msgstr "You are the wind. Hold the left mouse button to blow the paper boat free."
 
 msgid "FLY"
 msgstr "Use W A S D to fly. Space lifts you up, Ctrl brings you down."
@@ -2191,13 +2191,13 @@ msgid "TITLE_RIPPLE_AWAY"
 msgstr "A small disturbance"
 
 msgid "TEXT_RIPPLE_AWAY"
-msgstr "I made more rings than the fish did."
+msgstr "Ripples circled the float. The fish darted away."
 
 msgid "TITLE_RED_FLOAT"
 msgstr "A red speck"
 
 msgid "TEXT_RED_FLOAT"
-msgstr "I tried to keep still. Something below the float moved."
+msgstr "The red float was still. Something stirred beneath it."
 
 msgid "TITLE_HOOKED"
 msgstr "A curious catch"
@@ -5003,3 +5003,57 @@ msgstr "Latest stop · %s"
 
 msgid "FAIR_CLOTH_TOTAL"
 msgstr "Arrivals %d · Stitches %d/4 · Mealtime %02d–%02d"
+
+msgid "TITLE_FIRST_SAIL"
+msgstr "The first gust"
+
+msgid "TEXT_FIRST_SAIL"
+msgstr "I blew until the bow slipped past the stone.\nThe current took it from there.\n\nCould the little boat on the bank catch up?"
+
+msgid "BANK_NEWS"
+msgstr "By the river"
+
+msgid "BANK_MINE"
+msgstr "My journal"
+
+msgid "SAIL_AIM"
+msgstr "Move the mouse to aim at the boat under the gold mark. Hold left click."
+
+msgid "SAIL_WIND"
+msgstr "Keep holding the left button as the gust travels to the boat."
+
+msgid "SAIL_PUSH"
+msgstr "It’s moving! Hold the left button and follow the stern."
+
+msgid "SAIL_MORE"
+msgstr "Still in the eddy. Aim at the stern and hold the left button longer."
+
+msgid "SAIL_NEAR"
+msgstr "Fly closer with W. Press X to stop near the boat."
+
+msgid "SAIL_BLOCKED"
+msgstr "Something blocks the wind. Move sideways with A or D."
+
+msgid "SAIL_CLEAR"
+msgstr "The boat is free. Follow it with W or wait for the child."
+
+msgid "SAIL_FOLLOW"
+msgstr "Your boat is free! Fly to the gold mark with W to see what the child brings."
+
+msgid "SAIL_TWO"
+msgstr "A second boat! Give it a push or right-click a leaf in a green ring."
+
+msgid "BANK_CHOICE"
+msgstr "Fly along the river with W. Right-click a green ring to carry leaves, then right-click to drop."
+
+msgid "BANK_DROP"
+msgstr "Let go. Give the loose pieces a puff with the left button."
+
+msgid "SAIL_TRAIL"
+msgstr "C → Tab   Second boat"
+
+msgid "BANK_SEED"
+msgstr "Want to grow a flower? Fly to the gold mark with W and right-click the dandelion."
+
+msgid "BANK_SOIL"
+msgstr "The seeds are drifting down. They need a clear, level spot on the grass to take root."

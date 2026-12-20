@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-20
+
+### Added
+
+- Look for the faded ferry seal on the folded timetable. A gold ripple shows when a gust reaches the first paper boat. Follow the child's smaller boat or fly to a dandelion and plant a seed.
+- Read nearby conversations, passing weather and river sightings in **By the river**. The journal keeps your place while life goes on around you.
+
+### Changed
+
+- Begin within reach of the paper boat. Follow the gold mark to aim, close the distance or find a clear path for the wind.
+- Give short puffs a stronger start, build up a sustained gust sooner and coast a shorter distance after ordinary flight. Gathering reuses the marked object's material group.
+
+### Fixed
+
+- Keep the first boat in the eddy until a player's gust or brush stroke frees it. A passing flock no longer earns a journal entry for riding in its wake.
+- Record the child's launch once and keep the completed visit across saves. Require a directed player action to turn the child's wheel, signal the night boat or open its letter.
+- Leave the previous save intact if a new snapshot would exceed the size the game can read.
+
 ## [0.53.0] - 2026-12-20
 
 ### Added

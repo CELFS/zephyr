@@ -40,7 +40,7 @@ msgid "POWER"
 msgstr "风力  %.2f     ·     半径  %.2f 米"
 
 msgid "FIRST"
-msgstr "你就是风。轻点左键吹一口气，按住吹散花瓣。"
+msgstr "你就是风。按住鼠标左键，把眼前的纸船吹出回水湾。"
 
 msgid "FLY"
 msgstr "用 W A S D 飞行，空格上升，Ctrl 下降。"
@@ -2191,13 +2191,13 @@ msgid "TITLE_RIPPLE_AWAY"
 msgstr "水面皱了"
 
 msgid "TEXT_RIPPLE_AWAY"
-msgstr "我吹出的涟漪，比鱼多得多。"
+msgstr "浮漂边的水纹一圈追着一圈，鱼都躲开了。"
 
 msgid "TITLE_RED_FLOAT"
 msgstr "一点红"
 
 msgid "TEXT_RED_FLOAT"
-msgstr "我试着一动不动。漂子下面，有什么动了一下。"
+msgstr "红浮漂静了好久。水底有什么动了一下。"
 
 msgid "TITLE_HOOKED"
 msgstr "意外的收获"
@@ -5003,3 +5003,57 @@ msgstr "最近一站 · %s"
 
 msgid "FAIR_CLOTH_TOTAL"
 msgstr "随货抵达 %d 次 · 四季针脚 %d/4 · 饭点 %02d–%02d 时"
+
+msgid "TITLE_FIRST_SAIL"
+msgstr "第一阵风"
+
+msgid "TEXT_FIRST_SAIL"
+msgstr "我从船尾吹了一口长气。\n纸船绕过石头，漂进了水流。\n\n岸上那只小一点的船，\n也能追上它吗？"
+
+msgid "BANK_NEWS"
+msgstr "河岸见闻"
+
+msgid "BANK_MINE"
+msgstr "我的日记"
+
+msgid "SAIL_AIM"
+msgstr "移动鼠标，让中心白点对准金色标记下的纸船，再按住左键。"
+
+msgid "SAIL_WIND"
+msgstr "风正沿水面吹过去。按住左键，让风吹久一点。"
+
+msgid "SAIL_PUSH"
+msgstr "船动了！按住左键，跟着船尾吹。"
+
+msgid "SAIL_MORE"
+msgstr "纸船还在打转。对准船尾，按住左键再吹久一点。"
+
+msgid "SAIL_NEAR"
+msgstr "风吹不到这么远。按 W 飞近纸船，按 X 刹住。"
+
+msgid "SAIL_BLOCKED"
+msgstr "前面有东西挡风。用 A 或 D 绕到纸船旁。"
+
+msgid "SAIL_CLEAR"
+msgstr "纸船出湾了。按 W 跟上去，或等孩子来放船。"
+
+msgid "SAIL_FOLLOW"
+msgstr "你吹走了第一只！按 W 飞向金色标记，看看孩子带来了什么。"
+
+msgid "SAIL_TWO"
+msgstr "第二只下水了！再吹它一程，或右键卷起青圈里的花叶。"
+
+msgid "BANK_CHOICE"
+msgstr "按 W 沿河飞，右键卷起青圈里的花叶。再点右键轻放。"
+
+msgid "BANK_DROP"
+msgstr "松开了。试着用左键把它们吹远一点。"
+
+msgid "SAIL_TRAIL"
+msgstr "C → Tab   第二只纸船"
+
+msgid "BANK_SEED"
+msgstr "也可以种一朵花。按 W 飞向金色标记，右键卷起蒲公英。"
+
+msgid "BANK_SOIL"
+msgstr "种子飘下去了。落到平缓的空草地上，才有机会生根。"

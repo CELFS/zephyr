@@ -4,6 +4,7 @@ extends Node
 const Current := preload("res://systems/wind/holding_current.gd")
 const CAPACITY := 24
 const WAKE_INTERVAL := 0.08
+enum Gesture { NONE, BLOW, BRUSH }
 
 @export_range(0.0, 6.0) var full_reach_strength := 0.0
 @export var player: CharacterBody3D
@@ -50,6 +51,7 @@ class Source:
 	var age: float = 0.0
 	var stop := INF
 	var call_from_player := false
+	var brush_from_player := false
 
 
 func _ready() -> void:
@@ -167,7 +169,7 @@ func _physics_process(delta: float) -> void:
 		_centers[count] = center
 		_origins[count] = source.origin
 		_flight_wake[count] = int(source.velocity.is_zero_approx())
-		_calls[count] = int(source.call_from_player)
+		_calls[count] = Gesture.BLOW if source.call_from_player else (Gesture.BRUSH if source.brush_from_player else Gesture.NONE)
 		_velocities[count] = source.wind * flows[count].w
 		_radii_squared[count] = source.radius * source.radius
 		count += 1
@@ -197,7 +199,7 @@ func exposed(point: Vector3) -> Vector3:
 	return sample_at(point,false,true,true)
 
 
-func sample_at(point: Vector3, include_breeze := true, directed_only := false, check_walls := false, calls_only := false) -> Vector3:
+func sample_at(point: Vector3, include_breeze := true, directed_only := false, check_walls := false, calls_only := false, accept_brush := false) -> Vector3:
 	var wind := Vector3.ZERO
 	if include_breeze:
 		if quiet_flight:
@@ -208,7 +210,9 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false, c
 	var first := swirl_count if directed_only or (swirl_count>0 and not _swirl_bounds.has_point(point)) else 0
 	if first==count: return wind
 	for i in range(first,count):
-		if directed_only and (_flight_wake[i]!=0 or (calls_only and _calls[i]==0)):
+		if directed_only and _flight_wake[i]!=0:
+			continue
+		if calls_only and _calls[i]!=Gesture.BLOW and not (accept_brush and _calls[i]==Gesture.BRUSH):
 			continue
 		var distance_squared := point.distance_squared_to(_centers[i])
 		if distance_squared >= _radii_squared[i]:
@@ -225,6 +229,9 @@ func sample_at(point: Vector3, include_breeze := true, directed_only := false, c
 			wind += _velocities[i] * weight * weight
 	return wind
 
+
+func player_wind(point: Vector3) -> Vector3:
+	return sample_at(point,false,true,true,true,true)
 
 
 func airway(point: Vector3) -> Vector3:

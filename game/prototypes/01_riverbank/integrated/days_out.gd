@@ -688,7 +688,7 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 
 func _say(a: Local,key: String,note := "") -> void:
 	if a.body.position.distance_squared_to(_wind.player.position)>124.: return
-	if not note.is_empty(): _note.call(note)
+	if not note.is_empty(): _note.call(note,true)
 	var story := _homes._trade._porch._story
 	if _quiet<=.0 and story.caption_time<=.0:
 		story.say(a.body,"OUT_"+key)

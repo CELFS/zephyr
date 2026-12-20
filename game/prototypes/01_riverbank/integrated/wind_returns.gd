@@ -15,6 +15,8 @@ const Errands := preload("seasonal_errands.gd")
 const WORKSHOP := 5
 const SIGN := 4
 const COLORS := 3
+const BOAT := 1
+const SEED := 2
 const Flags := [
 	{"stage":2,"key":"FLAG_SKETCH"},
 	{"stage":2,"key":"FLAG_BOAT"},
@@ -26,7 +28,7 @@ var painted := false
 var colors: Array[int] = []
 var _wheels: Dictionary[int,Yards.Yard] = {}
 var _next_wheel := -1
-const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
+const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","FIRST_SAIL","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
 var selected := -1
 var stages := PackedInt32Array([0,0,0,0,0,0,0])
 var target := Vector3.INF
@@ -328,13 +330,16 @@ func _near_walker(eye: Vector3) -> Vector3:
 	return result
 
 
-func _find_seed(eye: Vector3) -> Vector3:
-	_carrying = false
-	if _life.system.active:
-		for part in _life.system._groups[_life.system.active]:
-			if _seed_parts.has(part):
-				_carrying = true
-				return Vector3.INF
+func carries_seed(flow: Life.Interaction.Current) -> bool:
+	if not flow: return false
+	for part in _life.system._groups[flow]:
+		if _seed_parts.has(part): return true
+	return false
+
+
+func nearby_seed(eye: Vector3) -> Vector3:
+	_carrying = carries_seed(_life.system.active)
+	if _carrying: return Vector3.INF
 	if _search>_life.system.field.elapsed: return _seed_site
 	_search = _life.system.field.elapsed+.86
 	_seed_site = Vector3.INF
@@ -482,7 +487,7 @@ func advance(dt: float,eye: Vector3) -> void:
 		elif _life.system.active and not _life.system.active.design.is_empty(): target = _near_walker(eye)
 	if _visit.cleared_bend or _visit.stage!=Visit.Stage.WAIT: _step(1,1)
 	var wheel := _visit.yard.rotor
-	if stages[1]==2 and _blowing(eye,wheel.global_position):
+	if stages[BOAT]==2 and eye.distance_squared_to(wheel.global_position)<100. and field.player_wind(wheel.global_position).length_squared()>.0625:
 		_step(1,3)
 		_birds.show()
 		_life.habits.sound.hit(wheel.global_position,_life.habits.sound.Kind.FOLD,.33)
@@ -525,7 +530,7 @@ func advance(dt: float,eye: Vector3) -> void:
 			if index>=0 and _blowing(eye,target):
 				_flower = index
 				_step(2,2)
-		else: target = _find_seed(eye)
+		else: target = nearby_seed(eye)
 
 
 func snapshot() -> Dictionary:
@@ -567,7 +572,11 @@ func restore(data: Dictionary,notes: Array[String]) -> void:
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
 	stages[FAIR] = 4-_life.errands.thanks.count(0)
-	if stages[1]==1: _visit.cleared_bend = true
+	if stages[BOAT]>0:
+		_visit.cleared_bend = true
+		if stages[BOAT]>=2:
+			_visit.stage = Visit.Stage.HOME
+			_visit._paper.hide()
 	_witness = data.get("witness",-1)
 	_portrait = data.get("print",PackedByteArray())
 	_flower = data.get("flower",-1)

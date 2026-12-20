@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.53.0 · Where the wind goes next** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.54.0 · I am the wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -10,9 +10,17 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Settings.** Choose a language, adjust the volume and look sensitivity, or switch between windowed and full screen. Use the mouse or the arrow keys and Enter. Esc goes back. Settings apply across journeys. During flight, open **H → Title screen** to change settings, resume, save and return, or leave without saving.
 
-**First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
+**First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## I am the wind
+
+**Catch the fold.** Try a short puff. Look for a gold ripple around the hull as the wind arrives. Hold the left button a little longer and follow the stern until the current takes the boat. Look towards the bank for a child carrying a second boat.
+
+**Choose your next stop.** Give the smaller boat a push, follow **C → Tab → The second paper boat** to the folding table or fly towards a dandelion. Right-click its white tuft, skim a clear patch of level grass and right-click again. Look for the first shoot where the seeds land.
+
+**Two views of the river.** Press **C** to read your journal. Choose **By the river** to catch up on nearby conversations and changes in the weather. **My journal** takes you back to your page. Press **Y** to choose a different hour.
 
 ## Where the wind goes next
 
@@ -106,7 +114,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## The riverbank I remember
 
-**The first breath.** Start a new journey and look between the wildflowers towards the landing. Try a short puff, then follow a seed across the water. On another visit, gather petals from the flower in front of you before you blow.
+**Between the wildflowers.** Fly from the eddy to the flowers on the bank and look towards the landing. Try a short puff, then follow a seed across the water. On another visit, gather petals before you blow.
 
 **Along the waterline.** Skim the rushes to see broken reflections beneath the trees. Watch for the dark wet edges of the stones where the water steps down. Fly back low through the flowering shrubs and look for insects returning to the flower heads.
 
@@ -506,7 +514,7 @@ Brake with **X** above the water and press **F**. Fly away and look back. The pe
 
 | Input | Action |
 | --- | --- |
-| C | Read the latest journal entry. Turn pages with the arrow keys. |
+| C | Read the latest journal entry. Choose By the river for nearby events. Turn pages with the arrow keys. |
 | Y | Choose a later hour with the arrows or dial. Shift + Y selects the same hour next season. Enter confirms. |
 | 1 | Open the shape book. Enter carries your work in front of you. Esc closes the book. |
 | H / Esc | Open the field guide with H. Select a chapter with the left or right arrow. Return with H or Esc. |

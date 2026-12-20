@@ -246,7 +246,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	var field := sky.field
 	_cloth_flight(delta)
-	var strength := field.sample_at(_beacon.global_position, false).length()
+	var strength := field.player_wind(_beacon.global_position).length()
 	_wind = clampf(_wind + delta * (strength - 0.38), 0.0, 1.0)
 	var evening := sky.day - int(sky.hour < 6.0)
 	if stage == Stage.IDLE and _wind > 0.31:
@@ -269,7 +269,7 @@ func _physics_process(delta: float) -> void:
 	_bow.light_energy = sky.dusk*1.17
 	_lit.albedo_color = Color("b58751").lerp(Color(2.1,1.04,.34),sky.dusk)
 	river.set_post_lights(skiff.global_position,_beacon.global_position,sky.night>.4,on)
-	if arrived and not opened and field.sample_at(to_global(DELIVER), false).length() > 0.9:
+	if arrived and not opened and field.player_wind(to_global(DELIVER)).length() > 0.9:
 		opened = true
 		cloth.parts[0].dormant = false
 		cloth.parts[0].regrow()

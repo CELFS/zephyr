@@ -167,8 +167,7 @@ func advance(dt: float,hour: float) -> void:
 	var near := lead.distance_squared_to(_field.player.position)
 	visible = near<155.*155. or (eggs>0 and _nests[nursery-6].distance_squared_to(_field.player.position)<900.)
 	if not visible: return
-	if near<324. and flying: _note.call("SKY_LETTER")
-	if near<91. and young>0: _note.call("FIRST_WINGS")
+	if near<91. and young>0: _note.call("FIRST_WINGS",true)
 	var angle := atan2(-travel.x,-travel.z) if flying else sin(t*.31)*.49
 	for i in _birds.size():
 		var b := _birds[i]

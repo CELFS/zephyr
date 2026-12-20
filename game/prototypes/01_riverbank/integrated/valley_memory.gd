@@ -79,6 +79,9 @@ func _snapshot() -> Dictionary:
 	}
 
 
+const SLOT_BYTES := 8388608
+
+
 func save() -> bool:
 	if not book.village.plants._planted:
 		return false
@@ -89,8 +92,11 @@ func save() -> bool:
 	snapshot["favourites"] = control.favourites
 	snapshot["keepsake"] = book.keepsake
 	snapshot["threads"] = book.threads.snapshot()
+	snapshot["sightings"] = book.sightings
 	if chart: snapshot["visited"] = chart._visited.get_data()
 	var data := var_to_bytes(snapshot)
+	if data.size()+4>SLOT_BYTES:
+		return false
 	var temp := path+".new"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
@@ -105,7 +111,7 @@ func save() -> bool:
 
 static func read_slot(file_path: String) -> Dictionary:
 	var file := FileAccess.open(file_path,FileAccess.READ)
-	if not file or file.get_length()<5 or file.get_length()>8388608:
+	if not file or file.get_length()<5 or file.get_length()>SLOT_BYTES:
 		return {}
 	var length := file.get_32()
 	if length!=file.get_length()-4:
@@ -144,6 +150,7 @@ func restore() -> bool:
 	book.keepsake = data.get("keepsake",[])
 	book.notes.assign(data.notes)
 	book.times.assign(data.times)
+	book.sightings.assign(data.get("sightings",{}))
 	book.page = book.notes.size()-1
 	book._toast = 0.
 	village._cloth = _canvas(data.cloth)

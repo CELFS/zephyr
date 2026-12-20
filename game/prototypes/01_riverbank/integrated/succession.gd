@@ -610,10 +610,10 @@ func _observe() -> void:
 	home.observe(eye,_note)
 
 
-func _note(key: String) -> void:
+func _note(key: String,nearby := false) -> void:
 	if not _seen.has(key):
 		_seen[key] = true
-		_journal.call(key)
+		_journal.call(key,nearby)
 
 
 func _slipstream(point: Vector3,wind: Vector3,passenger: bool) -> Vector3:

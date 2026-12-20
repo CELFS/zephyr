@@ -32,6 +32,9 @@ var errand := false
 var greeting := 0.
 var stage := Stage.WAIT
 var cleared_bend := false
+var last_push := -INF
+var _berth: Vector3
+var _loose := false
 var _clock := 0.0
 var _stride := 0.0
 var _start: Vector3
@@ -46,6 +49,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 
 
 func _ready() -> void:
+	_berth = river.boat.global_position
 	yard.add_child(chime)
 	yard.add_child(mailbox)
 	yard.add_child(mailbox.card)
@@ -124,6 +128,8 @@ func reset_simulation() -> void:
 	greeting = 0.
 	stage = Stage.WAIT
 	cleared_bend = false
+	last_push = -INF
+	_loose = false
 	_clock = 0.0
 	_stride = 0.0
 	_coat.position.y = 0.51
@@ -144,12 +150,29 @@ func reset_simulation() -> void:
 	_paper.reset_physics_interpolation()
 
 
+func _backwater() -> void:
+	var hull := river.boat
+	var air := river.field.player_wind(hull.global_position+Vector3.UP*.16).slide(Vector3.UP)
+	var offset := (hull.global_position-river.backwater.global_position).slide(Vector3.UP)
+	var distance := offset.length()/river.backwater_radius
+	if air.length_squared()>.09 and (_loose or distance<1.):
+		last_push = river.field.elapsed
+		_loose = true
+	if _loose:
+		# Once in the stream the current can carry the boat the rest of the way.
+		if distance>=1.6: cleared_bend = true
+		if cleared_bend or river.field.elapsed-last_push<(5. if distance>=.95 else 1.25): return
+		_loose = false
+	# The sheltered pocket keeps the fold bobbing without suppressing buoyancy.
+	var pull := (_berth-hull.global_position).slide(Vector3.UP)
+	hull.apply_central_force((pull*8.-hull.linear_velocity.slide(Vector3.UP)*3.)*hull.mass)
+
+
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	# Remember a departure while the child is indoors or collecting mail.
 	if stage==Stage.WAIT and not cleared_bend:
-		var offset := river.boat.global_position-river.backwater.global_position
-		cleared_bend = offset.slide(Vector3.UP).length()>=river.backwater_radius*1.6
+		_backwater()
 	chime.advance(river.field.sample_at(chime.global_position-Vector3.UP*.61,false),delta)
 	mailbox.advance(delta)
 	if errand:

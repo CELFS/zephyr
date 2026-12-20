@@ -39,6 +39,7 @@ var drawing_tool := false
 var sowing := false
 var focus: Parts.Part
 var focus_kind := ""
+var _focus_batch: Parts
 var recall: Current
 var _aim := Vector3.ZERO
 var _scan := 0.
@@ -67,6 +68,7 @@ func reset_simulation() -> void:
 	_actions.clear()
 	_groups.clear()
 	focus = null
+	_focus_batch = null
 	recall = null
 	_scan = 0.
 	drawing_tool = false
@@ -263,17 +265,15 @@ func _refresh_focus() -> void:
 	_scan = .09
 	_aim = -camera.global_basis.z
 	focus_kind = ""
+	_focus_batch = null
 	focus = null
 	recall = null
 	if active: return
-	focus = _target(camera.get_viewport().get_visible_rect().size*.5,false)
+	focus = _target(camera.get_viewport().get_visible_rect().size*.5,false,false,true)
 	if not focus:
 		recall = nearby_current(true)
 		return
-	for batch in plants.get_children():
-		if batch is Parts and batch.parts.has(focus):
-			focus_kind = batch.name
-			break
+	focus_kind = _focus_batch.name
 
 
 func nearby_current(aimed := false) -> Current:
@@ -303,7 +303,7 @@ func can_gather() -> bool:
 	return _target(camera.get_viewport().get_visible_rect().size * 0.5, false) != null
 
 
-func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
+func _target(screen: Vector2, single: bool, loose := false, preview := false) -> Parts.Part:
 	var direction := camera.project_ray_normal(screen)
 	var best := 0.998 if single else (0.965 if direct else 0.85)
 	var selected: Parts.Part
@@ -322,6 +322,7 @@ func _target(screen: Vector2, single: bool, loose := false) -> Parts.Part:
 			if score > best and _visible(part.pose.origin):
 				best = score
 				selected = part
+				if preview: _focus_batch = batch
 	return selected
 
 
@@ -342,10 +343,13 @@ func _take(selected: Parts.Part,single: bool) -> void:
 		return
 	_origin = selected.pose.origin + Vector3.UP * 0.48
 	active = Current.new(_origin, orbit_radius)
-	for batch in plants.get_children():
-		if batch is Parts and (single or batch.gather_separately) and batch.parts.has(selected):
-			active.material = batch
-			break
+	if selected==focus and _focus_batch:
+		if single or _focus_batch.gather_separately: active.material = _focus_batch
+	else:
+		for batch in plants.get_children():
+			if batch is Parts and (single or batch.gather_separately) and batch.parts.has(selected):
+				active.material = batch
+				break
 	field.currents.append(active)
 	_groups[active] = []
 	_lift(selected)

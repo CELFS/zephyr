@@ -522,7 +522,7 @@ func _say(c: Skipper,key: String,note := "") -> void:
 	if _away or c.hull.position.distance_squared_to(_wind.player.global_position)>100.:
 		return
 	if not note.is_empty():
-		_porch._story.remember(note)
+		_porch._story.remember(note,true)
 	if _quiet<=0. and _porch._story.caption_time<=0.:
 		_porch._story.say(c.body,key)
 		_quiet = 6.

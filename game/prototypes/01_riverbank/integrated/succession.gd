@@ -331,7 +331,7 @@ func _physics_process(delta: float) -> void:
 		_pending = false
 		home.catch_up(now)
 	fronts.advance(delta,now)
-	rain_threads.advance(delta,ferry.village.sky.night)
+	rain_threads.advance(delta,ferry.village.sky.night,ferry.village.sky.solar_axis)
 	traffic.advance(delta,now)
 	neighbours.advance(delta,now)
 	stitches.advance(delta)

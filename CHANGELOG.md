@@ -4,6 +4,25 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-20
+
+### Added
+
+- Carry river spray into the clouds over Kite Hill and bring rain or snow to a hillside flower in **Borrow a cloud**.
+- Use a floating flower to lead a school of fish into shelter in **Lead the shoal**. Leave time between puffs for the fish to catch up.
+- Choose from three tabs in Wind games. The two new games include instructions, progress feedback, records and journal entries.
+
+### Changed
+
+- Let cloud cover soften starlight, turn the moon's lit edge towards the sun and reveal the tops of clouds during high flight.
+- Match high winds, mist, rain and spatial sound to the height above the surrounding landscape. Draw fewer weather particles and update nearby mist less often on Performance.
+- Follow side currents with ripples and reveal fish and moving light on the gravel in calm pools. Reflect passing clouds on Balanced and High.
+
+### Fixed
+
+- Keep the terrain sampler available after the valley loads so windward slopes can lift the player.
+- Fade rainfall above the cloud tops in both the weather effects and the soundscape.
+
 ## [0.58.0] - 2026-12-20
 
 ### Added

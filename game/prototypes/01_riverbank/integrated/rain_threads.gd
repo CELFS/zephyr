@@ -8,6 +8,8 @@ var _mist := MultiMeshInstance3D.new()
 var _timer := .0
 var _offset := Vector3.ZERO
 var _puffs := .0
+var simple := false
+var _vapour := ShaderMaterial.new()
 
 
 func setup(wind: Wind) -> void:
@@ -23,9 +25,9 @@ func setup(wind: Wind) -> void:
 	_batch(self,strokes.finish(ink),LIMIT)
 	add_child(_mist)
 	var puff := QuadMesh.new()
-	var material := ShaderMaterial.new()
-	material.shader = preload("vapour.gdshader")
-	puff.material = material
+	_vapour.shader = preload("vapour.gdshader")
+	_vapour.set_shader_parameter("grain",preload("grain.tres"))
+	puff.material = _vapour
 	_batch(_mist,puff,192)
 
 
@@ -34,6 +36,7 @@ func _batch(node: MultiMeshInstance3D,shape: Mesh,limit: int) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
+	batch.use_custom_data = node==_mist
 	batch.mesh = shape
 	batch.instance_count = limit
 	batch.visible_instance_count = 0
@@ -45,10 +48,12 @@ func _clouds(eye: Vector3,night: float) -> void:
 	var count := 0
 	var origin := air.slot(eye)
 	var light := Color("fff3d9").lerp(Color("687fa1"),night)
-	for row in range(-5,6):
-		for column in range(-5,6):
+	var radius := 3 if simple else 5
+	_vapour.set_shader_parameter("simple",simple)
+	for row in range(-radius,radius+1):
+		for column in range(-radius,radius+1):
 			var i := origin+row*air.WIDTH+column
-			if i<0 or i>=air.SIZE or abs(i%air.WIDTH-origin%air.WIDTH)>5:
+			if i<0 or i>=air.SIZE or abs(i%air.WIDTH-origin%air.WIDTH)>radius:
 				continue
 			var cell := air.state[i]
 			var p := air.position(i)
@@ -63,20 +68,21 @@ func _clouds(eye: Vector3,night: float) -> void:
 				var center := p+Vector3(6.*sin(phase),air.CLOUD_BASE+10.+3.*sin(i*.73) if layer==0 else 2.+sin(phase),5.*cos(phase))
 				center += v*sin(phase*.61)*2.2
 				var d := center.distance_to(eye)
-				var fade := smoothstep(8.,23.,d)*(1.-smoothstep(85.,128.,d))
+				var fade := smoothstep(8.,23.,d)*(1.-smoothstep(48.,76.,d) if simple else 1.-smoothstep(85.,128.,d))
 				if fade<.01:
 					continue
 				var tint := light.lerp(Color("788f9e"),minf(.56,cell.z))
 				var size := Vector3(36.,10.+3.*sin(i*.66),1.) if layer==0 else Vector3(28.,3.2,1.)
 				_mist.multimesh.set_instance_transform(count,Transform3D(Basis.from_scale(size),center))
 				_mist.multimesh.set_instance_color(count,Color(tint,opacity*fade*(.44 if layer==0 else .24)))
+				_mist.multimesh.set_instance_custom_data(count,Color(fmod(i*.618,1.),fmod(i*.421,1.),float(layer),sin(phase)))
 				count += 1
 	_mist.multimesh.visible_instance_count = count
 
 
-func advance(delta: float,night: float) -> void:
+func advance(delta: float,night: float,sun_axis: Vector3) -> void:
 	_timer += delta
-	if _timer<.032:
+	if _timer<(.048 if simple else .032):
 		return
 	var eye := _field.player.global_position
 	var sky := _field.climate
@@ -84,18 +90,21 @@ func advance(delta: float,night: float) -> void:
 	_offset += wind*_timer
 	_puffs -= _timer
 	if _puffs<=0.:
+		_vapour.set_shader_parameter("sun_axis",sun_axis)
 		_clouds(eye,night)
-		_puffs = .16
+		_puffs = .26 if simple else .16
 	_timer = 0.
 	var rain := sky.shower
 	var flakes := sky.frost
-	var n := int(300.*rain)
+	var n := int((148. if simple else 300.)*rain)
+	var pollen := roundi((34. if simple else 72.)*(1.-flakes)*(1.-smoothstep(12.,44.,sky.altitude(eye))))
 	var count := 0
 	var t := _field.elapsed
 	var drops := Color("c2e7f4").lerp(Color("748caf"),night)
 	var motes := Color("ffe6ac").lerp(Color("94becd"),night)
-	for j in range(n+72):
-		var wet := j>=72
+	for index in range(n+pollen):
+		var wet := index>=pollen
+		var j := index-pollen+72 if wet else index
 		var ice := wet and fmod(j*.618,1.)<flakes
 		var point := Vector3(j*13.431,j*9.163,j*17.279)+_offset
 		if ice:

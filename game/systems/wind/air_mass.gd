@@ -41,6 +41,19 @@ func position(i: int) -> Vector3:
 	return Vector3((i%WIDTH-HALF.x)*CELL,terrain[i].x,(floori(float(i)/WIDTH)-HALF.y)*CELL)
 
 
+# Cloud decks follow the regional relief. Round-to-cell heights jump along ridges.
+func altitude(p: Vector3) -> float:
+	var x := clampf(p.x/CELL+HALF.x,0.,WIDTH-1.001)
+	var z := clampf(p.z/CELL+HALF.y,0.,ROWS-1.001)
+	var i := floori(z)*WIDTH+floori(x)
+	var u := x-floorf(x)
+	return p.y-lerpf(lerpf(terrain[i].x,terrain[i+1].x,u),lerpf(terrain[i+WIDTH].x,terrain[i+WIDTH+1].x,u),z-floorf(z))
+
+
+func falling(p: Vector3) -> float:
+	return rainfall(p)*(1.-smoothstep(CLOUD_BASE,CLOUD_TOP,altitude(p)))
+
+
 func slot(p: Vector3) -> int:
 	return clampi(roundi(p.z/CELL+HALF.y),0,ROWS-1)*WIDTH+clampi(roundi(p.x/CELL+HALF.x),0,WIDTH-1)
 
@@ -158,14 +171,14 @@ func rainfall(p: Vector3) -> float:
 
 func observe(p: Vector3,delta: float) -> void:
 	var air := sample(p)
-	var level := terrain[slot(p)].x
+	var height := altitude(p)
 	frost = cold(air.x)
 	var blend := 1.-exp(-delta*2.)
 	cover = lerpf(cover,smoothstep(.12,.53,air.z),blend)
-	var veil := smoothstep(.43,.72,air.y)*(1.-smoothstep(.21,.45,air.x))*(1.-smoothstep(1.,8.,p.y-level))
-	veil += cover*smoothstep(CLOUD_BASE,CLOUD_BASE+9.,p.y-level)*(1.-smoothstep(CLOUD_TOP-8.,CLOUD_TOP,p.y-level))
+	var veil := smoothstep(.43,.72,air.y)*(1.-smoothstep(.21,.45,air.x))*(1.-smoothstep(1.,8.,height))
+	veil += cover*smoothstep(CLOUD_BASE,CLOUD_BASE+9.,height)*(1.-smoothstep(CLOUD_TOP-8.,CLOUD_TOP,height))
 	mist = lerpf(mist,veil,blend)
-	shower = lerpf(shower,rainfall(p)*(1.-smoothstep(CLOUD_BASE,CLOUD_TOP,p.y-level)),blend)
+	shower = lerpf(shower,rainfall(p)*(1.-smoothstep(CLOUD_BASE,CLOUD_TOP,height)),blend)
 
 
 func snapshot() -> Dictionary:

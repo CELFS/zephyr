@@ -26,6 +26,7 @@ static func apply(scene: Node,quality: int,resolution: int) -> void:
 	(world.get_node("Plants") as Plants).set_detail(quality==0)
 	land.canopy_distance(profile.detail,profile.forest,quality==0)
 	scene.get_node("Guide/FieldGuide").memory.life.weather._silk.volume.simple = quality==0
+	scene.get_node("Guide/FieldGuide").memory.life.rain_threads.simple = quality==0
 	land._sky.set_shader_parameter("simple_clouds",quality==0)
 	(world.get_node("Habitat") as Habitat).set_distance(profile.forest,profile.detail)
 	land.river._material.set_shader_parameter("simple_water",quality==0)

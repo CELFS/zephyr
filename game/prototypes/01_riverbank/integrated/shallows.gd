@@ -21,6 +21,7 @@ signal frogs_returned
 
 class School:
 	var center: Vector3
+	var lure := Vector3.INF
 	var velocity := Vector3.FORWARD
 	var panic := 0.
 	var wait := 0.
@@ -120,6 +121,7 @@ func reset_simulation() -> void:
 	for i in _schools.size():
 		var school := _schools[i]
 		school.run = .0
+		school.lure = Vector3.INF
 		school.spawn = .0
 		school.brood = 0
 		school.alarm = .0
@@ -248,6 +250,7 @@ func _route(i: int,t: float) -> Vector3:
 func _physics_process(delta: float) -> void:
 	var t := river.field.elapsed
 	_scales.set_shader_parameter("elapsed",t)
+	_scales.set_shader_parameter("sunlight",river.field.climate.sun*(1.-river.field.climate.cover))
 	for part: Parts.Part in _trail.keys():
 		if _trail[part]<t or part.current != null or part.state!=Parts.State.AIRBORNE:
 			_trail.erase(part)
@@ -319,6 +322,10 @@ func _swim(i: int,t: float,delta: float) -> void:
 				school.visitor = true
 				target = petal
 				best = p.distance_squared_to(petal)
+		if school.lure.is_finite() and p.distance_squared_to(school.lure)<30.25:
+			target = school.lure
+			best = p.distance_squared_to(target)
+			school.visitor = true
 		if school.visitor:
 			target += Vector3(cos(t*1.12+i)*.64,0,sin(t*1.12+i)*.64)
 			if best<1.3 and school.wait<=0.:

@@ -7,6 +7,7 @@ const Parts := preload("res://systems/interaction/part_batch.gd")
 @export var plants: Node3D
 
 var _reaches: Array[ArrayMesh] = []
+var _bed := ShaderMaterial.new()
 var _floating: Array[Parts.Part] = []
 var _on_board: Dictionary[Parts.Part, Transform3D] = {}
 var _obstacle := PhysicsRayQueryParameters3D.new()
@@ -37,9 +38,8 @@ func _ready() -> void:
 		_material.set_shader_parameter("walls",walls)
 		_material.set_shader_parameter("roof",Vector3(roof.z,roof.y,roof.x))
 		_material.set_shader_parameter("riffles",preload("../integrated/grain.tres"))
-		var silt := ShaderMaterial.new()
-		silt.shader = preload("gravel.gdshader")
-		silt.set_shader_parameter("stones",preload("pebbles.png"))
+		_bed.shader = preload("gravel.gdshader")
+		_bed.set_shader_parameter("stones",preload("pebbles.png"))
 		_material.set_shader_parameter("stones",preload("pebbles.png"))
 		_reaches.append(surface.mesh)
 		for section in _reaches:
@@ -54,7 +54,7 @@ func _ready() -> void:
 			# Beyond the shallows the water is opaque, even when viewed from a ridge.
 			var gravel := MeshInstance3D.new()
 			gravel.mesh = section
-			gravel.material_override = silt
+			gravel.material_override = _bed
 			gravel.extra_cull_margin = 1.
 			gravel.visibility_range_end = 78.+section.get_aabb().size.length()*.5
 			gravel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -120,6 +120,8 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 			left = -Valley.HALF_WIDTH-38.
 			right = Valley.HALF_WIDTH+38.
 		var grade := valley.waterline(z-.5)-valley.waterline(z+.5)
+		var slope := valley.stream_x(z+.5)-valley.stream_x(z-.5)
+		var side_slope := valley.channel(z+.5,fork).x-valley.channel(z-.5,fork).x if arm.y>.1 else slope
 		var cuts := CUTS if z>=174. else CHANNEL_CUTS
 		for col in cuts+1:
 			var x := lerpf(left,right,float(col)/cuts)
@@ -130,7 +132,12 @@ func _stream_mesh(half_length: float, spacing: float) -> ArrayMesh:
 			var distance := valley.shore_distance(x,absf(x-mid)-half,arm)
 			if z>=176.:
 				distance = valley.water_distance(Vector3(x,base,z))
-			mesh.set_uv(Vector2((x-mid)/half,z))
+			# Bake flow once along each cross-section, including the winding side channels.
+			var side := arm.y>.1 and absf(x-arm.x)-arm.y<absf(x-mid)-half
+			var tangent := side_slope if side else slope
+			var rate := clampf(2.6/arm.y,.46,1.18) if side else 1.
+			mesh.set_color(Color(clampf(.5+tangent*.15,0.,1.),rate*.8,.0))
+			mesh.set_uv(Vector2((x-arm.x)/arm.y if side else (x-mid)/half,z))
 			mesh.set_uv2(Vector2(clampf(1.+distance/3.6,0.,1.),grade))
 			mesh.set_normal(Vector3(0,1,grade).normalized())
 			mesh.add_vertex(Vector3(x,base,z))
@@ -194,6 +201,8 @@ func set_canopy(mask: Texture2D,span: float) -> void:
 
 
 func set_night(value: float) -> void:
+	_bed.set_shader_parameter("elapsed",field.elapsed)
+	_bed.set_shader_parameter("sunlight",field.climate.sun*(1.-field.climate.cover))
 	_material.set_shader_parameter("night",value)
 	_material.set_shader_parameter("rainfall",field.climate.shower*(1.-field.climate.frost))
 	_material.set_shader_parameter("winter",field.climate.season.w)

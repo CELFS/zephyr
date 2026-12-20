@@ -124,11 +124,13 @@ func _sway(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var time := field.elapsed
-	var shade := field.climate.cover*smoothstep(-.33,.92,sin(time*.041)*cos(time*.024))
+	var air := field.climate
+	var cover := air.cover*(1.-smoothstep(air.CLOUD_BASE,air.CLOUD_TOP,air.altitude(field.player.position)))
+	var shade := cover*smoothstep(-.33,.92,sin(time*.041)*cos(time*.024))
 	var above := smoothstep(0.0, 0.31, solar_axis.y)
 	var moon := night*smoothstep(.0,.32,lunar_axis.y)*(.58+.42*cos(phase))
-	sun.light_energy = (1.55 - shade * .28) * above * (1.-field.climate.cover*.41) + moon * 0.235
-	sun.shadow_opacity = lerpf(.91,.61,field.climate.cover) * smoothstep(0.10, 0.41, solar_axis.y)
+	sun.light_energy = (1.55 - shade * .28) * above * (1.-cover*.41) + moon*.235*(1.-cover*.73)
+	sun.shadow_opacity = lerpf(.91,.61,cover) * smoothstep(0.10, 0.41, solar_axis.y)
 	sun.light_color = Color("ffe4b8").lerp(Color("ff9b59"), twilight).lerp(Color("a6bee1"), night)
 	# Keep low sunlight warm without projecting the far ridge across the valley.
 	var key := solar_axis if solar_axis.y >= 0.0 else lunar_axis

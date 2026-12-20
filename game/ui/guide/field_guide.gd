@@ -728,11 +728,12 @@ func _draw() -> void:
 						draw_colored_polygon(PackedVector2Array([spot+Vector2(-4,-3),spot+Vector2(4,-3),spot+Vector2(0,5)]),Gold)
 				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
-		if choice==hours.threads.GAMES and not games.finished and games.walks.region>=0 and games.walks.meter>=.0:
+		var meter := games.weather.meter if games.weather.mode>=0 else games.walks.meter
+		if choice==hours.threads.GAMES and not games.finished and meter>=.0:
 			var bar := _threads_button.position+Vector2(22.,32.)
 			var span := Vector2(width-44.,0.)
 			draw_line(bar,bar+span,Color(Paper,.24),2.)
-			draw_line(bar,bar+span*games.walks.meter,Gold,2.5)
+			draw_line(bar,bar+span*meter,Gold,2.5)
 		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)

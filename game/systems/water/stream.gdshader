@@ -42,6 +42,7 @@ uniform vec3 backwater;
 varying vec2 water_xz;
 varying vec2 gust;
 varying float wake;
+varying vec2 current;
 
 // Intersect the disturbed reflection ray with the cottage facade and its two roof planes.
 vec4 cottage(vec3 origin, vec3 ray) {
@@ -101,6 +102,7 @@ vec2 paper_image(vec3 origin, vec3 ray) {
 
 void vertex() {
 	water_xz = VERTEX.xz;
+	current = clear_stream ? vec2((COLOR.r-.5)/.15,1.)*speed*(COLOR.g/.8) : vec2(0.,speed);
 	// Broad cloud shadows interpolate across the river mesh, including the far reach.
 	shade = clear_stream ? cloud_shade(riffles,water_xz,sun_ray,simple_water) : 0.;
 	gust = vec2(0.0);
@@ -169,11 +171,15 @@ void fragment() {
 	slope += .012*vec2(sin(27.*drift+wave),sin(15.*drift-2.*wave));
 	// Two advected, elongated scales break up the regular waves along the current.
 	if (clear_stream && range_m<35.) {
-		vec2 flow_uv = vec2(water_xz.x*.081,downstream*.245);
+		// Cross-fade two short displacements so neighbouring currents never stretch apart.
+		float a = fract(elapsed*.22);
+		float b = fract(a+.5);
+		vec2 flow_uv = (water_xz-current*(a*4.545))*vec2(.081,.245);
 		float drift_a = texture(riffles,flow_uv).r;
-		float drift_b = texture(riffles,flow_uv.yx*vec2(1.71,.73)+vec2(elapsed*.033,.0)).r;
+		float drift_b = texture(riffles,(water_xz-current*(b*4.545))*vec2(.081,.245)).r;
+		float curl = mix(drift_b,drift_a,1.-abs(a*2.-1.))-.5;
 		float nearby = 1.-smoothstep(18.,35.,range_m);
-		slope = mix(slope,slope*.72+(vec2(drift_a,drift_b)-.5)*vec2(.111,.169),nearby);
+		slope = mix(slope,slope*.82+curl*(vec2(.071,.16)+current*.044),nearby);
 	}
 	slope *= 1.0 - 0.55 * shelter;
 	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
@@ -296,6 +302,12 @@ void fragment() {
 	float glitter = smoothstep(.981,1.,facet)*(.19+.81*smoothstep(-.44,.86,crest+wave*.44));
 	float reach = smoothstep(.29,.89,grazing)*(1.-smoothstep(.6,1.,bank));
 	vec3 reflected = mix(vec3(.47,.61,.62),vec3(.18,.39,.53),smoothstep(.04,.58,ray.y));
+	if (clear_stream && !simple_water && range_m<42. && ray.y>.035) {
+		vec2 sky_uv = (water_xz-advection+ray.xz*(57./max(.045,ray.y)))*.00071;
+		float vapour = .69*texture(riffles,sky_uv).r+.31*texture(riffles,sky_uv*.31+vec2(.53,.37)).r;
+		float cloud = smoothstep(.594-.244*cloud_cover,.751-.244*cloud_cover,vapour);
+		reflected = mix(reflected,vec3(.85,.88,.83),cloud*(1.-smoothstep(26.,42.,range_m)));
+	}
 	reflected = mix(reflected,vec3(.91,.427,.187),sunset*smoothstep(.15,.94,facet));
 	ALBEDO = mix(ALBEDO,reflected,(.14+.15*streak)*gap_light*reach);
 	float spark = smoothstep(.91,.995,facet)*smoothstep(.63,.97,crest)*smoothstep(.12,.9,wave);
@@ -338,6 +350,9 @@ void fragment() {
 	ROUGHNESS = mix(.24,.42,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .81 - .19*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
+	float clear_pool = (1.-smoothstep(5.,15.,range_m))*(1.-smoothstep(.13,.7,grazing));
+	sheen -= .29*clear_pool*(1.-ice_edge)*(1.-.79*pressure)*(1.-.65*rainfall);
+	sheen += .13*ice_edge;
 	ALPHA = clear_stream && water_xz.y>185. ? 1. : clear_stream ? mix(min(.96,sheen),1.,smoothstep(32.,70.,range_m)) : 1.;
 	if (simple_water && range_m>60.) {
 		float fade = smoothstep(60.,84.,range_m);

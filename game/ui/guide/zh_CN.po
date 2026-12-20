@@ -5468,3 +5468,87 @@ msgstr "秋风送翅果飞得快，山谷回响五次，浪也来得急。"
 
 msgid "WALK_WEATHER_3"
 msgstr "冬天的翅果慢慢落。到芦苇旁，多陪小鸟待一会儿。"
+
+msgid "SKY_TITLE"
+msgstr "天空与水的呼吸"
+
+msgid "SKY_RIVER_PAGE"
+msgstr "河岸游戏"
+
+msgid "SKY_SHOWER"
+msgstr "借云还雨"
+
+msgid "SKY_SHOWER_HOW"
+msgstr "靠近河上的花环，朝环心轻点左键，卷起水珠。"
+
+msgid "SKY_SHOWER_STEP_0"
+msgstr "顺着金色标记找花环。朝水面吹一口，让水珠跟着你。"
+
+msgid "SKY_SHOWER_STEP_1"
+msgstr "飞到风筝坡上方，按空格升入云层，按 X 停一会儿。"
+
+msgid "SKY_SHOWER_STEP_2"
+msgstr "按 Ctrl 降到金花上方。朝下吹，天暖落雨，天冷积雪。"
+
+msgid "SKY_HILL"
+msgstr "带着水珠飞向风筝坡上空的花环，按空格上升。"
+
+msgid "SKY_CLIMB"
+msgstr "顺着上升气流，按空格升到云层里的花环。"
+
+msgid "SKY_LOWER"
+msgstr "飞得太高了，按 Ctrl 降回云层。"
+
+msgid "SKY_HOLD"
+msgstr "按 X 停在云里，等水珠聚在一起。"
+
+msgid "SKY_RETURN"
+msgstr "按 Ctrl 下降，跟着金色标记找坡上的金花。"
+
+msgid "SKY_RELEASE"
+msgstr "飞到金花上方，低头轻点左键。"
+
+msgid "SKY_RAIN"
+msgstr "雨水渗进了泥土。现在可以带颗种子来。"
+
+msgid "SKY_SNOW"
+msgstr "坡上积了一层雪。天暖后，雪水会渗进泥土。"
+
+msgid "SKY_SHOAL"
+msgstr "引鱼入湾"
+
+msgid "SKY_SHOAL_HOW"
+msgstr "靠近金色浮花，从上游朝下游轻吹，给鱼群带路。"
+
+msgid "SKY_SHOAL_STEP_0"
+msgstr "找到水面上的金花。让它在你和下游花环之间。"
+
+msgid "SKY_SHOAL_STEP_1"
+msgstr "对准金花轻点左键。鱼群落后时，松开左键等一等。"
+
+msgid "SKY_SHOAL_STEP_2"
+msgstr "把金花送进花环，停风，让鱼群在水草间安顿下来。"
+
+msgid "SKY_LEAD"
+msgstr "朝花环轻吹金花，别让鱼群落得太远。"
+
+msgid "SKY_WAIT"
+msgstr "松开左键。等鱼群追上金花再吹。"
+
+msgid "SKY_NUDGE"
+msgstr "再轻轻吹一下金花，送它进花环。"
+
+msgid "SKY_SETTLE"
+msgstr "停风，等鱼群在花环里安顿下来。"
+
+msgid "TITLE_SKY_SHOWER"
+msgstr "从河里借来的一片云"
+
+msgid "TEXT_SKY_SHOWER"
+msgstr "河上的水珠陪我飞过风筝坡。\n它们在高处挨到一起，\n又落在一朵金花身旁。"
+
+msgid "TITLE_SKY_SHOAL"
+msgstr "等一等身后的银光"
+
+msgid "TEXT_SKY_SHOAL"
+msgstr "起初我吹得太急，\n后来我学会等一等。\n金花停在水草间，鱼群也到了。"

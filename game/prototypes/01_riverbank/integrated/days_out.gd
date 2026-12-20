@@ -204,6 +204,8 @@ func setup(homes: Homes,land: Paths.Valley,note: Callable,brush: Looms.Stitches,
 	_note = note
 	_wind = homes._trade._wind
 	paths.setup(land)
+	# Keep the graded surface sampler alive after the one-off terrain survey.
+	land.fitted_ground = paths.ground
 	add_child(grove)
 	grove.setup(paths,_wind,note)
 	# The floor plan and the residents use the same address book.

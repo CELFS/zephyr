@@ -676,10 +676,9 @@ func _ride(p: Vector3,source: Flow = null) -> Vector3:
 	var field := control.field
 	var sky := field.climate
 	var v := sky.flow(p)*1.62+field.breeze*.61+field.airway(p)+field.disturbance(p).limit_length(4.)*.61
-	var ground := sky.terrain[sky.slot(p)].x
-	var above := p.y-ground
+	var above := sky.altitude(p)
 	var high := smoothstep(10.,40.,above)
-	v.x += high*(2.4+sin(sky.clock))
+	v += sky.flow(p).slide(Vector3.UP).limit_length(3.)*high*.72
 	v.y += .21*sin(field.elapsed*.42+p.x*.07)-smoothstep(33.,59.,above)*2.9
 	if v.length()<.88:
 		v += Vector3(.39,.12,1.04)

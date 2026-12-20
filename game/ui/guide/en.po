@@ -5468,3 +5468,87 @@ msgstr "Autumn seeds fly fast. Remember five flashes and watch for quick waves."
 
 msgid "WALK_WEATHER_3"
 msgstr "Winter seeds fall slowly. Stay still a little longer by the reeds."
+
+msgid "SKY_TITLE"
+msgstr "Sky and water"
+
+msgid "SKY_RIVER_PAGE"
+msgstr "River games"
+
+msgid "SKY_SHOWER"
+msgstr "Borrow a cloud"
+
+msgid "SKY_SHOWER_HOW"
+msgstr "Fly to the river wreath. Puff into its centre to lift the droplets."
+
+msgid "SKY_SHOWER_STEP_0"
+msgstr "Find the gold mark on the river. Puff at the water to gather spray."
+
+msgid "SKY_SHOWER_STEP_1"
+msgstr "Over Kite Hill, hold Space to climb into the cloud layer. Brake with X."
+
+msgid "SKY_SHOWER_STEP_2"
+msgstr "Descend with Ctrl. Blow down over the gold flower for rain or snow."
+
+msgid "SKY_HILL"
+msgstr "Take the drops to the wreath above Kite Hill. Hold Space to rise."
+
+msgid "SKY_CLIMB"
+msgstr "Hold Space to ride the updraft towards the high wreath."
+
+msgid "SKY_LOWER"
+msgstr "Above the clouds. Hold Ctrl to descend to the wreath."
+
+msgid "SKY_HOLD"
+msgstr "Brake with X. Stay in the cloud layer as the droplets gather."
+
+msgid "SKY_RETURN"
+msgstr "Descend with Ctrl. Follow the gold mark to the hillside flower."
+
+msgid "SKY_RELEASE"
+msgstr "Hover above the gold flower. Look down and tap left click."
+
+msgid "SKY_RAIN"
+msgstr "The soil is damp. Bring a seed while the ground is wet."
+
+msgid "SKY_SNOW"
+msgstr "Snow settles on the slope. The thaw will water the ground."
+
+msgid "SKY_SHOAL"
+msgstr "Lead the shoal"
+
+msgid "SKY_SHOAL_HOW"
+msgstr "Get upstream of the gold flower and puff downstream to lead the fish."
+
+msgid "SKY_SHOAL_STEP_0"
+msgstr "Find the floating flower. Keep it between you and the wreath."
+
+msgid "SKY_SHOAL_STEP_1"
+msgstr "Puff at the flower. Let go and wait if the fish fall behind."
+
+msgid "SKY_SHOAL_STEP_2"
+msgstr "Guide the flower into the wreath. Let the fish settle among the pads."
+
+msgid "SKY_LEAD"
+msgstr "Puff the flower towards the wreath. Keep the shoal close."
+
+msgid "SKY_WAIT"
+msgstr "Let go. Wait for the fish to catch up with the flower."
+
+msgid "SKY_NUDGE"
+msgstr "Give the flower another gentle push into the wreath."
+
+msgid "SKY_SETTLE"
+msgstr "Stop blowing and let the shoal settle inside the wreath."
+
+msgid "TITLE_SKY_SHOWER"
+msgstr "A cloud from the river"
+
+msgid "TEXT_SKY_SHOWER"
+msgstr "The river flew with me over Kite Hill.\nHigh above the grass, the drops gathered\nand fell beside a golden flower."
+
+msgid "TITLE_SKY_SHOAL"
+msgstr "A glint of silver"
+
+msgid "TEXT_SKY_SHOAL"
+msgstr "I learned to leave a pause between puffs.\nThe flower came to rest among the pads.\nA flash of silver followed."

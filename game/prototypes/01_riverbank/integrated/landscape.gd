@@ -87,7 +87,7 @@ func _process(_delta: float) -> void:
 	var time := (daylight.day-1)*24.+daylight.hour
 	var wind := field.climate.flow(field.player.position)+field.breeze
 	if _sky_time>=.0 and time>=_sky_time:
-		_cloud_travel += Vector2(wind.x,wind.z)*(time-_sky_time)*.31
+		_cloud_travel += Vector2(wind.x,wind.z)*(time-_sky_time)*daylight.day_seconds/96.
 	else:
 		_cloud_travel = Vector2.ZERO
 	_sky_time = time
@@ -98,7 +98,8 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("upper_travel",Vector2(eye.x,eye.z)-advection.rotated(.31)*1.31)
 	_sky.set_shader_parameter("evolution",time*.004)
 	_sky.set_shader_parameter("travel",drift)
-	_sky.set_shader_parameter("altitude",eye.y-field.climate.terrain[field.climate.slot(eye)].x)
+	var height := field.climate.altitude(eye)
+	_sky.set_shader_parameter("altitude",height)
 	_sky.set_shader_parameter("stars_frame",daylight.stars)
 	_sky.set_shader_parameter("moon_axis",daylight.lunar_axis)
 	_sky.set_shader_parameter("phase",daylight.phase)
@@ -151,11 +152,11 @@ func _process(_delta: float) -> void:
 	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
 	leaf_paint.set_shader_parameter("moisture",maxf(wetness,dew*.58)*(1.-sky.season.w))
-	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
 	var haze := .00068+.00048*low+.00082*dew*low+.00038*low*sky_light
 	environment.fog_sun_scatter = (.15+.21*dew+.19*daylight.twilight)*(1.-sky.cover)*(1.-night)
-	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
+	var inside := smoothstep(Climate.CLOUD_BASE,Climate.CLOUD_BASE+8.,height)*(1.-smoothstep(Climate.CLOUD_TOP-8.,Climate.CLOUD_TOP,height))
+	environment.fog_density = haze+(.0036+.017*inside)*sky.mist+.00135*sky.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight
 	_sky.set_shader_parameter("axis", daylight.solar_axis)

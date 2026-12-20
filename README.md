@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.58.0 · Woods and seasons** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.59.0 · The breath of sky and water** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -14,9 +14,19 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
 
+## The breath of sky and water
+
+**Follow the weather.** Open **C → G → Sky and water**. Each game has three steps. Follow the gold mark and watch the bar below the game title. Both games keep a best time and a win count. A replay takes you to another patch of hillside or a different shoal.
+
+**Borrow a cloud.** Blow into the wreath on the river to collect spray. Fly towards Kite Hill and hold **Space** to rise to the high wreath. Brake with **X** and stay there while the drops gather. Descend with **Ctrl**, look down at the marked flower and blow. Bring a seed to the damp soil within 45 seconds. In freezing weather the water settles as snow and feeds the soil as it melts.
+
+**Lead the shoal.** Find the floating gold flower and get behind it. Send short puffs towards the downstream wreath. Look down through the water to check the distance between the fish and the flower. If the fish scatter, let the water settle. Bring them into the wreath together and stop blowing.
+
+**Above and below the clouds.** Approach a ridge from the windward side to feel the air lift. Climb through the mist and listen as the rain fades above the cloud tops. Look down at the moving patches of light on the river, then skim a side channel to see the gravel through the ripples.
+
 ## Woods and seasons
 
-**Choose a walk.** Press **C → G → Right** for Seasonal walks. Up and Down select a place. Press **Enter** and follow the gold mark. If you find a site on your own, **C → G** selects the nearby walk. You can visit the four places in any order.
+**Choose a walk.** Open **C → G → Woods and seasons**. Up and Down select a place. Press **Enter** and follow the gold mark. If you find a site on your own, **C → G** selects the nearby walk. You can visit the four places in any order.
 
 **Winged seeds.** Find the low branches along the western woodland trail. Blow a seed loose, follow its spin and fly into it before it lands. Catch one from each branch. Autumn seeds drift farther with the wind.
 
@@ -50,7 +60,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## Many ways to play with the wind
 
-**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Left and Right switch between the five river games and four seasonal walks. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
+**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Click a tab or use Left and Right to switch between **River games**, **Woods and seasons** and **Sky and water**. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
 
 **Buoy run.** Fly upstream to the race boat. Get behind the stern and blow towards the gap between the red and green flags. Change sides to steer through three gates. The clock starts with the first forward push. A missed gate sends the boat back to the last crossing. The flags change sides on the next run.
 

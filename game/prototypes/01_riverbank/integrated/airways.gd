@@ -11,6 +11,8 @@ var _player: FlightPlayer
 var _sky: SkyClock
 var _land: Valley
 var _ridge_lift := .0
+var _current := Vector3.ZERO
+var _probe := .0
 signal rising
 signal racing
 
@@ -54,8 +56,18 @@ func _physics_process(delta: float) -> void:
 	var eye := _player.global_position
 	var t := _sky.field.elapsed
 	var flow := _sky.field.airway(eye)
-	_ridge_lift = lerpf(_ridge_lift,_updraft(eye),1.-exp(-delta*4.2))
-	_player.lift_flow = flow+Vector3.UP*_ridge_lift
+	var air := _sky.field.climate
+	_probe -= delta
+	if _probe<=.0:
+		_probe = .1
+		_ridge_lift = _updraft(eye)
+	var height := air.altitude(eye)
+	var free := smoothstep(9.,air.CLOUD_BASE,height)
+	var jet := air.flow(eye).limit_length(3.6)
+	jet.y *= 1.-smoothstep(air.CLOUD_BASE,air.CLOUD_TOP,height)
+	var drift := jet*free*(.34+.29*smoothstep(air.CLOUD_BASE,air.CLOUD_TOP,height))
+	_current = _current.lerp(drift+Vector3.UP*_ridge_lift,1.-exp(-delta*4.2))
+	_player.lift_flow = flow+_current
 	var speed := _player.velocity.length()
 	if speed>3.:
 		if flow.y>2.:
@@ -63,9 +75,12 @@ func _physics_process(delta: float) -> void:
 		if flow.z>2.:
 			racing.emit()
 	var close := eye.distance_squared_to(thermal)<4900.
+	var at_bridge := eye.distance_squared_to(bridge)<1200.
 	var fast := smoothstep(8.,19.,speed)
 	var visible_count := 0
-	for j in COUNT:
+	var first := 0 if close else (52 if at_bridge else 76)
+	var last := COUNT if fast>.0 else (76 if at_bridge else 52)
+	for j in range(first,last):
 		var u := fposmod(j*.618034+t*(.099 if j<52 else .231),1.)
 		var p: Vector3
 		var v: Vector3
@@ -78,7 +93,7 @@ func _physics_process(delta: float) -> void:
 			p = thermal+radial*(3.+1.38*sin(j*1.91)+u*2.)+Vector3.UP*(5.+u*22.)
 			v = _sky.field.airway(p)
 		elif j<76:
-			if eye.distance_squared_to(bridge)>1200.:
+			if not at_bridge:
 				continue
 			p = bridge+Vector3(2.9*sin(j*3.92),.62+.39*cos(t+j),14.*u-7.)
 			v = Vector3.BACK

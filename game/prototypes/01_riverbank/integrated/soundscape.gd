@@ -154,12 +154,14 @@ func _physics_process(_delta: float) -> void:
 	_last_sample = field.elapsed
 	if days:
 		_indoors = days.hearths.inside(ear)
-		var wet := field.climate.rainfall(ear)*(1.-field.climate.frost)
-		var height := field.climate.terrain[field.climate.slot(ear)].x
+		var fall := field.climate.falling(ear)
+		var wet := fall*(1.-field.climate.frost)
+		var height := ear.y-field.climate.altitude(ear)
 		close.advance(dt,ear,wet,_indoors,height)
-		_rain.global_position = ear+Vector3.UP*1.8
-		_rain.pitch_scale = .63 if _indoors else 1.74
-		_level(_rain,wet*(.21 if _indoors else .34),dt)
+		var front := field.climate.flow(ear).slide(Vector3.UP).limit_length(2.)
+		_rain.global_position = ear+Vector3.UP*1.8-front*.76
+		_rain.pitch_scale = .63 if _indoors else lerpf(1.74,.72,field.climate.frost)
+		_level(_rain,(wet+.18*(fall-wet))*(.21 if _indoors else .34),dt)
 		_crackle -= dt
 		var flutter := .0
 		for r in days.hearths.rooms:
@@ -310,7 +312,10 @@ func _wind(ear: Vector3, dt: float) -> void:
 	var pilot := field.player as FlightPlayer
 	var drift := field.player.get_real_velocity()
 	if pilot.listening: drift = Vector3.ZERO
-	var center := ear - field.breeze.normalized() * 1.5
+	var height := field.climate.altitude(ear)
+	var exposed := smoothstep(8.,field.climate.CLOUD_TOP,height)
+	var wind := field.breeze+field.climate.flow(ear)*(.18+.48*exposed)
+	var center := ear-(wind-drift*.16).normalized()*1.5
 	var weight := 0.12
 	var peak := 0.0
 	for i in field.count:
@@ -325,9 +330,9 @@ func _wind(ear: Vector3, dt: float) -> void:
 	_air.global_position = center
 	var intensity := minf(1.0, peak / (3.5 + peak) + drift.length() * 0.028)
 	var scale_air := pilot.scale_air
-	_air.pitch_scale = clampf(.87+intensity*.32-.12*log(scale_air),.58,1.58)
+	_air.pitch_scale = clampf(.87+intensity*.32-.12*log(scale_air)+.16*exposed-.12*field.climate.mist,.58,1.58)
 	_wash = lerpf(_wash,intensity,1.-exp(-dt*(6. if intensity>_wash else 2.3)))
-	_level(_air, .049+field.breeze.length()*.087+_wash*.54,dt)
+	_level(_air,.049+minf(3.2,wind.length())*.087+_wash*.54+.069*exposed,dt)
 	_bow_gap -= dt
 	if _bow_gap<=.0 and boat.global_position.distance_squared_to(ear)<81.:
 		var speed := boat.linear_velocity.length()

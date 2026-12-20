@@ -12,9 +12,14 @@ const Sounds := preload("close_sounds.gd")
 enum Game { SAIL, GLIDE, FLOWERS, DOVE, LIGHTS }
 const Walks := preload("season_walks.gd")
 const RiverKeys := ["PLAY_SAIL","PLAY_GLIDE","PLAY_FLOWERS","PLAY_DOVE","PLAY_LIGHTS"]
-const Keys := RiverKeys+Walks.Keys
-const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units
-const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds
+const Weather := preload("weather_games.gd")
+const Keys := RiverKeys+Walks.Keys+Weather.Keys
+const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units+Weather.Units
+const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds+Weather.Effects
+enum Page { RIVER, SEASONS, SKY }
+const Pages := [RiverKeys,Walks.Keys,Weather.Keys]
+const Titles := ["SKY_RIVER_PAGE","WALK_TITLE","SKY_TITLE"]
+var weather := Weather.new()
 var walks := Walks.new()
 const Radius := 2.2
 const Pad := 1.55
@@ -72,6 +77,19 @@ func setup(river: River,control: ControlAir,plants: Plants,sound: Sounds,note: C
 	reset()
 
 
+func page(index: int) -> int:
+	for j in Pages.size():
+		if index<Pages[j].size(): return j
+		index -= Pages[j].size()
+	return Page.RIVER
+
+
+func first(group: int) -> int:
+	var offset := 0
+	for j in group: offset += Pages[j].size()
+	return offset
+
+
 func reset() -> void:
 	stop()
 	walks.stamps.clear()
@@ -102,6 +120,7 @@ func snapshot() -> Dictionary:
 func stop() -> void:
 	set_physics_process(false)
 	walks.clear()
+	weather.stop()
 	if mode==Game.FLOWERS: _control.preferred_batches.clear()
 	if _props:
 		_props.queue_free()
@@ -192,9 +211,14 @@ func start(index: int) -> void:
 			_show_lights()
 			target = _marks[1]
 		_:
-			walks.start(index-RiverKeys.size(),_props,wins[index])
-			target = walks.target
-			total = walks.total
+			if page(index)==Page.SKY:
+				weather.start(index-first(Page.SKY),_props,wins[index])
+				target = weather.target
+				total = weather.total
+			else:
+				walks.start(index-first(Page.SEASONS),_props,wins[index])
+				target = walks.target
+				total = walks.total
 	set_physics_process(true)
 
 
@@ -221,7 +245,7 @@ func _win(value: int,at: Vector3) -> void:
 	_eligible.clear()
 	_coast = 0.
 	if _boat: _boat.freeze = false
-	if not _boat and not _dove: set_physics_process(false)
+	if not _boat and not _dove and weather.mode<0: set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -232,12 +256,20 @@ func _physics_process(delta: float) -> void:
 			_flap(_river.field.elapsed)
 		if _coast>8.:
 			set_physics_process(false)
+			weather.stop()
 			_props.queue_free()
 			_props = null
 			_dove = null
 			_boat = null
 		return
 	var eye := _river.field.player.global_position
+	if weather.mode>=0:
+		weather.advance(eye,delta)
+		target = weather.target
+		progress = weather.progress
+		hint = weather.hint
+		if weather.result>0: _win(weather.result,weather.target)
+		return
 	if _started: clock += delta
 	match mode:
 		Game.SAIL: _sail()

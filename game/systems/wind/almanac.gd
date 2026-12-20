@@ -11,15 +11,16 @@ static func quarter(hour: float) -> int:
 
 # Crossfade either side of a boundary so sunset, snow and leaves change continuously.
 static func weights(hour: float) -> Vector4:
-	var u := fposmod(hour/HOURS,4.)
-	var from := floori(u)
+	var u := hour/HOURS
+	var from := quarter(hour)
+	var phase := u-floorf(u)
 	var result := Vector4.ZERO
-	if u-from<.5:
-		var prev := .5*(1.-smoothstep(.0,.32,u-from))
+	if phase<.5:
+		var prev := .5*(1.-smoothstep(.0,.32,phase))
 		result[from] = 1.-prev
 		result[posmod(from-1,4)] = prev
 	else:
-		var after := .5*smoothstep(.68,1.,u-from)
+		var after := .5*smoothstep(.68,1.,phase)
 		result[from] = 1.-after
 		result[(from+1)%4] = after
 	return result

@@ -130,7 +130,7 @@ func resize_book(bounds: Vector2) -> void:
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_choices.clear()
 	for i in threads.Paths.size():
-		_choices.append(Rect2(size*.5+Vector2(-322,-157+i*66),Vector2(644,62)))
+		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*56),Vector2(644,53)))
 	_pin = Rect2(size*.5+Vector2(-146,182),Vector2(292,46))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
@@ -465,20 +465,29 @@ func _draw_choices() -> void:
 		var sharing := i==threads.COLORS and stage==3
 		_panel(box,Color("315a58") if i==_cursor else Color("183b43"))
 		var active := i==threads.selected
-		if i==_cursor: draw_line(point+Vector2(2,9),point+Vector2(2,53),Brass,4.,true)
-		_stamp(i,point+Vector2(43,31),Brass if i==_cursor or stage==3 else Silver)
-		draw_string(font,point+Vector2(82,24),tr("FLAG_HEADING" if sharing else key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
+		if i==_cursor: draw_line(point+Vector2(2,9),point+Vector2(2,45),Brass,4.,true)
+		var total := threads.Villages.PLACES.size() if i==threads.WORKSHOP else 3
+		draw_set_transform(point+Vector2(40,26),.0,Vector2.ONE*.81)
+		_stamp(i,Vector2.ZERO,Brass if i==_cursor or stage==total else Silver)
+		draw_set_transform(Vector2.ZERO)
+		draw_string(font,point+Vector2(76,21),tr("FLAG_HEADING" if sharing else key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
 		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,19),15,Brass)
-		for k in 3:
-			var dot := point+Vector2(555+k*25,19)
+		for k in total:
+			var dot := point+Vector2(610-(total-1-k)*21,17)
+			if i==threads.WORKSHOP:
+				var step := threads.workshop_step(k)
+				var dye: Color = threads.Villages.PLACES[k].paint
+				draw_circle(dot,7.,Brass if step==3 else Silver,false,1.4,true)
+				if step>0: draw_circle(dot,5. if step>=2 else 2.,dye.lightened(.32),true,-1.,true)
+				continue
 			var done := threads.flags.has(k) if sharing else stage>k
 			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)
 		var line := tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
 		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
-		if active and (stage<3 or i==threads.SIGN): line = tr(threads.hint())
+		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP]): line = tr(threads.hint())
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
-		draw_string(font,point+Vector2(82,50),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
+		draw_string(font,point+Vector2(76,44),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
 	_button(_pin,tr("THREAD_STOP" if threads.selected==_cursor else "THREAD_PIN"),true)
 
 
@@ -505,6 +514,11 @@ func _stamp(index: int,p: Vector2,tint: Color) -> void:
 				draw_line(bud,bud+spoke*11.,tint,1.,true)
 				draw_circle(bud+spoke*11.,2.,tint)
 			draw_line(p+Vector2(1,10),p+Vector2(14,4),tint,2.,true)
+		threads.WORKSHOP:
+			for k in 4:
+				var d := Vector2.UP.rotated(k*PI*.5+.31)
+				draw_colored_polygon(PackedVector2Array([p,p+d*22.,p+d*17.+d.orthogonal()*9.]),tint)
+			draw_circle(p,4.,Brass)
 		threads.SIGN:
 			draw_polyline(PackedVector2Array([p+Vector2(-13,-6),p+Vector2(0,-19),p+Vector2(13,-6)]),tint,2.,true)
 			draw_rect(Rect2(p+Vector2(-14,-6),Vector2(28,21)),tint,false,2.)

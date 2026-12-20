@@ -2,6 +2,7 @@ extends RefCounted
 
 signal changed(key: String)
 
+const Stories := preload("workshop_stories.gd")
 const Days := preload("days_out.gd")
 const Pen := preload("wind_stitches.gd")
 const Shape := preload("shapes.gd")
@@ -11,6 +12,7 @@ const FACE := Vector3(0,-.31,.052)
 const DYES := [Color("276f71"),Color("b44932"),Color("56639b"),Color("6b763b")]
 enum Stage { SEEK, ASK, DRY, HUNG }
 
+var stories := Stories.new()
 var stage := Stage.SEEK
 var host := -1
 var motif := 0
@@ -29,11 +31,13 @@ var _next_look := .0
 
 func setup(days: Days) -> void:
 	_days = days
+	stories.setup(days)
 	days.stitches.completed.connect(_stroke)
 	reset()
 
 
 func reset() -> void:
+	stories.reset()
 	for board in _boards:
 		board.hide()
 		board.queue_free()
@@ -53,6 +57,10 @@ func reset() -> void:
 
 func target() -> Vector3:
 	return _board.to_global(FACE) if _board else Vector3.INF
+
+
+func follow_up() -> bool:
+	return motif>=Stories.OFFSET and (stage==Stage.ASK or stage==Stage.HUNG and not visited)
 
 
 func hint() -> String:
@@ -92,7 +100,8 @@ func offer(a: Days.Local,hour: float) -> bool:
 	if _days._quiet>.0 or _days._homes._trade._porch._story.caption_time>.0 or _finished.has(_address(a)): return false
 	var day := floori(hour/24.)
 	var roll := hash(Vector3i(_salt,day,a.id))
-	if roll%5>=3: return false
+	var craft := stories.request(a.id)
+	if craft<0 and roll%5>=3: return false
 	var point := a.body.position+Vector3.UP*1.28
 	var eye := _days._wind.player.position
 	if absf(eye.y-point.y)>3. or _days._wind.climate.rainfall(point)>.36: return false
@@ -101,7 +110,7 @@ func offer(a: Days.Local,hour: float) -> bool:
 		_board.rotation.x = .0
 		_clear()
 	host = a.id
-	motif = (roll>>5)%2
+	motif = Stories.OFFSET+craft if craft>=0 else (roll>>5)%2
 	stage = Stage.ASK
 	_last_day = day
 	due = day*24.+43.
@@ -109,7 +118,10 @@ func offer(a: Days.Local,hour: float) -> bool:
 	_board.mesh = _carve(a,motif,drawing,false)
 	a.glance = eye
 	a.pause = 2.6
-	_days._say(a,"SIGN_BIRD" if motif==0 else "SIGN_BLOOM")
+	if craft>=0:
+		_days._say(a,"COPY_"+str(Stories.Places.PLACES[craft].key))
+	else:
+		_days._say(a,"SIGN_BIRD" if motif==0 else "SIGN_BLOOM")
 	changed.emit("SIGN_ASK")
 	return true
 
@@ -156,6 +168,7 @@ func _answer(hour: float) -> void:
 
 
 func advance(dt: float,hour: float) -> void:
+	stories.advance(dt,hour)
 	if stage==Stage.SEEK: return
 	if stage==Stage.ASK and hour>=due:
 		_board.hide()
@@ -170,6 +183,7 @@ func advance(dt: float,hour: float) -> void:
 		_board.mesh = _carve(a,motif,drawing,true)
 		a.rhythm.know_wind(due,"SIGN_THANKS")
 		changed.emit("SIGN_DAWN")
+		stories.hung(motif-Stories.OFFSET)
 	if stage==Stage.HUNG and visited and floori(hour/24.)>floori(due/24.):
 		_board.rotation.x = .0
 		_clear()
@@ -199,12 +213,13 @@ func _clear() -> void:
 
 
 func snapshot() -> Dictionary:
-	return {"salt":_salt,"day":_last_day,"stage":stage,"host":host,"motif":motif,"due":due,"seen":visited,"line":drawing.duplicate(),"finished":_finished.duplicate(true)}
+	return {"workshops":stories.snapshot(),"salt":_salt,"day":_last_day,"stage":stage,"host":host,"motif":motif,"due":due,"seen":visited,"line":drawing.duplicate(),"finished":_finished.duplicate(true)}
 
 
 func restore(data: Dictionary) -> void:
 	reset()
 	if data.is_empty(): return
+	stories.restore(data.get("workshops",{}))
 	_salt = data.salt
 	_last_day = data.day
 	stage = data.stage
@@ -240,6 +255,9 @@ func _carve(a: Days.Local,kind: int,line: PackedVector2Array,finished: bool) -> 
 		for i in range(1,line.size()):
 			if line[i].distance_squared_to(line[i-1])<.00001: continue
 			s.rod(FACE+Vector3(line[i-1].x,line[i-1].y,0),FACE+Vector3(line[i].x,line[i].y,0),.012,ink,1.,4)
+	elif kind>=Stories.OFFSET:
+		var place: Dictionary = Stories.Places.PLACES[kind-Stories.OFFSET]
+		Stories.emblem(s,FACE,place.craft,1.)
 	elif kind==0:
 		for k: float in [-1.,1.]:
 			s.triangle(FACE,FACE+Vector3(k*.175,.116,0),FACE+Vector3(k*.078,-.046,0),ink)

@@ -4292,3 +4292,129 @@ msgstr "蓝蝶捎来的花粉"
 
 msgid "TEXT_BLUE_CROSSING"
 msgstr "它顺着风的笔迹，落在另一朵花上。\n等水分和阳光都合适，这里的种子也许会在岸边发芽。"
+
+msgid "THREAD_WORKSHOP"
+msgstr "四乡风物"
+
+msgid "THREAD_WORKSHOP_0"
+msgstr "循金点去作坊帮忙，再在风轮上画出当地的纹样。"
+
+msgid "THREAD_WORKSHOP_1"
+msgstr "一处作坊留下了纹样。再去看看别处还缺什么。"
+
+msgid "THREAD_WORKSHOP_2"
+msgstr "已有两处纹样。循金点继续，也可以自己选下一站。"
+
+msgid "THREAD_WORKSHOP_3"
+msgstr "还有一处作坊，循金点去看看。"
+
+msgid "THREAD_WORKSHOP_4"
+msgstr "四处纹样都留下了。沿路听听居民聊起了什么。"
+
+msgid "CRAFT_FIND"
+msgstr "循金点去作坊，也可以先去别的村子。"
+
+msgid "CRAFT_WINDMILL"
+msgstr "西磨村 · 飞到大磨坊正面，对准轮心按住左键。"
+
+msgid "CRAFT_SALT_COVE"
+msgstr "白滩 · 按住 U 掠过近处的盐池，或按住左键吹池面。"
+
+msgid "CRAFT_POTTERS"
+msgstr "红窑村 · 靠近陶窑，按住左键往窑口送风。"
+
+msgid "CRAFT_TEA_HILL"
+msgstr "青坡 · 按住 U 扫过茶架，或用左键吹拂上层茶叶。"
+
+msgid "CRAFT_DRAW"
+msgstr "靠近金点，按住 U 在风轮正面画一笔，松开看花纹。"
+
+msgid "CRAFT_TALK"
+msgstr "沿村路找居民。听过作坊故事的人可能请你做门牌。"
+
+msgid "CRAFT_COMPLETE"
+msgstr "四乡纹样都传到了人家。按 C → Tab 选下一条线索。"
+
+msgid "CRAFT_HELP"
+msgstr "这阵风帮上忙了！按住 U 在作坊风轮上画一笔。"
+
+msgid "CRAFT_PRINT"
+msgstr "纹样留在风轮上了。等工人来上工，听听后来的故事。"
+
+msgid "CRAFT_HOME"
+msgstr "作坊的故事传到了家门口。"
+
+msgid "CRAFT_ALL"
+msgstr "四个村子的故事都有了家。"
+
+msgid "SAY_OUT_CRAFT_WINDMILL"
+msgstr "风呀，能再推一把磨坊的大风轮吗？"
+
+msgid "SAY_OUT_CRAFT_SALT_COVE"
+msgstr "帮忙拂过盐池吧，水汽散了才好收盐。"
+
+msgid "SAY_OUT_CRAFT_POTTERS"
+msgstr "能往窑口送些风吗？这一窑还得再烧一会儿。"
+
+msgid "SAY_OUT_CRAFT_TEA_HILL"
+msgstr "茶叶刚摊好，来阵风就好了。"
+
+msgid "SAY_OUT_CRAFT_DRAW"
+msgstr "在风轮上留一笔吧，布上也能印出你的花样。"
+
+msgid "SAY_OUT_CRAFT_HEARD"
+msgstr "风还会给作坊画花样？下回见到它，我也想请它帮忙。"
+
+msgid "SAY_OUT_COPY_WINDMILL"
+msgstr "听说你帮了西磨村，能给我家也画个风轮吗？"
+
+msgid "SAY_OUT_COPY_SALT_COVE"
+msgstr "听说了白滩的事。我想在门上留一朵盐花。"
+
+msgid "SAY_OUT_COPY_POTTERS"
+msgstr "朋友说你去过红窑村。给我家的门牌画只陶罐吧！"
+
+msgid "SAY_OUT_COPY_TEA_HILL"
+msgstr "听说你帮着晾茶了。能在我家门口留两片茶叶吗？"
+
+msgid "TITLE_CRAFT_HELP"
+msgstr "作坊里的风"
+
+msgid "TEXT_CRAFT_HELP"
+msgstr "风也能出一份力。\n按 C → Tab 选「四乡风物」，飞近作坊风轮，按住 U 在轮心画一笔。"
+
+msgid "TITLE_PRINT_WINDMILL"
+msgstr "西磨村的风轮"
+
+msgid "TEXT_PRINT_WINDMILL"
+msgstr "风推着磨坊转起来，我的笔迹也跟着转。工人下次来时，会看到这道花纹。"
+
+msgid "TITLE_PRINT_SALT_COVE"
+msgstr "白滩的盐花"
+
+msgid "TEXT_PRINT_SALT_COVE"
+msgstr "水汽离开盐池，盐花留在池边。风轮上的花样，也许会被人带回家。"
+
+msgid "TITLE_PRINT_POTTERS"
+msgstr "红窑村的陶印"
+
+msgid "TEXT_PRINT_POTTERS"
+msgstr "送进窑口的风，最后在轮心留下了印记。下回经过村道，留意谁想要一只陶罐门牌。"
+
+msgid "TITLE_PRINT_TEA_HILL"
+msgstr "青坡的两片叶子"
+
+msgid "TEXT_PRINT_TEA_HILL"
+msgstr "晾茶架旁的风轮记住了我的笔迹。等工人下工，也许有人会说起这阵风。"
+
+msgid "TITLE_CRAFT_HOME"
+msgstr "从作坊到家门"
+
+msgid "TEXT_CRAFT_HOME"
+msgstr "一个人在作坊里看见了纹样，又把故事讲给另一个人听。现在，另一扇门也有了自己的记号。"
+
+msgid "TITLE_CRAFT_ALL"
+msgstr "四乡来信"
+
+msgid "TEXT_CRAFT_ALL"
+msgstr "磨坊、盐池、陶窑和茶架旁的故事，都有人接着讲了下去。再沿村路飞一遍，还能认出那些门牌。"

@@ -93,6 +93,8 @@ func _ready() -> void:
 	chart.setup(memory.life.outings.paths,wind.field,_font)
 	memory.chart = chart
 	hours.following.connect(_follow)
+	memory.life.habits.signs.stories.changed.connect(func(key: String) -> void:
+		if not hours.tracking: _notify(tr("CRAFT_PRINT" if key.begins_with("PRINT_") else key),4.6))
 	memory.life.habits.signs.changed.connect(func(key: String) -> void:
 		if not hours.tracking and key in ["SIGN_ASK","SIGN_DAWN","SIGN_SKETCH","SIGN_PUFF","SIGN_VISIT"]:
 			_notify(tr(key),5.))

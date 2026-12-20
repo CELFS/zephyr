@@ -17,6 +17,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Unlock six-colour petal loops over water and keep the first full ring in the journal.
 - Meet neighbours looking for help with a door sign. Choose their sketch with a puff or leave a hand-drawn stroke. Follow the journal back to see the finished sign the next morning.
 - Find a blue butterfly on bright days and guide it between nearby flowers. Pollen reaches the next flower when the butterfly lands.
+- Help the mill, salt pans, kiln and tea racks. Draw on each workshop wheel and follow its story through workers and neighbours to a household sign.
+- Remember each workshop’s progress and who heard the story across saves.
+
+### Fixed
+
+- Set salt pans on stepped stone foundations so the slope no longer hides the working surface.
+- Keep brush strokes at the height of workshop racks, salt pans and wheels.
+- Keep seasonal blends in range when a hillside’s local time falls just before the turn of the year.
 
 ## [0.52.0] - 2026-12-20
 

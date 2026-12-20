@@ -30,6 +30,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Blue among the flowers.** On some bright days, look for blue wings along the riverbank. Wait for the butterfly to settle. Hold **U** and draw from its side to a different bloom nearby. Watch for it to land and carry pollen across. Moist soil and a mild season help the flowers spread.
 
+**Four village crafts.** Press **C → Tab** and follow **Four village crafts**. Face the mill hub at Westmill, the salt pans at Salt Cove, the kiln mouth at Redkiln or the drying rack at Tea Fold. Blow with the left button. At the pans and the tea rack you can also sweep across the surface with **U**. Then hold **U** and draw across the front of the workshop wheel. Look for a new pattern on the sails and a wooden badge on the worktable.
+
+**Follow the story home.** Workers who see a finished wheel can tell other people they meet. A neighbour who heard the story may ask for a matching door sign. The trail points to that door while the request is open and again when the paint is dry. Keep the local emblem with a puff or draw your own. The four dots in the journal fill as you mark the wheels. A gold rim means the story reached a home.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

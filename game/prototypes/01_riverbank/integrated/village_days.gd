@@ -17,6 +17,7 @@ class Yard:
 	var at: float
 	var root := Node3D.new()
 	var rotor: MeshInstance3D
+	var pans := PackedVector3Array()
 	var print_wheel := preload("pinwheel_print.gd").new()
 	var visitors: Dictionary[int,int] = {}
 	var planters: Array[MeshInstance3D] = []
@@ -164,7 +165,8 @@ func setup(paths: Paths,trade: Trade,brush: Stitches,note: Callable) -> void:
 		y.worker.y = floor_y
 		Art.apron(y.root,rise)
 		y.rotor = Art.wheel(y.root,y.kind,spec.paint)
-		y.goods = Art.yard(y.root,y.kind,spec.paint)
+		if y.kind==Craft.SALT: y.pans = Art.salt_terraces(y.root,paths)
+		y.goods = Art.yard(y.root,y.kind,spec.paint,y.pans)
 		add_child(y.load_node)
 		y.load_node.add_child(y.sling)
 		y.sling.mesh = _sling
@@ -287,6 +289,18 @@ func _show(y: Yard) -> void:
 		y.planters[j].scale = Vector3.ONE*(.61+.081*minf(8.,y.received))
 	for j in y.goods.size(): y.goods[j].visible = j<floori(y.stock)
 	y.crop.set_shader_parameter("harvest",y.reaped)
+
+
+func near_work(point: Vector3) -> bool:
+	for y in yards:
+		if point.distance_squared_to(y.root.global_position)>81.: continue
+		if point.distance_squared_to(y.rotor.global_position)<4.: return true
+		var p := y.root.to_local(point)
+		if y.kind==Craft.TEA and absf(p.x-.73)<1.81 and absf(p.z+1.62)<1.21 and p.y>.38 and p.y<2.42: return true
+		for pan in y.pans:
+			var delta := p-pan
+			if absf(delta.x)<1.26 and absf(delta.z)<1.25 and delta.y>.0 and delta.y<1.42: return true
+	return false
 
 
 func assist(route: int,dt: float) -> void:

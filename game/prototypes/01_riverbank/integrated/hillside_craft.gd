@@ -115,7 +115,20 @@ static func wheel(root: Node3D,kind: int,tint: Color) -> MeshInstance3D:
 	return sail.place(root,hub)
 
 
-static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
+static func salt_terraces(root: Node3D,paths: Paths) -> PackedVector3Array:
+	var pans := PackedVector3Array()
+	for k in 4:
+		var p := Vector3((k%2)*2.67-.93,.0,-1.4-floorf(k*.5)*2.52)
+		for x in [-1.19,.0,1.19]:
+			for z in [-1.11,.0,1.11]:
+				var corner := root.to_global(p+Vector3(x,0,z))
+				var ground := paths.ground(Vector2(corner.x,corner.z))
+				p.y = maxf(p.y,ground.y-root.global_position.y)
+		pans.append(p)
+	return pans
+
+
+static func yard(root: Node3D,kind: int,tint: Color,pans: PackedVector3Array) -> Array[MeshInstance3D]:
 	var props := Shape.new()
 	var stock: Array[MeshInstance3D] = []
 	match kind:
@@ -129,9 +142,12 @@ static func yard(root: Node3D,kind: int,tint: Color) -> Array[MeshInstance3D]:
 				var a := Vector3(cos(k*PI/8.),sin(k*PI/8.),0)
 				props.box(Vector3(1,.59,-.12)+a*.789,Vector3(.24,.293,.21),RUST,Basis(Vector3.BACK,k*PI/8.))
 		Craft.SALT:
-			for k in 4:
-				var p := Vector3((k%2)*2.67-.93,.0,-1.4-floorf(k*.5)*2.52)
-				props.box(p-Vector3.UP*.87,Vector3(2.51,1.79,2.36),ROCK)
+			for k in pans.size():
+				var p := pans[k]
+				props.box(p-Vector3.UP*(.87+p.y*.5),Vector3(2.51,1.79+p.y,2.36),ROCK)
+				for side: float in [-1.,1.]:
+					props.box(p+Vector3(1.15*side,.072,0),Vector3(.1,.115,2.24),SLATE)
+					props.box(p+Vector3(0,.072,1.11*side),Vector3(2.4,.115,.1),SLATE)
 				props.box(p+Vector3.UP*.04,Vector3(2.21,.034,2.12),Color("80bdb5"))
 				props.clump(p+Vector3(.41,.064,-.21),Vector3(.79,.41,.66),Color("efe9d4"),k)
 		Craft.TEA:

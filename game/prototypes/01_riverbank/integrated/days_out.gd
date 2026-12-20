@@ -2249,7 +2249,7 @@ func _pigment(point: Vector3) -> Color:
 
 
 func _above_road(point: Vector3) -> bool:
-	if hearths.near_window(point) or _shared_colour(point).a>.0: return true
+	if villages.near_work(point) or hearths.near_window(point) or _shared_colour(point).a>.0: return true
 	# A stroke at face height should keep its vertical curve beside a lone walker.
 	for a in people:
 		if not a.body.visible or a.crossing: continue

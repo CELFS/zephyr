@@ -4292,3 +4292,129 @@ msgstr "A gift of pollen"
 
 msgid "TEXT_BLUE_CROSSING"
 msgstr "It followed my stroke and landed on another flower.\nWith moisture and sunlight, new shoots may appear along the bank."
+
+msgid "THREAD_WORKSHOP"
+msgstr "Four village crafts"
+
+msgid "THREAD_WORKSHOP_0"
+msgstr "Help at a workshop, then draw a pattern on its wheel."
+
+msgid "THREAD_WORKSHOP_1"
+msgstr "One workshop has a pattern. Find another that needs a hand."
+
+msgid "THREAD_WORKSHOP_2"
+msgstr "Two patterns. Follow the dot or pick another workshop."
+
+msgid "THREAD_WORKSHOP_3"
+msgstr "One more workshop. Follow the gold dot."
+
+msgid "THREAD_WORKSHOP_4"
+msgstr "All four wheels carry patterns. Listen to the villagers on the paths."
+
+msgid "CRAFT_FIND"
+msgstr "Follow the dot to a workshop or visit another village first."
+
+msgid "CRAFT_WINDMILL"
+msgstr "Westmill · Face the mill and hold left click on its hub."
+
+msgid "CRAFT_SALT_COVE"
+msgstr "Salt Cove · Sweep U over the salt pan or blow across it."
+
+msgid "CRAFT_POTTERS"
+msgstr "Redkiln · Fly close and hold left click to fan the kiln mouth."
+
+msgid "CRAFT_TEA_HILL"
+msgstr "Tea Fold · Sweep U over the tea rack or blow on the top leaves."
+
+msgid "CRAFT_DRAW"
+msgstr "Fly close. Hold U to draw across the wheel hub, then release."
+
+msgid "CRAFT_TALK"
+msgstr "Meet walkers who heard about the workshops. They may ask for a sign."
+
+msgid "CRAFT_COMPLETE"
+msgstr "All four crafts reached a home. Use C → Tab for another trail."
+
+msgid "CRAFT_HELP"
+msgstr "That helped! Hold U and draw across the workshop wheel."
+
+msgid "CRAFT_PRINT"
+msgstr "Your pattern is on the wheel. Workers may tell others about it."
+
+msgid "CRAFT_HOME"
+msgstr "A workshop story has reached a doorstep."
+
+msgid "CRAFT_ALL"
+msgstr "Stories from all four villages have found homes."
+
+msgid "SAY_OUT_CRAFT_WINDMILL"
+msgstr "Breeze, give the mill sails a push!"
+
+msgid "SAY_OUT_CRAFT_SALT_COVE"
+msgstr "Sweep the pans for us. The salt needs to dry."
+
+msgid "SAY_OUT_CRAFT_POTTERS"
+msgstr "A little air at the kiln mouth, please. The pots need more time."
+
+msgid "SAY_OUT_CRAFT_TEA_HILL"
+msgstr "The leaves are spread out. A breeze would help."
+
+msgid "SAY_OUT_CRAFT_DRAW"
+msgstr "Draw on the wheel. We can print your pattern on cloth."
+
+msgid "SAY_OUT_CRAFT_HEARD"
+msgstr "The wind drew on a workshop wheel? I might ask it for a sign!"
+
+msgid "SAY_OUT_COPY_WINDMILL"
+msgstr "I heard about Westmill. Could my sign have a little mill wheel?"
+
+msgid "SAY_OUT_COPY_SALT_COVE"
+msgstr "I heard about Salt Cove. Could you put a salt crystal on my sign?"
+
+msgid "SAY_OUT_COPY_POTTERS"
+msgstr "A friend told me about Redkiln. Will you put a pot on my sign?"
+
+msgid "SAY_OUT_COPY_TEA_HILL"
+msgstr "I heard you helped dry tea. Could my sign have two tea leaves?"
+
+msgid "TITLE_CRAFT_HELP"
+msgstr "A breeze at work"
+
+msgid "TEXT_CRAFT_HELP"
+msgstr "I lent a hand at the workshop.\nOpen C → Tab → Four village crafts. Fly close and hold U to draw across the wheel hub."
+
+msgid "TITLE_PRINT_WINDMILL"
+msgstr "The wheel at Westmill"
+
+msgid "TEXT_PRINT_WINDMILL"
+msgstr "The mill turned and my stroke turned with it. The next worker will see it on the sails."
+
+msgid "TITLE_PRINT_SALT_COVE"
+msgstr "Crystals at Salt Cove"
+
+msgid "TEXT_PRINT_SALT_COVE"
+msgstr "Mist lifted from the pans. Salt crystals stayed behind. Someone might take the story of this wheel home."
+
+msgid "TITLE_PRINT_POTTERS"
+msgstr "A potter’s mark"
+
+msgid "TEXT_PRINT_POTTERS"
+msgstr "After fanning the kiln I left a mark on the wheel. I wonder who will ask for a pot on their door."
+
+msgid "TITLE_PRINT_TEA_HILL"
+msgstr "Two leaves at Tea Fold"
+
+msgid "TEXT_PRINT_TEA_HILL"
+msgstr "The wheel beside the drying racks carries my stroke. Perhaps the workers will talk about it on their way home."
+
+msgid "TITLE_CRAFT_HOME"
+msgstr "From workshop to doorstep"
+
+msgid "TEXT_CRAFT_HOME"
+msgstr "A worker saw a pattern and told someone about it. Now another door has a mark of its own."
+
+msgid "TITLE_CRAFT_ALL"
+msgstr "Word from four villages"
+
+msgid "TEXT_CRAFT_ALL"
+msgstr "Stories from the mill, salt pans, kiln and tea racks have all found a home. I can still recognise those doors along the paths."

@@ -4073,3 +4073,57 @@ msgstr "Tell me over supper. Who printed that flower?"
 
 msgid "SAY_OUT_TABLE_SHARE"
 msgstr "Hands washed? Come and eat while it’s warm."
+
+msgid "THREAD_COLORS"
+msgstr "Three colours of wind"
+
+msgid "THREAD_COLORS_0"
+msgstr "Follow the gold dot. Fly close and hold left click on the pinwheel."
+
+msgid "THREAD_COLORS_1"
+msgstr "One colour. Spin pinwheels at two other playgrounds."
+
+msgid "THREAD_ONE_MORE"
+msgstr "One to go. Follow the dot and hold left click to spin a third wheel."
+
+msgid "THREAD_COLORS_2"
+msgstr "Take the colours back. Hold left click on your first wheel."
+
+msgid "THREAD_COLORS_3"
+msgstr "Blow again for petals. Use C → Tab to choose another trail."
+
+msgid "TITLE_THREAD_FIRST_DYE"
+msgstr "The first colour"
+
+msgid "TEXT_THREAD_FIRST_DYE"
+msgstr "The paper wings opened in the wind. Which colours did the other children choose?\nUse C → Tab to follow Three colours of wind."
+
+msgid "TITLE_THREAD_SECOND_DYE"
+msgstr "A pair of colours"
+
+msgid "TEXT_THREAD_SECOND_DYE"
+msgstr "A second wheel, a different colour.\nOne more playground and I can fold all three into a single wheel."
+
+msgid "TITLE_THREAD_RETURN_DYE"
+msgstr "The way back"
+
+msgid "TEXT_THREAD_RETURN_DYE"
+msgstr "Three yards, three colours.\nI want to take them back to the first wheel and give it another spin."
+
+msgid "TITLE_THREAD_THREE_DYES"
+msgstr "The wheel I folded"
+
+msgid "TEXT_THREAD_THREE_DYES"
+msgstr "My first wheel wears the colours I brought home.\nWhenever I return, a puff sends petals of all three colours dancing."
+
+msgid "THREAD_RIVER"
+msgstr "Riverside swing"
+
+msgid "THREAD_COAST"
+msgstr "Seaside slide"
+
+msgid "THREAD_AIM"
+msgstr "Fly close. Aim at the coloured blades and hold left click."
+
+msgid "THREAD_TRY"
+msgstr "C → Tab   Find the pinwheels"

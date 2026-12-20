@@ -4,10 +4,16 @@ const Life := preload("succession.gd")
 const Days := preload("days_out.gd")
 const Visit := preload("boat_visit.gd")
 const Shapes := preload("shapes.gd")
-const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED"]
+const Villages := preload("village_lanes.gd")
+const Yards := preload("play_yards.gd")
+const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS"]
+const COLORS := 3
+var colors: Array[int] = []
+var _wheels: Dictionary[int,Yards.Yard] = {}
+var _next_wheel := -1
 const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
 var selected := -1
-var stages := PackedInt32Array([0,0,0])
+var stages := PackedInt32Array([0,0,0,0])
 var target := Vector3.INF
 var _life: Life
 var _visit: Visit
@@ -41,6 +47,9 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_visit = visit
 	_note = note
 	life.company.sketched.connect(_seen)
+	life.play.wheel_spun.connect(_spin)
+	for y in life.play.courts:
+		_wheels[y.room.route] = y
 	life.outings.home_arrival.connect(_arrived)
 	life.system.dispersing.connect(_release)
 	life.system.scattered.connect(_scatter)
@@ -53,7 +62,11 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 
 func reset() -> void:
 	selected = -1
-	stages = PackedInt32Array([0,0,0])
+	stages.fill(0)
+	for route in colors:
+		_wheels[route].rotor.mesh = _wheels[route].paper
+	colors.clear()
+	_next_wheel = -1
 	target = Vector3.INF
 	_witness = -1
 	_portrait = PackedByteArray()
@@ -85,7 +98,57 @@ func _step(path: int,value: int) -> void:
 	stages[path] = value
 	var entry: String = Notes[path][value]
 	if not entry.is_empty(): _note.call(entry)
-	if stages.count(3)==Paths.size(): _note.call("THREAD_ALBUM")
+	if stages.slice(0,Notes.size()).count(3)==Notes.size(): _note.call("THREAD_ALBUM")
+
+
+func _dyes() -> Array[Color]:
+	var dyes: Array[Color] = []
+	for route in colors: dyes.append(Yards.SITES[route][2])
+	return dyes
+
+
+func _spin(route: int) -> void:
+	var y := _wheels[route]
+	var p := y.rotor.global_position
+	if colors.size()<3:
+		if route in colors: return
+		colors.append(route)
+		_next_wheel = -1
+		stages[COLORS] = 2 if colors.size()==3 else 1
+		_note.call(["THREAD_FIRST_DYE","THREAD_SECOND_DYE","THREAD_RETURN_DYE"][colors.size()-1])
+	elif route==colors[0]:
+		var dyes := _dyes()
+		if stages[COLORS]<3:
+			stages[COLORS] = 3
+			y.rotor.mesh = Yards.Art.pinwheel(dyes)
+			_note.call("THREAD_THREE_DYES")
+		_life.petals.wheel_petals(p,dyes)
+	else: return
+	_life.habits.sound.hit(p,_life.habits.sound.Kind.FOLD,.32)
+
+
+func _wheel_target(eye: Vector3) -> Vector3:
+	if colors.size()==3: return _wheels[colors[0]].rotor.global_position
+	# Keep a steady bearing until another unvisited wheel comes into view.
+	var best := INF if _next_wheel<0 else 35.*35.
+	for route in _wheels:
+		if route in colors: continue
+		var gap := eye.distance_squared_to(_wheels[route].rotor.global_position)
+		if gap<best:
+			best = gap
+			_next_wheel = route
+	return _wheels[_next_wheel].rotor.global_position if _next_wheel>=0 else Vector3.INF
+
+
+func wheel_place() -> String:
+	var route := colors[0] if colors.size()==3 else _next_wheel
+	if route<0: return Paths[COLORS]
+	if route>=Villages.FIRST: return "TITLE_"+str(Villages.PLACES[route-Villages.FIRST].key)
+	return "THREAD_RIVER" if route==0 else "THREAD_COAST"
+
+
+func wheel_color(i: int) -> Color:
+	return Yards.SITES[colors[i]][2]
 
 
 func _seen(a: Days.Local) -> void:
@@ -203,6 +266,10 @@ func _find_seed(eye: Vector3) -> Vector3:
 
 func hint() -> String:
 	if selected<0: return ""
+	if selected==COLORS:
+		if colors.size()<3 and target.is_finite() and target.distance_squared_to(_life.system.field.player.position)<100.:
+			return "THREAD_AIM"
+		if colors.size()==2: return "THREAD_ONE_MORE"
 	if selected==0 and stages[0]==0:
 		if _life.system.active and not _life.system.active.design.is_empty():
 			return "THREAD_SHOW" if target.is_finite() else "THREAD_QUIET"
@@ -277,7 +344,7 @@ func advance(dt: float,eye: Vector3) -> void:
 	var field := _life.system.field
 	var t := field.elapsed
 	_tricks(eye,t)
-	target = Vector3.INF
+	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
 	if stages[0]>=2 and not _sheets.is_empty():
 		var nearest := INF
 		for sheet in _sheets:
@@ -364,13 +431,23 @@ func snapshot() -> Dictionary:
 			slots[key] = album.size()
 			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
 		rows.append([door,slots[key]])
-	return {"selected":selected,"stages":stages,"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+	return {"selected":selected,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
 
 
 func restore(data: Dictionary,notes: Array[String]) -> void:
 	reset()
-	selected = clampi(data.get("selected",-1),-1,2)
-	stages = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
+	selected = clampi(data.get("selected",-1),-1,Paths.size()-1)
+	var saved: PackedInt32Array = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
+	for i in mini(Notes.size(),saved.size()): stages[i] = saved[i]
+	for route: int in data.get("colors",[]):
+		if _wheels.has(route) and route not in colors: colors.append(route)
+		if colors.size()==3: break
+	if colors.size()==3:
+		stages[COLORS] = 2
+		if saved.size()>COLORS and saved[COLORS]==3:
+			stages[COLORS] = 3
+			_wheels[colors[0]].rotor.mesh = Yards.Art.pinwheel(_dyes())
+	elif not colors.is_empty(): stages[COLORS] = 1
 	if stages[1]==1: _visit.cleared_bend = true
 	_witness = data.get("witness",-1)
 	_portrait = data.get("print",PackedByteArray())

@@ -4,6 +4,15 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-20
+
+### Added
+
+- Follow a fourth journal trail across six playgrounds. Spin three different wheels in any order and bring their colours back to the first.
+- Show the next landmark and collected colours in flight. Follow a detour when another unvisited wheel comes into view.
+- Give each playground a folded pinwheel in its own colour. Keep the finished pattern on the wheel and in the journal across saves.
+- Let a returning puff scatter short-lived paper petals within the existing valley particle limit.
+
 ## [0.52.0] - 2026-12-20
 
 ### Added

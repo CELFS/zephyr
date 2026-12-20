@@ -92,15 +92,29 @@ static func pup() -> Node3D:
 	return dog
 
 
-static func play_set() -> Node3D:
-	var root := Node3D.new()
+static func pinwheel(dyes: Array[Color]) -> Mesh:
 	var rotor := Shape.new()
 	for i in 6:
 		var edge := Vector3.UP.rotated(Vector3.BACK,i*TAU/6.)
-		var tip := edge.rotated(Vector3.BACK,.68)
-		rotor.triangle(Vector3.ZERO,.285*edge,.266*tip+Vector3.BACK*.061,[Teal,Cream,Red][i%3])
+		var tip := edge.rotated(Vector3.BACK,.82)
+		var dye := dyes[i%dyes.size()]
+		var fold := .218*edge+.083*tip+Vector3.BACK*.073
+		var corner := .29*tip+Vector3.BACK*.015
+		rotor.triangle(Vector3.ZERO,.276*edge,fold,dye)
+		rotor.triangle(Vector3.ZERO,fold,corner,dye.darkened(.22))
+		rotor.triangle(.32*edge,corner,fold,dye.lightened(.24))
+		rotor.triangle(.32*edge,.276*edge,fold,Cream)
 	rotor.oval(Vector3.BACK*.045,Vector3.ONE*.047,Honey)
-	rotor.place(root,Vector3(1.68,1.51,-.53)).name = "Wheel"
+	rotor.oval(Vector3.BACK*.084,Vector3.ONE*.018,Ink,.0,6)
+	return rotor.finish()
+
+
+static func play_set() -> Node3D:
+	var root := Node3D.new()
+	var wheel := MeshInstance3D.new()
+	wheel.name = "Wheel"
+	wheel.position = Vector3(1.68,1.51,-.53)
+	root.add_child(wheel)
 	var ball := Shape.new()
 	ball.oval(Vector3.ZERO,Vector3.ONE*.126,Red,0,12)
 	ball.rod(Vector3.DOWN*.024,Vector3.UP*.024,.128,Cream,1.,12)

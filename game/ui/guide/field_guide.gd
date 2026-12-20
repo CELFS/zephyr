@@ -601,9 +601,18 @@ func _draw() -> void:
 	if _offer_threads():
 		var choice := hours.threads.selected
 		var title := tr("THREAD_OFFER") if choice<0 else tr(hours.threads.Paths[choice])
+		if choice<0 and _first_flight and hours.threads.colors.is_empty(): title = tr("THREAD_TRY")
+		if choice==hours.threads.COLORS: title = tr(hours.threads.wheel_place())
 		if hours.tracking: title = tr("PAL_"+hours.tracking.breath.companion.mood)
 		_pill(_threads_button,Dark)
-		_line(title,_threads_button.position+Vector2(0,25),16,Gold,_threads_button.size.x)
+		var width := _threads_button.size.x
+		if choice==hours.threads.COLORS:
+			width -= 72.
+			for i in 3:
+				var spot := _threads_button.position+Vector2(width+20.*i,19)
+				draw_circle(spot,7.,Paper,false,1.4,true)
+				if i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
+		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
 		if (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)

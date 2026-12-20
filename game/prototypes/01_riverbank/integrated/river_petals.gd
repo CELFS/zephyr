@@ -26,6 +26,7 @@ class Fleck:
 	var touched := false
 	var airborne := false
 	var source := -1
+	var paper := false
 	var season := 0
 
 var pieces: Array[Fleck] = []
@@ -287,6 +288,15 @@ func _scatter_bank() -> void:
 
 
 # A flower grown by the player shares the same airborne pollen budget as the verge.
+func wheel_petals(hub: Vector3,dyes: Array[Color]) -> void:
+	for i in mini(9,maxi(0,LIMIT-pieces.size())):
+		var f := _new(hub,dyes[i%dyes.size()])
+		f.paper = true
+		f.p = hub
+		f.v = Vector3.RIGHT.rotated(Vector3.UP,f.phase)*1.6+Vector3.UP*1.8
+		f.airborne = true
+
+
 func lift_pollen(head: Vector3,push: Vector3) -> void:
 	for i in mini(7,maxi(0,LIMIT-pieces.size())):
 		var f := _new(head,Herb.HONEY.lerp(Herb.IVORY,.47))
@@ -308,6 +318,8 @@ func _airborne(f: Fleck,dt: float) -> bool:
 	f.v = f.v.lerp(breeze+flutter-Vector3.UP*sink,1.-exp(-dt*2.6))
 	f.p += f.v*dt
 	f.age += dt
+	# Paper cutouts fade in flight, without fertilising beds or skimming the river.
+	if f.paper: return f.age<2.4 and f.p.distance_squared_to(_eye)<2304.
 	if f.age>14.: return false
 	if _water(f.p):
 		if f.p.y>river.height_at(f.p)+.025: return true
@@ -385,6 +397,7 @@ func advance(dt: float,hour: float) -> void:
 		if f.p.distance_squared_to(_eye)>2304.: continue
 		var frame := Basis(Vector3.UP,f.phase+f.age*.42)*Basis(Vector3.RIGHT,.12*sin(f.phase+f.age*3.))
 		var size_m := (.86+.25*sin(f.phase))*(1.-smoothstep(46.,SECONDS,f.age))
+		if f.paper: size_m *= 1.-smoothstep(1.5,2.4,f.age)
 		if f.airborne:
 			frame = Basis(Vector3.UP,f.phase+f.age*2.4)*Basis(Vector3.RIGHT,f.phase+f.age*3.6)
 			size_m *= [.84,.31,.64,.43][f.season]
@@ -398,6 +411,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot() -> Dictionary:
 	var rows := []
 	for f in pieces:
+		if f.paper: continue
 		var id := _garden._air._pen.lines.find(f.stroke) if f.stroke else -1
 		rows.append([f.p,f.v,f.age,f.shade,f.phase,f.scent,id,f.cursor,_garden._row(f.seed) if f.seed else [],f.touched,f.airborne,f.source,f.season])
 	return {"rows":rows,"last":_last,"hour":_hour}

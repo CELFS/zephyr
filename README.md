@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.52.0 · They really live here** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.53.0 · Where the wind goes next** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Move the mouse or one finger to look around. Click or hold the left button to blow where you are looking. Fly with **W A S D** and stop with **X**. Right-click a flower to gather and carry a handful of petals. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Where the wind goes next
+
+**Three colours of wind.** Press **C → Tab** and choose **Three colours of wind** with **Enter**. Follow the gold dot to the swing above the river or find a playground of your own. Fly close, aim at the coloured blades and hold the left mouse button. The first wheel you turn is the one you will bring the colours back to.
+
+**Choose your route.** Find two more playgrounds among the six in the valley. The guide points to the nearest unused wheel after each discovery. Fly close to another and the guide follows your detour. Each place has its own colour. You can put the guide away and still collect them.
+
+**Bring the colours home.** Spin the first wheel again to fold the three colours into its blades. The journal keeps a matching stamp. Come back and blow across it for a shower of petals. Press **H → S** to save the journey.
 
 ## They really live here
 

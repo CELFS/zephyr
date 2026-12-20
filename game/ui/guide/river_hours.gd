@@ -130,7 +130,7 @@ func resize_book(bounds: Vector2) -> void:
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_choices.clear()
 	for i in threads.Paths.size():
-		_choices.append(Rect2(size*.5+Vector2(-322,-148+i*96),Vector2(644,84)))
+		_choices.append(Rect2(size*.5+Vector2(-322,-154+i*82),Vector2(644,74)))
 	_pin = Rect2(size*.5+Vector2(-146,182),Vector2(292,46))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
@@ -391,8 +391,9 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
+	if notes[page]=="THREAD_THREE_DYES": _stamp(threads.COLORS,note+Vector2(0,136),Brass)
 	if notes[page]=="THREAD_ALBUM":
-		for i in threads.Paths.size():
+		for i in threads.Notes.size():
 			_stamp(i,note+Vector2((i-1)*88,129),Brass)
 	var entry := tr("TEXT_"+notes[page])
 	var flags := TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
@@ -440,7 +441,7 @@ func _draw_friend() -> void:
 func choose(value: bool) -> void:
 	_visiting = false
 	choosing = value
-	_cursor = maxi(0,threads.selected)
+	_cursor = threads.selected if threads.selected>=0 else (threads.COLORS if threads.stages[threads.COLORS]<3 else 0)
 	queue_redraw()
 
 
@@ -454,13 +455,14 @@ func _draw_choices() -> void:
 		_panel(box,Color("315a58") if i==_cursor else Color("183b43"))
 		var active := i==threads.selected
 		if i==_cursor: draw_line(point+Vector2(2,17),point+Vector2(2,67),Brass,4.,true)
-		_stamp(i,point+Vector2(43,41),Brass if i==_cursor or stage==3 else Silver)
+		_stamp(i,point+Vector2(43,37),Brass if i==_cursor or stage==3 else Silver)
 		draw_string(font,point+Vector2(82,31),tr(key),HORIZONTAL_ALIGNMENT_LEFT,305,20,Brass if i==_cursor else Milk)
 		if active: _label(tr("THREAD_ACTIVE"),point+Vector2(466,26),15,Brass)
 		for k in 3:
 			var dot := point+Vector2(555+k*25,26)
 			draw_circle(dot,6.,Brass if stage>k else Silver,stage>k,-1. if stage>k else 1.3,true)
 		var line := tr(key+"_"+str(stage))
+		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
 		if active and stage<3: line = tr(threads.hint())
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
@@ -491,3 +493,9 @@ func _stamp(index: int,p: Vector2,tint: Color) -> void:
 				draw_line(bud,bud+spoke*11.,tint,1.,true)
 				draw_circle(bud+spoke*11.,2.,tint)
 			draw_line(p+Vector2(1,10),p+Vector2(14,4),tint,2.,true)
+		threads.COLORS:
+			for k in 6:
+				var ray := Vector2.UP.rotated(k*TAU/6.)
+				var dye: Color = threads.wheel_color(k%3) if k%3<threads.colors.size() else tint
+				draw_colored_polygon(PackedVector2Array([p,p+ray*21.,p+ray.rotated(.76)*16.]),dye)
+			draw_circle(p,3.,Ink)

@@ -4073,3 +4073,57 @@ msgstr "边吃边说吧，画上那朵花是谁印的？"
 
 msgid "SAY_OUT_TABLE_SHARE"
 msgstr "都洗好手啦？来，趁热吃。"
+
+msgid "THREAD_COLORS"
+msgstr "三色风车"
+
+msgid "THREAD_COLORS_0"
+msgstr "循金点找游乐场的风车，靠近对准叶片，按住左键。"
+
+msgid "THREAD_COLORS_1"
+msgstr "已有一色。再吹转两处不同游乐场的风车。"
+
+msgid "THREAD_ONE_MORE"
+msgstr "还差一色。循金点找第三架风车，按住左键吹转它。"
+
+msgid "THREAD_COLORS_2"
+msgstr "三色齐了！回到第一架风车前，按住左键把颜色吹上去。"
+
+msgid "THREAD_COLORS_3"
+msgstr "再吹一次，看看三色花瓣。按 C → Tab 可换一条线索。"
+
+msgid "TITLE_THREAD_FIRST_DYE"
+msgstr "风里的第一种颜色"
+
+msgid "TEXT_THREAD_FIRST_DYE"
+msgstr "一阵风翻开了纸折的小翅膀。别处的孩子会挑什么颜色？\n按 C → Tab，沿着「三色风车」再找两处游乐场。"
+
+msgid "TITLE_THREAD_SECOND_DYE"
+msgstr "两种颜色"
+
+msgid "TEXT_THREAD_SECOND_DYE"
+msgstr "第二架风车的颜色和第一架不同。\n再去一处游乐场，就能折出一架三色风车了。"
+
+msgid "TITLE_THREAD_RETURN_DYE"
+msgstr "带着三色回去"
+
+msgid "TEXT_THREAD_RETURN_DYE"
+msgstr "三处院子，三种颜色。\n想把它们送给最先遇见的那架风车，再吹它转上一圈。"
+
+msgid "TITLE_THREAD_THREE_DYES"
+msgstr "我折的风车"
+
+msgid "TEXT_THREAD_THREE_DYES"
+msgstr "第一架风车换上了我一路带回的颜色。\n往后再来吹一吹，它还会撒出三色花瓣。"
+
+msgid "THREAD_RIVER"
+msgstr "河岸秋千"
+
+msgid "THREAD_COAST"
+msgstr "海边滑梯"
+
+msgid "THREAD_AIM"
+msgstr "靠近风车，对准彩色叶片按住左键。"
+
+msgid "THREAD_TRY"
+msgstr "C → Tab   去找三色风车"

@@ -1,5 +1,7 @@
 extends Node3D
 
+signal wheel_spun(route: int)
+
 const Days := preload("days_out.gd")
 const Rooms := preload("home_life.gd")
 const Habits := preload("household_habits.gd")
@@ -11,8 +13,8 @@ const Walk := preload("family_walk.gd")
 const Ride := preload("playground_rides.gd")
 const Kind := Ride.Kind
 const SITES := {
-	0:[0,Kind.SWING],4:[1,Kind.SLIDE],9:[0,Kind.SEESAW],
-	10:[0,Kind.SLIDE],11:[0,Kind.SWING],12:[0,Kind.SEESAW]
+	0:[0,Kind.SWING,Color("ed6846")],4:[1,Kind.SLIDE,Color("409cc1")],9:[0,Kind.SEESAW,Color("edb137")],
+	10:[0,Kind.SLIDE,Color("9170be")],11:[0,Kind.SWING,Color("e57996")],12:[0,Kind.SEESAW,Color("40ad86")]
 }
 const BALL := Vector3(-1.,.13,1.21)
 
@@ -28,7 +30,9 @@ class Yard:
 	var cheer := .0
 	var bow := .0
 	var greeting_for := -1
-	var rotor: Node3D
+	var rotor: MeshInstance3D
+	var paper: Mesh
+	var last_spin := -INF
 	var ball: Node3D
 	var dog: Node3D
 	var children: Array[Node3D] = []
@@ -83,6 +87,8 @@ func setup(walks: Days,routines: Habits) -> void:
 		courts.append(y)
 	for y in courts:
 		var type: Kind = SITES[y.room.route][1]
+		y.paper = Art.pinwheel([SITES[y.room.route][2],Art.Cream])
+		y.rotor.mesh = y.paper
 		Ride.build(y.root,type)
 		y.ride.setup(y.root,type,y.children)
 		y.plank = y.root.get_node_or_null("Beam")
@@ -199,6 +205,8 @@ func reset() -> void:
 		y.phase = .0
 		y.stride = Vector3.ZERO
 		y.rotor.rotation.z = .0
+		y.rotor.mesh = y.paper
+		y.last_spin = -INF
 
 
 func snapshot() -> Dictionary:
@@ -416,6 +424,9 @@ func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
 	if wind.count<=wind.swirl_count: return
 	var puff := wind.sample_at(y.rotor.global_position,false,true,true,true).length()
 	if puff>.42:
+		if wind.elapsed-y.last_spin>1.6:
+			y.last_spin = wind.elapsed
+			wheel_spun.emit(y.room.route)
 		y.air = minf(9.,y.air+puff*.36)
 		if playing and hour-y.helped>.12:
 			y.ride.wind_day = floori(hour/24.)

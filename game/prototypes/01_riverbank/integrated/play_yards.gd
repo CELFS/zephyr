@@ -1,6 +1,8 @@
 extends Node3D
 
 signal wheel_spun(route: int)
+signal ball_moved(yard: Yard)
+signal ball_delivered(yard: Yard)
 
 const Days := preload("days_out.gd")
 const Rooms := preload("home_life.gd")
@@ -454,6 +456,7 @@ func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
 	var flow := wind.sample_at(y.ball.global_position,false,true,true,true)
 	if playing and flow.length_squared()>.16:
 		y.rolling = (y.root.global_basis.inverse()*flow).slide(Vector3.UP).limit_length(2.8)
+		if y.rolling.length_squared()>.12: ball_moved.emit(y)
 		y.chasing = true
 		if hour-y.helped>.12: _say(y.children[y.turn],"PLAY_FETCH")
 		y.helped = hour
@@ -559,6 +562,18 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 			arm.rotation.x = .58
 		elif not moving and y.seated<.1 and playing and j==1 and (y.walk.stage==Walk.Stage.CALL or taking_turn or y.cheer>.0 or y.called>.0 or y.visitor>=0 or i==y.turn and y.chasing):
 			arm.rotation.x = 2.21+.31*sin(y.phase*6.)
+		var elbow := arm.get_child(0) as Node3D
+		var bend := .25+.13*cos(phase) if moving else .13
+		if supper and not moving: bend = 1.04+.39*sin(y.phase*3.+i+j)
+		elif arm.rotation.x>1.8: bend = .47+.21*cos(y.phase*6.)
+		elif outing and j==1 and y.walk.flowers[i].visible: bend = .61
+		elbow.rotation.x = lerp_angle(elbow.rotation.x,bend,1.-exp(-dt*11.))
+	var focus := kid.global_position-kid.global_basis.z*1.6+Vector3.UP*1.01
+	if supper: focus = y.room.board()
+	elif y.called>.0 or y.cheer>.0: focus = days._wind.player.position
+	elif not moving and playing and not outing:
+		focus = y.ball.global_position if y.chasing or y.carrying or y.seated<.1 else y.children[1-i].global_position+Vector3.UP
+	Art.attention(kid,focus,y.phase+i*1.7,dt)
 	return distance<.04
 
 
@@ -624,6 +639,7 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 		y.carrying = false
 		y.rest = 2.6+.85*(1.+sin(y.phase))
 		y.ball.position = target+Vector3.UP*.13
+		ball_delivered.emit(y)
 		habits.sound.hit(y.ball.global_position,Sounds.Kind.EARTH,.22)
 		if hour-y.helped<.16: _say(y.children[y.turn],"PUP_BACK")
 		elif hour-y.helped>12. and hour-y.helped<48. and y.recalled<y.helped and habits._near(y.ball.global_position):
@@ -655,10 +671,22 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	head.rotation.z = .18*sin(y.phase*3.) if y.called>.0 or bow>.0 or on_walk and not moving else .0
 	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or y.kin.pet_days.has(y.visitor) or hour-y.greetings.get(y.visitor,-1000.)<96. else .46)
 	body.position.y = .026*absf(sin(y.stride.z)) if moving else .006*sin(y.phase*3.)
+	for j in 2:
+		var ear := head.get_child(j) as Node3D
+		var side := 2*j-1
+		ear.rotation.z = side*(.12+.41*bow+(.42 if y.called>.0 else .0))
+		ear.rotation.x = .34*sin(y.stride.z+.44*j) if moving else .073*sin(y.phase*3.+j)
 	for j in 4:
 		var leg := body.get_child(j+2) as Node3D
 		leg.rotation.x = (.64 if j in [0,3] else -.64)*sin(y.stride.z) if moving else (.66*bow if j<2 else .0)
+		var paw := leg.get_child(0) as Node3D
+		var lift := maxf(.0,cos(y.stride.z)*(1. if j in [0,3] else -1.)) if moving else .0
+		paw.rotation.x = -.54*leg.rotation.x+lift*(-.73 if j<2 else .76)
 	if y.carrying: y.ball.global_position = head.to_global(Vector3(0,-.151,-.242))
+
+
+static func playtime(time: float,rain: float) -> bool:
+	return (time>=8. and time<12. or time>=14. and time<18.65) and rain<.46
 
 
 func advance(delta: float,hour: float) -> void:
@@ -687,7 +715,7 @@ func advance(delta: float,hour: float) -> void:
 			y.breeze = days._wind.climate.flow(y.root.position).length()
 		var rain := y.rain
 		var outside := time>=6.6 and time<19.45 and rain<.58
-		var playing := (time>=8. and time<12. or time>=14. and time<18.65) and rain<.46
+		var playing := playtime(time,rain)
 		var cycle := fposmod(hour*60.+y.room.route*5.,38.)
 		if absf(hour-y.last)>.1:
 			if y.walk.together() and floori(y.walk.picked/24.)!=y.walk.outing_day:

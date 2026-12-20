@@ -52,8 +52,8 @@ func setup(root: Node3D,room: Room,kids: Array[Node3D],dog: Node3D) -> void:
 	for kid in kids:
 		var bunch := MeshInstance3D.new()
 		bunch.mesh = stem.mesh
-		kid.get_child(0).get_child(1).add_child(bunch)
-		bunch.position = Vector3(0,-.32,-.018)
+		kid.get_child(0).get_child(1).get_child(0).add_child(bunch)
+		bunch.position = Vector3(0,-.161,-.018)
 		bunch.rotation.x = -1.
 		bunch.hide()
 		flowers.append(bunch)

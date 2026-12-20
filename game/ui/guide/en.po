@@ -5552,3 +5552,81 @@ msgstr "A glint of silver"
 
 msgid "TEXT_SKY_SHOAL"
 msgstr "I learned to leave a pause between puffs.\nThe flower came to rest among the pads.\nA flash of silver followed."
+
+msgid "HOME_PAGE"
+msgstr "At home"
+
+msgid "HOME_FETCH"
+msgstr "Fetch and spin"
+
+msgid "HOME_FETCH_HOW"
+msgstr "Fly low and blow the ball across the yard."
+
+msgid "HOME_FETCH_STEP_0"
+msgstr "Visit on a dry day, 8 to noon or 2 to 6:30 in the afternoon."
+
+msgid "HOME_FETCH_STEP_1"
+msgstr "Blow the ball and wait for the pup to bring it back."
+
+msgid "HOME_FETCH_STEP_2"
+msgstr "Spin the pinwheel, then look indoors for a red paw print."
+
+msgid "HOME_RETURN"
+msgstr "Let the pup bring the ball back."
+
+msgid "HOME_SPIN"
+msgstr "The ball is back! Give the pinwheel a puff."
+
+msgid "HOME_RAIN"
+msgstr "Come back when the rain lets up."
+
+msgid "HOME_HOURS"
+msgstr "Try the yard at eight in the morning or two in the afternoon."
+
+msgid "HOME_OUT"
+msgstr "The pup is out for a walk. Wait for it to come home."
+
+msgid "HOME_YARN"
+msgstr "A ball of yarn"
+
+msgid "HOME_YARN_HOW"
+msgstr "Fly inside and nudge the yarn along the floor."
+
+msgid "HOME_YARN_STEP_0"
+msgstr "Come through the door between 6 am and 8:30 pm."
+
+msgid "HOME_YARN_STEP_1"
+msgstr "Blow the yarn. Wait for the cat to bat it, then blow again."
+
+msgid "HOME_YARN_STEP_2"
+msgstr "After the second tap, look for a teal paw print on the wall."
+
+msgid "HOME_PAUSE"
+msgstr "Let the cat tap the yarn and draw its paw back."
+
+msgid "HOME_AGAIN"
+msgstr "Your turn. Give the yarn one more puff."
+
+msgid "HOME_NAP"
+msgstr "The cat is asleep. Come back after six in the morning."
+
+msgid "HOME_FEED"
+msgstr "Let the cat finish its fish."
+
+msgid "TITLE_HOME_FETCH"
+msgstr "A wet nose"
+
+msgid "TEXT_HOME_FETCH"
+msgstr "The pup came racing back with the ball.\nThe children looked up at the spinning paper.\nA red paw print hangs inside their door."
+
+msgid "TITLE_HOME_YARN"
+msgstr "My turn"
+
+msgid "TEXT_HOME_YARN"
+msgstr "I blew. A small paw sent the yarn back.\nTwice it curved across the floor.\nTwo bright eyes waited for my turn."
+
+msgid "SAY_OUT_HOME_FETCH"
+msgstr "You’re back! Remember that game of fetch by the pinwheel?"
+
+msgid "SAY_OUT_HOME_YARN"
+msgstr "The cat saved that ball of yarn for you."

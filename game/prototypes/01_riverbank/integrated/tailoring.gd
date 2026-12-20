@@ -31,14 +31,16 @@ static func _hem(row: Vector4,angle: float,pleats: float) -> Vector3:
 # sockets while the cheeks, temples and jaw vary with the wearer.
 static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 	var jaw := .097+.014*cos(identity*3.17)
+	var chin := .008*sin(identity*2.03)
+	var temple := .006*cos(identity*1.36)
 	var width := .137+.008*sin(identity*2.81)
 	var rings: Array[Vector4] = [
-		Vector4(.498,.018,.031,-.069),Vector4(.518,.064,.083,-.053),
+		Vector4(.498+chin,.018,.031,-.069),Vector4(.518+chin*.62,.064,.083,-.053),
 		Vector4(.538,jaw*.87,.106,-.042),Vector4(.555,jaw,.117,-.034),
 		Vector4(.578,.116,.134,-.025),Vector4(.592,.122,.139,-.022),
 		Vector4(.613,width*.96,.141,-.022),Vector4(.627,width,.147,-.019),
 		Vector4(.649,width,.148,-.019),Vector4(.668,.139,.146,-.022),
-		Vector4(.701,.138,.15,-.014),Vector4(.749,width,.14,-.011),
+		Vector4(.701,.138+temple,.15,-.014),Vector4(.749,width+temple,.14,-.011),
 		Vector4(.797,.109,.104,.004),Vector4(.836,.031,.054,.02)]
 	for j in rings.size()-1:
 		for k in 24:
@@ -53,6 +55,8 @@ static func _portrait(body: Shapes,skin: Color,identity: int) -> void:
 				var socket := Vector2((absf(p.x)-.053)/.041,(p.y-.667)/.029)
 				var recess := maxf(.0,1.-socket.length_squared())*smoothstep(.08,.14,-p.z)
 				p.z += .005*recess-.006*glow
+				var mouth := Vector2(p.x/.049,(p.y-.589)/.027)
+				p.z -= .004*maxf(.0,1.-mouth.length_squared())*smoothstep(.11,.15,-p.z)
 				var tint := skin.lerp(Color("df7758"),.43*glow).darkened(.103*recess)
 				body.surface.set_color(tint.darkened(.18*(1.-smoothstep(.5,.606,p.y))))
 				body.surface.add_vertex(p)
@@ -129,6 +133,11 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 		var fall := .042 if capped else .065+.019*wave
 		body.oval(center+tuft,Vector3(.039,fall,.043),hair.lightened(.021*(j%3)),.31*wave,6)
 	var lip := center+Vector3(0,-.065,-.139)
+	var rim := skin.lerp(Color("a95042"),.42)
+	for side: int in [-1,1]:
+		var wing := Vector3(side*.013,.626,-.18)
+		body.oval(wing,Vector3(.008,.006,.008),rim,0,5)
+		body.rod(wing+Vector3.FORWARD*.007,wing+Vector3(side*.005,-.002,-.004),.002,skin.darkened(.42),.74,4)
 	for sign_x: int in [-1,1]:
 		var eye := center+Vector3(sign_x*.053,.012,-.139)
 		body.oval(eye,Vector3(.026,.015,.009),Color("ffe5c6"),0,10)
@@ -136,7 +145,7 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 		if not expressive:
 			body.oval(eye+Vector3(0,0,-.005),Vector3(.014,.014,.009),INK,0,9)
 		body.rod(eye+Vector3(-sign_x*.018,.008,-.004),eye+Vector3(sign_x*.024,.01,.003),.004,hair,.56,6)
-		for fleck in 3:
+		for fleck in (3 if identity%3==0 else 1):
 			var x := .064+fleck*.009
 			var z := -.019-.147*sqrt(1.-pow(x/(.137+.008*sin(identity*2.81)),2.))
 			var mark := Vector3(sign_x*x,.628+.004*sin(fleck*3.8),z)

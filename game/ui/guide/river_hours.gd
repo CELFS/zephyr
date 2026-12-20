@@ -398,7 +398,9 @@ func _panel(rect: Rect2, color: Color, rounding := 16) -> void:
 func _button(rect: Rect2, value: String, primary := false) -> void:
 	var hover := rect.has_point(get_local_mouse_position())
 	_panel(rect, Brass if primary else Color("385c62") if hover else Color("23444e"), 14)
-	_label(value, rect.get_center(), 16, Ink if primary else Milk)
+	var px := 16
+	while px>12 and font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>rect.size.x-10.: px -= 1
+	_label(value, rect.get_center(), px, Ink if primary else Milk)
 
 
 func _orbit(hour: float) -> Vector2:
@@ -841,7 +843,7 @@ func _draw_games() -> void:
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>558.: px -= 1
 		draw_string(font,p+Vector2(65,46),line,HORIZONTAL_ALIGNMENT_LEFT,558,px,Milk)
-	if group==games.Page.SKY:
+	if group in [games.Page.SKY,games.Page.FAMILY]:
 		var path: String = games.Keys[_game]
 		for j in 3:
 			var y := 17.+j*49.

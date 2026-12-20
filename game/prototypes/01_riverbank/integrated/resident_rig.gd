@@ -5,6 +5,8 @@ extends Skeleton3D
 const Hands := preload("hand_skin.gd")
 const FINGERS := 16
 const PER_HAND := Hands.SEGMENTS*(Hands.THUMB+1)
+const BENDS := FINGERS+2*PER_HAND
+static var detail_distance := 14.
 const PELVIS := 0
 const SPINE := 1
 const NECK := 2
@@ -20,6 +22,10 @@ static var _bind: Skin
 var _controls: Array[MeshInstance3D] = []
 var _covered: Array[MeshInstance3D] = []
 var _costume: MeshInstance3D
+var _jacket: MeshInstance3D
+var _expression: ShaderMaterial
+var face_motion := Vector3.ZERO
+var _last_face := Vector3.INF
 var _skirt := false
 var _linen: Color
 var _cuff: Color
@@ -44,6 +50,7 @@ func fit(body: MeshInstance3D, head: MeshInstance3D, neck: Vector3, arms: Array[
 	_skin = skin_tone
 	_skirt = skirt!=null
 	_controls.assign([null,body,null,head])
+	_covered.append(body)
 	for pair in [arms,legs]:
 		for start: MeshInstance3D in pair:
 			var middle := start.get_child(0) as MeshInstance3D
@@ -86,6 +93,10 @@ func _bind_close() -> void:
 			_joint(SIDES[i]+JOINTS[label+2],base+1,Vector3.DOWN*(.23 if limb==ARM else .3634))
 	for i in 2:
 		Hands.bind(self,ARM+LINKS*i+2,SIDES[i],float(2*i-1))
+	# A half-angle joint keeps a rounded outside edge when the limb folds.
+	for i in 2:
+		_joint(SIDES[i]+"ElbowFold",ARM+LINKS*i,Vector3.DOWN*.288)
+		_joint(SIDES[i]+"KneeFold",LEG+LINKS*i,Vector3.DOWN*.3634)
 	reset_bone_poses()
 	if not _bind: _bind = create_skin_from_rest_transforms()
 	var key := Vector2i(cut,int(_skirt))
@@ -102,13 +113,49 @@ func _bind_close() -> void:
 	_costume.skeleton = NodePath("..")
 	_costume.custom_aabb = AABB(Vector3(-1.,-.2,-1.),Vector3(2.,2.35,2.))
 	add_child(_costume)
+	_expression = portrait.surface_get_material(0).duplicate() as ShaderMaterial
+	_controls[HEAD].material_override = _expression
+	_bind_jacket()
+
+
+func _bind_jacket() -> void:
+	var chest := _controls[SPINE]
+	var arrays := chest.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	bones.resize(points.size()*4)
+	weights.resize(bones.size())
+	var bind_origin := get_bone_global_rest(SPINE).origin
+	var fit_scale := chest.scale
+	for i in points.size():
+		var p := points[i]
+		# Belt and pocket stay with the hips as the shoulders turn towards a parcel.
+		var follow := smoothstep(-.12,.235,p.y)
+		bones[i*4] = PELVIS
+		bones[i*4+1] = SPINE
+		weights[i*4] = 1.-follow
+		weights[i*4+1] = follow
+		points[i] = bind_origin+p*fit_scale
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var jacket := ArrayMesh.new()
+	jacket.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	_jacket = MeshInstance3D.new()
+	_jacket.mesh = jacket
+	_jacket.material_override = chest.mesh.surface_get_material(0)
+	_jacket.skeleton = NodePath("..")
+	_jacket.skin = _bind
+	_jacket.custom_aabb = _costume.custom_aabb
+	add_child(_jacket)
 
 
 func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not camera: return
 	var eye := camera.global_position
-	var reach := 12. if get_viewport().scaling_3d_scale<.9 else 19.
+	var reach := detail_distance
 	var distance := eye.distance_squared_to(global_position)
 	var close := distance<(reach+float(_near)*2.)**2
 	if not reclining:
@@ -118,8 +165,13 @@ func _process(delta: float) -> void:
 		_near = close
 		if not _costume: _bind_close()
 		_costume.visible = close
+		_jacket.visible = close
+		_controls[HEAD].material_override = _expression if close else null
 		for i in _covered.size(): _covered[i].layers = 0 if close else _layers[i]
 	if not close: return
+	if _last_face.distance_squared_to(face_motion)>.0004:
+		_expression.set_shader_parameter("face_motion",face_motion)
+		_last_face = face_motion
 	if _skirt and not is_equal_approx(_last_seat,seated):
 		_last_seat = seated
 		(_costume.material_override as ShaderMaterial).set_shader_parameter("seated",seated)
@@ -138,6 +190,8 @@ func _process(delta: float) -> void:
 			_last_curl[i] = _curl[i]
 		var upper := ARM+LINKS*i
 		var thigh := LEG+LINKS*i
+		set_bone_pose_rotation(BENDS+i*2,Quaternion.IDENTITY.slerp(_controls[upper+1].quaternion,.5))
+		set_bone_pose_rotation(BENDS+i*2+1,Quaternion.IDENTITY.slerp(_controls[thigh+1].quaternion,.5))
 		set_bone_pose(upper,to_spine*_controls[upper].transform)
 		set_bone_pose(thigh,Transform3D(_controls[thigh].basis,_controls[thigh].position-pelvis))
 		for j in range(1,LINKS):
@@ -168,8 +222,14 @@ static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vect
 				anchor = (1.-smoothstep(-.05,.092,section.x))*(.39-.27*axis.x*signf(origin.x))
 			elif cloth==3:
 				anchor = .69*(1.-smoothstep(-.049,.087,section.x))
-			tool.set_bones(PackedInt32Array([bone,bone+1,bone+2,PELVIS if cloth==3 else SPINE]))
-			tool.set_weights(PackedFloat32Array([1.-section.w-anchor,section.w-end_weight,end_weight,anchor]))
+			var bend := BENDS+2*int(bone==ARM+LINKS or bone==LEG+LINKS)+int(cloth==3)
+			var fold := .84*(1.-smoothstep(.0,.5,absf(section.w-.5))) if anchor==0. and end_weight==0. else .0
+			if fold>.0:
+				tool.set_bones(PackedInt32Array([bone,bone+1,bend,0]))
+				tool.set_weights(PackedFloat32Array([(1.-section.w)*(1.-fold),section.w*(1.-fold),fold,0.]))
+			else:
+				tool.set_bones(PackedInt32Array([bone,bone+1,bone+2,PELVIS if cloth==3 else SPINE]))
+				tool.set_weights(PackedFloat32Array([1.-section.w-anchor,section.w-end_weight,end_weight,anchor]))
 			tool.set_uv(Vector2(angle,section.x))
 			tool.set_uv2(Vector2(cloth,pleat))
 			tool.set_normal(axis)

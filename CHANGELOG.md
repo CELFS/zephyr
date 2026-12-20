@@ -4,6 +4,24 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-20
+
+### Added
+
+- Play **Fetch and spin** in the yard or **A ball of yarn** indoors. Trade turns with the animals to leave a paw print on the wall and a matching knot on the windowsill.
+- Meet a neighbour who saw you play on a later day. A gentle puff can remind them of the game.
+- Watch a kettle steam over a hot fire and see sunlight soften inside the house under passing clouds.
+
+### Changed
+
+- Blend the coat between hips and shoulders and give elbows and knees their own folds. Vary cheeks and jawlines and move them as residents speak or smile.
+- Let children look towards the ball, bend their elbows and carry flowers. Give puppies moving ears and paws and let cats blink and reach for yarn.
+- Adjust close character detail with the quality preset. Keep the journal tabs readable across four pages.
+
+### Fixed
+
+- Clear seasonal progress bars when leaving a walk for another game.
+
 ## [0.59.0] - 2026-12-20
 
 ### Added

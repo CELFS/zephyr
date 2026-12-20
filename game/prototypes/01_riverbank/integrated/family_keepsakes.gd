@@ -155,7 +155,9 @@ func draw_together(days: Days,w: Walk,hour: float) -> String:
 	for j in 2:
 		var hand := coat.get_child(j) as Node3D
 		hand.rotation.x = 1.08+.42*sin(t*4.+PI*j)
+		(hand.get_child(0) as Node3D).rotation.x = .51+.23*cos(t*4.+PI*j)
 		Art.Gait.pose(guest.get_child(j+1),t*8.+j*PI,1.-smoothstep(.54,1.,t),.51,.36,.0)
+	Art.attention(guest,sketch.global_position,t,.033)
 	if guest_at<0:
 		guest_at = home.door
 		return "DRAW_AGAIN" if visits.has(guest_at) else "DRAW_HELLO"

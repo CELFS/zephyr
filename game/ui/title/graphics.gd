@@ -4,10 +4,11 @@ const Plants := preload("../../prototypes/01_riverbank/lightweight_objects/river
 const Meadow := preload("../../prototypes/01_riverbank/grass/meadow.gd")
 const Habitat := preload("../../prototypes/01_riverbank/integrated/habitat.gd")
 const Landscape := preload("../../prototypes/01_riverbank/integrated/landscape.gd")
+const Rig := preload("../../prototypes/01_riverbank/integrated/resident_rig.gd")
 const PROFILES := [
-	{"name":"FRONT_ECONOMY","shadow":0.,"grass":.38,"forest":146.,"detail":22.},
-	{"name":"FRONT_BALANCED","shadow":34.,"grass":.74,"forest":236.,"detail":39.},
-	{"name":"FRONT_HIGH","shadow":64.,"grass":1.,"forest":345.,"detail":60.}
+	{"name":"FRONT_ECONOMY","shadow":0.,"grass":.38,"forest":146.,"detail":22.,"people":9.},
+	{"name":"FRONT_BALANCED","shadow":34.,"grass":.74,"forest":236.,"detail":39.,"people":14.},
+	{"name":"FRONT_HIGH","shadow":64.,"grass":1.,"forest":345.,"detail":60.,"people":19.}
 ]
 const SCALES := [.6,.75,1.]
 const SIZES := [Vector2i(960,540),Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080)]
@@ -15,6 +16,7 @@ const SIZES := [Vector2i(960,540),Vector2i(1280,720),Vector2i(1600,900),Vector2i
 
 static func apply(scene: Node,quality: int,resolution: int) -> void:
 	var profile: Dictionary = PROFILES[quality]
+	Rig.detail_distance = profile.people
 	var world := scene.get_node("World")
 	var land := world.get_node("Landscape") as Landscape
 	var sun := land.daylight.sun

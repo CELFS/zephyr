@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.59.0 · The breath of sky and water** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.60.0 · They really live here** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## They really live here · At home
+
+Open **C → G → At home**. The gold mark follows the ball, yarn or pinwheel. Each game keeps your best time, a journal entry and a paw print at the house where you played. Look for the matching knot below the window.
+
+**Fetch and spin.** Visit the yard on a dry morning after eight or in the afternoon between two and six thirty. Fly low, blow the ball and let the pup bring it back to the children. Give the paper pinwheel a separate puff. If the family is out for a walk, try the indoor game.
+
+**A ball of yarn.** Fly through the door between six in the morning and eight thirty at night. Blow the yarn along the floor. Wait for the cat to bat it and draw its paw back. A second exchange earns a teal paw print.
 
 ## The breath of sky and water
 
@@ -60,7 +68,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## Many ways to play with the wind
 
-**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Click a tab or use Left and Right to switch between **River games**, **Woods and seasons** and **Sky and water**. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
+**Pick a game.** Press **C**, then **G**, or choose **Wind games** in the journal. Click a tab or use Left and Right to switch between **River games**, **Woods and seasons**, **Sky and water** and **At home**. Use Up, Down and **Enter** to start. Follow the gold mark from wherever you are. The first paper boat can wait. **C → Tab** still opens the story trails.
 
 **Buoy run.** Fly upstream to the race boat. Get behind the stern and blow towards the gap between the red and green flags. Change sides to steer through three gates. The clock starts with the first forward push. A missed gate sends the boat back to the last crossing. The flags change sides on the next run.
 

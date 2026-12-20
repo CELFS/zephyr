@@ -47,15 +47,19 @@ func _face(a: Days.Local,t: float,asleep: bool,detail: bool) -> void:
 	var soft := h.expression.z
 	var glance := smoothstep(.08,.24,h.speech+h.nod)
 	var look := -.017*a.body._attention.x+.0023*sin(t*1.81+a.id)*(1.-glance)
+	look += .0038*signf(sin(a.id+t*.83))*smoothstep(.83,.98,sin(t*2.87+a.id))*(1.-glance)
 	var up := .012*a.body._attention.y
 	var iris := Color("663e2b").lerp(Color("365047"),.5+.48*sin(a.id*2.13))
 	var close := 1. if asleep else clampf(.26*maxf(joy,.0)+soft*.71+.16*a.tired,.0,.96)
 	close = maxf(close,.86*a.body._squint)
 	var lip := Vector3(0,.592-.004*joy,-.166)
-	if h.speech>.05 and detail:
+	var opening := .0
+	if not asleep and h.speech>.05 and detail:
 		var roundness := .5+.5*sin(t*13.+a.id)
+		opening = (.55+.45*roundness)*h.speech
 		_dot(x*lip,x.basis,Vector3(.024-.009*roundness,(.009+.006*roundness)*h.speech,.004),Color("522e26"))
 		lip.y -= .009*h.speech
+	a.body._skeleton.face_motion = Vector3(opening,joy,close)
 	for j in 2:
 		var side := 2.*j-1.
 		var lid := a.body._lids[j]
@@ -168,6 +172,6 @@ func advance(days: Days,dt: float,hour: float,eye: Vector3) -> void:
 		if gap<625.: _turn(days,a,hour)
 		# The portrait mesh was modelled in torso space. Rotate about the neck.
 		body.head.position = NECK-body.head.basis*NECK
-		if gap<625.: _face(a,t,asleep,gap<121.)
+		if gap<625.: _face(a,t,asleep,gap<minf(121.,body._skeleton.detail_distance**2))
 	eyes.visible_instance_count = _dots
 	strokes.visible_instance_count = _lines

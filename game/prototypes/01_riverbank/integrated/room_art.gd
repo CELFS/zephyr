@@ -151,6 +151,46 @@ static func winter_store() -> Mesh:
 	return s.finish()
 
 
+static func simmer() -> Mesh:
+	var s := Shape.new()
+	for j in 2:
+		var p := Vector3(.038*(2*j-1),0,0)
+		for i in 7:
+			var q := p+Vector3(.016*sin(i+j),.043,.012*cos(i+j))
+			var side := Vector3(.011,.0,.008*(2*j-1))
+			s.quad(p-side,p+side,q+side,q-side,PAPER)
+			p = q
+	var haze := StandardMaterial3D.new()
+	haze.albedo_color = Color(1.,.94,.81,.24)
+	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return s.finish(haze)
+
+
+static func kettle() -> Mesh:
+	var s := Shape.new()
+	for j: int in [-1,1]:
+		s.rod(Vector3(j*.196,-.24,0),Vector3(j*.155,.04,0),.012,INK)
+	Supper.teapot(s,Vector3.ZERO,Color("51807c"))
+	return s.finish()
+
+
+static func paw() -> Mesh:
+	var s := Shape.new()
+	s.rod(Vector3.ZERO,Vector3(0,-.094,.061),.046,Color("ce7940"))
+	s.oval(Vector3(0,-.094,.09),Vector3(.058,.041,.066),PAPER)
+	return s.finish()
+
+
+static func eyes() -> Mesh:
+	var s := Shape.new()
+	for j: int in [-1,1]:
+		var p := Vector3(j*.074,0,0)
+		s.oval(p,Vector3(.024,.029,.012),INK)
+		s.oval(p+Vector3(-.006,.009,.011),Vector3.ONE*.007,PAPER,0,5)
+	return s.finish()
+
+
 static func cat() -> Mesh:
 	var s := Shape.new()
 	var fur := Color("ce7940")
@@ -158,10 +198,8 @@ static func cat() -> Mesh:
 	s.oval(Vector3(-.21,.21,.095),Vector3(.162,.148,.149),PAPER)
 	for j: int in [-1,1]:
 		var cheek := Vector3(-.21+j*.074,.21,.223)
-		s.box(cheek,Vector3(.058,.012,.019),INK,Basis(Vector3.BACK,.12*j))
 		s.oval(cheek+Vector3(-.024*j,-.039,.009),Vector3(.057,.034,.039),PAPER)
 		s.rod(cheek+Vector3(-.031,.004,.004),cheek+Vector3(.031,.004,.004),.004,INK,.65,4)
-		s.oval(cheek+Vector3(.03,.0,.0)-Vector3.UP*.131,Vector3(.085,.049,.066),PAPER)
 	s.oval(Vector3(-.21,.185,.27),Vector3(.022,.014,.013),Color("b87065"))
 	for i in 4:
 		s.oval(Vector3(.026+i*.064,.274-.015*i,.047),Vector3(.021,.04,.114),OAK)

@@ -242,3 +242,5 @@ func pose(kid: Node3D) -> void:
 		shin.rotation.x = lerpf(shin.rotation.x,(-1.23+pump if seat else -.29),sit)
 		arm.rotation.x = 2.94-pump-angle if seat else lerpf(1.04+.48*cos(stride),.82,sit)
 		arm.rotation.z = (.21 if seat else .42)*(2*j-1)
+		(arm.get_child(0) as Node3D).rotation.x = .11 if seat else .31+.17*pump
+	Art.attention(kid,kid.global_position-kid.global_basis.z*2.+Vector3.UP*(.68+pump),age,.033)

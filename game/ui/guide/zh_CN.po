@@ -5552,3 +5552,81 @@ msgstr "等一等身后的银光"
 
 msgid "TEXT_SKY_SHOAL"
 msgstr "起初我吹得太急，\n后来我学会等一等。\n金花停在水草间，鱼群也到了。"
+
+msgid "HOME_PAGE"
+msgstr "家门口"
+
+msgid "HOME_FETCH"
+msgstr "把球带回来"
+
+msgid "HOME_FETCH_HOW"
+msgstr "靠近地面，朝院里的球吹一口气。"
+
+msgid "HOME_FETCH_STEP_0"
+msgstr "晴天上午八点到中午、下午两点到六点半，去院里找小狗。"
+
+msgid "HOME_FETCH_STEP_1"
+msgstr "吹动球，等小狗把球叼回孩子身边。"
+
+msgid "HOME_FETCH_STEP_2"
+msgstr "再吹转纸风车，去屋里找一枚红爪印。"
+
+msgid "HOME_RETURN"
+msgstr "先停下来，等小狗把球送回来。"
+
+msgid "HOME_SPIN"
+msgstr "球回来了！朝纸风车吹一口气。"
+
+msgid "HOME_RAIN"
+msgstr "雨有些大，等雨小了再来院里玩。"
+
+msgid "HOME_HOURS"
+msgstr "孩子们在休息。上午八点或下午两点再来吧。"
+
+msgid "HOME_OUT"
+msgstr "孩子和小狗出门了，等他们回来再玩。"
+
+msgid "HOME_YARN"
+msgstr "猫和线团"
+
+msgid "HOME_YARN_HOW"
+msgstr "飞进屋里，贴着地板轻吹线团。"
+
+msgid "HOME_YARN_STEP_0"
+msgstr "早上六点到晚上八点半，从门口飞进屋。"
+
+msgid "HOME_YARN_STEP_1"
+msgstr "轻吹线团，等猫伸爪拨回。见它收爪，再吹一次。"
+
+msgid "HOME_YARN_STEP_2"
+msgstr "等猫第二次拨回线团，看看墙上的青色爪印。"
+
+msgid "HOME_PAUSE"
+msgstr "收住风，等猫拨回线团、收起爪子。"
+
+msgid "HOME_AGAIN"
+msgstr "轮到你了，再轻吹一下线团。"
+
+msgid "HOME_NAP"
+msgstr "小猫睡了，早上六点过后再来吧。"
+
+msgid "HOME_FEED"
+msgstr "等小猫吃完这口鱼。"
+
+msgid "TITLE_HOME_FETCH"
+msgstr "一只湿鼻子"
+
+msgid "TEXT_HOME_FETCH"
+msgstr "球先到了，小狗紧跟着。\n我吹起风车，孩子们抬起头。\n回家时，墙上多了一枚红爪印。"
+
+msgid "TITLE_HOME_YARN"
+msgstr "轮到我了"
+
+msgid "TEXT_HOME_YARN"
+msgstr "我推一回，它拨一回。\n线团在地板上画了两个弯，\n窗边那双眼睛还在等我。"
+
+msgid "SAY_OUT_HOME_FETCH"
+msgstr "是你呀！小狗还在风车下等球呢。"
+
+msgid "SAY_OUT_HOME_YARN"
+msgstr "那天的线团，猫还给你留着呢。"

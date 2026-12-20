@@ -1,5 +1,8 @@
 extends RefCounted
 
+signal yarn_moved(room: Room)
+signal yarn_batted(room: Room)
+
 const Bedrooms := preload("bedrooms.gd")
 const Tables := preload("common_tables.gd")
 const Walks := preload("shore_walks.gd")
@@ -25,6 +28,9 @@ class Room extends Tables.Supper:
 	var sun: MeshInstance3D
 	var dust: MeshInstance3D
 	var cat: MeshInstance3D
+	var eyes: MeshInstance3D
+	var paws: Array[MeshInstance3D] = []
+	var kettle_mist: MeshInstance3D
 	var wool: MeshInstance3D
 	var roll := Vector3.ZERO
 	var familiar := -1000.
@@ -122,6 +128,10 @@ var _stove := Art.brazier()
 var _flame := Art.coals()
 var _linen := Hill.linen()
 var _cat := Art.cat()
+var _eyes := Art.eyes()
+var _paw := Art.paw()
+var _kettle := Art.kettle()
+var _steam := Art.simmer()
 var _wool := Art.wool()
 var _leaf := Art.leaf()
 var _dishes: Array[Mesh] = []
@@ -180,6 +190,11 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	var hearth := Vector3(r.width-.39,.04,-.48)
 	_prop(r,_stove,hearth)
 	r.flame = _prop(r,_flame,hearth+Vector3.UP*.345)
+	_prop(r,_kettle,hearth+Vector3.UP*.584)
+	r.kettle_mist = _prop(r,_steam,hearth+Vector3.UP*.94)
+	r.kettle_mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r.kettle_mist.visibility_range_end = 13.
+	r.kettle_mist.hide()
 	r.hook = Vector3(-r.width+.39,.706,chest_z)
 	var home := tables._trade._porch._story._home
 	r.curtain = home._cloth(r.root,Vector3(-x-.31,1.64,1.956),Vector2(.42,1.24))
@@ -201,6 +216,12 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	r.dust = motes.place(r.root,Vector3(x,.89,1.03))
 	if (route+door)%3==0 or (route==0 and door==0):
 		r.cat = _prop(r,_cat,Vector3(x,.05,.95))
+		r.eyes = _prop(r,_eyes,Vector3(-.21,.21,.234))
+		r.eyes.reparent(r.cat,false)
+		for j: int in [-1,1]:
+			var paw := _prop(r,_paw,Vector3(-.18+j*.077,.093,.107))
+			paw.reparent(r.cat,false)
+			r.paws.append(paw)
 		var treat := Shape.new()
 		treat.rod(Vector3.ZERO,Vector3.UP*.042,.092,Art.HONEY,1.38,10)
 		treat.oval(Vector3(0,.06,0),Vector3(.085,.023,.042),Art.PAPER)
@@ -423,16 +444,21 @@ func _touch(r: Room,hour: float) -> void:
 				if not item.signatures.is_empty(): letter_at_desk.emit(r,item,hour)
 
 
+static func awake(day: float) -> bool:
+	return day>6. and day<20.5
+
+
 func _follow_wool(r: Room,rest: Vector3,dt: float,hour: float) -> Vector3:
 	var wind := tables._trade._wind
 	var day := fposmod(hour,24.)
-	var awake := day>6. and day<20.5
+	var awake_now := awake(day)
 	r.batting = maxf(.0,r.batting-dt)
 	r.pounce = maxf(.0,r.pounce-dt)
-	if awake and wind.count>wind.swirl_count:
+	if awake_now and wind.count>wind.swirl_count:
 		var gust := wind.sample_at(r.wool.global_position,false,true,true,true)
 		if gust.length_squared()>.12:
 			r.roll = (r.root.global_basis.inverse()*gust).slide(Vector3.UP).limit_length(1.72)
+			if r.roll.length_squared()>.12: yarn_moved.emit(r)
 			r.pounce = 4.8
 			r.familiar = hour
 	if not r.roll.is_zero_approx():
@@ -443,7 +469,7 @@ func _follow_wool(r: Room,rest: Vector3,dt: float,hour: float) -> Vector3:
 		r.wool.rotation.z -= r.roll.x*dt*11.
 		r.wool.rotation.x += r.roll.z*dt*11.
 		r.roll = r.roll.move_toward(Vector3.ZERO,dt*1.31)
-	if not awake:
+	if not awake_now:
 		r.pounce = .0
 		return Vector3(r.width*.57,.05,.79)
 	if hour-r.cat_fed<.16: return Vector3(.89,.05,1.1)
@@ -454,6 +480,7 @@ func _follow_wool(r: Room,rest: Vector3,dt: float,hour: float) -> Vector3:
 		var to_ball := (r.wool.position-r.cat.position).slide(Vector3.UP)
 		if to_ball.length()<.39 and r.batting<=.0 and r.roll.length()<.47:
 			r.batting = .43
+			yarn_batted.emit(r)
 			r.roll = Vector3(1.24 if r.wool.position.x<r.width*.48 else -1.24,0,.73 if r.wool.position.z<.85 else -.73)
 			r.flick = .95
 		return r.wool.position-to_ball.normalized()*.32-Vector3.UP*.064
@@ -467,7 +494,7 @@ func advance(dt: float,hour: float) -> void:
 	var wind := tables._trade._wind
 	var t := wind.elapsed
 	var day := fposmod(hour,24.)
-	var sun := maxf(.0,sin((day-6.)*PI/12.))
+	var sun := wind.climate.sun*(1.-.78*wind.climate.cover)
 	var closest := 81.
 	_light.hide()
 	_delay -= dt
@@ -492,6 +519,11 @@ func advance(dt: float,hour: float) -> void:
 		r.basket.visible = r.stores>0
 		r.basket.scale = Vector3.ONE*(.57+.16*r.stores)
 		r.flame.visible = r.fire>.12
+		r.kettle_mist.visible = dist<169. and r.fire>.35
+		if r.kettle_mist.visible:
+			r.kettle_mist.rotation.z = .12*sin(t*3.+r.route)+r.stir*.42
+			r.kettle_mist.rotation.y = .36*sin(t*2.)
+			r.kettle_mist.scale.y = (.79+.2*sin(t*4.+r.door))*r.fire
 		r.flame.scale.y = .16+r.fire*(.91+.19*sin(t*11.+r.route)+.09*sin(t*19.))
 		r.curtain.position.x = -r.width*.61-.31+.26*(1.-r.vent)
 		r.plant.visible = r.seed>=0
@@ -575,6 +607,16 @@ func advance(dt: float,hour: float) -> void:
 				var direction := r.wool.position-r.cat.position
 				yaw = atan2(direction.x,direction.z)+.69
 			r.cat.rotation.y = lerp_angle(r.cat.rotation.y,yaw,1.-exp(-dt*8.))
+			var blink := smoothstep(.0,.09,absf(fposmod(t+r.route,3.6)-.14))
+			r.eyes.scale.y = maxf(.05,blink*(1.-r.settled if r.pounce<=.0 else 1.))
+			var reach := r.cat.to_local(r.wool.global_position)
+			var swipe := sin(PI*r.batting/.43)
+			for j in 2:
+				var paw := r.paws[j]
+				var hit := swipe if (reach.x<-.18)==(j==0) else .0
+				paw.rotation.x = -1.64*hit+(.31*sin(t*12.+PI*j) if moving else .0)
+				paw.position.y = .093+.045*hit
+				paw.position.z = .107+.082*hit
 			r.whiskers.rotation.y = .16*breeze.dot(r.root.global_basis.x)+.14*sin(19.*t)*r.flick
 			for j in 2:
 				r.ears[j].rotation.z = (.18+.44*r.flick*sin(t*12.+j))*(1. if j==0 else -1.)

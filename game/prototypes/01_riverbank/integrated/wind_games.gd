@@ -13,12 +13,14 @@ enum Game { SAIL, GLIDE, FLOWERS, DOVE, LIGHTS }
 const Walks := preload("season_walks.gd")
 const RiverKeys := ["PLAY_SAIL","PLAY_GLIDE","PLAY_FLOWERS","PLAY_DOVE","PLAY_LIGHTS"]
 const Weather := preload("weather_games.gd")
-const Keys := RiverKeys+Walks.Keys+Weather.Keys
-const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units+Weather.Units
-const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds+Weather.Effects
-enum Page { RIVER, SEASONS, SKY }
-const Pages := [RiverKeys,Walks.Keys,Weather.Keys]
-const Titles := ["SKY_RIVER_PAGE","WALK_TITLE","SKY_TITLE"]
+const Family := preload("family_games.gd")
+const Keys := RiverKeys+Walks.Keys+Weather.Keys+Family.Keys
+const Units := ["PLAY_SECONDS","PLAY_SECONDS","PLAY_POINTS","PLAY_SECONDS","PLAY_MOVES"]+Walks.Units+Weather.Units+Family.Units
+const Effects := [Sounds.Kind.LAP,Sounds.Kind.EXHALE,Sounds.Kind.BEAD,Sounds.Kind.FLUTTER,Sounds.Kind.FOLD]+Walks.Sounds+Weather.Effects+Family.Effects
+enum Page { RIVER, SEASONS, SKY, FAMILY }
+const Pages := [RiverKeys,Walks.Keys,Weather.Keys,Family.Keys]
+const Titles := ["SKY_RIVER_PAGE","WALK_TITLE","SKY_TITLE","HOME_PAGE"]
+var family := Family.new()
 var weather := Weather.new()
 var walks := Walks.new()
 const Radius := 2.2
@@ -93,6 +95,7 @@ func first(group: int) -> int:
 func reset() -> void:
 	stop()
 	walks.stamps.clear()
+	family.restore({})
 	records.resize(Keys.size())
 	records.fill(0)
 	wins.resize(Keys.size())
@@ -102,6 +105,7 @@ func reset() -> void:
 func restore(data: Dictionary) -> void:
 	reset()
 	var seasons: Dictionary = data.get("seasons",{})
+	family.restore(data.get("ribbons",{}))
 	for key: String in Walks.Keys:
 		if seasons.get(key) is Vector4i: walks.stamps[key] = seasons[key]
 	for i in Keys.size():
@@ -111,7 +115,7 @@ func restore(data: Dictionary) -> void:
 
 
 func snapshot() -> Dictionary:
-	var data := {"seasons":walks.stamps.duplicate()}
+	var data := {"seasons":walks.stamps.duplicate(),"ribbons":family.ribbons.duplicate()}
 	for i in Keys.size():
 		if wins[i]>0: data[Keys[i]] = Vector2i(records[i],wins[i])
 	return data
@@ -121,6 +125,7 @@ func stop() -> void:
 	set_physics_process(false)
 	walks.clear()
 	weather.stop()
+	family.stop()
 	if mode==Game.FLOWERS: _control.preferred_batches.clear()
 	if _props:
 		_props.queue_free()
@@ -211,7 +216,12 @@ func start(index: int) -> void:
 			_show_lights()
 			target = _marks[1]
 		_:
-			if page(index)==Page.SKY:
+			if page(index)==Page.FAMILY:
+				family.start(index-first(Page.FAMILY),_last)
+				target = family.target
+				total = family.total
+				hint = family.hint
+			elif page(index)==Page.SKY:
 				weather.start(index-first(Page.SKY),_props,wins[index])
 				target = weather.target
 				total = weather.total
@@ -263,6 +273,13 @@ func _physics_process(delta: float) -> void:
 			_boat = null
 		return
 	var eye := _river.field.player.global_position
+	if family.mode>=0:
+		family.advance(delta)
+		target = family.target
+		progress = family.progress
+		hint = family.hint
+		if family.result>0: _win(family.result,target)
+		return
 	if weather.mode>=0:
 		weather.advance(eye,delta)
 		target = weather.target

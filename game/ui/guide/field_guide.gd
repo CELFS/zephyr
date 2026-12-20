@@ -729,6 +729,7 @@ func _draw() -> void:
 				elif i<hours.threads.colors.size(): draw_circle(spot,5.,hours.threads.wheel_color(i),true,-1.,true)
 		_line(title,_threads_button.position+Vector2(0,25),16,Gold,width)
 		var meter := games.weather.meter if games.weather.mode>=0 else games.walks.meter
+		if games.family.mode>=0: meter = float(games.progress)/games.total
 		if choice==hours.threads.GAMES and not games.finished and meter>=.0:
 			var bar := _threads_button.position+Vector2(22.,32.)
 			var span := Vector2(width-44.,0.)

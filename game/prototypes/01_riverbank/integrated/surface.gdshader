@@ -8,11 +8,21 @@ uniform sampler2D finishes : repeat_enable,filter_linear_mipmap;
 uniform int finish_kind;
 uniform bool river_stone = false;
 uniform bool simple_canopy = false;
+uniform vec3 face_motion;
 varying vec3 local;
 varying vec3 direction;
 void vertex() {
 	local = VERTEX;
 	direction = NORMAL;
+	if (finish_kind == 9) {
+		float front = smoothstep(.07,.14,-local.z);
+		float jaw = front*(1.-smoothstep(.553,.616,local.y));
+		float cheek = front*(1.-smoothstep(.014,.062,abs(local.y-.628)))*smoothstep(.018,.078,abs(local.x));
+		VERTEX.y -= .017*face_motion.x*jaw;
+		VERTEX.z += .005*face_motion.x*jaw;
+		VERTEX.y += cheek*(.006*face_motion.y+.002*face_motion.z);
+		VERTEX.z -= cheek*.004*max(.0,face_motion.y);
+	}
 	if (finish_kind == 11) {
 		// Petals emerge after the pads and close before the winter dieback.
 		float flower = smoothstep(.16,.42,COLOR.r);
@@ -78,6 +88,8 @@ void fragment() {
 		float grain_value = texture(grain,plane*1.9).r;
 		float soft = smoothstep(.53,.72,local.y);
 		tone = .84+.13*grain_value+.11*soft;
+		float cheek = 1.-smoothstep(.0,.046,length(vec2(abs(local.x)-.079,local.y-.631)));
+		tint = mix(tint,vec3(.91,.25,.144),cheek*smoothstep(.095,.14,-local.z)*max(.0,face_motion.y)*.19);
 		float edge = 1.-clamp(abs(dot(NORMAL,VIEW)),.0,1.);
 		BACKLIGHT = tint*vec3(.36,.16,.09)*edge;
 		ROUGHNESS = .83;

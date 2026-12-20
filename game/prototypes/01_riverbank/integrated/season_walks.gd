@@ -123,6 +123,7 @@ func record() -> bool:
 
 
 func clear() -> void:
+	meter = -1.
 	_pieces.clear()
 	_order.clear()
 	_bird = null

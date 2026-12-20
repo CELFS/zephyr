@@ -73,6 +73,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	games.walks.setup(games,life.outings.paths,life.system,life.habits.sound)
 	games.weather.pools = life.pools
 	games.weather.sound = life.habits.sound
+	games.family.setup(life.play)
 	life.moves.find_walker = _near_walker
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)

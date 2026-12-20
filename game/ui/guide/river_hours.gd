@@ -401,12 +401,33 @@ func _draw() -> void:
 
 func trail_hint() -> String:
 	var key := threads.hint()
+	if key=="FAIR_FIND" and threads.errands().next_relay()>=0: return tr("FAIR_TRACK")
 	if key=="FAIR_SUPPER":
 		var errands := threads.errands()
 		var span: Vector2 = errands.Gatherings[errands.season]
 		if errands.guide_route()==errands.last_table and sky.hour<span.y:
 			return tr("FAIR_WAIT")%[int(span.x),int(span.y)]
 	return tr(key)
+
+
+func _village_name(route: int) -> String:
+	return tr("TITLE_"+str(threads.Villages.PLACES[route-threads.Villages.FIRST].key))
+
+
+func _road_record(note: Vector2) -> void:
+	var errands := threads.errands()
+	var road := errands.latest
+	var last := errands.last_relay
+	if road.x>=0:
+		_label(tr("FAIR_LATEST")%[_village_name(road.x),_village_name(road.y)],note+Vector2(0,96),16,Milk)
+	if last.x>=0:
+		_label(tr("FAIR_LAST_RELAY")%[_village_name(last.x),_village_name(last.y),_village_name(last.z)],note+Vector2(0,121),16,Milk)
+	_label(tr("FAIR_COUNTS")%[errands.carried,errands.joined],note+Vector2(0,146),15,Silver)
+	var route := errands.next_relay()
+	var next := tr("FAIR_REST")
+	if route>=0:
+		next = tr("FAIR_NEXT")%[_village_name(threads.Villages.FIRST+errands.Goods[errands.season]),_village_name(route)]
+	_label(next,note+Vector2(0,171),16,Brass)
 
 
 func _gift_page() -> int:
@@ -508,7 +529,9 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
-	if notes[page].begins_with("FAIR_"):
+	if notes[page] in ["FAIR_ROAD","FAIR_TRAIL","FAIR_BRAID"] or notes[page].begins_with("FAIR_FEAST_"):
+		_road_record(note)
+	elif notes[page].begins_with("FAIR_"):
 		var errands := threads.errands()
 		for q in 4:
 			var col := note+Vector2((q-1.5)*146,122)

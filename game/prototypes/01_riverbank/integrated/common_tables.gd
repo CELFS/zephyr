@@ -10,7 +10,8 @@ const Year := preload("res://systems/wind/almanac.gd")
 const CRAFT := Hills.Craft
 const FIRST := Hills.FIRST
 signal wrapped(route: int,item: Trade.Belonging,hour: float)
-signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool)
+signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: float)
+signal supplied(source: int,route: int,carrier: int,hour: float)
 var seasonal: Callable
 var gathering: Callable
 var partners: Callable
@@ -31,6 +32,9 @@ class Supper:
 	var seats := PackedInt32Array([-1,-1,-1,-1])
 	var donors := PackedInt32Array([-1,-1,-1,-1])
 	var imports := 0
+	var sent := -96.
+	var courier := -1
+	var bound_for := -1
 	var served := 0
 	var last := -48.
 	var soil := .0
@@ -201,6 +205,9 @@ func reset() -> void:
 		if t.local==CRAFT.CLAY: t.pantry.x = .91
 		if t.route==0: t.pantry.w = 1.
 		t.imports = 0
+		t.sent = -96.
+		t.courier = -1
+		t.bound_for = -1
 		t.served = 0
 		t.last = -48.
 		t.soil = .0
@@ -252,6 +259,28 @@ func desire(route: int,kind: int) -> float:
 	return (1.-smoothstep(.0,1.6,t.pantry[kind]))*(.53+.26*minf(1.,complement)+(.32 if familiar else .0))
 
 
+func trade_pull(source: int,route: int,hour: float) -> float:
+	if source<FIRST or route<FIRST or source==route: return .0
+	var t := places[source]
+	var k := t.local
+	if hour-t.sent<24. or places[route].pantry[k]>=.74: return .0
+	var stock := _hills.yards[k].stock
+	if stock<1.54 and t.pantry[k]<1.74: return .0
+	return desire(route,k)
+
+
+func dispatch(source: int,route: int,item: Trade.Belonging,hour: float,id: int) -> bool:
+	if trade_pull(source,route,hour)<=.0: return false
+	var t := places[source]
+	if _hills.yards[t.local].stock>=1.54:
+		if not pack(source,item,hour,id): return false
+	elif not wrap_parcel(t,item,hour,id): return false
+	t.sent = hour
+	t.courier = id
+	t.bound_for = route
+	return true
+
+
 func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
 	var m := item.piece.matter
 	if m.provision>=0 or hour-m.shared_at<.47: return false
@@ -285,6 +314,7 @@ func open_parcel(t: Supper,item: Trade.Belonging,hour: float,carrier := -1) -> b
 	var k := m.provision
 	if k<0: return false
 	if t.pantry[k]>2.9: return false
+	var before := t.pantry[k]
 	var age := hour-m.packed_at
 	var preserved := m.salt>.12 or k in [CRAFT.CLAY,CRAFT.SALT]
 	var fresh := age<36. or preserved
@@ -292,13 +322,18 @@ func open_parcel(t: Supper,item: Trade.Belonging,hour: float,carrier := -1) -> b
 		t.pantry[k] = minf(4.,t.pantry[k]+(.76 if m.moisture>.7 and not preserved else 1.08))
 		t.donors[k] = carrier if carrier>=0 else m.packed_by
 		if k!=t.local: t.imports += 1
+		if carrier>=0 and carrier==m.packed_by and t.route>=FIRST and t.route<places.size() and places[t.route]==t:
+			var source := places[FIRST+k]
+			if source.courier==carrier and source.bound_for==t.route and source.sent==m.packed_at:
+				source.courier = -1
+				supplied.emit(source.route,t.route,carrier,hour)
 	else:
 		t.soil = minf(3.,t.soil+.92)
 	m.add(&"UNWRAPPED" if fresh else &"MULCH",item.piece.pose.origin,hour)
 	m.shared_at = hour
 	m.provision = -1
 	m.packed_by = -1
-	if t.route>=0 and t.route<places.size() and t==places[t.route]: opened.emit(t.route,item,hour,fresh)
+	if t.route>=0 and t.route<places.size() and t==places[t.route]: opened.emit(t.route,item,hour,fresh,before)
 	_show(t)
 	return true
 
@@ -457,7 +492,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot() -> Array:
 	var rows: Array = []
 	for t in places:
-		rows.append([t.pantry,t.donors,t.served,t.last,t.imports,t.soil,t.cover,t.bloom,t.pattern,t.painted])
+		rows.append([t.pantry,t.donors,t.served,t.last,t.imports,t.soil,t.cover,t.bloom,t.pattern,t.painted,t.sent,t.courier,t.bound_for])
 	return rows
 
 
@@ -475,5 +510,8 @@ func restore(rows: Array) -> void:
 		t.bloom = row[7]
 		t.pattern = row[8]
 		t.painted = row[9]
+		t.sent = row[10] if row.size()>10 else -96.
+		t.courier = row[11] if row.size()>11 else -1
+		t.bound_for = row[12] if row.size()>12 else -1
 		_trade._porch._story._home._show(t.bunting,t.pattern)
 		_show(t)

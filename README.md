@@ -46,6 +46,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **The way back.** Once someone uses your delivery, pack a local product in the same village before midnight. Take it to the village you started from. When someone there uses it, a two-colour knot appears at both shelters. Diners grow fond of each other’s goods. Where a direct road connects the two villages, low supplies can draw more travellers along it.
 
+**A parcel on foot.** Travellers on the Westmill–Salt Cove and Redkiln–Tea Fold roads can pack a neighbour’s order from surplus stores. Watch for a journal entry when a diner uses the goods. For the next four valley days, bring a seasonal speciality from a third village if the table needs it. Follow **C → Tab → Seasonal errands** for the next stop.
+
+**Three village colours.** Once someone uses your share, look for a tassel under the eaves. Stir it with a puff to see all three colours. The table now favours both villages’ goods. A shared meal at the right time brings the diners closer. The journal keeps your last relay alongside the latest delivery on foot.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

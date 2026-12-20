@@ -4757,3 +4757,72 @@ msgstr "冬天入夜早，新碗用上时，桌边还有人作伴。这顿热饭
 
 msgid "SAY_OUT_FAIR_MEAL_WINTER_CUPS"
 msgstr "冬夜里一起吃饭的那回，用的就是你送来的碗。"
+
+msgid "TITLE_FAIR_ROAD"
+msgstr "有人替风跑了一趟"
+
+msgid "TEXT_FAIR_ROAD"
+msgstr "工坊有余货，邻村又正缺时，出门的居民会顺路捎上一包。送到后，饭桌上多了一份外村的味道。"
+
+msgid "TITLE_FAIR_TRAIL"
+msgstr "捎给第三村的口信"
+
+msgid "TEXT_FAIR_TRAIL"
+msgstr "有人用上了邻村送来的东西。接下来四天，若这桌缺第三村的当季特产，按 C → Tab 选「四时捎物」，循金点接力。"
+
+msgid "SAY_OUT_FAIR_TRAIL"
+msgstr "邻村的包裹到了。下回也想尝尝山路那头的特产。"
+
+msgid "TITLE_FAIR_BRAID"
+msgstr "檐下三色穗"
+
+msgid "TEXT_FAIR_BRAID"
+msgstr "一份由人步行捎来，一份由风送到。三村的颜色结在了同一串穗子上。今后再有这份特产，村里人也会惦记着用它。"
+
+msgid "SAY_OUT_FAIR_BRAID"
+msgstr "瞧那串三色穗。你带来的那一份，我们一直记着呢。"
+
+msgid "FAIR_LATEST"
+msgstr "最近一趟　%s → %s"
+
+msgid "FAIR_COUNTS"
+msgstr "居民送达 %d 次 · 合力成席 %d 次"
+
+msgid "FAIR_REST"
+msgstr "下一程要看时节和各村余粮。"
+
+msgid "FAIR_NEXT"
+msgstr "接力　%s → %s"
+
+msgid "FAIR_TRACK"
+msgstr "邻村来过了。循金点，右键带上空物件接力。"
+
+msgid "FAIR_RELAY"
+msgstr "把第二份物资带到金点，在饭桌中央上方右键放下。"
+
+msgid "TITLE_FAIR_FEAST_FIRST_TEA"
+msgstr "春茶会友"
+
+msgid "TEXT_FAIR_FEAST_FIRST_TEA"
+msgstr "早茶时分，邻村的脚步和青坡的茶香把两个人留在了同一张桌旁。再见面时，他们更熟络了。"
+
+msgid "TITLE_FAIR_FEAST_SEA_SALT"
+msgstr "夏天的长桌"
+
+msgid "TEXT_FAIR_FEAST_SEA_SALT"
+msgstr "午饭添了白滩的盐。谈起先前从山路捎来的那份礼物，同桌的两个人又亲近了一点。"
+
+msgid "TITLE_FAIR_FEAST_NEW_GRAIN"
+msgstr "秋日分粮"
+
+msgid "TEXT_FAIR_FEAST_NEW_GRAIN"
+msgstr "西磨村的新粮赶上了晚饭。山路和风把三村牵在一起，同桌的两个人也更亲近了。"
+
+msgid "TITLE_FAIR_FEAST_WINTER_CUPS"
+msgstr "围炉新友"
+
+msgid "TEXT_FAIR_FEAST_WINTER_CUPS"
+msgstr "邻村送来的东西已经用上，红窑村的新碗也赶上了冬夜的饭。共桌的两个人成了更熟的朋友。"
+
+msgid "FAIR_LAST_RELAY"
+msgstr "上次接力　%s → %s ← %s（我）"

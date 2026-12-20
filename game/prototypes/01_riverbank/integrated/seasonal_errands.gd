@@ -21,6 +21,14 @@ var gifts := PackedInt32Array([-1,-1,-1,-1])
 var pinned := -1
 var shared := PackedInt32Array([0,0,0,0])
 var round_trips := PackedInt32Array([0,0,0,0])
+var carried := 0
+var joined := 0
+var latest := Vector2i(-1,-1)
+var last_relay := Vector3i(-1,-1,-1)
+var _imports := {}
+var _leads := {}
+var _promised := {}
+var _braids := {}
 var _pairs := {}
 var _paired_meshes := {}
 var _request := -1
@@ -54,6 +62,7 @@ func setup(days: Days,control: ControlWind,trade: Trade) -> void:
 	_trade = trade
 	days.tables.wrapped.connect(_packed_by_wind)
 	days.tables.opened.connect(_opened)
+	days.tables.supplied.connect(_supplied)
 	days.served_here.connect(_served)
 	days.tables.seasonal = _preference
 	days.tables.gathering = _interest
@@ -72,6 +81,14 @@ func reset() -> void:
 	gifts.fill(-1)
 	shared.fill(0)
 	round_trips.fill(0)
+	carried = 0
+	joined = 0
+	latest = Vector2i(-1,-1)
+	last_relay = Vector3i(-1,-1,-1)
+	_imports.clear()
+	_leads.clear()
+	_promised.clear()
+	_braids.clear()
 	_pairs.clear()
 	_request = -1
 	_offer = -1
@@ -100,6 +117,8 @@ func snapshot() -> Dictionary:
 		"day":last_day,"table":last_table,"invited":_invited,"season":season,"to":destination,
 		"gifts":gifts.duplicate(),"pinned":pinned,"shared":shared.duplicate(),"diners":_diners.duplicate(true),
 		"pairs":_pairs.duplicate(),"trips":round_trips.duplicate(),"request":_request,
+		"carried":carried,"joined":joined,"latest":latest,"last_relay":last_relay,"imports":_imports.duplicate(true),
+		"leads":_leads.duplicate(true),"promised":_promised.duplicate(),"braids":_braids.duplicate(),
 		"offer":_offer,"return_kind":_return_kind,"waiting":_waiting,
 		"item":key,"packed":_packed,"charms":_charms.keys()}
 
@@ -117,6 +136,14 @@ func restore(data: Dictionary) -> void:
 	destination = data.to
 	_packed = data.packed
 	_pairs = data.get("pairs",{}).duplicate()
+	carried = data.get("carried",0)
+	joined = data.get("joined",0)
+	latest = data.get("latest",Vector2i(-1,-1))
+	last_relay = data.get("last_relay",Vector3i(-1,-1,-1))
+	_imports = data.get("imports",{}).duplicate(true)
+	_leads = data.get("leads",{}).duplicate(true)
+	_promised = data.get("promised",{}).duplicate()
+	_braids = data.get("braids",{}).duplicate()
 	round_trips = data.get("trips",round_trips).duplicate()
 	_request = data.get("request",-1)
 	_offer = data.get("offer",-1)
@@ -139,7 +166,44 @@ func _eligible(route: int,kind: int) -> bool:
 
 
 func _partners(route: int,kind: int) -> bool:
-	return _pairs.has(Vector2i(route,Goods.find(kind)))
+	if route<Tables.FIRST: return false
+	var q := Goods.find(kind)
+	var key := Vector2i(route,q)
+	if _pairs.has(key) or _braids.has(key): return true
+	for braid: Vector2i in _braids:
+		if braid.x==route and _braids[braid]==q: return true
+	return false
+
+
+func _supplied(source: int,route: int,carrier: int,hour: float) -> void:
+	carried += 1
+	latest = Vector2i(source,route)
+	_imports[route] = [source,carrier,hour]
+	changed.emit("FAIR_ROAD")
+
+
+func _share_import(a: Days.Local,hour: float,clay: bool) -> void:
+	var route := a.route
+	var row: Array = _imports[route]
+	var k: int = row[0]-Tables.FIRST
+	if hour<row[2] or hour-row[2]>=Year.HOURS or _days.tables.places[route].donors[k]!=row[1]:
+		_imports.erase(route)
+		return
+	if a.dish!=k and not (k==Kind.CLAY and clay): return
+	_imports.erase(route)
+	if a.id!=row[1]: a.rhythm.remember(row[1],hour)
+	if pending.has(route) or _leads.has(route): return
+	_leads[route] = [row[0],hour]
+	changed.emit("FAIR_TRAIL")
+	if a.body.visible and a.body.position.distance_squared_to(_days._wind.player.position)<100.:
+		_days.reply(a,"FAIR_TRAIL")
+
+
+func relay(route: int,kind: int,hour: float,before := -1.) -> bool:
+	if not _leads.has(route) or not _eligible(route,kind): return false
+	var row: Array = _leads[route]
+	var stock := before if before>=.0 else _days.tables.places[route].pantry[kind]
+	return hour>=row[1] and hour-row[1]<Year.HOURS*2 and row[0]!=Tables.FIRST+kind and stock<.74
 
 
 func _choose(kind: int) -> int:
@@ -152,10 +216,19 @@ func _choose(kind: int) -> int:
 		var table := _days.tables.places[route]
 		var distance := table.root.global_position.distance_to(_days.villages.yards[kind].worker)
 		var need := table.pantry[kind]+distance*.0001+(.1 if route==last_table else .0)+(.16 if _partners(route,kind) else .0)
+		if relay(route,kind,_days._clock): need -= 1.2
 		if need<best:
 			best = need
 			choice = route
 	return choice
+
+
+func next_relay() -> int:
+	var hour := _days._clock
+	if _leads.is_empty() or last_day==floori(hour/24.) or _return_kind>=0: return -1
+	var kind: int = Goods[season]
+	var route := destination if parcel else _choose(kind)
+	return route if relay(route,kind,hour) else -1
 
 
 func _can_return(hour: float) -> bool:
@@ -186,7 +259,7 @@ func _packed_by_wind(route: int,item: Trade.Belonging,hour: float) -> void:
 	changed.emit("FAIR_BACK" if _return_kind>=0 else "FAIR_PACKED")
 
 
-func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool) -> void:
+func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool,before: float) -> void:
 	if not parcel or item!=parcel or item.piece.matter.packed_at!=_packed: return
 	parcel = null
 	destination = -1
@@ -208,6 +281,9 @@ func _opened(route: int,item: Trade.Belonging,hour: float,fresh: bool) -> void:
 	last_table = route
 	_request = -1
 	delivered[season] += 1
+	if relay(route,Goods[season],hour,before):
+		_promised[route] = _leads[route][0]
+		_leads.erase(route)
 	pending[route] = [season,hour]
 	changed.emit("FAIR_"+Tags[season])
 
@@ -237,6 +313,7 @@ func _interest(route: int,hour: float) -> float:
 
 func _served(a: Days.Local,hour: float,used_clay: bool) -> void:
 	if _diners.has(a.route): _company(a,hour)
+	if _imports.has(a.route): _share_import(a,hour,used_clay)
 	var kind := _preference(a.route,hour)
 	if kind<0 or (a.dish!=kind and not (kind==Kind.CLAY and used_clay)): return
 	var quarter: int = pending[a.route][0]
@@ -252,6 +329,12 @@ func _served(a: Days.Local,hour: float,used_clay: bool) -> void:
 		changed.emit("FAIR_PAIRED")
 		return
 	thanks[quarter] += 1
+	var linked := _promised.has(a.route)
+	if linked:
+		joined += 1
+		last_relay = Vector3i(_promised[a.route],a.route,Tables.FIRST+kind)
+		_braids[Vector2i(a.route,quarter)] = Goods.find(_promised[a.route]-Tables.FIRST)
+		_promised.erase(a.route)
 	_hang(a.route,quarter)
 	gifts[quarter] = a.route
 	if a.route==last_table and last_day==floori(hour/24.) and season==quarter:
@@ -262,7 +345,10 @@ func _served(a: Days.Local,hour: float,used_clay: bool) -> void:
 	if a.body.visible and _days._wind.player.position.distance_squared_to(a.body.position)<100.:
 		_days.reply(a,"FAIR_SEND_"+Tags[Goods.find(a.route-Tables.FIRST)] if _can_return(hour) and a.route==_offer else "FAIR_"+Tags[quarter])
 	changed.emit("FAIR_GIFT")
-	_diners[a.route] = [a.id,quarter,hour]
+	if linked:
+		a.rhythm.know_wind(hour,"FAIR_BRAID")
+		changed.emit("FAIR_BRAID")
+	_diners[a.route] = [a.id,quarter,hour,linked]
 	_company(a,hour)
 	if thanks[quarter]==1 and not thanks.has(0): changed.emit("FAIR_YEAR")
 
@@ -292,6 +378,10 @@ func _company(a: Days.Local,hour: float) -> void:
 				diner.rhythm.know_wind(hour,"FAIR_MEAL_"+Tags[q])
 				diner.tired *= .8
 			changed.emit("FAIR_MEAL_"+Tags[q])
+			if row.size()>3 and row[3]:
+				first.friends[guest.id] = minf(1.,first.friends.get(guest.id,.0)+.12)
+				guest.friends[first.id] = minf(1.,guest.friends.get(first.id,.0)+.12)
+				changed.emit("FAIR_FEAST_"+Tags[q])
 			if table.root.global_position.distance_squared_to(_days._wind.player.position)<144.:
 				var hues: Array[Color] = [Tints[q],Tables.Art.GOLD,Tables.PALETTE[table.local]]
 				rustled.emit(_marker(a.route,q)+Vector3.DOWN*.34,hues,q)
@@ -341,6 +431,9 @@ func advance(dt: float,hour: float) -> void:
 		_next_rustle = wind.elapsed+1.8
 		var dyes: Array[Color] = [Tints[key.y],Tables.Art.GOLD,Color("fff1ca")]
 		if _pairs.has(key): dyes[2] = Tints[Goods.find(key.x-Tables.FIRST)]
+		if _braids.has(key):
+			dyes[1] = Tints[_braids[key]]
+			dyes[2] = Tints[Goods.find(key.x-Tables.FIRST)]
 		rustled.emit(p,dyes,key.y)
 		pinned = -1
 	_tick -= dt
@@ -365,9 +458,14 @@ func advance(dt: float,hour: float) -> void:
 		season = Year.quarter(hour)
 		_search = .0
 	_invite(hour)
+	if not _leads.is_empty():
+		for route in _leads.keys():
+			if hour-_leads[route][1]>=Year.HOURS*2: _leads.erase(route)
 	if not pending.is_empty():
 		for route in pending.keys():
-			if hour-pending[route][1]>=Year.HOURS: pending.erase(route)
+			if hour-pending[route][1]>=Year.HOURS:
+				pending.erase(route)
+				_promised.erase(route)
 
 
 func _available(item: Trade.Belonging,hour: float) -> bool:
@@ -409,7 +507,7 @@ func target() -> Vector3:
 		if destination<0:
 			_hint = "FAIR_FULL"
 			return Vector3.INF
-		_hint = "FAIR_DROP"
+		_hint = "FAIR_RELAY" if _return_kind<0 and relay(destination,kind,hour) else "FAIR_DROP"
 		return _days.tables.places[destination].root.to_global(Vector3(0,.98,.18))
 	var back := _can_return(hour)
 	if back:
@@ -466,9 +564,12 @@ func _pair(route: int,quarter: int) -> void:
 func _hang(route: int,quarter: int) -> void:
 	var key := Vector2i(route,quarter)
 	var node := _charms[key] if _charms.has(key) else MeshInstance3D.new()
-	if _pairs.has(key):
-		if not _paired_meshes.has(key): _paired_meshes[key] = _charm(quarter,Goods.find(route-Tables.FIRST))
-		node.mesh = _paired_meshes[key]
+	if _pairs.has(key) or _braids.has(key):
+		var local := Goods.find(route-Tables.FIRST)
+		var third: int = _braids.get(key,-1)
+		var style := Vector3i(quarter,local,third)
+		if not _paired_meshes.has(style): _paired_meshes[style] = _charm(quarter,local,third)
+		node.mesh = _paired_meshes[style]
 	else:
 		node.mesh = _meshes[quarter]
 	if _charms.has(key): return
@@ -479,7 +580,7 @@ func _hang(route: int,quarter: int) -> void:
 	_charms[key] = node
 
 
-func _charm(q: int,partner := -1) -> Mesh:
+func _charm(q: int,partner := -1,third := -1) -> Mesh:
 	var s := Tables.Shape.new()
 	var dye: Color = Tints[q]
 	var brass := Tables.Art.GOLD
@@ -494,6 +595,12 @@ func _charm(q: int,partner := -1) -> Mesh:
 			s.triangle(knot,edge,edge+Vector3.DOWN*.07,silk)
 			s.rod(knot,knot+Vector3(side*.087,-.105,.025),.014,silk,.58,4)
 		s.oval(knot,Vector3.ONE*.03,brass,.0,5)
+		if third>=0:
+			var hem := p+Vector3.DOWN*.22
+			for j in 3:
+				var tip := hem+Vector3((j-1)*.061,-.11,.02)
+				s.rod(hem,tip,.012,Tints[[partner,third,q][j]],.6,4)
+				s.oval(tip,Vector3(.024,.036,.024),Tints[third],.0,5)
 	s.oval(p+Vector3.DOWN*.16,Vector3(.025,.06,.025),dye,.0,5)
 	match Goods[q]:
 		Kind.TEA:

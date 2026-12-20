@@ -29,6 +29,7 @@ class Yard:
 	var help := .0
 	var player_wind := -96.
 	var stock := .0
+	var containers: Array[Trade.Belonging] = []
 	var labour := .0
 	var received := 0
 	var reaped := .0
@@ -206,6 +207,7 @@ func _stock(y: Yard,batch_name: StringName,i: int) -> void:
 		anchor.position = Vector3([-1.53,1.14,1.55][j],.84,3.39)
 		batch.attach(anchor,Transform3D.IDENTITY,Color.WHITE,random)
 		_trade._register(batch,batch.parts.size()-1,template.use,-1,[0,4,1,3][i])
+		y.containers.append(_trade.goods.back())
 	batch.prepare(batch.multimesh.mesh,_trade._wind.player)
 
 

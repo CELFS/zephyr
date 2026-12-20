@@ -4757,3 +4757,72 @@ msgstr "Night came early. When the new bowls came out, two diners sat together a
 
 msgid "SAY_OUT_FAIR_MEAL_WINTER_CUPS"
 msgstr "We used the bowls you brought that winter night we ate together."
+
+msgid "TITLE_FAIR_ROAD"
+msgstr "A parcel on foot"
+
+msgid "TEXT_FAIR_ROAD"
+msgstr "When a workshop has enough to spare, a traveller can take supplies along a road to a neighbour running short. The parcel is now on their table."
+
+msgid "TITLE_FAIR_TRAIL"
+msgstr "Word for a third village"
+
+msgid "TEXT_FAIR_TRAIL"
+msgstr "A diner used a neighbour’s supplies. For four days, if this table needs seasonal goods from a third village, follow the gold dot in Seasonal errands under C → Tab."
+
+msgid "SAY_OUT_FAIR_TRAIL"
+msgstr "The neighbours’ parcel came through. I wonder what they make beyond those hills."
+
+msgid "TITLE_FAIR_BRAID"
+msgstr "A tassel in three colours"
+
+msgid "TEXT_FAIR_BRAID"
+msgstr "One parcel came by road and one by wind. The tassel wears three village colours. Diners here now favour the goods you brought."
+
+msgid "SAY_OUT_FAIR_BRAID"
+msgstr "See the three colours on that tassel? We still remember what you brought."
+
+msgid "FAIR_LATEST"
+msgstr "Last delivery on foot   %s → %s"
+
+msgid "FAIR_COUNTS"
+msgstr "Delivered on foot %d · Joined by wind %d"
+
+msgid "FAIR_REST"
+msgstr "The next trip depends on the season and supplies."
+
+msgid "FAIR_NEXT"
+msgstr "Your turn   %s → %s"
+
+msgid "FAIR_TRACK"
+msgstr "A neighbour came by. Right-click an empty item at the gold dot to help."
+
+msgid "FAIR_RELAY"
+msgstr "Follow the gold dot and right-click above the centre of the table to finish the relay."
+
+msgid "TITLE_FAIR_FEAST_FIRST_TEA"
+msgstr "Friends over spring tea"
+
+msgid "TEXT_FAIR_FEAST_FIRST_TEA"
+msgstr "Footsteps from a neighbouring village and the scent of Tea Fold brought two people together over breakfast. They left as closer friends."
+
+msgid "TITLE_FAIR_FEAST_SEA_SALT"
+msgstr "The summer table"
+
+msgid "TEXT_FAIR_FEAST_SEA_SALT"
+msgstr "Salt Cove seasoned lunch. The two diners grew closer as they talked about the earlier gift that came by road."
+
+msgid "TITLE_FAIR_FEAST_NEW_GRAIN"
+msgstr "Sharing the harvest"
+
+msgid "TEXT_FAIR_FEAST_NEW_GRAIN"
+msgstr "Grain from Westmill arrived in time for supper. The road and the wind linked three villages and brought two diners closer."
+
+msgid "TITLE_FAIR_FEAST_WINTER_CUPS"
+msgstr "Winter companions"
+
+msgid "TEXT_FAIR_FEAST_WINTER_CUPS"
+msgstr "The neighbours’ parcel had already found a use when bowls from Redkiln arrived for a winter meal. The two diners grew closer."
+
+msgid "FAIR_LAST_RELAY"
+msgstr "Last relay   %s → %s ← %s (you)"

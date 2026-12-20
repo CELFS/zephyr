@@ -26,6 +26,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Let diners remember deliveries, share meals and leave seasonal charms. Track gifts in the journal and return to stir them with a puff.
 - Hear requests at village tables and discover four seasonal meals when neighbours sit together at the right time.
 - Bring local goods back on the return trip. Keep matching knots at both shelters and see familiar goods influence later meals and journeys.
+- Let travellers take surplus goods to neighbouring workshops. Follow up with a third village’s seasonal parcel and keep a three-colour tassel at the table.
+- Discover four shared meals after a relay. See the latest resident delivery and your last three-village route in the journal.
 
 ### Fixed
 

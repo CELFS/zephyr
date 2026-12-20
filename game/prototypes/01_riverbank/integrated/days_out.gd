@@ -428,6 +428,7 @@ func _way(a: Local) -> int:
 		var score := cos(a.trips*.67+j*3.7+a.id)*.32-link.lane.get_baked_length()*.003
 		score += villages.need(dest)*.61+a.hunger*tables.supply(dest)*.54
 		var home_table := tables.places[a.route]
+		score += tables.trade_pull(a.route,dest,_clock)*1.18
 		if home_table.pantry[home_table.local]>=1.45 or a.route>=Hills.FIRST:
 			score += tables.desire(dest,home_table.local)*(.49+.45*_season.w+.23*_season.z)
 		var pass_point := link.lane.sample_baked(link.lane.get_baked_length()*.5)
@@ -568,7 +569,11 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k==Hobby.TEND and a.route<Hills.FIRST: continue
 		if k==Hobby.FISH and not paths.water[a.route].is_finite(): continue
 		if a.route==3 and k==Hobby.RIDE: continue
-		if k==Hobby.VISIT and (stay_near or a.route!=a.home or day>16.8 or _clock-a.last_trip<3. or _way(a)<0): continue
+		var road := -1
+		if k==Hobby.VISIT:
+			if stay_near or a.route!=a.home or day>16.8 or _clock-a.last_trip<3.: continue
+			road = _way(a)
+			if road<0: continue
 		if k==Hobby.KITE and rain>.59: continue
 		if k==habit.unfinished and (_clock<habit.weather_delay or rain>.59): continue
 		var score := .36*cos(_clock*2.71+a.id*1.8+k*3.1)+(.56 if k==a.favourite else .0)
@@ -579,6 +584,8 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 		if k==Hobby.GATHER and a.room.seed>=0 and a.room.drying<.28: score += .7*habit.care
 		if k==Hobby.VISIT:
 			score += habit.curiosity*.37
+			if a.hunger<.68 and a.tired<.64 and rain<.6:
+				score += tables.trade_pull(a.route,paths.passes[road].other(a.route),_clock)*1.14
 			if a.heart.missing>=0 and people[a.heart.missing].home!=a.route: score += a.heart.longing*.69
 			if a.heart.recipient>=0 and people[a.heart.recipient].home!=a.route: score += .64
 		if k==Hobby.WALK: score += .26*habit.early*cos((day-7.)*TAU/24.)
@@ -988,6 +995,18 @@ func _counter(route: int) -> Vector3:
 	return walks.hooks[route].global_position
 
 
+func _rack_parcel(route: int) -> Trade.Belonging:
+	var choice: Trade.Belonging
+	for item in villages.yards[route-Hills.FIRST].containers:
+		var p := item.piece
+		if p.current or p.dormant or p.state!=Trade.Parts.State.ATTACHED or p.carrier!=item.home: continue
+		if item.holder>=0 or p.matter.provision>=0 or _clock-p.matter.shared_at<.47: continue
+		# Leave one container on the rack for the next visitor.
+		if choice: return choice
+		choice = item
+	return null
+
+
 func _parcel_at(a: Local) -> Trade.Belonging:
 	var center := _counter(a.route)
 	var best := .0
@@ -1004,6 +1023,8 @@ func _parcel_at(a: Local) -> Trade.Belonging:
 		if weight>best:
 			best = weight
 			choice = item
+	if not choice and a.link>=0 and tables.trade_pull(a.route,paths.passes[a.link].other(a.route),_clock)>.0:
+		return _rack_parcel(a.route)
 	return choice
 
 
@@ -1022,6 +1043,11 @@ func _collect(a: Local,near: bool) -> void:
 	a.pickup = -1.
 	var item := _parcel_at(a)
 	if not item: return
+	var dest := paths.passes[a.link].other(a.route)
+	if a.route>=Hills.FIRST and dest>=Hills.FIRST:
+		if not tables.dispatch(a.route,dest,item,_clock,a.id) and item.piece.state==Trade.Parts.State.ATTACHED: return
+	else:
+		tables.pack(a.route,item,_clock,a.id)
 	var index := _homes._trade.goods.find(item)
 	var from: int = senders.get(index,-1)
 	if from>=0 and from!=a.id:
@@ -1035,7 +1061,6 @@ func _collect(a: Local,near: bool) -> void:
 		if sender!=a.id:
 			a.pen_pal = sender
 			a.social.remember(sender,Moment.GIFT,a.route,_clock,.18)
-	tables.pack(a.route,item,_clock,a.id)
 	item.piece.matter.add(&"ON_FOOT",item.piece.pose.origin,_clock)
 	item.since = _clock
 	_carry(a,item)
@@ -1075,9 +1100,9 @@ func _deliver(a: Local,near: bool) -> void:
 			point = p.pose.origin
 		item.since = _clock
 		p.matter.add(&"BY_GATE",point,_clock)
-		if free and a.route>=Hills.FIRST: villages.accept(a.route,item,_clock,a.id)
 		if free and tables.unpack(a.route,item,_clock,a.id) and near:
 			_say(a,"SHARE_MEAL","BASKET_OPEN")
+		if free and a.route>=Hills.FIRST: villages.accept(a.route,item,_clock,a.id)
 		senders[_homes._trade.goods.find(item)] = a.id
 		a.package = null
 		a.trips_by_hand += 1

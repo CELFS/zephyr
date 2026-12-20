@@ -7,13 +7,24 @@ const Sounds := preload("close_sounds.gd")
 const Art := preload("play_art.gd")
 const Shape := preload("shapes.gd")
 const Gait := preload("gait.gd")
-const SITES := {0:0,4:1,9:0,10:0,11:0,12:0}
+const Ride := preload("playground_rides.gd")
+const Kind := Ride.Kind
+const SITES := {
+	0:[0,Kind.SWING],4:[1,Kind.SLIDE],9:[0,Kind.SEESAW],
+	10:[0,Kind.SLIDE],11:[0,Kind.SWING],12:[0,Kind.SEESAW]
+}
 const BALL := Vector3(-1.,.13,1.21)
 
 class Yard:
 	var room: Rooms.Room
 	var root: Node3D
+	var ride := Ride.new()
 	var plank: Node3D
+	var greetings: Dictionary[int,float] = {}
+	var family_time := -1000.
+	var cheer := .0
+	var bow := .0
+	var greeting_for := -1
 	var rotor: Node3D
 	var ball: Node3D
 	var dog: Node3D
@@ -53,20 +64,24 @@ var habits: Habits
 func setup(walks: Days,routines: Habits) -> void:
 	days = walks
 	habits = routines
+	days.home_arrival.connect(_homecoming)
 	var source := Art.play_set()
 	for r in walks.hearths.rooms:
-		if SITES.get(r.route,-2)!=r.door: continue
+		if not SITES.has(r.route) or SITES[r.route][0]!=r.door: continue
 		var y := Yard.new()
 		y.room = r
 		y.root = source if courts.is_empty() else source.duplicate()
 		add_child(y.root)
-		y.plank = y.root.get_node("Beam")
 		y.rotor = y.root.get_node("Wheel")
 		y.ball = y.root.get_node("Ball")
 		y.children = [y.root.get_node("RedCoat"),y.root.get_node("TealCoat")]
 		y.dog = y.root.get_node("Puppy")
 		courts.append(y)
 	for y in courts:
+		var type: Kind = SITES[y.room.route][1]
+		Ride.build(y.root,type)
+		y.ride.setup(y.root,type,y.children)
+		y.plank = y.root.get_node_or_null("Beam")
 		_place(y)
 		y.root.hide()
 
@@ -155,6 +170,12 @@ func _surface(parent: StaticBody3D,center: Vector3,frame: Basis,size: Vector3) -
 
 func reset() -> void:
 	for y in courts:
+		y.ride.restore([])
+		y.greetings.clear()
+		y.family_time = -1000.
+		y.cheer = .0
+		y.bow = .0
+		y.greeting_for = -1
 		y.helped = -1000.
 		y.greeting = -1000.
 		y.last = -1000.
@@ -175,7 +196,7 @@ func reset() -> void:
 func snapshot() -> Dictionary:
 	var rows := {}
 	for y in courts:
-		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite]
+		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite,y.ride.save(),y.greetings.duplicate(),y.family_time,y.greeting_for,y.bow]
 	return rows
 
 
@@ -208,7 +229,15 @@ func restore(rows: Dictionary) -> void:
 		y.kick = data[20]
 		y.recalled = data[21]
 		y.invite = data[22] if data.size()>22 else -1000.
-		y.plank.rotation.z = y.tilt
+		if data.size()>=28:
+			y.ride.restore(data[23])
+			y.greetings.assign(data[24])
+			y.family_time = data[25]
+			y.greeting_for = data[26]
+			y.bow = data[27]
+		elif not y.plank:
+			y.last = -1000.
+		if y.plank: y.plank.rotation.z = y.tilt
 
 
 func _say(who: Node3D,key: String) -> void:
@@ -218,22 +247,71 @@ func _say(who: Node3D,key: String) -> void:
 		days._quiet = 4.3
 
 
+func _praise(y: Yard,adult: Days.Local,i: int) -> void:
+	adult.heart.smile = .92
+	adult.lonely = maxf(.0,adult.lonely-.16)
+	var line := "PLAY_PROUD"
+	if y.ride.shared[i]==2: line = "PLAY_BADGE"
+	elif y.ride.wind_day==y.ride.last_day[i]: line = "PLAY_WIND_STORY"
+	if adult.body.visible and habits._near(adult.body.position):
+		if adult.indoors: days._say(adult,line)
+		else: days.reply(adult,line)
+
+
+func _homecoming(a: Days.Local,r: Rooms.Room,hour: float) -> void:
+	if a.room!=r or a.freight or a.package or days._bedtime(a) or a.rhythm.bundle>=0 or a.dish>=0 or a.heading_out: return
+	for y in courts:
+		if y.room!=r: continue
+		y.greetings[a.id] = hour
+		if hour-y.family_time<.5 or y.ride.first<0: return
+		var i := y.ride.share()
+		if i<0: return
+		y.family_time = hour
+		a.glance = y.root.global_position+Vector3.UP
+		a.pause = maxf(a.pause,1.63)
+		_praise(y,a,i)
+		return
+
+
 func _notice(y: Yard,hour: float) -> void:
 	y.visitor = -1
+	var best := 34.
 	for a in days.people:
 		if a.route!=y.room.route or a.indoors or a.crossing or a.freight or a.package or not a.body.visible: continue
 		if a.action not in [Days.Hobby.WALK,Days.Hobby.REST,Days.Hobby.GATHER] or a.social.visit>=0: continue
 		var p := y.root.to_local(a.body.position)
 		if p.z<2. or p.length_squared()>34.: continue
-		y.visitor = a.id
-		if hour-y.greeting>2. and a.pause<=.0 and a.rhythm.gesture<=.0 and a.rhythm.expected<0 and not a.homeward and a.social.partner<0 and a.source_bed<0 and not days._bedtime(a):
-			a.pause = 1.63
-			a.glance = y.dog.global_position
-			a.heart.smile = .78
-			habits._hand(a,Habits.Gesture.WAVE,1.58)
-			y.greeting = hour
-			days._say(a,"PUP_HOME" if y.room.family.has(a.id) else "PUP_PATH")
-		return
+		var score := p.length_squared()
+		if a.room==y.room: score -= 13.
+		if hour-y.greetings.get(a.id,-1000.)<96.: score -= 6.
+		if score<best:
+			best = score
+			y.visitor = a.id
+	if y.visitor<0: return
+	var adult := days.people[y.visitor]
+	if adult.pause>.0 or adult.rhythm.gesture>.0 or adult.rhythm.expected>=0 or adult.homeward or adult.social.partner>=0 or adult.source_bed>=0 or days._bedtime(adult): return
+	var family := adult.room==y.room
+	var watching := family and y.active and hour-y.family_time>1. and y.children[0].visible and y.children[1].visible
+	if hour-y.greeting<2. and not watching: return
+	var familiar: bool = hour-y.greetings.get(adult.id,-1000.)<96.
+	y.greetings[adult.id] = hour
+	y.greeting = hour
+	y.greeting_for = adult.id
+	adult.pause = 1.63
+	adult.glance = y.dog.global_position
+	adult.heart.smile = .78
+	habits._hand(adult,Habits.Gesture.WAVE,1.58)
+	if watching:
+		y.family_time = hour
+		y.cheer = 2.56
+		var i := y.ride.share()
+		adult.glance = y.children[maxi(i,0)].global_position+Vector3.UP
+		adult.pause = y.cheer
+		if i>=0:
+			_praise(y,adult,i)
+		else: days._say(adult,"PLAY_WATCH")
+	else:
+		days._say(adult,"PUP_KNOWS" if familiar else "PUP_HOME" if family else "PUP_PATH")
 
 
 func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
@@ -243,8 +321,9 @@ func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
 	if puff>.42:
 		y.air = minf(9.,y.air+puff*.36)
 		if playing and hour-y.helped>.12:
+			y.ride.wind_day = floori(hour/24.)
 			y.helped = hour
-			_say(y.children[y.turn],"PLAY_SPIN")
+			_say(y.children[y.turn],"SLIDE_SPIN" if y.ride.kind==Kind.SLIDE else "PLAY_SPIN")
 	if not outside: return
 	if y.carrying:
 		if wind.sample_at(y.ball.global_position,false,true,true,true).length_squared()>.16: y.called = 1.4
@@ -271,21 +350,48 @@ func _path(y: Yard,p: Vector3,goal: Vector3,leaving: bool) -> Vector3:
 	return goal
 
 
+func _unshared_turn(y: Yard,i: int) -> bool:
+	return y.last-y.family_time>.5 and y.ride.practice[i]>y.ride.shared[i] and y.ride.last_day[i]==floori(y.last/24.)
+
+
 func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 	var kid := y.children[i]
 	var side := 2*i-1
-	var seat := y.plank.transform*Vector3(1.04*side,.086,0)
+	var taking_turn := y.ride.step!=Ride.Step.FREE
+	if taking_turn and i==y.ride.rider and y.ride.step in [Ride.Step.MOUNT,Ride.Step.RIDING,Ride.Step.EXIT]:
+		y.ride.pose(kid)
+		return false
+	var seat := y.plank.transform*Vector3(1.04*side,.086,0) if y.plank else Vector3.ZERO
 	var goal := Vector3(seat.x,0,0) if ride else Vector3(1.39*side,0,1.23)
-	if not playing: goal = y.door
+	if taking_turn: goal = y.ride.mark(i)
+	elif not playing: goal = y.door
 	var distance := kid.position.distance_to(goal)
+	var was_visible := kid.visible
 	kid.visible = playing or distance>.06
-	if not kid.visible: return false
+	if not kid.visible:
+		if not playing and distance<=.06 and was_visible and _unshared_turn(y,i):
+			for id in y.room.company:
+				var adult := days.people[id]
+				if not adult.indoors or adult.room!=y.room or adult.heading_out or adult.unpacking or adult.bed_step>0 or adult.dish>=0: continue
+				_homecoming(adult,y.room,y.last)
+				if y.family_time==y.last:
+					habits._hand(adult,Habits.Gesture.WAVE,1.53)
+					break
+		return false
 	var moving := distance>.025 and y.seated<=.0
 	if playing and i==1 and y.rest>2.51 and kid.position==y.door:
 		kid.hide()
 		return false
-	var step := kid.position.move_toward(_path(y,kid.position,goal,not playing),dt*(1.45+.13*i)) if moving else kid.position
+	var waypoint := _path(y,kid.position,goal,not playing and not taking_turn)
+	if taking_turn and absf(kid.position.x)<=2.001:
+		# Approach beside the ride and return along the outer rail.
+		if i!=y.ride.rider and kid.position.z<1.55: waypoint = Vector3(kid.position.x,0,1.59)
+		elif i==y.ride.rider and y.ride.step==Ride.Step.APPROACH and absf(kid.position.x-goal.x)>.09:
+			waypoint = Vector3(goal.x,0,.77)
+	var step := kid.position.move_toward(waypoint,dt*(1.45+.13*i)) if moving else kid.position
 	var look := step-kid.position if moving else Vector3(-side,0,0)
+	if not moving and taking_turn and i!=y.ride.rider:
+		look = y.children[y.ride.rider].position-kid.position
 	if look.slide(Vector3.UP).length_squared()>.00001:
 		kid.rotation.y = lerp_angle(kid.rotation.y,atan2(-look.x,-look.z),1.-exp(-dt*10.))
 	y.stride[i] += kid.position.distance_to(step)*8.
@@ -305,7 +411,8 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 		if y.kick>.0 and y.turn==i and j==0:
 			leg.rotation.x += .94*sin(PI*y.kick/.43)
 		arm.rotation.x = lerpf(-.52*cos(phase) if moving else .17,1.05,y.seated)
-		if not moving and y.seated<.1 and playing and j==1 and (y.called>.0 or y.visitor>=0 or i==y.turn and y.chasing):
+		arm.rotation.z = .0
+		if not moving and y.seated<.1 and playing and j==1 and (taking_turn or y.cheer>.0 or y.called>.0 or y.visitor>=0 or i==y.turn and y.chasing):
 			arm.rotation.x = 2.21+.31*sin(y.phase*6.)
 	return distance<.04
 
@@ -313,7 +420,7 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	var dog := y.dog
 	var target := Vector3(1.76,0,.47)
-	var play := playing and y.seated<=.0
+	var play := playing and y.seated<=.0 and y.ride.step==Ride.Step.FREE
 	if play and not y.chasing and not y.carrying and y.rest<=.0 and y.children[y.turn].position.distance_to(y.ball.position)<.88:
 		y.chasing = true
 		y.kick = .43
@@ -330,7 +437,9 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	elif y.called>.0:
 		target = y.root.to_local(days._wind.player.position).clamp(Vector3(-1.84,0,.71),Vector3(1.84,0,2.05))
 	elif y.visitor>=0:
-		target = Vector3(clampf(y.root.to_local(days.people[y.visitor].body.position).x,-1.78,1.78),0,2.04)
+		var adult := days.people[y.visitor]
+		var known: bool = adult.room==y.room or hour-y.greetings.get(adult.id,-1000.)<96.
+		target = Vector3(clampf(y.root.to_local(adult.body.position).x,-1.78,1.78),0,2.04 if known else 1.58)
 	elif fmod(y.phase,17.)<8.:
 		target = Vector3(1.49*sin(y.phase*.76),0,1.83)
 	var moving := dog.position.distance_squared_to(target)>.012
@@ -352,6 +461,13 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 		elif hour-y.helped>12. and hour-y.helped<48. and y.recalled<y.helped and habits._near(y.ball.global_position):
 			y.recalled = hour
 			_say(y.children[y.turn],"PUP_AGAIN")
+	elif y.visitor>=0 and y.visitor==y.greeting_for and not y.chasing and outside and y.called<=.0 and hour-y.greeting<.085:
+		y.greeting_for = -1
+		y.bow = 1.28
+		var friend := days.people[y.visitor]
+		friend.heart.smile = .95
+		friend.lonely = maxf(.0,friend.lonely-.09)
+		dog.rotation.y = PI
 	elif y.chasing and y.rolling.length()<.32:
 		y.chasing = false
 		y.rolling = Vector3.ZERO
@@ -362,12 +478,15 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	var head := body.get_child(0) as Node3D
 	var tail := body.get_child(1) as Node3D
 	head.rotation.x = -.37 if y.chasing or not moving and not y.carrying else .09
-	head.rotation.z = .18*sin(y.phase*3.) if y.called>.0 else .0
-	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or y.visitor>=0 else .46)
+	var bow := sin(PI*y.bow/1.28) if not moving else .0
+	body.rotation.x = -.22*bow
+	head.rotation.x += .49*bow
+	head.rotation.z = .18*sin(y.phase*3.) if y.called>.0 or bow>.0 else .0
+	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or hour-y.greetings.get(y.visitor,-1000.)<96. else .46)
 	body.position.y = .026*absf(sin(y.stride.z)) if moving else .006*sin(y.phase*3.)
 	for j in 4:
 		var leg := body.get_child(j+2) as Node3D
-		leg.rotation.x = (.64 if j in [0,3] else -.64)*sin(y.stride.z) if moving else .0
+		leg.rotation.x = (.64 if j in [0,3] else -.64)*sin(y.stride.z) if moving else (.66*bow if j<2 else .0)
 	if y.carrying: y.ball.global_position = head.to_global(Vector3(0,-.151,-.242))
 
 
@@ -395,6 +514,7 @@ func advance(delta: float,hour: float) -> void:
 		var playing := (time>=8. and time<12. or time>=14. and time<18.65) and rain<.46
 		var cycle := fposmod(hour*60.+y.room.route*5.,38.)
 		if absf(hour-y.last)>.1:
+			y.ride.stop()
 			y.seated = .0
 			y.called = .0
 			y.visitor = -1
@@ -415,9 +535,9 @@ func advance(delta: float,hour: float) -> void:
 				var side := 2*i-1
 				kid.position = y.door
 				if playing:
-					kid.position = Vector3(1.04*side,0,0) if cycle<18. else Vector3(1.39*side,0,1.23)
+					kid.position = Vector3(1.04*side,0,0) if y.plank and cycle<18. else Vector3(1.39*side,0,1.23)
 					kid.rotation.y = PI*.5*side
-					y.seated = 1. if cycle<18. else .0
+					y.seated = 1. if y.plank and cycle<18. else .0
 		if not playing:
 			y.rolling = Vector3.ZERO
 			if y.carrying: y.ball.position = BALL
@@ -431,6 +551,8 @@ func advance(delta: float,hour: float) -> void:
 		var ride := playing and cycle<18. and not y.carrying and not y.chasing
 		y.last = hour
 		y.phase += dt
+		y.cheer = maxf(.0,y.cheer-dt)
+		y.bow = maxf(.0,y.bow-dt)
 		y.called = maxf(.0,y.called-dt)
 		y.rest = maxf(.0,y.rest-dt)
 		y.kick = maxf(.0,y.kick-dt)
@@ -439,24 +561,35 @@ func advance(delta: float,hour: float) -> void:
 			if outside and dist<225.: _notice(y,hour)
 			else: y.visitor = -1
 		if dist<196.: _wind(y,hour,playing,outside)
-		if dist<49. and playing and y.seated>.95 and hour-maxf(y.invite,y.helped)>20.:
+		if dist<49. and playing and (y.seated>.95 or y.ride.step==Ride.Step.RIDING) and hour-maxf(y.invite,y.helped)>20.:
 			if days._quiet<=.0 and days._homes._trade._porch._story.caption_time<=.0:
 				y.invite = hour
 				_say(y.children[1],"PLAY_INVITE")
 		y.air = move_toward(y.air,.0,dt*1.26)
 		y.rotor.rotation.z += dt*(.84*y.breeze+y.air)
+		if not y.plank:
+			var was := y.ride.step
+			y.ride.advance(y.children,dt,hour,ride,y.air)
+			if was==Ride.Step.EXIT and y.ride.step==Ride.Step.CLEAR:
+				habits.sound.hit(y.children[y.ride.rider].global_position,Sounds.Kind.BOARD,.1)
+				if y.ride.practice[y.ride.rider]==1 and y.ride.last_day[1-y.ride.rider]!=floori(hour/24.):
+					_say(y.children[y.ride.rider],"PLAY_NEXT")
+			ride = false
 		var both := true
 		for i in 2:
 			if not _kid(y,i,dt,playing,ride): both = false
-		y.seated = move_toward(y.seated,1. if ride and both else .0,dt*2.47)
-		var push := sin(y.phase*3.1)*y.seated*(1.53+minf(.64,y.air*.12))
-		y.speed += (push-9.61*y.tilt-2.53*y.speed)*dt
-		var angle := clampf(y.tilt+y.speed*dt,-.204,.204)
-		if absf(angle)>=.204 and absf(y.tilt)<.204:
-			habits.sound.hit(y.root.position,Sounds.Kind.BOARD,.15)
-			y.speed *= -.14
-		y.tilt = angle
-		y.plank.rotation.z = angle
+		if y.plank:
+			y.seated = move_toward(y.seated,1. if ride and both else .0,dt*2.47)
+			var push := sin(y.phase*3.1)*y.seated*(1.53+minf(.64,y.air*.12))
+			y.speed += (push-9.61*y.tilt-2.53*y.speed)*dt
+			var angle := clampf(y.tilt+y.speed*dt,-.204,.204)
+			if absf(angle)>=.204 and absf(y.tilt)<.204:
+				habits.sound.hit(y.root.position,Sounds.Kind.BOARD,.15)
+				y.speed *= -.14
+			y.tilt = angle
+			y.plank.rotation.z = angle
+			if y.seated>.95 and absf(angle)>.13:
+				for i in 2: y.ride.learn(i,hour)
 		if not y.carrying and not y.rolling.is_zero_approx():
 			y.ball.position += y.rolling*dt
 			y.ball.rotation.z -= y.rolling.x*dt/.126

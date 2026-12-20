@@ -58,6 +58,9 @@ static func pup() -> Node3D:
 	s.oval(Vector3(0,.304,-.152),Vector3(.141,.151,.144),Cream)
 	s.rod(Vector3(0,.38,-.191),Vector3(0,.427,-.215),.139,Teal,1.,12)
 	s.oval(Vector3(0,.382,-.339),Vector3.ONE*.029,Red)
+	for j in 7:
+		var offset := Vector3((j-3)*.032,.462-.005*absf(j-3),.047)
+		s.oval(offset,Vector3(.034,.028,.108-.017*absf(j-3)),Wood.lightened(.18),0,6)
 	var trunk := s.place(dog)
 	var face := Shape.new()
 	face.oval(Vector3.ZERO,Vector3(.192,.176,.174),Honey,0,14)
@@ -67,6 +70,9 @@ static func pup() -> Node3D:
 	for side: int in [-1,1]:
 		var eye := Vector3(.086*side,.024,-.156)
 		face.oval(eye,Vector3.ONE*.023,Ink)
+		face.oval(eye+Vector3(0,.045,.013),Vector3(.035,.016,.019),Cream,0,7)
+		for j in 3:
+			face.oval(Vector3((.039+.013*j)*side,-.051-.012*(j%2),-.241+.007*j),Vector3.ONE*.005,Wood,0,4)
 		face.oval(eye+Vector3(.005,.009,-.019),Vector3.ONE*.007,Cream)
 		face.oval(Vector3(.177*side,.041,.019),Vector3(.061,.126,.089),Wood,.27*side)
 	face.place(trunk,Vector3(0,.535,-.277))
@@ -77,6 +83,7 @@ static func pup() -> Node3D:
 	for i in 4:
 		var leg := Shape.new()
 		leg.rod(Vector3.ZERO,Vector3.DOWN*.207,.059,Honey,.68,7)
+		leg.rod(Vector3.DOWN*.153,Vector3.DOWN*.205,.046,Cream,.91,7)
 		leg.oval(Vector3(0,-.214,-.016),Vector3(.054,.047,.073),Cream)
 		leg.place(trunk,Vector3(.093*(1 if i%2 else -1),.258,.178*(1 if i>1 else -1)))
 	return dog
@@ -84,16 +91,6 @@ static func pup() -> Node3D:
 
 static func play_set() -> Node3D:
 	var root := Node3D.new()
-	var beam := Shape.new()
-	beam.box(Vector3.ZERO,Vector3(2.71,.085,.307),Honey)
-	for side: int in [-1,1]:
-		var dye := Teal if side>0 else Red
-		beam.box(Vector3(side*1.062,.059,0),Vector3(.442,.052,.362),dye)
-		beam.box(Vector3(side*1.28,.09,0),Vector3(.04,.016,.346),Cream)
-		var grip := Vector3(.748*side,.31,0)
-		beam.rod(Vector3(.748*side,0,0),grip,.034,Wood)
-		beam.rod(grip+Vector3.BACK*.215,grip+Vector3.FORWARD*.215,.028,dye,1.,8)
-	beam.place(root,Vector3.UP*.46,Paint.paint(Paint.Kind.TIMBER)).name = "Beam"
 	var rotor := Shape.new()
 	for i in 6:
 		var edge := Vector3.UP.rotated(Vector3.BACK,i*TAU/6.)
@@ -106,10 +103,6 @@ static func play_set() -> Node3D:
 	ball.rod(Vector3.DOWN*.024,Vector3.UP*.024,.128,Cream,1.,12)
 	ball.place(root,Vector3(-1.,.13,1.21)).name = "Ball"
 	var frame := Shape.new()
-	for side: int in [-1,1]:
-		var top := Vector3(0,.46,.211*side)
-		for j: int in [-1,1]: frame.rod(top,Vector3(.32*j,0,.211*side),.051,Wood,1.26,7)
-		frame.oval(top,Vector3.ONE*.067,Teal)
 	frame.rod(Vector3(1.68,-.09,-.61),Vector3(1.68,1.54,-.61),.038,Wood)
 	for i in 7:
 		var post := Vector3((i-3)*.53,0,-.92)
@@ -129,3 +122,20 @@ static func play_set() -> Node3D:
 	dog.name = "Puppy"
 	root.add_child(dog)
 	return root
+
+
+static func seesaw(root: Node3D,frame: Shape) -> void:
+	var beam := Shape.new()
+	beam.box(Vector3.ZERO,Vector3(2.71,.085,.307),Honey)
+	for side: int in [-1,1]:
+		var dye := Teal if side>0 else Red
+		beam.box(Vector3(side*1.062,.059,0),Vector3(.442,.052,.362),dye)
+		beam.box(Vector3(side*1.28,.09,0),Vector3(.04,.016,.346),Cream)
+		var grip := Vector3(.748*side,.31,0)
+		beam.rod(Vector3(.748*side,0,0),grip,.034,Wood)
+		beam.rod(grip+Vector3.BACK*.215,grip+Vector3.FORWARD*.215,.028,dye,1.,8)
+	beam.place(root,Vector3.UP*.46,Paint.paint(Paint.Kind.TIMBER)).name = "Beam"
+	for side: int in [-1,1]:
+		var top := Vector3(0,.46,.211*side)
+		for j: int in [-1,1]: frame.rod(top,Vector3(.32*j,0,.211*side),.051,Wood,1.26,7)
+		frame.oval(top,Vector3.ONE*.067,Teal)

@@ -227,7 +227,8 @@ func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 			a.glance = r.cat.global_position
 			a.pause = 1.65
 			_hand(a,Gesture.WAVE,1.56)
-			if hour-r.familiar<48.: days._say(a,"CAT_WOOL")
+			if r.playmate==a.id and hour-r.played<48.: days._say(a,"CAT_WAITS")
+			elif hour-r.familiar<48.: days._say(a,"CAT_WOOL")
 	if a.room==r and h.bundle>=0:
 		h.sharing_with = -1
 		var intended := h.packed_for
@@ -348,6 +349,29 @@ func _housework(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 				if a.body.visible and _near(a.body.position):
 					sound.hit(a.body.position+Vector3.UP,Sounds.Kind.FOLD,.18)
 					days._say(a,"LINEN_DRY")
+		elif r.cat and r.at_board<0 and not a.heading_out and a.dish<0 and a.source_bed<0 and a.rhythm.gesture<=.0:
+			_play_with_cat(a,r,hour)
+
+
+func _play_with_cat(a: Days.Local,r: Rooms.Room,hour: float) -> void:
+	if not a.body.visible or a.room!=r or a.package or a.freight or a.unpacking or a.hunger>.65 or a.tired>.78: return
+	var feet := r.root.to_local(a.body.position)
+	if feet.y>.18 or feet.x<.0: return
+	var spot := (feet+Vector3(-.37,.0,.19)).clamp(Vector3(.35,.05,.27),Vector3(r.width-.5,.05,1.32))
+	if hour-r.played<3. or r.pounce>.0 or r.roll.length_squared()>.02 or feet.distance_squared_to(r.wool.position)>1.32: return
+	r.cushion = spot
+	r.playmate = a.id
+	r.played = hour
+	r.pounce = 3.2
+	r.roll = Vector3(-1.36 if r.wool.position.x>r.width*.48 else 1.36,0,.64 if r.wool.position.z<.91 else -.64)
+	a.glance = r.wool.global_position
+	a.pause = 2.2
+	a.heart.smile = .83
+	a.lonely = maxf(.0,a.lonely-.12)
+	_hand(a,Gesture.SERVE,1.54)
+	if _near(a.body.position):
+		sound.hit(r.wool.global_position,Sounds.Kind.CLOTH,.12)
+		days._say(a,"CAT_ROLL")
 
 
 # A second member of the household can cook a stored crop for its picker.

@@ -2054,6 +2054,12 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		target = r.by_window()
 	elif not guest and r.linen_ready(_clock) and not r.company.is_empty() and r.company[0]==a.id and a.dish<0 and a.source_bed<0:
 		target = r.by_window()
+	elif r.cat and not guest and not a.heading_out and r.at_board<0 and a.dish<0 and a.source_bed<0 and a.hunger<.65 and a.tired<.78 and not night and not r.company.is_empty():
+		# Leave the landing clear while one person goes over to the yarn.
+		if _clock-r.played>=3. and r.company[0]==a.id and r.pounce<=.0 and _clock-a.arrived<.36:
+			target = r.yarn_spot()
+		elif r.playmate==a.id and _clock-r.played<.052:
+			target = r.cushion+Vector3(.37,-.02,-.19)
 	elif r.at_board>=0 and target.distance_squared_to(r.stand())<.69:
 		target = Vector3(-.78,.03,-.47)
 	var landing := Vector3(0,.03,1.54)
@@ -2066,6 +2072,8 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var settled := step.distance_squared_to(target)<.004 and target!=landing and not a.heading_out
 	var focus := r.leaf.global_position if a.place==0 else r.root.to_global(Vector3(-.9,1.21,.62))
 	if settled:
+		if near and r.cat and r.playmate==a.id and _clock-r.played>=.052 and _clock-r.played<48.:
+			r.cushion = (step+Vector3(.0,.02,.37)).clamp(Vector3(-.69,.05,.32),Vector3(r.width-.46,.05,1.32))
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
@@ -2081,6 +2089,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	if near:
 		if a.freight or a.unpacking: focus = r.board()
 		elif r.towel and target==r.by_window(): focus = r.towel.global_position
+		elif r.cat and r.playmate==a.id and _clock-r.played<.052: focus = r.cat.global_position
 		a.body.work(point,focus,_wind.elapsed,dt,false,a.freight!=null,true)
 		if a.freight or a.unpacking: return
 		if not settled and p.z>1.49 and not a.jar.visible and not a.package:

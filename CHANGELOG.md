@@ -21,7 +21,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Trace a helpful gust from the sails to a bundle and on to a green knot at the family window. A neighbour can greet the player there once per delivery.
 - Let passing neighbours answer a call for help and share the weight of a tray on the walk home.
 - Hang wrapping cloth by the window and fold it once dry. Families who greet the wind remember the visit for a week and are more likely to return to work when supplies run low.
-- Add six wooden play decks with a seesaw, a pinwheel and a striped ball. Children come out in pairs, take turns with the puppy and head home in heavy rain.
+- Add six wooden play decks with swings, slides or seesaws, a pinwheel and a striped ball. Children come out in pairs, take turns with the puppy and head home in heavy rain.
+- Let children wait for a clear slide or a still swing, remember practice across days and show their family what they have learned. A flower on a coat marks the family's encouragement.
+- Let puppies recognise familiar footsteps and bow in greeting. Cats can settle beside the family member who last played with them.
 - Let puppies explore before the children arrive, greet passing neighbours and bring back a ball moved by the player.
 - Let house cats bat yarn across the floor, meet returning family members and remember a breeze at the window.
 

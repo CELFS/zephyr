@@ -3980,3 +3980,30 @@ msgstr "Waiting for the breeze again? Here’s your ball of yarn."
 
 msgid "SAY_OUT_PLAY_INVITE"
 msgstr "Breeze, can you spin our pinwheel a little faster?"
+
+msgid "SAY_OUT_PLAY_WATCH"
+msgstr "I’m watching from here. Take turns, you two."
+
+msgid "SAY_OUT_PLAY_PROUD"
+msgstr "You did that one all by yourself!"
+
+msgid "SAY_OUT_PLAY_BADGE"
+msgstr "Another day of practice! Here’s a little flower for your coat."
+
+msgid "SAY_OUT_PLAY_WIND_STORY"
+msgstr "So the breeze came to play with you too!"
+
+msgid "SAY_OUT_PLAY_NEXT"
+msgstr "I’m clear. Your turn!"
+
+msgid "SAY_OUT_SLIDE_SPIN"
+msgstr "The wheel’s spinning! Race you to the bottom!"
+
+msgid "SAY_OUT_PUP_KNOWS"
+msgstr "Know my footsteps already? Look at that tail go!"
+
+msgid "SAY_OUT_CAT_WAITS"
+msgstr "Were you waiting for me to come home and play again?"
+
+msgid "SAY_OUT_CAT_ROLL"
+msgstr "Catch it before it rolls under the table!"

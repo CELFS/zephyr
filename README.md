@@ -16,11 +16,13 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## They really live here
 
-**On the seesaw.** Look for a little wooden deck beside a house on the riverbank or in one of the four hillside villages. On dry mornings and afternoons two children take turns on the seesaw and play ball with a puppy. Aim at the pinwheel and click to give it a spin. Watch how high the next ride goes.
+**Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.
+
+**A flower for your coat.** Come back on another day. Each child remembers the days they finished a turn. A family member who stops to watch or hears about their progress at home may give them a flower after a second day of practice.
 
 **Fetch!** Give the striped ball a puff and follow the puppy. It carries the ball back to the other child. Try calling the puppy over with a puff when its mouth is empty. Early in the morning or just before dusk, you may see it out on its own, watching the lane for someone coming home.
 
-**A ball of yarn.** In a house with a ginger cat, look for a little red ball on the floor. Blow it across the boards and wait for a paw to send it back. On your next visit, look in the sunny patch by the window.
+**A ball of yarn.** In a house with a ginger cat, look for a little red ball on the floor. Blow it across the boards and wait for a paw to send it back. When someone at home rolls the yarn, watch where the cat settles after the game.
 
 **A pause on the hill.** Follow two walkers up a steep path. When one starts to tire, a companion may stop to let them catch their breath. Watch who speaks first and who nods in reply. A hungry walker or someone on an errand will keep moving.
 

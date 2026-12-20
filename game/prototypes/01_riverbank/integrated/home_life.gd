@@ -29,6 +29,9 @@ class Room extends Tables.Supper:
 	var roll := Vector3.ZERO
 	var familiar := -1000.
 	var welcome := -1000.
+	var playmate := -1
+	var played := -1000.
+	var cushion := Vector3.ZERO
 	var pounce := .0
 	var batting := .0
 	var tail: MeshInstance3D
@@ -69,6 +72,9 @@ class Room extends Tables.Supper:
 	func wind_memory(hour: float) -> float:
 		var age := hour-remembered
 		return 1.-smoothstep(48.,168.,age) if age>=.0 else .0
+
+	func yarn_spot() -> Vector3:
+		return Vector3(clampf(wool.position.x+.33,.69,width-.61),.03,clampf(wool.position.z-.24,.44,1.12))
 
 	func linen_ready(hour: float) -> bool:
 		return towel!=null and not folded and hour-washed>.6 and drying<.32 and at_board<0
@@ -278,6 +284,9 @@ func reset() -> void:
 			r.roll = Vector3.ZERO
 			r.familiar = -1000.
 			r.welcome = -1000.
+			r.playmate = -1
+			r.played = -1000.
+			r.cushion = Vector3.ZERO
 			r.pounce = .0
 			r.batting = .0
 		r.page = .0
@@ -432,6 +441,7 @@ func _follow_wool(r: Room,rest: Vector3,dt: float,hour: float) -> Vector3:
 			r.roll = Vector3(1.24 if r.wool.position.x<r.width*.48 else -1.24,0,.73 if r.wool.position.z<.85 else -.73)
 			r.flick = .95
 		return r.wool.position-to_ball.normalized()*.32-Vector3.UP*.064
+	if r.playmate>=0 and hour-r.played<48. and r.company.has(r.playmate): return r.cushion
 	if hour-r.familiar<48. and r.sun.visible: return Vector3(r.width*.55,.05,1.41)
 	return rest
 
@@ -554,7 +564,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered,r.remembered,r.washed,r.folded,[r.familiar,r.welcome,r.wool.position,r.roll,r.cat.position,r.pounce,r.batting] if r.cat else []])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered,r.remembered,r.washed,r.folded,[r.familiar,r.welcome,r.wool.position,r.roll,r.cat.position,r.pounce,r.batting,r.playmate,r.played,r.cushion] if r.cat else []])
 	return rows
 
 
@@ -606,6 +616,10 @@ func restore(rows: Array,album: Array) -> void:
 			r.cat.position = pet[4]
 			r.pounce = pet[5]
 			r.batting = pet[6]
+			if pet.size()>9:
+				r.playmate = pet[7]
+				r.played = pet[8]
+				r.cushion = pet[9]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

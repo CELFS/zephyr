@@ -3980,3 +3980,30 @@ msgstr "又守着窗边等风了？你的线团在这儿呢。"
 
 msgid "SAY_OUT_PLAY_INVITE"
 msgstr "风呀，能让旁边的小风车再转快些吗？"
+
+msgid "SAY_OUT_PLAY_WATCH"
+msgstr "我在这儿看着呢。你们轮流来。"
+
+msgid "SAY_OUT_PLAY_PROUD"
+msgstr "刚才那一下，你自己就做到了！"
+
+msgid "SAY_OUT_PLAY_BADGE"
+msgstr "又练了一天。来，把这朵小花别在衣襟上。"
+
+msgid "SAY_OUT_PLAY_WIND_STORY"
+msgstr "原来那阵风也陪你们玩了呀。"
+
+msgid "SAY_OUT_PLAY_NEXT"
+msgstr "我下来啦，换你！"
+
+msgid "SAY_OUT_SLIDE_SPIN"
+msgstr "风车转起来了！看我能不能先滑到底！"
+
+msgid "SAY_OUT_PUP_KNOWS"
+msgstr "认出我的脚步声了？尾巴摇得这么欢。"
+
+msgid "SAY_OUT_CAT_WAITS"
+msgstr "今天也等我回来陪你玩呀？"
+
+msgid "SAY_OUT_CAT_ROLL"
+msgstr "接好，别让线团滚到桌子底下去。"

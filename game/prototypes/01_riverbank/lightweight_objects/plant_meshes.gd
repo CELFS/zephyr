@@ -9,13 +9,14 @@ static func seed(simple := false) -> ArrayMesh:
 	var spokes := 8 if simple else 16
 	for i in spokes:
 		var spoke := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / spokes)
-		var tip := tuft + spoke * (.045+.006*cos(i*2.7)) + Vector3.UP * (.03+.011*sin(i*3.7))
-		var width := spoke.cross(Vector3.UP) * (0.006 if simple else 0.004)
+		var cup := .5+.5*sin(i*3.7)
+		var tip := tuft + spoke * (.054-.012*cup+.004*cos(i*2.7)) + Vector3.UP * (.013+.036*cup)
+		var width := spoke.cross(Vector3.UP) * (.0046 if simple else .0033)
 		if simple:
 			_triangle(surface,tuft,tip-width,tip+width,Color("fff5db"))
 			continue
-		var joint := tuft.lerp(tip,.64)-Vector3.UP*.007+width*.51
-		var silk := Color("fff5d5")
+		var joint := tuft.lerp(tip,.58)-Vector3.UP*.008+width*.61
+		var silk := Color("fff8e3").lerp(Color("e3eff5"),cup*.48)
 		_triangle(surface,tuft,joint-width*.56,joint+width*.56,silk)
 		_triangle(surface,joint-width*.56,tip,joint+width*.56,Color("fffdf2"))
 		if i%3==0:
@@ -24,8 +25,8 @@ static func seed(simple := false) -> ArrayMesh:
 
 
 static func petal(simple := false) -> ArrayMesh:
-	if simple: return _blade(.113,.039,[.08,.83,1.,.23],.024)
-	return _blade(.113,.039,[.08,.39,.73,.95,1.,.87,.61,.16],.024)
+	if simple: return _blade(.113,.039,[.08,.69,1.,.29],.024)
+	return _blade(.113,.039,[.08,.27,.54,.82,.97,1.,.83,.32],.024)
 
 
 static func leaf(simple := false) -> ArrayMesh:
@@ -43,13 +44,22 @@ static func _blade(length: float, width: float, profile: Array[float], curve: fl
 			var mid := Vector3(0.,curve*t*t+.11*width*sin(PI*t),length*t)
 			var turn := .23+.09*sin(t*PI+side*.64)
 			var edge := mid + Vector3(side*width,width*turn,side*width*.044)*profile[i]
+			if curve>0.:
+				var flare := smoothstep(.57,1.,t)
+				mid.y -= .016*flare
+				edge.y += flare*(.004*side-.012)
+				edge.z += .005*flare
 			if i > 0:
 				# Interpolate from a pale central fold to the darker outside edge.
 				var quad := [last_mid,last_edge,edge,last_mid,edge,mid]
 				if side<0: quad.reverse()
 				for point: Vector3 in quad:
 					var tint := Color.WHITE.darkened((1.-point.z/length)*.42)
-					surface.set_color(tint.lightened(.33) if point.x==.0 else tint.darkened(.063))
+					var fold := tint.lightened(.33) if point.x==.0 else tint.darkened(.063)
+					if curve>0.:
+						var heart := 1.-smoothstep(.0,.49,point.z/length)
+						fold = fold.lerp(Color("ffc861"),heart*.61)
+					surface.set_color(fold)
 					surface.add_vertex(point)
 			last_mid = mid
 			last_edge = edge

@@ -43,10 +43,14 @@ func _ready() -> void:
 	_highlands()
 	_batch.call_deferred()
 	for node: Node3D in valley.get_node("Vegetation").get_children():
-		_shade(node.position, 4.3 * node.scale.x)
+		_crown_shade(node.position,4.3*node.scale.x)
 	# The trunk is grounded on the first physics tick, after this mask is baked.
 	var tree := preload("../lightweight_objects/riverbank_plants.gd").TREE_ROOT
-	_shade(Vector3(tree.x,0,tree.y),4.2)
+	var root := Vector3(tree.x,0,tree.y)
+	_crown_shade(root,4.2)
+	_shade(root+Vector3(1.48,0.,-2.56),1.94)
+	_shade(root+Vector3(-1.67,0.,-4.19),1.69)
+	_shade(root+Vector3(.08,0.,-4.98),1.48)
 	_shade(valley.get_node("Cottage").position,6.0)
 	land.hills.set_shader_parameter("cover_span", COVER_SPAN)
 	var mask := ImageTexture.create_from_image(_cover)
@@ -56,7 +60,15 @@ func _ready() -> void:
 	land.meadow._material.set_shader_parameter("overhang_span",COVER_SPAN)
 
 
-func _shade(point: Vector3, radius: float) -> void:
+func _crown_shade(point: Vector3,radius: float) -> void:
+	_shade(point,radius*.78)
+	var angle := point.x*.42+point.z*.15
+	for j in 4:
+		var axis := Vector3.RIGHT.rotated(Vector3.UP,angle+j*1.57)
+		_shade(point+axis*radius*.42,radius*(.44+.08*sin(angle+j)),.69)
+
+
+func _shade(point: Vector3, radius: float, strength := 1.) -> void:
 	var density := _cover.get_width() / COVER_SPAN
 	var center := (Vector2(point.x, point.z) + Vector2.ONE*COVER_SPAN*0.5) * density
 	var r := radius * density
@@ -65,7 +77,7 @@ func _shade(point: Vector3, radius: float) -> void:
 			var d := center.distance_squared_to(Vector2(x+.5,y+.5))/(r*r)
 			if d < 1.0:
 				var old := _cover.get_pixel(x,y).r
-				_cover.set_pixel(x,y,Color(maxf(old,(1.-d)*(1.-d)),0,0))
+				_cover.set_pixel(x,y,Color(maxf(old,(1.-d)*(1.-d)*strength),0,0))
 
 
 func _register(mesh: Mesh) -> void:

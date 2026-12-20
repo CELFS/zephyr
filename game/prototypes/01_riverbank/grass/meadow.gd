@@ -15,6 +15,8 @@ var sample_roots := PackedVector3Array()
 var _material := ShaderMaterial.new()
 var _full: ArrayMesh
 var _light: ArrayMesh
+var _plumes: MultiMesh
+var _plume_meshes: Array[Mesh] = []
 var _patches: Array[MultiMesh] = []
 var _centers := PackedVector3Array()
 var _last_eye := Vector3.INF
@@ -71,7 +73,10 @@ func _ready() -> void:
 	for cell: Vector2i in chunks:
 		_add_chunk(tuft, chunks[cell], rng)
 	if both_banks and valley.braided:
-		preload("seed_heads.gd").scatter(self,_material,sample_roots)
+		var heads := preload("seed_heads.gd")
+		_plumes = heads.scatter(self,_material,sample_roots)
+		if _plumes:
+			_plume_meshes.assign([_plumes.mesh,heads.mesh(_material,true)])
 
 
 func _make_tuft(simple := false) -> ArrayMesh:
@@ -195,6 +200,8 @@ func set_density(fraction: float,reach: float,simple := false) -> void:
 	_reach = reach
 	_last_eye = Vector3.INF
 	var blades := _make_tuft(simple)
+	if _plumes:
+		_plumes.mesh = _plume_meshes[int(simple)]
 	for child in get_children():
 		var chunk := child as MultiMeshInstance3D
 		if not chunk: continue

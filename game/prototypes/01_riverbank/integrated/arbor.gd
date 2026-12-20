@@ -58,10 +58,24 @@ static func overhang(tree: Node3D,leaves: ShaderMaterial,bark: Material) -> void
 	spray.begin(Mesh.PRIMITIVE_TRIANGLES)
 	spray.set_material(leaves)
 	var tip := Vector3(.0,2.59,.0)
+	var spine: Array[Vector3] = [tip]
 	for k in 7:
 		var end := tip+Vector3(.19*cos(k*.98),.22*cos(k*.61)-.024,-.79)
-		var r := .15-.019*k
-		limb.rod(tip,end,r,Color("553c2a"),.83,7)
+		spine.append(end)
+		if k==2 or k==4:
+			var side := 1. if k==2 else -1.
+			var fork := tip+Vector3(side*.83,.35,-.64)
+			var reach := fork+Vector3(side*1.16,-.24,-.47)
+			limb.bough([tip,fork,reach],[.084,.051,.013],Color("57402e"))
+			for n in 4:
+				var root := fork.lerp(reach,.24*n)
+				var bud := root+Vector3(.26*side,.19*sin(n*4.),.48*cos(n*3.))
+				limb.rod(root,bud,.021,Color("655034"),.24,4)
+				for j in 7:
+					var dir := Vector3.RIGHT.rotated(Vector3.UP,n+j*2.4)
+					var span := dir.cross(Vector3.UP).rotated(dir,.61*cos(n+j))
+					var tint := Color("244e39").lerp(Color("9cb848"),.49+.39*cos(n+j*4.))
+					card(spray,bud,dir,dir*.53+Vector3.DOWN*(.19+.21*sin(j)),span*.24,tint)
 		for j in 3:
 			var start := tip.lerp(end,.31*j+.24)
 			var angle := k*2.4+j*2.094
@@ -74,6 +88,7 @@ static func overhang(tree: Node3D,leaves: ShaderMaterial,bark: Material) -> void
 				var shade := Color("254d29").lerp(Color("8daa37"),.45+.41*sin(l*3.23+j+k))
 				card(spray,bud,dir,dir*(.46+.16*cos(l)) + Vector3.UP*(.32*sin(l*4.2)-.144),span*.218,shade)
 		tip = end
+	limb.bough(spine,[.153,.133,.116,.094,.078,.056,.033,.012],Color("553c2a"))
 	limb.place(tree,Vector3.ZERO,bark).visibility_range_end = 56.
 	var fringe := MeshInstance3D.new()
 	fringe.mesh = spray.commit()
@@ -81,7 +96,7 @@ static func overhang(tree: Node3D,leaves: ShaderMaterial,bark: Material) -> void
 	tree.add_child(fringe)
 
 
-static func crown(shade: Color, rng: RandomNumberGenerator, mat: Material) -> ArrayMesh:
+static func crown(shade: Color, rng: RandomNumberGenerator, mat: Material, simple := false) -> ArrayMesh:
 	var spray := SurfaceTool.new()
 	spray.begin(Mesh.PRIMITIVE_TRIANGLES)
 	spray.set_material(mat)
@@ -98,5 +113,7 @@ static func crown(shade: Color, rng: RandomNumberGenerator, mat: Material) -> Ar
 			var base := hub+dir*Vector3(.42,.23,.42)
 			var end := dir*reach+Vector3.DOWN*(.22+.19*fraction)
 			var tangent := radial.cross(Vector3.UP).rotated(dir,rng.randf_range(-.94,.94))
-			card(spray,base,dir,end,tangent*reach*.56,tone.lightened(.024*j/13.))
+			if simple and (j+i)%3==1:
+				continue
+			card(spray,base,dir,end,tangent*reach*(.63 if simple else .56),tone.lightened(.024*j/13.))
 	return spray.commit()

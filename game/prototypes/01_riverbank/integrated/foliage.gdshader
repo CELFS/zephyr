@@ -28,6 +28,8 @@ void vertex() {
 	float force = length(air);
 	vec3 lean = air / (1.25 + force);
 	if (fabric) {
+		float through = abs(dot(normalize(MODEL_NORMAL_MATRIX*NORMAL),sun_ray));
+		light_through = through*smoothstep(.0,.29,sun_ray.y)*smoothstep(.0,.21,h);
 		float ripple = sin(phase * 2.1 + VERTEX.x * 11. + VERTEX.y * 5.);
 		VERTEX.z += h * ripple * (0.05 + length(lean) * 0.18);
 		VERTEX.y += h * length(lean) * 0.54;
@@ -54,6 +56,7 @@ void fragment() {
 		float weave = sin(yarn.x*6.283)*sin(yarn.y*6.283);
 		float pleats = .5+.5*sin(threads.x*21.+sin(threads.y*2.9+elapsed*1.7));
 		cloth *= (.72+.28*pleats+.14*weave*close)*mix(vec3(.72,.79,.91),vec3(1.08,1.04,.94),smoothstep(.01,.31,abs(threads.y)));
+		EMISSION = cloth*vec3(.19,.16,.11)*light_through;
 	} else {
 		cloth *= mix(vec3(.53,.68,.79),vec3(1.,.97,.83),smoothstep(.02,.89,threads.y));
 		if (UV.y>0.) {

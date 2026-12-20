@@ -9,6 +9,9 @@ var _banks: Array[MultiMeshInstance3D] = []
 var _stones: Array[MultiMesh] = []
 var _stone_meshes: Array[Mesh] = []
 var _sprays: Array[MeshInstance3D] = []
+var _spray_meshes: Array[ArrayMesh] = []
+var _spray_tints: Array[int] = []
+var _blooms: Array[MultiMesh] = []
 var _crowns: Array[MeshInstance3D] = []
 var _crown_meshes: Array[ArrayMesh] = []
 var _tints := PackedInt32Array()
@@ -134,6 +137,7 @@ func _process(_delta: float) -> void:
 	hills.set_shader_parameter("sun_ray",sun_dir)
 	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
 	foliage.set_shader_parameter("sun_ray",sun_dir)
+	fabric.set_shader_parameter("sun_ray",sun_dir*(1.-sky.cover*.78))
 	river._material.set_shader_parameter("sun_ray",sun_dir)
 	river._material.set_shader_parameter("moon_ray",daylight.lunar_axis)
 	river._material.set_shader_parameter("moonlight",(.5+.5*cos(daylight.phase))*night*(1.-sky.cover))
@@ -147,7 +151,7 @@ func _process(_delta: float) -> void:
 	leaf_paint.set_shader_parameter("moisture",maxf(wetness,dew*.58)*(1.-sky.season.w))
 	var height := field.player.position.y-field.climate.terrain[field.climate.slot(field.player.position)].x
 	var low := 1.-smoothstep(5.,33.,height)
-	var haze := .00068+.00048*low+.00082*dew*low
+	var haze := .00068+.00048*low+.00082*dew*low+.00038*low*sky_light
 	environment.fog_sun_scatter = (.15+.21*dew+.19*daylight.twilight)*(1.-sky.cover)*(1.-night)
 	environment.fog_density = haze+.0036*field.climate.mist+.00135*field.climate.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
@@ -157,7 +161,7 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("amber", amber)
 	environment.fog_light_color = Color("92b7ca").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
 	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = .249-night*.043+sky.cover*.069
+	environment.ambient_light_energy = .249-night*.043+sky.cover*.069+.062*sky_light
 	environment.tonemap_exposure = .972+.086*daylight.twilight+.042*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
@@ -253,9 +257,10 @@ static func _lobe(leaves: Shapes,root: Vector3,tuft: Vector3,step: Vector3,dye: 
 
 
 func _canopies() -> void:
-	var sprays: Array[ArrayMesh] = []
 	var twigs := RandomNumberGenerator.new()
 	twigs.seed = 520
+	var sparse := RandomNumberGenerator.new()
+	sparse.seed = twigs.seed
 	for shade: Color in [Color("163e32"), Color("365e34"), Color("648937"), Color("ca7332")]:
 		var leaves := Shapes.new()
 		var outline_leaves := Shapes.new()
@@ -273,7 +278,8 @@ func _canopies() -> void:
 				var dye := paint.darkened(.064*lobe)
 				_lobe(leaves,root,tuft,step,dye,i,lobe,8)
 				_lobe(outline_leaves,root,tuft*Vector3(1.1,1.,1.1),step,dye,i,lobe,4)
-		sprays.append(Arbor.crown(shade,twigs,leaf_paint))
+		_spray_meshes.append(Arbor.crown(shade,twigs,leaf_paint))
+		_spray_meshes.append(Arbor.crown(shade,sparse,leaf_paint,true))
 		var paint_leaf := Surfaces.paint(Surfaces.Kind.CANOPY)
 		_crown_meshes.append(leaves.finish(paint_leaf))
 		_crown_meshes.append(outline_leaves.finish(paint_leaf))
@@ -339,7 +345,8 @@ func _canopies() -> void:
 				crown.visibility_range_begin = 23.
 				crown.visibility_range_begin_margin = 2.
 				var details := MeshInstance3D.new()
-				details.mesh = sprays[tint]
+				details.mesh = _spray_meshes[tint*2]
+				_spray_tints.append(tint)
 				_sprays.append(details)
 				details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tree.position.length_squared()<550. else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				details.visibility_range_end = 54.
@@ -353,32 +360,41 @@ func canopy_distance(detail: float,forest: float,simple := false) -> void:
 	leaf_paint.set_shader_parameter("simple",simple)
 	Surfaces.paint(Surfaces.Kind.CANOPY).set_shader_parameter("simple_canopy",simple)
 	for batch in _stones: batch.mesh = _stone_meshes[int(simple)]
+	for batch in _blooms:
+		batch.visible_instance_count = ceili(batch.instance_count*.58) if simple else -1
 	for patch in _banks: patch.visibility_range_end = detail+24.
 	for i in _crowns.size():
 		_crowns[i].mesh = _crown_meshes[_tints[i]*2+int(simple)]
 		_crowns[i].visibility_range_end = minf(275.,forest)
 	for stem in _stems: stem.visibility_range_end = minf(275.,forest)
 	# Keep the leaf sprays overlapping the solid crown during the handover.
-	for spray in _sprays: spray.visibility_range_end = clampf(detail+9.,31.,54.)
+	for i in _sprays.size():
+		_sprays[i].mesh = _spray_meshes[_spray_tints[i]*2+int(simple)]
+		_sprays[i].visibility_range_end = clampf(detail+9.,31.,54.)
 
 
 func _borders() -> void:
 	var meshes: Array[ArrayMesh] = []
-	for color: Color in [Color("ffb740"), Color("fff7e3"), Color("fa7564"), Color("a98adf")]:
+	for color: Color in [Color("f6cf6c"), Color("fffced"), Color("fff2dc"), Color("b7afd4")]:
 		var flower := Shapes.new()
-		var tip := Vector3(.082,.56,0.)
+		var kind := meshes.size()
+		var tip := Vector3(.082,.5+.09*sin(kind*2.4),.035)
 		for k in 4:
 			var p := tip*(.14+.111*k)
 			var blade := Vector3(.14,.09,0).rotated(Vector3.UP,k*2.4)
 			var side := blade.cross(Vector3.UP)*.22
 			flower.quad(p,p+blade*.42+side,p+blade,p+blade*.55-side,Color("61933e"))
-		flower.rod(Vector3.ZERO, tip, 0.014, Color("548235"), 0.55, 3)
-		for i in 6:
-			var d := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 6.0)
-			var edge := d.cross(Vector3.UP) * .034
-			var mid := tip + d * 0.084 + Vector3.UP * 0.02
-			flower.quad(tip, mid - edge, tip + d * .113 + Vector3.UP * .041, mid + edge, color)
-			flower.triangle(tip, tip + d * 0.048, tip + Vector3.UP * 0.06, Color("e28d16"))
+		flower.rod(Vector3.ZERO,tip,.009,Color("618336"),.54,3)
+		var petals := 9 if kind in [1,2] else 5
+		var tilt := Basis(Vector3.FORWARD,.31+.2*cos(kind))
+		for i in petals:
+			var ray := tilt*Basis(Vector3.UP,-i*TAU/petals)
+			var edge := ray.z*(.023 if petals==9 else .035)
+			var end := tip+ray.x*(.088+.009*sin(i*8.))+ray.y*(.012+.016*cos(i*3.+kind))
+			var mid := tip.lerp(end,.68)+ray.y*.01
+			flower.quad(tip,mid-edge,end,mid+edge,color.darkened(.06*(i%2)))
+			var next := tilt*Vector3.RIGHT.rotated(Vector3.UP,-(i+1)*TAU/petals)
+			flower.triangle(tip+ray.y*.029,tip+ray.x*.029,tip+next*.029,Color("efa929") if i%2 else Color("ffc94b"))
 		meshes.append(flower.finish(foliage))
 	var rush := Shapes.new()
 	for i in 11:
@@ -398,15 +414,14 @@ func _borders() -> void:
 	rush.rod(Vector3.UP * 0.85, Vector3.UP * 1.09, 0.047, Color("954d28"))
 	meshes.append(rush.finish(foliage))
 	var rock := Shapes.new()
-	rock.oval(Vector3.ZERO,Vector3(.43,.243,.309),Color("756f5f"),-.22,8)
-	rock.oval(Vector3(.091,.157,-.061),Vector3(.314,.095,.218),Color("69723e"),-.16,7)
-	rock.oval(Vector3(.279,.006,.179),Vector3(.205,.139,.15),Color("716c5c"),.31,6)
+	_river_rock(rock,9)
+	rock.clump(Vector3(.28,.006,.18),Vector3(.205,.139,.15),Color("858073"),1.73)
+	rock.clump(Vector3(-.24,-.032,.22),Vector3(.136,.102,.115),Color("9e927a"),.51)
 	var granite := Surfaces.paint(Surfaces.Kind.STONE).duplicate() as ShaderMaterial
 	granite.set_shader_parameter("river_stone",true)
 	var stone_kind := meshes.size()
 	var cobble := Shapes.new()
-	cobble.clump(Vector3.ZERO,Vector3(.43,.25,.31),Color("787261"),.27)
-	cobble.clump(Vector3(.27,.012,.18),Vector3(.2,.13,.15),Color("776f58"),1.73)
+	_river_rock(cobble,6)
 	_stone_meshes.assign([rock.finish(granite),cobble.finish(granite)])
 	meshes.append(_stone_meshes[0])
 	var groups: Dictionary[Vector3i,Array] = {}
@@ -440,6 +455,9 @@ func _borders() -> void:
 			var size := rng.randf_range(.38,.86)
 			if kind == stone_kind:
 				size *= rng.randf_range(.69,1.95)
+			elif kind<4:
+				# Keep the low ground cover below the flowers with detachable petals.
+				size *= .79
 			var pose := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)
 			if kind==stone_kind:
 				pose = pose.scaled(Vector3(1.+.26*cos(root.z*3.7),.81+.19*sin(root.x*5.1),1.+.19*sin(root.z*4.7)))
@@ -447,10 +465,21 @@ func _borders() -> void:
 			var cell := Vector3i(floori(root.x/22.),floori(root.z/22.),kind)
 			if not groups.has(cell): groups[cell] = []
 			groups[cell].append(Transform3D(pose, root - Vector3.UP * 0.035))
+	# Interleave ornamental flowers within each cell, independent of terrain traversal.
+	var mix_rng := RandomNumberGenerator.new()
+	mix_rng.seed = 7521
 	for i in groups:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = meshes[i.z]
+		if i.z<4:
+			_blooms.append(batch)
+			var poses: Array = groups[i]
+			for j in range(poses.size()-1,0,-1):
+				var k := mix_rng.randi_range(0,j)
+				var swap: Transform3D = poses[j]
+				poses[j] = poses[k]
+				poses[k] = swap
 		if i.z==stone_kind:
 			batch.use_custom_data = true
 			_stones.append(batch)
@@ -459,7 +488,7 @@ func _borders() -> void:
 			var pose: Transform3D = groups[i][j]
 			batch.set_instance_transform(j,pose)
 			if batch.use_custom_data:
-				batch.set_instance_custom_data(j,Color(valley.waterline(pose.origin.z),0.,0.))
+				batch.set_instance_custom_data(j,Color(valley.waterline(pose.origin.z),.5+.5*sin(pose.origin.dot(Vector3(2.1,0,4.7))),0.))
 		var patch := MultiMeshInstance3D.new()
 		patch.multimesh = batch
 		patch.visibility_range_end = 84.
@@ -468,3 +497,22 @@ func _borders() -> void:
 		_banks.append(patch)
 		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(patch)
+
+
+func _river_rock(rock: Shapes,sides: int) -> void:
+	var foot := PackedVector3Array()
+	var lip := PackedVector3Array()
+	var cap := PackedVector3Array()
+	for i in sides:
+		var angle := i*TAU/sides
+		var rim := Vector3(.43*cos(angle),0.,.31*sin(angle))*(.94+.1*cos(3.*angle+.45))
+		foot.append(rim*.83-Vector3.UP*.18)
+		lip.append(rim+Vector3.UP*(.059+.044*sin(angle*2.+1.)))
+		cap.append(rim*(.62+.16*cos(angle+.51))+Vector3(.05,.215-.13*rim.x+.022*sin(angle*3.),-.038))
+	for i in sides:
+		var j := (i+1)%sides
+		var face := Color("898574").darkened(.08*absf(sin(i*2.3)))
+		rock.quad(foot[i],foot[j],lip[j],lip[i],face.darkened(.19))
+		rock.quad(lip[i],lip[j],cap[j],cap[i],face)
+		rock.triangle(Vector3(.05,.246,-.038),cap[i],cap[j],face.lightened(.08))
+		rock.triangle(Vector3.DOWN*.21,foot[j],foot[i],face.darkened(.32))

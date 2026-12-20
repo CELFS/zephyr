@@ -4,6 +4,16 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-20
+
+### Changed
+
+- Follow the paper boat's reflection as it turns in the eddy. Look through the shallows for moving bands of light on the gravel.
+- Give the riverbank overhanging branches, broken patches of shade, worn stones, paired grass plumes and low daisies beneath the flowers you can pick.
+- Add angled shutters and terracotta window boxes to the cottage. Peg the washing to a sagging line and let the hems catch the wind.
+- Carry the timber grain onto the footbridge and waterwheel, with damp pilings and flags that follow the slope of the rails.
+- Use lighter foliage, stone and grass meshes on Performance and thin the small decorative flowers evenly within each patch.
+
 ## [0.56.0] - 2026-12-20
 
 ### Added

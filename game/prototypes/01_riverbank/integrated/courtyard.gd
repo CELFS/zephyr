@@ -25,15 +25,24 @@ func _ready() -> void:
 			house.box(Vector3(x + j * 0.7, 1.91, 2.12), Vector3(0.065, 1.64, 0.1), CREAM)
 			house.box(Vector3(x, 1.91 + j * 0.8, 2.12), Vector3(1.45, 0.064, 0.1), CREAM)
 		for k: int in [-1, 1]:
+			var shutter := Vector3(x+k*.926,1.91,2.115)
+			house.box(shutter-Vector3.BACK*.041,Vector3(.393,1.52,.05),Color("22413e"))
 			for j in 8:
-				house.box(Vector3(x + k * 0.91, 1.28 + j * 0.15, 2.1), Vector3(0.4, 0.14, 0.08), TEAL.lightened(j * 0.018))
-		house.box(Vector3(x, 1.08, 2.23), Vector3(1.3, 0.23, 0.35), CLAY)
+				var slat := shutter+Vector3.UP*(j-3.5)*.174
+				house.box(slat,Vector3(.327,.181,.034),TEAL.lightened(.039+.056*sin(j*2.7+x)),Basis(Vector3.RIGHT,-.38))
+			for edge: int in [-1,1]:
+				house.box(shutter+Vector3.RIGHT*.18*edge,Vector3(.042,1.54,.096),Color("306463"))
+				house.box(shutter+Vector3.UP*.73*edge,Vector3(.328,.078,.095),Color("4e8980"))
+		house.box(Vector3(x,1.08,2.23),Vector3(1.3,.21,.35),CLAY.darkened(.18))
+		house.box(Vector3(x,1.188,2.23),Vector3(1.37,.054,.39),Color("d97c57"))
+		house.box(Vector3(x,1.216,2.23),Vector3(1.29,.016,.32),Color("482d24"))
+		house.box(Vector3(x,.927,2.19),Vector3(1.54,.094,.493),Color("e1c29b"))
 		for j in 14:
 			var point := Vector3(x - 0.58 + j * 0.09, 1.23, 2.24)
 			_geranium(house,point,j+side)
 		for k: int in [-1,1]:
 			for row in 2:
-				var hinge := Vector3(x+k*.909,1.36+row*.94,2.157)
+				var hinge := Vector3(x+k*.926,1.36+row*1.1,2.171)
 				house.box(hinge,Vector3(.377,.044,.021),Color("413831"))
 				for end: int in [-1,1]:
 					house.rod(hinge+Vector3.RIGHT*.126*end,hinge+Vector3.RIGHT*.126*end+Vector3.BACK*.023,.012,Color("a89767"))
@@ -58,27 +67,44 @@ func _laundry() -> void:
 	var line := Shapes.new()
 	for x: float in [-4.7, -0.35]:
 		line.rod(Vector3(x, -1.5, 5.15), Vector3(x, 2.45, 5.15), 0.065, OAK)
-	line.rod(Vector3(-4.7, 2.28, 5.15), Vector3(-0.35, 2.28, 5.15), 0.012, OAK)
+	var previous := _cord(-4.7)
 	for i in 4:
 		var x := -4.13 + i * 1.04
 		var cloth := Shapes.new()
-		var color: Color = [CREAM, Color("66a9c5"), CREAM, Color("ee886a")][i]
+		var color: Color = [Color("fffdf2"),Color("97bcc1"),CREAM,Color("e8b499")][i]
+		var left := _cord(x-.42)
+		var right := _cord(x+.42)
+		line.rod(previous,left,.009,OAK)
+		line.rod(left,right,.009,OAK)
+		previous = right
 		for j in 12:
 			for k in 9:
 				var a := _fold(j, k, i)
 				var b := _fold(j + 1, k, i)
-				cloth.quad(a, b, _fold(j + 1, k + 1, i), _fold(j, k + 1, i), TEAL if k == 7 else color)
-		for side: int in [-1, 1]:
-			line.box(Vector3(x + side * 0.33, 2.28, 5.16), Vector3(0.045, 0.14, 0.05), OAK)
-		linens.append(cloth.place(self, Vector3(x, 2.28, 5.15), land.fabric))
+				var yarn := color.lerp(TEAL,.52) if k==7 and i%2 else color
+				cloth.quad(a,b,_fold(j+1,k+1,i),_fold(j,k+1,i),yarn.darkened(.065 if k==8 else .0))
+		for pin: Vector3 in [left,right]:
+			line.box(pin+Vector3(.0,.019,.0),Vector3(.039,.133,.052),Color("bd8b57"),Basis(Vector3.BACK,.081*sin(x)))
+		var linen := cloth.place(self,(left+right)*.5,land.fabric)
+		linen.rotation.z = atan2(right.y-left.y,right.x-left.x)
+		linen.extra_cull_margin = 1.6
+		linens.append(linen)
+	line.rod(previous,_cord(-.35),.009,OAK)
 	line.place(self)
+
+
+func _cord(x: float) -> Vector3:
+	var u := (x+4.7)/4.35
+	return Vector3(x,2.28-.61*u*(1.-u),5.15)
 
 
 func _fold(j: int, k: int, i: int) -> Vector3:
 	var drop := k/9.
-	var sag := .057*sin(j*PI/12.)
-	var pleat := sin(j*1.42+i+.6*drop)*(.028+.041*drop)
-	return Vector3((j-6)*.07,-k*(.14 if i%2==0 else .092)-sag,pleat)
+	var bow := sin(j*PI/12.)
+	var sag := .073*bow*(1.-drop)+.032*drop*cos(j*1.35+i)
+	var pleat := sin(j*1.42+i+.6*drop)*(.022*bow+.073*drop)
+	var hem := (1.24 if i%2==0 else .77)+.057*sin(i*2.31)
+	return Vector3((j-6)*.07*(1.-.05*drop),-drop*hem-sag,pleat+.127*bow*drop)
 
 
 func _table() -> void:

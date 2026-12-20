@@ -34,7 +34,7 @@ void vertex() {
 	float solar = max(0.,dot(facing,sun_ray));
 	float light = smoothstep(-.47,1.84,cluster*.78+solar*.89+facing.y*.31);
 	float fleck = simple ? smoothstep(.79,1.,cluster) : smoothstep(.48,.98,sin(phase*2.18+elapsed*.41)*cos(p.y*4.8-p.z*1.3+flex));
-	tint = COLOR.rgb*mix(vec3(.29,.51,.62),vec3(1.17,1.07,.73),light);
+	tint = COLOR.rgb*mix(vec3(.36,.58,.74),vec3(1.24,1.11,.66),light);
 	tint = mix(tint,vec3(.59,.13,.026)+light*vec3(.34,.31,.04),seasons.z*(.66+.25*fleck));
 	tint = mix(tint,vec3(.19,.26,.23)+light*vec3(.53,.54,.62),seasons.w*.78);
 	tint *= mix(vec3(1.),vec3(.71,.81,.92),shade)*(1.-.15*moisture);
@@ -54,6 +54,6 @@ void fragment() {
 	float rim = (1.-smoothstep(.46,.93,leaf.a))*(1.-dusk);
 	ALBEDO = tone+vec3(.067,.051,.013)*rim;
 	BACKLIGHT = tone*vec3(.38,.34,.18)*(1.-dusk*.68);
-	EMISSION = transmitted*tone*vec3(.59,.47,.12);
+	EMISSION = transmitted*(tone*vec3(.72,.53,.16)+rim*vec3(.23,.17,.028));
 	ROUGHNESS = .91;
 }

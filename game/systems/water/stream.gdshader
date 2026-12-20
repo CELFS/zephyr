@@ -36,6 +36,7 @@ uniform int source_count;
 uniform int swirl_count;
 uniform vec4 trail[12];
 uniform vec2 hull;
+uniform mat4 to_paper;
 uniform vec2 hull_motion;
 uniform vec3 backwater;
 varying vec2 water_xz;
@@ -61,6 +62,41 @@ vec4 cottage(vec3 origin, vec3 ray) {
 	vec3 tile = p+t*d;
 	float hit = float(t>.0 && abs(tile.x)<roof.x*.5 && tile.z>.0 && tile.z<roof.z*.5);
 	return vec4(.32,.105,.042,fade*hit);
+}
+
+// Project the paper folds along a reflected ray into the boat's own horizontal plane.
+float folded_face(vec2 p, vec2 a, vec2 b, vec2 c) {
+	vec2 u = b-a;
+	vec2 v = c-a;
+	vec2 w = p-a;
+	float area = u.x*v.y-u.y*v.x;
+	vec2 uv = vec2(w.x*v.y-w.y*v.x,u.x*w.y-u.y*w.x)*sign(area);
+	float edge = min(min(uv.x,uv.y),abs(area)-uv.x-uv.y);
+	return smoothstep(-.006,.006,edge)*smoothstep(.0,.003,abs(area));
+}
+
+vec2 paper_image(vec3 origin, vec3 ray) {
+	vec3 d = mat3(to_paper)*ray;
+	vec3 o = (to_paper*vec4(origin,1.)).xyz;
+	if (d.y<.056 || o.y>.51) return vec2(0.);
+	vec2 slant = d.xz/d.y;
+	vec2 p = o.xz-slant*o.y;
+	float side = o.x<0. ? -1. : 1.;
+	vec2 seam = vec2(.14*side,0.)+.07*slant;
+	vec2 rim = vec2(.26*side,0.)-.14*slant;
+	vec2 foot = vec2(.115*side,0.)-.085*slant;
+	vec2 ridge = -.51*slant;
+	vec2 paper = vec2(0.);
+	for (int i = 0; i<2; i++) {
+		float end = float(i)*2.-1.;
+		vec2 tip = vec2(0.,.72*end)-.34*slant;
+		vec2 keel = vec2(0.,.37*end)+.07*slant;
+		vec2 crease = vec2(0.,.41*end)-.085*slant;
+		paper.x = max(paper.x,folded_face(p,seam,tip,keel));
+		paper.y = max(paper.y,folded_face(p,seam,rim,tip));
+		paper.y = max(paper.y,folded_face(p,ridge,foot,crease));
+	}
+	return paper;
 }
 
 void vertex() {
@@ -182,7 +218,9 @@ void fragment() {
 		vec2 uv = water_xz*.31+slope*.144;
 		vec3 stone = texture(stones,uv).rgb;
 		float clarity = bed_light*(1.-smoothstep(8.,20.,range_m))*(1.-pressure*.64);
-		water = mix(water,stone*vec3(.56,.85,.66)+vec3(.008,.063,.048),clarity*.81);
+		vec3 gravel = stone*mix(vec3(.39,.72,.65),vec3(.84,.91,.63),bank);
+		gravel *= 1.+filaments*light*(1.-branches)*1.7;
+		water = mix(water,gravel+vec3(.008,.059,.046),clarity*.86);
 	}
 	water += vec3(.093,.124,.064)*bed_light*filaments*light*(1.-branches*.78);
 	water += vec3(.05,.091,.085)*smoothstep(.29,.86,ray.y)*light*(1.-branches)*(1.-bank);
@@ -251,7 +289,7 @@ void fragment() {
 	float daylight = (1.-night)*(1.-ice_edge)*(1.-ocean);
 	float sky_band = smoothstep(.23,.83,grazing)*(.32+.68*streak)*(1.-branches*.77);
 	vec3 body = mix(vec3(.004,.044,.039),vec3(.013,.078,.058),pools);
-	vec3 skylight = mix(vec3(.049,.099,.137),vec3(.19,.09,.037),sunset);
+	vec3 skylight = mix(vec3(.07,.15,.207),vec3(.19,.09,.037),sunset);
 	EMISSION += daylight*(body*(.52+.48*direct_light)*(1.-.61*bank)+skylight*sky_band*.59);
 	EMISSION += vec3(.004,.009,.016)*night*(1.-ice_edge)*(.32+.68*sky_band);
 	float facet = dot(ray,sun_ray);
@@ -276,12 +314,16 @@ void fragment() {
 	EMISSION += vec3(1.56,1.21,.63)*gap_light*glitter*(.17+.83*shards);
 	// A short broken reflection follows the paper hull at grazing angles.
 	vec2 to_boat = hull-water_xz;
-	vec2 sight = (CAMERA_POSITION_WORLD.xz-hull)/max(.001,length(CAMERA_POSITION_WORLD.xz-hull));
-	float reach_hull = -dot(to_boat,sight);
-	float side_hull = dot(to_boat,vec2(-sight.y,sight.x))+.043*crest;
-	float fold = (1.-smoothstep(.19,.47,abs(side_hull)))*smoothstep(.02,.17,reach_hull)*(1.-smoothstep(.18,.72,reach_hull));
-	ALBEDO = mix(ALBEDO,vec3(.86,.71,.43),fold*(.21+.28*shards)*light);
 	if (dot(to_boat,to_boat)<10.) {
+		if (daylight>.01 && range_m<24. && ray.y>.04) {
+			vec3 origin = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
+			vec2 panels = paper_image(origin,ray);
+			float fade = (1.-smoothstep(3.,10.,dot(to_boat,to_boat)))*(1.-smoothstep(16.,24.,range_m));
+			float paper = max(panels.x,panels.y)*fade*daylight*(.51+.22*shards)*(1.-.42*pressure);
+			vec3 ivory = mix(vec3(.49,.34,.17),vec3(.89,.79,.59),panels.y);
+			ALBEDO = mix(ALBEDO,ivory,paper);
+			EMISSION = mix(EMISSION,ivory*(.11+.26*direct_light),paper);
+		}
 		float pace = length(hull_motion);
 		vec2 heading = hull_motion/max(.01,pace);
 		float behind = dot(to_boat,heading);

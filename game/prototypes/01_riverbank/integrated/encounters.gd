@@ -5,6 +5,7 @@ const Interaction := preload("res://systems/interaction/interaction_system.gd")
 const Kite := preload("hill_kite.gd")
 const Grove := preload("woodland.gd")
 const Shapes := preload("shapes.gd")
+const Surfaces := preload("surfaces.gd")
 const Parts := preload("../lightweight_objects/drifting_parts.gd")
 const Landscape := preload("landscape.gd")
 const Studio := preload("studio.gd")
@@ -113,28 +114,43 @@ func _deck(x: float, z: float) -> Vector3:
 func _bridge() -> void:
 	var planks := Shapes.new()
 	var rail := Shapes.new()
+	var axle := Shapes.new()
+	var timber := Surfaces.paint(Surfaces.Kind.TIMBER)
 	for i in 40:
 		var a := _deck(-6.8 + i * 0.34, 0)
 		var b := _deck(-6.8 + (i + 1) * 0.34, 0)
 		var angle := atan2(b.y - a.y, 0.34)
-		planks.box(a.lerp(b, 0.5), Vector3(a.distance_to(b) - 0.012, 0.158, 2.24), WOOD.lightened(0.06 * (i % 4)), Basis(Vector3.BACK, angle))
+		var worn := Color("96613f").lerp(Color("ba9067"),.43+.39*sin(i*4.37))
+		var pitch := Basis(Vector3.BACK,angle)
+		planks.box(a.lerp(b,.5),Vector3(a.distance_to(b)-.012,.158,2.24),worn,pitch)
+		for side: int in [-1,1]:
+			var pin := a.lerp(b,.5)+pitch*Vector3(.0,.078,.83*side)
+			axle.rod(pin,pin+pitch.y*.008,.019,Color("594836"),.86,5)
 	for side: int in [-1, 1]:
 		for i in 11:
 			var foot := _deck(-6.8 + i * 1.36, side * 0.97)
 			rail.box(foot + Vector3.UP * 0.4, Vector3(0.13, 1.18, 0.13), WOOD)
-			rail.clump(foot + Vector3.UP, Vector3.ONE * 0.116, SUN, 0.6)
+			rail.clump(foot + Vector3.UP, Vector3.ONE * 0.116, Color("b5814e"), 0.6)
 			if i in [1, 2, 8, 9]:
 				planks.rod(Vector3(foot.x, -0.4, foot.z), foot, 0.132, WOOD)
+				var base := Vector3(foot.x,.07,foot.z)
+				axle.rod(base-Vector3.UP*.26,base,.143,Color("445347"),1.,7)
+				axle.rod(base,base+Vector3.UP*.13,.141,Color("63513a"),.96,7)
 			if i == 10:
 				continue
 			var other := _deck(-6.8 + (i + 1) * 1.36, side * 0.97)
 			for h: float in [-0.13, 0.46, 0.88]:
 				rail.rod(foot + Vector3.UP * h, other + Vector3.UP * h, 0.061, WOOD)
 			var pennant := Shapes.new()
-			pennant.triangle(Vector3(-0.23, 0, 0), Vector3(0.23, 0, 0), Vector3(0, -0.48, 0.06), [Color("ee6743"), Color("fff3cc"), Color("42aeaa")][i % 3])
-			pennant.place(self, foot.lerp(other, 0.5) + Vector3(0, 0.88, side * 0.08), land.fabric)
-	planks.place(self).create_trimesh_collision()
-	rail.place(self).create_trimesh_collision()
+			var dye: Color = [Color("d76a49"),Color("fff3cc"),Color("4b9b97")][i%3]
+			var hem := Vector3(.027*sin(i),-.48,side*.08)
+			var fold := Vector3(0,0,side*.029)
+			pennant.triangle(Vector3.LEFT*.23,fold,hem,dye)
+			pennant.triangle(fold,Vector3.RIGHT*.23,hem,dye.darkened(.11))
+			var flag := pennant.place(self,foot.lerp(other,.5)+Vector3(0,.88,side*.048),land.fabric)
+			flag.rotation.z = atan2(other.y-foot.y,other.x-foot.x)
+	planks.place(self,Vector3.ZERO,timber).create_trimesh_collision()
+	rail.place(self,Vector3.ZERO,timber).create_trimesh_collision()
 	var wheel := Shapes.new()
 	for i in 16:
 		var axis := Basis(Vector3.RIGHT, i * TAU / 16.0)
@@ -146,11 +162,10 @@ func _bridge() -> void:
 			if i % 2 == 0:
 				wheel.rod(center, center + edge, 0.042, WOOD)
 	wheel.rod(Vector3.LEFT * 0.39, Vector3.RIGHT * 0.39, 0.16, SUN)
-	_wheel = wheel.place(self, bend + Vector3(3.36, 0.8, 1.98))
-	var axle := Shapes.new()
+	_wheel = wheel.place(self,bend+Vector3(3.36,.8,1.98),timber)
 	axle.rod(_wheel.position, _wheel.position + Vector3.RIGHT * 1.9, 0.084, WOOD)
 	axle.box(_wheel.position + Vector3(1.56, -0.25, 0), Vector3(0.24, 1.0, 0.23), WOOD)
-	axle.place(self)
+	axle.place(self,Vector3.ZERO,timber)
 
 
 func _trails() -> void:

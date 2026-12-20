@@ -2,25 +2,28 @@ extends RefCounted
 
 
 # The plume and the stem share the same height coordinate as the grass blades.
-static func mesh(material: ShaderMaterial) -> Mesh:
+static func mesh(material: ShaderMaterial,simple := false) -> Mesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(material)
+	var segments := 6 if simple else 10
+	var seeds := 10 if simple else 16
 	for j in 2:
 		var turn := Basis(Vector3.UP,j*2.63)
-		for k in 10:
-			var u := k/10.
-			var a := turn*_curve(u)
-			var b := turn*_curve((k+1)/10.)
+		var scale := Vector3(1.+.23*j,1.-.095*j,1.)
+		for k in segments:
+			var u := float(k)/segments
+			var a := turn*(scale*_curve(u))
+			var b := turn*(scale*_curve(float(k+1)/segments))
 			var width := turn.z*(.006-.003*u)
 			_face(surface,a-width,a+width,b+width,b-width)
 			_face(surface,a-turn.x*.005,a+turn.x*.005,b+turn.x*.005,b-turn.x*.005)
-		for k in 16:
-			var u := .63+k*.022
-			var p := turn*_curve(u)
+		for k in seeds:
+			var u := .63+k*.352/seeds
+			var p := turn*(scale*_curve(u))
 			var side := turn.z*(1. if k%2 else -1.)
-			var splay := .64+.36*sin(k*PI/16.)
-			var d := (turn*_curve(u+.054)-p)+side*.026*splay
+			var splay := .64+.36*sin(k*PI/seeds)
+			var d := (turn*(scale*_curve(u+.054))-p)+side*.026*splay
 			var edge := (turn.y*.009+side*.006)*splay
 			_face(surface,p,p+d*.42+edge,p+d,p+d*.56-edge)
 			_face(surface,p+d*.71-edge*.26,p+d*.71+edge*.26,p+d*1.61+edge*.04,p+d*1.61-edge*.04)
@@ -40,7 +43,7 @@ static func _face(surface: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vecto
 		surface.add_vertex(vertex)
 
 
-static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3Array) -> void:
+static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3Array) -> MultiMesh:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
@@ -56,7 +59,7 @@ static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3
 		if patch>.47:
 			points.append(root)
 	if points.is_empty():
-		return
+		return null
 	# A reduced draw count should thin every bank evenly.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1409
@@ -79,3 +82,4 @@ static func scatter(parent: Node3D,material: ShaderMaterial,roots: PackedVector3
 	spikes.extra_cull_margin = 1.6
 	spikes.visibility_range_end = 74.
 	parent.add_child(spikes)
+	return batch

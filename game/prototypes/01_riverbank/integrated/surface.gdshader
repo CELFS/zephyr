@@ -17,6 +17,7 @@ void vertex() {
 		// World scale grain and a common wet line across stones of different sizes.
 		vec3 at = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 		local = vec3(at.x,at.y-INSTANCE_CUSTOM.x,at.z);
+		COLOR.rgb *= mix(vec3(.69,.82,.92),vec3(1.18,1.05,.93),INSTANCE_CUSTOM.y);
 		direction = normalize(MODEL_NORMAL_MATRIX*NORMAL);
 	}
 }
@@ -35,6 +36,11 @@ void fragment() {
 		tint *= mix(vec3(.72,.84,.93),vec3(1.12,1.05,.91),band);
 		tint = mix(tint,vec3(.082,.143,.036),moss*(.62+.32*speck));
 		tint *= 1.-.26*wet*(1.-moss);
+		if (river_stone) {
+			float tide = 1.-smoothstep(.0,.036,abs(local.y-.055+.05*(speck-.5)));
+			tint += vec3(.08,.071,.047)*tide*(1.-moss);
+			tint *= mix(vec3(.69,.78,.83),vec3(1.),smoothstep(-.04,.16,local.y));
+		}
 		tone = (.42+.31*worn+.49*speck+.21*seam)*(1.-wet*.39);
 		ROUGHNESS = .91-.58*wet;
 	} else if (finish_kind == 8) {
@@ -114,7 +120,8 @@ void fragment() {
 			float foot = 1.-smoothstep(.07,.42+plaster*.52,local.y);
 			float rain = texture(grain,boards*vec2(.74,.062)).r;
 			tint = mix(tint,tint*vec3(.59,.64,.46),foot*smoothstep(.21,.67,rain));
-			tone = .52+.38*plaster+.39*lime;
+			tone = .58+.37*plaster+.35*lime;
+			tint = mix(tint,vec3(.96,.896,.744),.21*(1.-foot));
 			float flake = smoothstep(.55,.69,plaster+.16*(lime-.5))*(.21+.79*foot);
 			tint = mix(tint,vec3(.39,.274,.165),flake*.64);
 			float runoff = smoothstep(.52,.72,rain)*(1.-smoothstep(.31,2.24,local.y));
@@ -130,7 +137,8 @@ void fragment() {
 			float crust = texture(finishes,pitch*1.36).b;
 			float moss = smoothstep(.52,.72,clay*.74+crust*.26);
 			tint = mix(tint,vec3(.125,.154,.046),moss*(local.z<0. ? .8 : .36));
-			tone = .42+.41*clay+.48*crust;
+			tone = .46+.38*clay+.45*crust;
+			tint *= mix(vec3(.82,.88,.93),vec3(1.16,1.01,.92),smoothstep(.21,.89,direction.y));
 			tone *= 1.-wetness*(.18+.14*crust)*(1.-seasons.w*.68);
 			float dust = smoothstep(.52,.79,clay)*smoothstep(.23,.76,crust);
 			tint = mix(tint,vec3(.49,.27,.128),dust*.34);

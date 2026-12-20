@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.56.0 · The shape I want to be** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.57.0 · A summer to remember** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A summer to remember
+
+**From the paper boat to the flowers.** Blow the boat clear of the stone. Watch its folds break up in the ripples as it turns. Fly up the grassy bank under the low branches. Look for the taller flowers above the little daisies. Gather some petals, let them go and try scattering a dandelion with a short puff.
+
+**Across the landing.** Follow the water back to the landing and climb towards the house with the green shutters. Blow across the washing line. Watch the hems lift while the corners stay pegged to the rope. Try the pinwheel by the table.
+
+**Downstream.** Return to the river and follow the current to the arched footbridge. Fly over the flags, turn towards the paddles and try blowing against the turning wheel.
 
 ## The shape I want to be
 
@@ -629,3 +637,9 @@ Open a scene in Godot and choose **Run Current Scene** (F6). The valley has open
 ## Project settings
 
 Zephyr uses typed GDScript, the Mobile renderer and Jolt Physics at 60 Hz. One 3D unit represents one meter. The reference viewport is 1920 × 1080, and the resizable window starts at 1280 × 720.
+
+### Riverbank art and performance
+
+Keep the paper boat clear against the water from the starting position. Frame the river with low branches and leave gaps for sunlight. Keep loose petals and seed heads above the decorative ground cover. At water level, use the local waterline for wet edges. Anchor moving cloth to its supports and keep decorative hardware out of collision meshes.
+
+Reuse meshes and materials across each stretch of bank. Keep shadow, grass and reflection masks aligned to the same trees. At 1280 × 720 on Performance, use 75% 3D resolution, 22 m of grass detail and 146 m of forest range. Keep the combined Landscape and Meadow geometry below 1.2 million triangles before distance and camera culling on the opening scene. This budget covers those two branches of the scene tree only. Keep all interactive flowers, seeds and leaves available at every quality setting.

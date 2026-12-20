@@ -3956,3 +3956,27 @@ msgstr "The cloth is dry. I’ll fold it for the next bundle."
 
 msgid "SAY_OUT_WORK_CALL"
 msgstr "Could you give me a hand over here?"
+
+msgid "SAY_OUT_PLAY_SPIN"
+msgstr "The wheel’s spinning! Let’s go a little higher!"
+
+msgid "SAY_OUT_PLAY_FETCH"
+msgstr "There goes the ball! Go get it!"
+
+msgid "SAY_OUT_PUP_BACK"
+msgstr "Got it! My turn now."
+
+msgid "SAY_OUT_PUP_AGAIN"
+msgstr "It remembers you! Look, it brought the ball back."
+
+msgid "SAY_OUT_PUP_HOME"
+msgstr "I’m home! Go play with them a little longer."
+
+msgid "SAY_OUT_PUP_PATH"
+msgstr "Easy there! Keep the ball off the road."
+
+msgid "SAY_OUT_CAT_WOOL"
+msgstr "Waiting for the breeze again? Here’s your ball of yarn."
+
+msgid "SAY_OUT_PLAY_INVITE"
+msgstr "Breeze, can you spin our pinwheel a little faster?"

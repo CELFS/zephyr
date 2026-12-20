@@ -220,6 +220,14 @@ func _portion(a: Days.Local,guest: int,hour: float) -> void:
 
 func _arrival(a: Days.Local,r: Rooms.Room,hour: float) -> void:
 	var h := a.rhythm
+	if r.cat and a.room==r and not a.freight and not days._bedtime(a) and hour-r.welcome>1.:
+		r.welcome = hour
+		r.flick = .73
+		if a.body.visible and h.bundle<0 and a.dish<0:
+			a.glance = r.cat.global_position
+			a.pause = 1.65
+			_hand(a,Gesture.WAVE,1.56)
+			if hour-r.familiar<48.: days._say(a,"CAT_WOOL")
 	if a.room==r and h.bundle>=0:
 		h.sharing_with = -1
 		var intended := h.packed_for

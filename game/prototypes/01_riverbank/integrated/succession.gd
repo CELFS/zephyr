@@ -43,6 +43,7 @@ var company := preload("quiet_company.gd").new()
 var years := preload("home_years.gd").new()
 var trails := preload("lived_paths.gd").new()
 var papers := preload("window_papers.gd").new()
+var play := preload("play_yards.gd").new()
 var habits := preload("household_habits.gd").new()
 var petals := preload("river_petals.gd").new()
 var spring := preload("flying_garden.gd").new()
@@ -114,6 +115,8 @@ func setup(journal: Callable) -> void:
 	var sound := get_node("../Soundscape") as Sound
 	sound.days = outings
 	habits.setup(outings,sound.close)
+	add_child(play)
+	play.setup(outings,habits)
 	add_child(company)
 	company.setup(outings,habits)
 	company.birds = birds
@@ -212,6 +215,7 @@ func reset_simulation() -> void:
 	fronts.reset(_now())
 	stitches.reset()
 	habits.reset()
+	play.reset()
 	outings.reset(_now())
 	papers.reset(_now())
 	trails.reset(_now())
@@ -240,7 +244,7 @@ func snapshot() -> Dictionary:
 	return {"stamp":Time.get_unix_time_from_system(),"clock":clock,"turn":_turn,"sites":sites,
 		"stitches":stitches.snapshot(),"stocks":pools.stocks(),"pads":pads,"cursor":pools._next,"blooms":_old_flowers,"banks":_banks,
 		"dawn":_next_dawn,"cuttings":_cuttings,"crossings":_crossings,"home":home.snapshot(),"passage":passage.snapshot(),
-		"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
+		"play":play.snapshot(),"porch":porch.snapshot(),"traffic":traffic.snapshot(),"neighbours":neighbours.snapshot(),"outings":outings.snapshot(),"highlands":highlands.snapshot(),"verge":verge.snapshot(),"perfume":perfume.snapshot(),"spring":spring.snapshot(),"petals":petals.snapshot(),"papers":papers.snapshot(),"trails":trails.snapshot(),"years":years.snapshot(),"company":company.snapshot(),"air_serial":self_wind.serial,"climate":system.field.climate.snapshot()}
 
 
 func restore(data: Dictionary) -> void:
@@ -278,6 +282,7 @@ func restore(data: Dictionary) -> void:
 	system.field.climate.restore(data.get("climate",{}))
 	stitches.restore(data.get("stitches",[]))
 	outings.restore(data.get("outings",{}))
+	play.restore(data.get("play",{}))
 	verge.restore(data.get("verge",[]))
 	highlands.restore(data.get("highlands",{}),_now()-hours)
 	perfume.restore(data.get("perfume",{}),_now()-hours)
@@ -324,6 +329,7 @@ func _physics_process(delta: float) -> void:
 	stitches.advance(delta)
 	outings.advance(delta,now)
 	habits.advance(delta,now)
+	play.advance(delta,now)
 	papers.advance(delta,now)
 	trails.advance(delta,now)
 	years.advance(delta,now)

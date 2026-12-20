@@ -3956,3 +3956,27 @@ msgstr "布晒干了，叠好留着下回包东西。"
 
 msgid "SAY_OUT_WORK_CALL"
 msgstr "这边还差一双手，能来搭把手吗？"
+
+msgid "SAY_OUT_PLAY_SPIN"
+msgstr "风车转起来了！我们也再高一点！"
+
+msgid "SAY_OUT_PLAY_FETCH"
+msgstr "球滚走啦！快去追！"
+
+msgid "SAY_OUT_PUP_BACK"
+msgstr "接住啦！这次换我来。"
+
+msgid "SAY_OUT_PUP_AGAIN"
+msgstr "它还记得你呢，球又叼回来了。"
+
+msgid "SAY_OUT_PUP_HOME"
+msgstr "我回来了！先陪他们玩一会儿吧。"
+
+msgid "SAY_OUT_PUP_PATH"
+msgstr "慢点跑，别把球滚到路上去。"
+
+msgid "SAY_OUT_CAT_WOOL"
+msgstr "又守着窗边等风了？你的线团在这儿呢。"
+
+msgid "SAY_OUT_PLAY_INVITE"
+msgstr "风呀，能让旁边的小风车再转快些吗？"

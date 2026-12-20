@@ -174,3 +174,15 @@ static func leaf() -> Mesh:
 	for i in 6:
 		s.box(Vector3(.138,.004,(i-3)*.045),Vector3(.164+.05*sin(i),.003,.009),INK)
 	return s.finish()
+
+
+static func wool() -> Mesh:
+	var s := Shape.new()
+	s.oval(Vector3.ZERO,Vector3.ONE*.081,Color("b6392a"),0,10)
+	for j in 5:
+		var axis := Basis(Vector3.UP,.72*j)*Basis(Vector3.RIGHT,.53*j)
+		for i in 12:
+			var a := axis*Vector3.RIGHT.rotated(Vector3.UP,TAU*i/12.)
+			var b := axis*Vector3.RIGHT.rotated(Vector3.UP,TAU*(i+1)/12.)
+			s.rod(a*.082,b*.082,.005,Color("ef9760") if j%2 else PAPER,1.,4)
+	return s.finish(Paint.paint(Paint.Kind.WEAVE))

@@ -25,6 +25,12 @@ class Room extends Tables.Supper:
 	var sun: MeshInstance3D
 	var dust: MeshInstance3D
 	var cat: MeshInstance3D
+	var wool: MeshInstance3D
+	var roll := Vector3.ZERO
+	var familiar := -1000.
+	var welcome := -1000.
+	var pounce := .0
+	var batting := .0
 	var tail: MeshInstance3D
 	var family := PackedInt32Array()
 	var company := PackedInt32Array()
@@ -105,6 +111,7 @@ var _stove := Art.brazier()
 var _flame := Art.coals()
 var _linen := Hill.linen()
 var _cat := Art.cat()
+var _wool := Art.wool()
 var _leaf := Art.leaf()
 var _dishes: Array[Mesh] = []
 
@@ -183,6 +190,7 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 	r.dust = motes.place(r.root,Vector3(x,.89,1.03))
 	if (route+door)%3==0 or (route==0 and door==0):
 		r.cat = _prop(r,_cat,Vector3(x,.05,.95))
+		r.wool = _prop(r,_wool,Vector3(.56,.114,1.22))
 		var hairs := Shape.new()
 		for side: int in [-1,1]:
 			var ear := Shape.new()
@@ -264,7 +272,14 @@ func reset() -> void:
 		r.flutter = .0
 		r.flick = .0
 		r.settled = .0
-		if r.cat: r.cat.position = Vector3(r.width*.61,.05,.95)
+		if r.cat:
+			r.cat.position = Vector3(r.width*.61,.05,.95)
+			r.wool.position = Vector3(.56,.114,1.22)
+			r.roll = Vector3.ZERO
+			r.familiar = -1000.
+			r.welcome = -1000.
+			r.pounce = .0
+			r.batting = .0
 		r.page = .0
 		r.seed = -1
 		r.lineage.clear()
@@ -384,6 +399,43 @@ func _touch(r: Room,hour: float) -> void:
 				if not item.signatures.is_empty(): letter_at_desk.emit(r,item,hour)
 
 
+func _follow_wool(r: Room,rest: Vector3,dt: float,hour: float) -> Vector3:
+	var wind := tables._trade._wind
+	var day := fposmod(hour,24.)
+	var awake := day>6. and day<20.5
+	r.batting = maxf(.0,r.batting-dt)
+	r.pounce = maxf(.0,r.pounce-dt)
+	if awake and wind.count>wind.swirl_count:
+		var gust := wind.sample_at(r.wool.global_position,false,true,true,true)
+		if gust.length_squared()>.12:
+			r.roll = (r.root.global_basis.inverse()*gust).slide(Vector3.UP).limit_length(1.72)
+			r.pounce = 4.8
+			r.familiar = hour
+	if not r.roll.is_zero_approx():
+		var ball := r.wool.position+r.roll*dt
+		if ball.x<.23 or ball.x>r.width-.42: r.roll.x *= -.62
+		if ball.z<.24 or ball.z>1.51: r.roll.z *= -.62
+		r.wool.position = ball.clamp(Vector3(.23,.114,.24),Vector3(r.width-.42,.114,1.51))
+		r.wool.rotation.z -= r.roll.x*dt*11.
+		r.wool.rotation.x += r.roll.z*dt*11.
+		r.roll = r.roll.move_toward(Vector3.ZERO,dt*1.31)
+	if not awake:
+		r.pounce = .0
+		return Vector3(r.width*.57,.05,.79)
+	if hour-r.welcome<.095 and r.pounce<=.0: return Vector3(.47,.05,1.41)
+	if r.pounce<=.0 and fposmod(hour*60.+r.route*7.+r.door,51.)<1.:
+		r.pounce = 3.52
+	if r.pounce>.0:
+		var to_ball := (r.wool.position-r.cat.position).slide(Vector3.UP)
+		if to_ball.length()<.39 and r.batting<=.0 and r.roll.length()<.47:
+			r.batting = .43
+			r.roll = Vector3(1.24 if r.wool.position.x<r.width*.48 else -1.24,0,.73 if r.wool.position.z<.85 else -.73)
+			r.flick = .95
+		return r.wool.position-to_ball.normalized()*.32-Vector3.UP*.064
+	if hour-r.familiar<48. and r.sun.visible: return Vector3(r.width*.55,.05,1.41)
+	return rest
+
+
 func advance(dt: float,hour: float) -> void:
 	var wind := tables._trade._wind
 	var t := wind.elapsed
@@ -477,13 +529,20 @@ func advance(dt: float,hour: float) -> void:
 		r.sun.scale.z = 1.+.63*(1.-sun)
 		if r.cat:
 			var rest := Vector3(r.sun.position.x,.05,.91) if r.sun.visible and r.stir<.42 else Vector3(.53,.05,.34)
-			r.cat.position = r.cat.position.move_toward(rest,dt*.29)
+			rest = _follow_wool(r,rest,dt,hour)
+			var moving := r.cat.position.distance_squared_to(rest)>.004
+			r.cat.position = r.cat.position.move_toward(rest,dt*(.94 if r.pounce>.0 else .37))
+			r.cat.position.y = .05+.076*sin(PI*minf(1.,r.batting/.43)) if r.batting>0. else .05+(.019*absf(sin(t*9.)) if moving else .0)
 			var breeze := wind.exposed(r.whiskers.global_position)
 			r.flick = maxf(move_toward(r.flick,.0,dt*1.63),clampf(.48*breeze.length()+r.flutter*.86,.0,1.))
 			r.settled = move_toward(r.settled,1. if r.cat.position.distance_to(rest)<.16 and r.flick<.24 else .0,dt*.46)
 			r.cat.scale.y = 1.+.036*sin(t*2.32)+.11*r.stir-.12*r.settled
 			r.cat.rotation.z = .11*r.settled+.029*sin(t*.92)*r.settled
-			r.cat.rotation.y = .26*r.settled+.13*r.flick*sin(6.*t)
+			var yaw := .26*r.settled+.13*r.flick*sin(6.*t)
+			if r.pounce>.0:
+				var direction := r.wool.position-r.cat.position
+				yaw = atan2(direction.x,direction.z)+.69
+			r.cat.rotation.y = lerp_angle(r.cat.rotation.y,yaw,1.-exp(-dt*8.))
 			r.whiskers.rotation.y = .16*breeze.dot(r.root.global_basis.x)+.14*sin(19.*t)*r.flick
 			for j in 2:
 				r.ears[j].rotation.z = (.18+.44*r.flick*sin(t*12.+j))*(1. if j==0 else -1.)
@@ -495,7 +554,7 @@ func advance(dt: float,hour: float) -> void:
 func snapshot(album: Array[PackedByteArray]) -> Array:
 	var rows := []
 	for r in rooms:
-		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered,r.remembered,r.washed,r.folded])
+		rows.append([r.pantry,r.donors,r.soil,r.cover,r.imports,r.served,r.last,r.stocked,r.drying,r.warmth,r.page,r.seed,r.lineage,r.sprout,looms.remember(r.pattern,album),r.painted,r.saved_for,r.cook,r.dish,r.set_at,r.served_late,r.spoilt,r.portions,r.tea_for,r.brewer,r.poured,r.stores,r.pickers,r.fire,r.vent,r.wind_date,r.answered,r.remembered,r.washed,r.folded,[r.familiar,r.welcome,r.wool.position,r.roll,r.cat.position,r.pounce,r.batting] if r.cat else []])
 	return rows
 
 
@@ -538,6 +597,15 @@ func restore(rows: Array,album: Array) -> void:
 		r.washed = row[33] if row.size()>33 else -1000.
 		r.folding = .0
 		r.folded = row[34] if row.size()>34 else true
+		if r.cat and row.size()>35 and not row[35].is_empty():
+			var pet: Array = row[35]
+			r.familiar = pet[0]
+			r.welcome = pet[1]
+			r.wool.position = pet[2]
+			r.roll = pet[3]
+			r.cat.position = pet[4]
+			r.pounce = pet[5]
+			r.batting = pet[6]
 		r.page = row[10]
 		r.seed = row[11]
 		r.lineage = row[12]

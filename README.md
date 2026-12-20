@@ -16,6 +16,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 ## They really live here
 
+**On the seesaw.** Look for a little wooden deck beside a house on the riverbank or in one of the four hillside villages. On dry mornings and afternoons two children take turns on the seesaw and play ball with a puppy. Aim at the pinwheel and click to give it a spin. Watch how high the next ride goes.
+
+**Fetch!** Give the striped ball a puff and follow the puppy. It carries the ball back to the other child. Try calling the puppy over with a puff when its mouth is empty. Early in the morning or just before dusk, you may see it out on its own, watching the lane for someone coming home.
+
+**A ball of yarn.** In a house with a ginger cat, look for a little red ball on the floor. Blow it across the boards and wait for a paw to send it back. On your next visit, look in the sunny patch by the window.
+
 **A pause on the hill.** Follow two walkers up a steep path. When one starts to tire, a companion may stop to let them catch their breath. Watch who speaks first and who nods in reply. A hungry walker or someone on an errand will keep moving.
 
 **Room for two.** A tired walker and a friend may head for an empty bench along their path. Watch them turn, settle in and look at each other. If they have already made plans to meet someone else, they will keep that appointment.

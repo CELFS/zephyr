@@ -1,0 +1,465 @@
+extends Node3D
+
+const Days := preload("days_out.gd")
+const Rooms := preload("home_life.gd")
+const Habits := preload("household_habits.gd")
+const Sounds := preload("close_sounds.gd")
+const Art := preload("play_art.gd")
+const Shape := preload("shapes.gd")
+const Gait := preload("gait.gd")
+const SITES := {0:0,4:1,9:0,10:0,11:0,12:0}
+const BALL := Vector3(-1.,.13,1.21)
+
+class Yard:
+	var room: Rooms.Room
+	var root: Node3D
+	var plank: Node3D
+	var rotor: Node3D
+	var ball: Node3D
+	var dog: Node3D
+	var children: Array[Node3D] = []
+	var door: Vector3
+	var stride := Vector3.ZERO
+	var phase := .0
+	var tilt := .0
+	var speed := .0
+	var air := .0
+	var last := -1000.
+	var helped := -1000.
+	var greeting := -1000.
+	var scan := .0
+	var carrying := false
+	var chasing := false
+	var turn := 0
+	var rest := .0
+	var visitor := -1
+	var called := .0
+	var rolling := Vector3.ZERO
+	var seated := .0
+	var entry: Vector3
+	var active := false
+	var delay := .0
+	var rain := .0
+	var breeze := .0
+	var kick := .0
+	var recalled := -1000.
+	var invite := -1000.
+
+var courts: Array[Yard] = []
+var days: Days
+var habits: Habits
+
+
+func setup(walks: Days,routines: Habits) -> void:
+	days = walks
+	habits = routines
+	var source := Art.play_set()
+	for r in walks.hearths.rooms:
+		if SITES.get(r.route,-2)!=r.door: continue
+		var y := Yard.new()
+		y.room = r
+		y.root = source if courts.is_empty() else source.duplicate()
+		add_child(y.root)
+		y.plank = y.root.get_node("Beam")
+		y.rotor = y.root.get_node("Wheel")
+		y.ball = y.root.get_node("Ball")
+		y.children = [y.root.get_node("RedCoat"),y.root.get_node("TealCoat")]
+		y.dog = y.root.get_node("Puppy")
+		courts.append(y)
+	for y in courts:
+		_place(y)
+		y.root.hide()
+
+
+func _place(y: Yard) -> void:
+	var r := y.room
+	var best := INF
+	# Stay on the house side of the lane and choose the gentler shoulder.
+	for side: int in [-1,1]:
+		for z in [4.55,5.65,6.47]:
+			var p := r.root.to_global(Vector3(side*5.37,0,z))
+			var center := days.paths.ground(Vector2(p.x,p.z))
+			var low := center.y
+			var high := low
+			for corner: Vector3 in [Vector3(-2,0,-1),Vector3(2,0,-1),Vector3(-2,0,2),Vector3(2,0,2)]:
+				var q := center+r.root.global_basis*corner
+				var h := days.paths.ground(Vector2(q.x,q.z)).y
+				low = minf(low,h)
+				high = maxf(high,h)
+			var cost := high-low+absf(high-r.root.global_position.y)*.78
+			if cost>=best: continue
+			best = cost
+			center.y = high+.145
+			y.root.global_transform = Transform3D(r.root.global_basis,center)
+	y.door = y.root.to_local(r.root.to_global(Vector3(0,0,2.37)))
+	y.entry = Vector3(signf(y.door.x)*2.,0,1.24)
+	var court := Shape.new()
+	for j: int in [-1,1]:
+		for z in [-.96,-.18,.55,2.18]:
+			var edge := Vector3(2.075*j,0,z)
+			court.rod(edge,edge+Vector3.UP*.72,.046,Art.Wood,.93,7)
+		var rail := Vector3(2.075*j,.68,-.96)
+		court.rod(rail,rail+Vector3.BACK*(1.51 if j==signf(y.door.x) else 3.14),.036,Art.Honey)
+	for i in 7:
+		var edge := Vector3(2.075*(i-3)/3.,0,2.18)
+		court.rod(edge,edge+Vector3.UP*.55,.033,Art.Wood)
+		court.oval(edge+Vector3.UP*.56,Vector3.ONE*.045,Art.Teal)
+	court.rod(Vector3(-2.075,.5,2.18),Vector3(2.075,.5,2.18),.033,Art.Honey)
+	for i in 18:
+		var z := (i-8.5)*.194+.52
+		court.box(Vector3(0,-.048,z),Vector3(4.23,.096,.191),Color("b47c4f").lightened(.05*(i%3)))
+	for i in 5:
+		var x := (i-2)*.98
+		court.box(Vector3(x,-.163,.52),Vector3(.146,.14,3.47),Art.Wood)
+		for z in [-1.,.6,2.]:
+			court.rod(Vector3(x,-.18,z),Vector3(x,-3.,z),.091,Art.Wood,1.22,7)
+	for j: int in [-1,1]:
+		court.box(Vector3(0,-.111,.52+j*1.73),Vector3(4.24,.219,.074),Art.Wood)
+		court.box(Vector3(2.088*j,-.119,.52),Vector3(.072,.235,3.51),Art.Wood)
+		for i in 7:
+			var post := Vector3(.53*(i-3),-.082,.52+1.78*j)
+			court.oval(post,Vector3.ONE*.024,Art.Honey,0,5)
+	var span := y.entry-y.door
+	var across := span.cross(Vector3.UP).normalized()
+	var basis := Basis(across,Vector3.UP,across.cross(Vector3.UP))
+	var count := ceili(span.length()/.24)
+	for i in count:
+		var here := y.door.lerp(y.entry,(i+.5)/count)
+		court.box(here-Vector3.UP*.058,Vector3(.91,.115,.245),Art.Honey if i%3 else Color("b37941"),basis)
+		if i%4==1:
+			for j: int in [-1,1]:
+				var post := here+across*.421*j
+				court.rod(post-Vector3.UP*2.9,post+Vector3.UP*.61,.043,Art.Wood)
+	for j: int in [-1,1]:
+		var rail := across*.421*j+Vector3.UP*.58
+		court.rod(y.door+rail,y.entry+rail,.035,Art.Wood)
+	for i in 8:
+		var angle := i*PI*.25
+		court.box(Vector3(.38*cos(angle),.006,1.25+.38*sin(angle)),Vector3(.25,.008,.026),Art.Cream,Basis(Vector3.UP,PI*.5-angle))
+	court.place(y.root,Vector3.ZERO,Art.Paint.paint(Art.Paint.Kind.TIMBER))
+	# Only the deck and the approach obstruct flight. The slats share two simple shapes.
+	var floor_body := StaticBody3D.new()
+	y.root.add_child(floor_body)
+	_surface(floor_body,Vector3(0,-.09,.52),Basis.IDENTITY,Vector3(4.22,.18,3.49))
+	_surface(floor_body,(y.entry+y.door)*.5-Vector3.UP*.053,Basis.looking_at(span.normalized(),Vector3.UP),Vector3(.91,.106,span.length()))
+
+
+func _surface(parent: StaticBody3D,center: Vector3,frame: Basis,size: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var hit := CollisionShape3D.new()
+	hit.shape = shape
+	hit.transform = Transform3D(frame,center)
+	parent.add_child(hit)
+
+
+func reset() -> void:
+	for y in courts:
+		y.helped = -1000.
+		y.greeting = -1000.
+		y.last = -1000.
+		y.root.hide()
+		y.delay = .0
+		y.recalled = -1000.
+		y.invite = -1000.
+		y.kick = .0
+		y.active = false
+		y.visitor = -1
+		y.called = .0
+		y.scan = .0
+		y.phase = .0
+		y.stride = Vector3.ZERO
+		y.rotor.rotation.z = .0
+
+
+func snapshot() -> Dictionary:
+	var rows := {}
+	for y in courts:
+		rows[y.room.route] = [y.helped,y.greeting,y.turn,y.carrying,y.chasing,y.ball.position,y.rolling,y.dog.position,y.tilt,y.speed,y.air,y.seated,y.children[0].position,y.children[1].position,y.rest,y.last,y.phase,y.stride,y.called,y.rotor.rotation.z,y.kick,y.recalled,y.invite]
+	return rows
+
+
+func restore(rows: Dictionary) -> void:
+	reset()
+	for y in courts:
+		if not rows.has(y.room.route): continue
+		var data: Array = rows[y.room.route]
+		y.helped = data[0]
+		y.greeting = data[1]
+		y.turn = data[2]
+		y.carrying = data[3]
+		y.chasing = data[4]
+		y.ball.position = data[5]
+		y.rolling = data[6]
+		y.dog.position = data[7]
+		y.tilt = data[8]
+		y.speed = data[9]
+		y.air = data[10]
+		y.seated = data[11]
+		y.children[0].position = data[12]
+		y.children[1].position = data[13]
+		y.rest = data[14]
+		y.last = data[15]
+		y.active = true
+		y.phase = data[16]
+		y.stride = data[17]
+		y.called = data[18]
+		y.rotor.rotation.z = data[19]
+		y.kick = data[20]
+		y.recalled = data[21]
+		y.invite = data[22] if data.size()>22 else -1000.
+		y.plank.rotation.z = y.tilt
+
+
+func _say(who: Node3D,key: String) -> void:
+	var story := days._homes._trade._porch._story
+	if story.caption_time<=.0 and days._quiet<=.0 and habits._near(who.global_position):
+		story.say(who,"OUT_"+key)
+		days._quiet = 4.3
+
+
+func _notice(y: Yard,hour: float) -> void:
+	y.visitor = -1
+	for a in days.people:
+		if a.route!=y.room.route or a.indoors or a.crossing or a.freight or a.package or not a.body.visible: continue
+		if a.action not in [Days.Hobby.WALK,Days.Hobby.REST,Days.Hobby.GATHER] or a.social.visit>=0: continue
+		var p := y.root.to_local(a.body.position)
+		if p.z<2. or p.length_squared()>34.: continue
+		y.visitor = a.id
+		if hour-y.greeting>2. and a.pause<=.0 and a.rhythm.gesture<=.0 and a.rhythm.expected<0 and not a.homeward and a.social.partner<0 and a.source_bed<0 and not days._bedtime(a):
+			a.pause = 1.63
+			a.glance = y.dog.global_position
+			a.heart.smile = .78
+			habits._hand(a,Habits.Gesture.WAVE,1.58)
+			y.greeting = hour
+			days._say(a,"PUP_HOME" if y.room.family.has(a.id) else "PUP_PATH")
+		return
+
+
+func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
+	var wind := days._wind
+	if wind.count<=wind.swirl_count: return
+	var puff := wind.sample_at(y.rotor.global_position,false,true,true,true).length()
+	if puff>.42:
+		y.air = minf(9.,y.air+puff*.36)
+		if playing and hour-y.helped>.12:
+			y.helped = hour
+			_say(y.children[y.turn],"PLAY_SPIN")
+	if not outside: return
+	if y.carrying:
+		if wind.sample_at(y.ball.global_position,false,true,true,true).length_squared()>.16: y.called = 1.4
+		return
+	var flow := wind.sample_at(y.ball.global_position,false,true,true,true)
+	if playing and flow.length_squared()>.16:
+		y.rolling = (y.root.global_basis.inverse()*flow).slide(Vector3.UP).limit_length(2.8)
+		y.chasing = true
+		if hour-y.helped>.12: _say(y.children[y.turn],"PLAY_FETCH")
+		y.helped = hour
+	elif wind.sample_at(y.dog.global_position+Vector3.UP*.39,false,true,true,true).length_squared()>.16:
+		y.called = 2.4
+
+
+# The bridge is the only way onto the deck. Pass the end of the beam before turning.
+func _path(y: Yard,p: Vector3,goal: Vector3,leaving: bool) -> Vector3:
+	var side := signf(y.entry.x)
+	if p.x*side>2.001: return y.door if leaving else y.entry
+	if leaving:
+		if p.distance_squared_to(y.entry)<.002: return y.door
+		if p.z<1.15: return Vector3(p.x,0,1.24)
+		return y.entry
+	if p.z>.74 and goal.z<.5 and absf(p.x-goal.x)>.13: return Vector3(goal.x,0,1.24)
+	return goal
+
+
+func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
+	var kid := y.children[i]
+	var side := 2*i-1
+	var seat := y.plank.transform*Vector3(1.04*side,.086,0)
+	var goal := Vector3(seat.x,0,0) if ride else Vector3(1.39*side,0,1.23)
+	if not playing: goal = y.door
+	var distance := kid.position.distance_to(goal)
+	kid.visible = playing or distance>.06
+	if not kid.visible: return false
+	var moving := distance>.025 and y.seated<=.0
+	if playing and i==1 and y.rest>2.51 and kid.position==y.door:
+		kid.hide()
+		return false
+	var step := kid.position.move_toward(_path(y,kid.position,goal,not playing),dt*(1.45+.13*i)) if moving else kid.position
+	var look := step-kid.position if moving else Vector3(-side,0,0)
+	if look.slide(Vector3.UP).length_squared()>.00001:
+		kid.rotation.y = lerp_angle(kid.rotation.y,atan2(-look.x,-look.z),1.-exp(-dt*10.))
+	y.stride[i] += kid.position.distance_to(step)*8.
+	kid.position = step
+	var chest := kid.get_child(0) as Node3D
+	chest.position.y = lerpf(.51,seat.y+.075,y.seated)+.011*sin(y.phase*3.+i)
+	chest.rotation.x = -.1*y.seated+.048*sin(y.phase*3.+i)
+	for j in 2:
+		var leg := kid.get_child(j+1) as MeshInstance3D
+		var arm := chest.get_child(j) as Node3D
+		var phase := y.stride[i]+PI*j
+		Gait.pose(leg,phase,1. if moving else .0,.51,.49,.0)
+		var shin := leg.get_child(0) as Node3D
+		leg.position.y = chest.position.y
+		leg.rotation.x = lerpf(leg.rotation.x,1.43,y.seated)
+		shin.rotation.x = lerpf(shin.rotation.x,-1.18+.13*sin(y.phase*3.+i),y.seated)
+		if y.kick>.0 and y.turn==i and j==0:
+			leg.rotation.x += .94*sin(PI*y.kick/.43)
+		arm.rotation.x = lerpf(-.52*cos(phase) if moving else .17,1.05,y.seated)
+		if not moving and y.seated<.1 and playing and j==1 and (y.called>.0 or y.visitor>=0 or i==y.turn and y.chasing):
+			arm.rotation.x = 2.21+.31*sin(y.phase*6.)
+	return distance<.04
+
+
+func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
+	var dog := y.dog
+	var target := Vector3(1.76,0,.47)
+	var play := playing and y.seated<=.0
+	if play and not y.chasing and not y.carrying and y.rest<=.0 and y.children[y.turn].position.distance_to(y.ball.position)<.88:
+		y.chasing = true
+		y.kick = .43
+		y.rolling = Vector3(2.74*(1-2*y.turn),0,.28)
+		habits.sound.hit(y.ball.global_position,Sounds.Kind.CLOTH,.21)
+	if not outside:
+		target = y.door
+		y.carrying = false
+		y.chasing = false
+	elif y.carrying:
+		target = Vector3(1.06*(2*y.turn-1),0,1.22)
+	elif y.chasing:
+		target = y.ball.position.slide(Vector3.UP)
+	elif y.called>.0:
+		target = y.root.to_local(days._wind.player.position).clamp(Vector3(-1.84,0,.71),Vector3(1.84,0,2.05))
+	elif y.visitor>=0:
+		target = Vector3(clampf(y.root.to_local(days.people[y.visitor].body.position).x,-1.78,1.78),0,2.04)
+	elif fmod(y.phase,17.)<8.:
+		target = Vector3(1.49*sin(y.phase*.76),0,1.83)
+	var moving := dog.position.distance_squared_to(target)>.012
+	dog.visible = outside or moving
+	if not dog.visible: return
+	if moving:
+		target = _path(y,dog.position,target,not outside)
+		var delta := target-dog.position
+		dog.rotation.y = lerp_angle(dog.rotation.y,atan2(-delta.x,-delta.z),1.-exp(-dt*14.))
+		var old := dog.position
+		dog.position = old.move_toward(target,dt*(2.73 if y.chasing or y.carrying else 1.24))
+		y.stride.z += dog.position.distance_to(old)*10.
+	elif y.carrying:
+		y.carrying = false
+		y.rest = 2.6+.85*(1.+sin(y.phase))
+		y.ball.position = target+Vector3.UP*.13
+		habits.sound.hit(y.ball.global_position,Sounds.Kind.EARTH,.22)
+		if hour-y.helped<.16: _say(y.children[y.turn],"PUP_BACK")
+		elif hour-y.helped>12. and hour-y.helped<48. and y.recalled<y.helped and habits._near(y.ball.global_position):
+			y.recalled = hour
+			_say(y.children[y.turn],"PUP_AGAIN")
+	elif y.chasing and y.rolling.length()<.32:
+		y.chasing = false
+		y.rolling = Vector3.ZERO
+		y.carrying = true
+		y.turn = 1-y.turn
+
+	var body := dog.get_child(0) as Node3D
+	var head := body.get_child(0) as Node3D
+	var tail := body.get_child(1) as Node3D
+	head.rotation.x = -.37 if y.chasing or not moving and not y.carrying else .09
+	head.rotation.z = .18*sin(y.phase*3.) if y.called>.0 else .0
+	tail.rotation.y = sin(y.phase*11.)*(1.05 if y.called>.0 or y.visitor>=0 else .46)
+	body.position.y = .026*absf(sin(y.stride.z)) if moving else .006*sin(y.phase*3.)
+	for j in 4:
+		var leg := body.get_child(j+2) as Node3D
+		leg.rotation.x = (.64 if j in [0,3] else -.64)*sin(y.stride.z) if moving else .0
+	if y.carrying: y.ball.global_position = head.to_global(Vector3(0,-.151,-.242))
+
+
+func advance(delta: float,hour: float) -> void:
+	var eye := days._wind.player.position
+	for y in courts:
+		var dist := eye.distance_squared_to(y.root.position)
+		if dist>=42.*42.:
+			if y.root.visible: y.root.hide()
+			continue
+		if not y.root.visible:
+			y.root.show()
+			y.scan = .0
+		y.delay += delta
+		if dist>18.*18. and y.delay<.1: continue
+		var dt := minf(.12,y.delay)
+		y.delay = .0
+		var time := fposmod(hour,24.)
+		y.scan -= dt
+		if y.scan<=.0:
+			y.rain = days._wind.climate.rainfall(y.root.position)
+			y.breeze = days._wind.climate.flow(y.root.position).length()
+		var rain := y.rain
+		var outside := time>=6.6 and time<19.45 and rain<.58
+		var playing := (time>=8. and time<12. or time>=14. and time<18.65) and rain<.46
+		var cycle := fposmod(hour*60.+y.room.route*5.,38.)
+		if absf(hour-y.last)>.1:
+			y.seated = .0
+			y.called = .0
+			y.visitor = -1
+			y.air = .0
+			y.tilt = .0
+			y.speed = .0
+			y.carrying = false
+			y.chasing = false
+			y.rolling = Vector3.ZERO
+			y.ball.position = BALL
+			y.turn = 0
+			y.rest = 3.
+			# On returning to a distant yard, resume the current part of the day.
+			y.phase = cycle
+			y.dog.position = Vector3(1.67,0,.65) if outside else y.door
+			for i in 2:
+				var kid := y.children[i]
+				var side := 2*i-1
+				kid.position = y.door
+				if playing:
+					kid.position = Vector3(1.04*side,0,0) if cycle<18. else Vector3(1.39*side,0,1.23)
+					kid.rotation.y = PI*.5*side
+					y.seated = 1. if cycle<18. else .0
+		if not playing:
+			y.rolling = Vector3.ZERO
+			if y.carrying: y.ball.position = BALL
+			y.chasing = false
+			y.carrying = false
+		elif not y.active:
+			y.rest = 3.
+			y.ball.position = BALL
+			y.turn = 0
+		y.active = playing
+		var ride := playing and cycle<18. and not y.carrying and not y.chasing
+		y.last = hour
+		y.phase += dt
+		y.called = maxf(.0,y.called-dt)
+		y.rest = maxf(.0,y.rest-dt)
+		y.kick = maxf(.0,y.kick-dt)
+		if y.scan<=.0:
+			y.scan = .41
+			if outside and dist<225.: _notice(y,hour)
+			else: y.visitor = -1
+		if dist<196.: _wind(y,hour,playing,outside)
+		if dist<49. and playing and y.seated>.95 and hour-maxf(y.invite,y.helped)>20.:
+			if days._quiet<=.0 and days._homes._trade._porch._story.caption_time<=.0:
+				y.invite = hour
+				_say(y.children[1],"PLAY_INVITE")
+		y.air = move_toward(y.air,.0,dt*1.26)
+		y.rotor.rotation.z += dt*(.84*y.breeze+y.air)
+		var both := true
+		for i in 2:
+			if not _kid(y,i,dt,playing,ride): both = false
+		y.seated = move_toward(y.seated,1. if ride and both else .0,dt*2.47)
+		var push := sin(y.phase*3.1)*y.seated*(1.53+minf(.64,y.air*.12))
+		y.speed += (push-9.61*y.tilt-2.53*y.speed)*dt
+		var angle := clampf(y.tilt+y.speed*dt,-.204,.204)
+		if absf(angle)>=.204 and absf(y.tilt)<.204:
+			habits.sound.hit(y.root.position,Sounds.Kind.BOARD,.15)
+			y.speed *= -.14
+		y.tilt = angle
+		y.plank.rotation.z = angle
+		if not y.carrying and not y.rolling.is_zero_approx():
+			y.ball.position += y.rolling*dt
+			y.ball.rotation.z -= y.rolling.x*dt/.126
+			y.ball.position = y.ball.position.clamp(Vector3(-1.78,.13,.76),Vector3(1.78,.13,2.))
+			y.rolling = y.rolling.move_toward(Vector3.ZERO,dt*2.32)
+		_dog(y,dt,playing,outside,hour)

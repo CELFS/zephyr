@@ -4658,3 +4658,102 @@ msgstr "多了一双筷子"
 
 msgid "TEXT_FAIR_TOGETHER"
 msgstr "我捎来的东西上了桌，刚好有人来作伴。两个人都记住了这顿饭。"
+
+msgid "FAIR_BACK_NAME"
+msgstr "回程"
+
+msgid "FAIR_TRIPS"
+msgstr "往返 %d 次"
+
+msgid "FAIR_RETURN_FIND"
+msgstr "今天还能捎回礼。循金点，右键带上空物件。"
+
+msgid "SAY_OUT_FAIR_NEED_FIRST_TEA"
+msgstr "茶罐见底了。能上青坡捎些春茶来吗？"
+
+msgid "SAY_OUT_FAIR_NEED_SEA_SALT"
+msgstr "鱼晒好了，盐却不够。能去白滩跑一趟吗？"
+
+msgid "SAY_OUT_FAIR_NEED_NEW_GRAIN"
+msgstr "粮袋快空了，能从西磨村捎包新粮来吗？"
+
+msgid "SAY_OUT_FAIR_NEED_WINTER_CUPS"
+msgstr "天冷了，盛汤的碗还缺几只。帮忙去趟红窑村吧？"
+
+msgid "SAY_OUT_FAIR_SEND_FIRST_TEA"
+msgstr "谢谢你！回去时，捎点坡上的茶给他们吧。"
+
+msgid "SAY_OUT_FAIR_SEND_SEA_SALT"
+msgstr "今天这顿多亏了你。给他们也捎包盐吧！"
+
+msgid "SAY_OUT_FAIR_SEND_NEW_GRAIN"
+msgstr "磨坊里还有粮，回去时给他们带一包吧。"
+
+msgid "SAY_OUT_FAIR_SEND_WINTER_CUPS"
+msgstr "谢谢你跑这一趟！给那边也带几只陶碗吧。"
+
+msgid "SAY_OUT_FAIR_REUNION"
+msgstr "还记得你连着跑了两趟。两边的棚下都系上双色结了。"
+
+msgid "TITLE_FAIR_REQUEST"
+msgstr "饭桌边的托付"
+
+msgid "TEXT_FAIR_REQUEST"
+msgstr "有人托我捎一份当季的特产。按 C → Tab 选「四时捎物」。今天装好货时，如果这桌还缺，我就先往这儿送。"
+
+msgid "TITLE_FAIR_BACK"
+msgstr "带一份回礼"
+
+msgid "TEXT_FAIR_BACK"
+msgstr "我带上了这村的特产。循金点飞回出发村，在饭桌中央上方点右键放下。"
+
+msgid "TITLE_FAIR_HOME"
+msgstr "回礼上桌"
+
+msgid "TEXT_FAIR_HOME"
+msgstr "回礼送到了。等有人吃上这份饭，或用上新碗，再看看两村的屋檐。"
+
+msgid "TITLE_FAIR_PAIRED"
+msgstr "两村的双色结"
+
+msgid "TEXT_FAIR_PAIRED"
+msgstr "两个饭棚都系上了双色结。往后两边更惦记彼此的特产，缺货时，顺路的居民也更愿意捎上一份。"
+
+msgid "FAIR_WAIT"
+msgstr "等饭点，或按 Y。%02d–%02d 时同席有季节奇遇。"
+
+msgid "TITLE_FAIR_MEAL_FIRST_TEA"
+msgstr "一壶早茶"
+
+msgid "TEXT_FAIR_MEAL_FIRST_TEA"
+msgstr "春天的早饭桌上，第二个人也坐了下来。棚下的茶叶轻轻晃，两个人歇足了才起身。"
+
+msgid "SAY_OUT_FAIR_MEAL_FIRST_TEA"
+msgstr "那次早茶是你送来的吧？我还记得茶香。"
+
+msgid "TITLE_FAIR_MEAL_SEA_SALT"
+msgstr "盐花下的午饭"
+
+msgid "TEXT_FAIR_MEAL_SEA_SALT"
+msgstr "夏日午间，白滩的盐添了味。两个人在盐花下歇了脚，记住了送盐来的风。"
+
+msgid "SAY_OUT_FAIR_MEAL_SEA_SALT"
+msgstr "还记得夏天那顿午饭吗？你带来的盐正好够用。"
+
+msgid "TITLE_FAIR_MEAL_NEW_GRAIN"
+msgstr "麦穗下的晚饭"
+
+msgid "TEXT_FAIR_MEAL_NEW_GRAIN"
+msgstr "秋日傍晚，两个人赶上了同一桌新粮。麦穗在头顶摇晃，他们坐在一起，缓过了一天的疲乏。"
+
+msgid "SAY_OUT_FAIR_MEAL_NEW_GRAIN"
+msgstr "那天傍晚的新粮真香，还是两个人吃饭热闹。"
+
+msgid "TITLE_FAIR_MEAL_WINTER_CUPS"
+msgstr "冬夜添碗"
+
+msgid "TEXT_FAIR_MEAL_WINTER_CUPS"
+msgstr "冬天入夜早，新碗用上时，桌边还有人作伴。这顿热饭让两个人都歇过了劲。"
+
+msgid "SAY_OUT_FAIR_MEAL_WINTER_CUPS"
+msgstr "冬夜里一起吃饭的那回，用的就是你送来的碗。"

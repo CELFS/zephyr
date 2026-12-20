@@ -4658,3 +4658,102 @@ msgstr "Room for one more"
 
 msgid "TEXT_FAIR_TOGETHER"
 msgstr "There was company when my delivery came to the table. Both diners remembered the meal."
+
+msgid "FAIR_BACK_NAME"
+msgstr "Return"
+
+msgid "FAIR_TRIPS"
+msgstr "Round trips %d"
+
+msgid "FAIR_RETURN_FIND"
+msgstr "For a return trip today, right-click an empty item at the gold dot."
+
+msgid "SAY_OUT_FAIR_NEED_FIRST_TEA"
+msgstr "Nearly out of tea. Could you bring spring leaves from Tea Fold?"
+
+msgid "SAY_OUT_FAIR_NEED_SEA_SALT"
+msgstr "We could use some salt for the fish. Could you fly to the pans?"
+
+msgid "SAY_OUT_FAIR_NEED_NEW_GRAIN"
+msgstr "The grain sack is nearly empty. Could you fetch grain from the mill?"
+
+msgid "SAY_OUT_FAIR_NEED_WINTER_CUPS"
+msgstr "We need bowls for hot soup. Could you visit the potters?"
+
+msgid "SAY_OUT_FAIR_SEND_FIRST_TEA"
+msgstr "Thank you! Take some tea back to them from our hillside."
+
+msgid "SAY_OUT_FAIR_SEND_SEA_SALT"
+msgstr "Thanks for bringing that over. Take some salt back for them!"
+
+msgid "SAY_OUT_FAIR_SEND_NEW_GRAIN"
+msgstr "There’s grain at the mill. Take a sack back for them."
+
+msgid "SAY_OUT_FAIR_SEND_WINTER_CUPS"
+msgstr "Thanks for coming all this way! Take a few bowls back with you."
+
+msgid "SAY_OUT_FAIR_REUNION"
+msgstr "I remember your two trips. Both shelters have matching knots now."
+
+msgid "TITLE_FAIR_REQUEST"
+msgstr "A favour over supper"
+
+msgid "TEXT_FAIR_REQUEST"
+msgstr "A diner asked for supplies. Choose Seasonal errands with C → Tab. Pack today and the gold dot will favour this table if it still needs them."
+
+msgid "TITLE_FAIR_BACK"
+msgstr "A parcel in return"
+
+msgid "TEXT_FAIR_BACK"
+msgstr "I picked up local goods for the village where I started. Follow the gold dot back and right-click above the middle of the table."
+
+msgid "TITLE_FAIR_HOME"
+msgstr "Back at the first table"
+
+msgid "TEXT_FAIR_HOME"
+msgstr "The parcel made it back. Once someone eats the food or uses the bowls, look under the eaves in both villages."
+
+msgid "TITLE_FAIR_PAIRED"
+msgstr "A knot in two colours"
+
+msgid "TEXT_FAIR_PAIRED"
+msgstr "Both shelters now wear knots in the two village colours. Diners favour each other’s goods, and travellers on a shared road are more likely to bring supplies when stocks run low."
+
+msgid "FAIR_WAIT"
+msgstr "Wait or press Y. Share a meal from %02d:00 to %02d:00 for a seasonal story."
+
+msgid "TITLE_FAIR_MEAL_FIRST_TEA"
+msgstr "The morning pot"
+
+msgid "TEXT_FAIR_MEAL_FIRST_TEA"
+msgstr "A second diner joined the spring breakfast. Leaves stirred under the eaves, and both had time to rest."
+
+msgid "SAY_OUT_FAIR_MEAL_FIRST_TEA"
+msgstr "You brought us that morning tea, didn’t you? I remember the scent."
+
+msgid "TITLE_FAIR_MEAL_SEA_SALT"
+msgstr "Lunch beneath a salt flower"
+
+msgid "TEXT_FAIR_MEAL_SEA_SALT"
+msgstr "The salt from Salt Cove seasoned a summer lunch. Two diners rested under the salt flower and remembered the wind."
+
+msgid "SAY_OUT_FAIR_MEAL_SEA_SALT"
+msgstr "Remember that summer lunch? You brought just enough salt."
+
+msgid "TITLE_FAIR_MEAL_NEW_GRAIN"
+msgstr "Supper under the wheat"
+
+msgid "TEXT_FAIR_MEAL_NEW_GRAIN"
+msgstr "Two diners shared the new grain on an autumn evening. Beneath the swaying wheat, the weariness of the day lifted."
+
+msgid "SAY_OUT_FAIR_MEAL_NEW_GRAIN"
+msgstr "That new grain made a fine supper. Better still with company."
+
+msgid "TITLE_FAIR_MEAL_WINTER_CUPS"
+msgstr "Bowls on a winter night"
+
+msgid "TEXT_FAIR_MEAL_WINTER_CUPS"
+msgstr "Night came early. When the new bowls came out, two diners sat together and rested over a winter meal."
+
+msgid "SAY_OUT_FAIR_MEAL_WINTER_CUPS"
+msgstr "We used the bowls you brought that winter night we ate together."

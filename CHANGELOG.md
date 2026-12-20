@@ -24,6 +24,8 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Track the route, workshop visits and conversations on each craft page. Return to a finished pennant directly from the journal.
 - Carry a seasonal parcel between villages each day. Workers can ask for help when supplies are available, and the guide adjusts the destination as tables fill.
 - Let diners remember deliveries, share meals and leave seasonal charms. Track gifts in the journal and return to stir them with a puff.
+- Hear requests at village tables and discover four seasonal meals when neighbours sit together at the right time.
+- Bring local goods back on the return trip. Keep matching knots at both shelters and see familiar goods influence later meals and journeys.
 
 ### Fixed
 

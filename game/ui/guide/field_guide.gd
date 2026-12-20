@@ -451,7 +451,7 @@ func _context() -> String:
 	if hours.tracking:
 		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
 		return tr("PAL_ROUTE")
-	if hours.threads.selected>=0: return tr(hours.threads.hint())
+	if hours.threads.selected>=0: return hours.trail_hint()
 	if control.active and not control.active.style.is_empty() and not control.embodied:
 		return tr("PLAY_"+control.active.style)
 	if control.embodied and control.active and not control.active.design.is_empty(): return tr("SH_IN_FLIGHT")
@@ -619,9 +619,8 @@ func _draw() -> void:
 			var q := errands.pinned if errands.pinned>=0 else errands.season
 			var source: int = errands.Goods[q]
 			title = tr("FAIR_NAME_"+errands.Tags[q])
-			var route := errands.destination
-			if errands.pinned>=0: route = errands.gifts[q]
-			elif not errands.parcel and errands.last_day==floori(memory.life._now()/24.): route = errands.last_table
+			var route := errands.guide_route()
+			if errands.pinned<0 and errands.returning(): title = tr("FAIR_BACK_NAME")
 			title += " · "+tr("TITLE_"+str(places[route-hours.threads.Villages.FIRST if route>=0 else source].key))
 		if choice==hours.threads.WORKSHOP:
 			var prints := hours.threads.workshops().prints

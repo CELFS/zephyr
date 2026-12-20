@@ -12,6 +12,8 @@ const FIRST := Hills.FIRST
 signal wrapped(route: int,item: Trade.Belonging,hour: float)
 signal opened(route: int,item: Trade.Belonging,hour: float,fresh: bool)
 var seasonal: Callable
+var gathering: Callable
+var partners: Callable
 const SEATS := 4
 const PALETTE := [Color("be7346"),Color("46888b"),Color("a34d37"),Color("639759")]
 const ORIGINS := [0,1,4,4,4,0,0,2,3,0,4,1,3]
@@ -246,7 +248,8 @@ func desire(route: int,kind: int) -> float:
 	var t := places[route]
 	if kind<0: return .0
 	var complement := t.pantry[(kind+2)%4]
-	return (1.-smoothstep(.0,1.6,t.pantry[kind]))*(.53+.26*minf(1.,complement))
+	var familiar: bool = partners.is_valid() and partners.call(route,kind)
+	return (1.-smoothstep(.0,1.6,t.pantry[kind]))*(.53+.26*minf(1.,complement)+(.32 if familiar else .0))
 
 
 func pack(route: int,item: Trade.Belonging,hour: float,id := -1) -> bool:
@@ -315,6 +318,7 @@ func eat(t: Supper,preference: int,hour: float) -> int:
 	for k in [CRAFT.MILL,CRAFT.SALT,CRAFT.TEA]:
 		if t.pantry[k]<.16: continue
 		var score: float = minf(t.pantry[k],.8)+(.57 if preference==k else .0)+(.22 if t.local!=k else .0)
+		if partners.is_valid() and partners.call(t.route,k): score += .17
 		if score>best:
 			best = score
 			picked = k

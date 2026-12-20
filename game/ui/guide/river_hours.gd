@@ -399,6 +399,16 @@ func _draw() -> void:
 	_button(_apply, tr("WAIT" if offset else "GO_BACK"), true)
 
 
+func trail_hint() -> String:
+	var key := threads.hint()
+	if key=="FAIR_SUPPER":
+		var errands := threads.errands()
+		var span: Vector2 = errands.Gatherings[errands.season]
+		if errands.guide_route()==errands.last_table and sky.hour<span.y:
+			return tr("FAIR_WAIT")%[int(span.x),int(span.y)]
+	return tr(key)
+
+
 func _gift_page() -> int:
 	if not notes[page].begins_with("FAIR_"): return -1
 	var errands := threads.errands()
@@ -505,6 +515,7 @@ func _journal() -> void:
 			_label(tr("FAIR_NAME_"+errands.Tags[q]),col-Vector2(0,14),16,errands.Tints[q].lightened(.28))
 			_label(tr("FAIR_TOTAL")%[errands.delivered[q],errands.thanks[q]],col+Vector2(0,9),14,Milk)
 			_label(tr("FAIR_PAIR")%errands.shared[q],col+Vector2(0,30),14,Silver)
+			_label(tr("FAIR_TRIPS")%errands.round_trips[q],col+Vector2(0,50),14,Brass)
 	if notes[page]=="RUB_ALBUM": _pennants(note+Vector2(0,111))
 	if notes[page]=="FLAG_RIVER":
 		var inks := threads.palette()
@@ -612,7 +623,7 @@ func _draw_choices() -> void:
 			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)
 		var line := tr("FAIR_INVITE_"+threads.errands().Tags[threads.errands().season]) if i==threads.FAIR else tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
 		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
-		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP,threads.FAIR]): line = tr(threads.hint())
+		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP,threads.FAIR]): line = trail_hint()
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
 		draw_string(font,point+Vector2(76,39),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)

@@ -42,6 +42,10 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **A gift under the eaves.** One seasonal delivery can count each valley day. A diner who uses the supplies leaves a charm at the shelter and remembers the wind. Stay for company or use **Y** to wait. Look for a green leaf, a salt crystal, an ear of wheat or a clay pot. Blow on a charm to scatter little paper shapes. The seasonal journal pages count trips, gifts and shared meals. Press **Enter** on a delivery page to revisit the latest gift for that season.
 
+**A place for two.** Listen for requests at tables running short. Pack that day and the trail favours the table that asked if it still needs the goods. Watch for spring breakfast, summer lunch, autumn supper and winter bowls after dusk. The guide shows when two people can share a seasonal memory.
+
+**The way back.** Once someone uses your delivery, pack a local product in the same village before midnight. Take it to the village you started from. When someone there uses it, a two-colour knot appears at both shelters. Diners grow fond of each other’s goods. Where a direct road connects the two villages, low supplies can draw more travellers along it.
+
 ## They really live here
 
 **Taking turns.** Look for the swing by the river or at the pottery yard. At the salt pans, follow the striped canopy to the slide. The mill and tea terraces have seesaws. On dry mornings and afternoons two children play together before breaking off for a game of fetch. Aim at the pinwheel and click while the swing is moving to help it climb a little higher.

@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-20
+
+### Added
+
+- Meet a paper bird, a golden swarm and a hermit crab while exploring freely. Their starting places and movements depend on where you fly, the wind, weather and tide.
+- Find three hidden places from either side, follow visitors or read clues in the journal. Return to the opened letters, flowering pool and lit shells using the pocket map.
+- Release loose petals over soil and intercept a windblown seed to grow a luminous flower. Mature flowers can set another seed in the evening.
+
+### Changed
+
+- Keep free exploration encounters separate from tracked activities. Save discoveries and flowers with the journey and leave temporary visitors behind when reloading.
+
 ## [0.61.0] - 2026-12-20
 
 ### Added

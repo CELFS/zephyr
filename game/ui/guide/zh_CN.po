@@ -5741,3 +5741,69 @@ msgstr "黑石门、金色的沙湾、\n一座长满花的红山。\n再飞过�
 
 msgid "ISLE_START"
 msgstr "先飞到金标处，转身对准第一道石门。"
+
+msgid "LOST_PAPER_PUFF"
+msgstr "红翅纸鸟停下了，朝它轻吹一口。"
+
+msgid "LOST_PAPER_FLY"
+msgstr "跟着红翅膀。它飞不动时，再送一阵风。"
+
+msgid "LOST_FRIGHT"
+msgstr "它受惊了。退一点，等风停下。"
+
+msgid "LOST_SWARM"
+msgstr "金色的小虫往芦苇丛里飞。隔几步跟上去。"
+
+msgid "LOST_CRAB"
+msgstr "那只花壳寄居蟹沿着水线走。别靠得太近。"
+
+msgid "LOST_ENTER"
+msgstr "两侧都能进去。贴近地面，试试从缝隙间穿过。"
+
+msgid "LOST_MAIL"
+msgstr "信还卡在树洞里，吹一口，或按住 V 绕信画圈。"
+
+msgid "LOST_STILL"
+msgstr "在花苞旁贴水停一会儿，或按住 V 绕它画圈。"
+
+msgid "LOST_SHELL"
+msgstr "左右各有一枚贝壳。分别吹亮，或按住 V 把它们圈在一起。"
+
+msgid "LOST_OTHER"
+msgstr "趁这枚还亮着，吹另一枚！"
+
+msgid "LOST_SPIRAL"
+msgstr "花瓣里有颗金种子！飞进花旋，或按住 V 圈住它。"
+
+msgid "LOST_SOIL"
+msgstr "这里扎不下根，吹着花旋去找一块空地。"
+
+msgid "TITLE_LOST_POST"
+msgstr "树根邮局"
+
+msgid "TEXT_LOST_POST"
+msgstr "树根拱起来，刚好藏住一只红信箱。\n一封封信在头顶轻轻打转。\n有一封画着下游的岔河，\n两排芦苇里，藏着一颗月亮。"
+
+msgid "TITLE_LOST_POOL"
+msgstr "苇间月池"
+
+msgid "TEXT_LOST_POOL"
+msgstr "风静下来的那一刻，花苞里露出一轮月亮。\n花心沾着几粒白沙。\n越过灯塔，月牙沙洲东侧的石缝里，\n也有这样的光吗？"
+
+msgid "TITLE_LOST_CAVE"
+msgstr "潮声洞"
+
+msgid "TEXT_LOST_CAVE"
+msgstr "两枚贝壳一起亮了，潮水也亮了。\n岩壁上，红翅纸鸟衔着信。\n起点西北边的林子里，\n有个能收信的树洞。"
+
+msgid "TITLE_LOST_ATLAS"
+msgstr "意外的来信"
+
+msgid "TEXT_LOST_ATLAS"
+msgstr "信纸上的三处空白都填满了。\n翻到背面，还有一行小字。\n在草地上放开一捧花瓣，\n看看有什么跟着风打旋。"
+
+msgid "TITLE_LOST_FLOWER"
+msgstr "风把花种在这里"
+
+msgid "TEXT_LOST_FLOWER"
+msgstr "花瓣散尽时，金种子落进了泥里。\n入夜后，我还认得那一点亮光。\n下一阵风，会把花种在哪儿？"

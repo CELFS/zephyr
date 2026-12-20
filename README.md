@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.61.0 · Farther afield** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.62.0 · The unexpected** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,18 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## The unexpected
+
+Leave Wind games and any tracked trail or companion to explore freely. Listen for rustling paper, reeds and the wash of the tide. Visitors come and go with the weather, but you can find each hiding place on your own. A small circle appears on the pocket map after a discovery. The journal holds a clue to another place.
+
+**Red wings.** On a dry day, fly northwest of the first bend. Give the paper bird a puff each time it slows. Look beneath the arch of roots and blow at the letter in the red box. You can also bring a sheet of paper and release it there.
+
+**Golden specks.** Follow the side channel downstream. Leave a few metres between you and the swarm. Slip between the reeds and hover low beside the bud. Try bringing a handful of spray to the pool.
+
+**A striped shell.** Look along the eastern side of Crescent Cay as the water recedes. Let the hermit crab walk ahead. In the hollow, light the two shells with separate puffs before the first fades, or hold **V** and circle both.
+
+**A flower without a fixed address.** Right-click to carry petals and release a handful over open soil. Fly into the spinning seed or circle it with **V**. A luminous flower can shed another seed on a mild evening. The breeze and the spot where you catch it decide where it grows.
 
 ## Farther afield
 

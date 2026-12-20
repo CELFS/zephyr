@@ -5741,3 +5741,69 @@ msgstr "Dark arches, a bay of gold,\na red hill brushed with flowers.\nI know my
 
 msgid "ISLE_START"
 msgstr "Fly to the gold mark and turn towards the first arch."
+
+msgid "LOST_PAPER_PUFF"
+msgstr "The paper bird has stopped. Give it a puff."
+
+msgid "LOST_PAPER_FLY"
+msgstr "Follow the red wings. Puff again when they slow."
+
+msgid "LOST_FRIGHT"
+msgstr "You startled it. Back away and let the wind settle."
+
+msgid "LOST_SWARM"
+msgstr "Follow the gold specks into the reeds. Leave a little space."
+
+msgid "LOST_CRAB"
+msgstr "Follow the striped shell along the waterline. Keep back."
+
+msgid "LOST_ENTER"
+msgstr "Fly low and slip through the gap from either side."
+
+msgid "LOST_MAIL"
+msgstr "Puff at the letter or hold V and circle it."
+
+msgid "LOST_STILL"
+msgstr "Hover low beside the bud or hold V and circle it."
+
+msgid "LOST_SHELL"
+msgstr "Puff at each shell or hold V and circle both."
+
+msgid "LOST_OTHER"
+msgstr "Puff at the other shell before this one fades!"
+
+msgid "LOST_SPIRAL"
+msgstr "A golden seed! Fly into the petals or hold V and circle them."
+
+msgid "LOST_SOIL"
+msgstr "The seed needs room. Blow the petals towards open ground."
+
+msgid "TITLE_LOST_POST"
+msgstr "The root post"
+
+msgid "TEXT_LOST_POST"
+msgstr "A red postbox under the roots.\nLetters turn above my head.\nOne shows a fork downstream,\na moon tucked between two walls of reeds."
+
+msgid "TITLE_LOST_POOL"
+msgstr "Reed moon"
+
+msgid "TEXT_LOST_POOL"
+msgstr "A little moon opened on the water.\nA few grains of white sand clung to its heart.\nPast the lighthouse on Crescent Cay,\ndoes the eastern shore glow like this?"
+
+msgid "TITLE_LOST_CAVE"
+msgstr "Tide hollow"
+
+msgid "TEXT_LOST_CAVE"
+msgstr "Two shells lit up and the tide answered.\nA red paper bird on the rock carries a letter.\nSomewhere northwest of the first bend,\na hollow under the roots takes mail."
+
+msgid "TITLE_LOST_ATLAS"
+msgstr "An unexpected letter"
+
+msgid "TEXT_LOST_ATLAS"
+msgstr "Three places filled the blank page.\nI turned it over and found a line of tiny print.\nLet a handful of petals go over grass.\nWatch what spins away with them."
+
+msgid "TITLE_LOST_FLOWER"
+msgstr "Planted by the wind"
+
+msgid "TEXT_LOST_FLOWER"
+msgstr "A golden seed fell as the petals scattered.\nAfter dark I still knew that speck of light.\nWhere will the next gust plant a flower?"

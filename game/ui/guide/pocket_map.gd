@@ -28,6 +28,8 @@ var _tick := .0
 var radius := 43.
 var enabled := false
 var destination := Vector3.INF
+const Surprises := preload("res://prototypes/01_riverbank/integrated/unexpected.gd")
+var surprises: Surprises
 
 
 func setup(paths: Paths,wind: Wind,font: Font) -> void:
@@ -192,6 +194,18 @@ func _draw() -> void:
 				continue
 			draw_rect(Rect2(at-Vector2(3,2),Vector2(6,5)),PAPER)
 			draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-1),at+Vector2(0,-6),at+Vector2(5,-1)]),Color("9b452e"))
+	if surprises:
+		for i in surprises.Keys.size():
+			var key: String = surprises.Keys[i]
+			if not surprises.found.has(key): continue
+			var at := _spot(surprises.homes[i].global_position)
+			if at.distance_to(MID)>=83.: continue
+			draw_circle(at,5.,INK)
+			draw_arc(at,3.,.0,TAU,16,PAPER,1.5,true)
+			if at.distance_to(MID)<54. and radius<115.:
+				var label := tr("TITLE_"+key)
+				var width := _font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+				draw_string(_font,Vector2(clampf(at.x-width*.5,26.,174.-width),at.y+18.),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,INK)
 	for flow in _wind.currents:
 		if flow.anchored and not flow.releasing:
 			var at := _spot(flow.center)

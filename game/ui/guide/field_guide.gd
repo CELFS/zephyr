@@ -95,6 +95,7 @@ func _ready() -> void:
 	studio.closed.connect(_leave_shape)
 	add_child(chart)
 	chart.setup(memory.life.outings.paths,wind.field,_font)
+	chart.surprises = hours.threads.surprises
 	memory.chart = chart
 	hours.following.connect(_follow)
 	memory.life.errands.changed.connect(func(key: String) -> void:
@@ -416,6 +417,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				rose.notice("LOAD_FAILED")
 				load_failed.emit()
+	hours.threads.surprises.advance(delta,hours.threads.selected<0 and not hours.tracking and not entering)
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -509,6 +511,7 @@ func _context() -> String:
 	if hours.tracking:
 		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
 		return tr("PAL_ROUTE")
+	if hours.threads.selected<0 and not hours.threads.surprises.hint.is_empty(): return tr(hours.threads.surprises.hint)
 	if not _bank_hint.is_empty(): return tr(_bank_hint)
 	if hours.threads.selected>=0: return hours.trail_hint()
 	if control.active and not control.active.style.is_empty() and not control.embodied:

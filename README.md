@@ -22,6 +22,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 
 **Fetch!** Give the striped ball a puff and follow the puppy. It carries the ball back to the other child. Try calling the puppy over with a puff when its mouth is empty. Early in the morning or just before dusk, you may see it out on its own, watching the lane for someone coming home.
 
+**Along the lane.** In fair weather, look for two small satchels and a puppy in a red scarf. Follow them down the steps in the morning or afternoon. Give the roadside flowers a puff when the children stop to look. In the hillside villages they may call on a neighbour before heading home. Look for the flowers on the table after someone has had a chance to put them in water.
+
+**Back at the door.** A puppy may follow someone from its household a little way along the lane. Watch it turn for home and stop at the bowl by the door. Someone returning to the house can top it up.
+
+**An old friend.** After helping someone cool down or turning the sails while they work, look for the same person on another day. When they have a moment to spare, aim a gentle puff at their shoulders. They may remember where you met. Visit on several different days and listen for a more familiar greeting.
+
 **A ball of yarn.** In a house with a ginger cat, look for a little red ball on the floor. Blow it across the boards and wait for a paw to send it back. When someone at home rolls the yarn, watch where the cat settles after the game.
 
 **A pause on the hill.** Follow two walkers up a steep path. When one starts to tire, a companion may stop to let them catch their breath. Watch who speaks first and who nods in reply. A hungry walker or someone on an errand will keep moving.

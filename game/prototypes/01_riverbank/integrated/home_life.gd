@@ -29,6 +29,7 @@ class Room extends Tables.Supper:
 	var roll := Vector3.ZERO
 	var familiar := -1000.
 	var welcome := -1000.
+	var answering := -1
 	var playmate := -1
 	var played := -1000.
 	var cushion := Vector3.ZERO
@@ -260,6 +261,7 @@ func reset() -> void:
 		r.last = -48.
 		r.stocked = -24.
 		r.at_board = -1
+		r.answering = -1
 		r.remembered = -1000.
 		r.folding = .0
 		r.washed = -1000.

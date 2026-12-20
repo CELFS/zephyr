@@ -32,6 +32,10 @@ var packed_for := -1
 var helped_yard := -1
 var helped_at := -96.
 var worked_again := -96.
+var wind_days := 0
+var wind_seen := -1000.
+var wind_greeted := -1000.
+var wind_story := ""
 # A meal is recorded once. Only the reach and the wrapping are transient.
 var passing_to := -1
 var passing_age := .0
@@ -101,14 +105,27 @@ func weight(k: int,hour: float) -> float:
 	return bias
 
 
+# A sustained breeze counts as one encounter, even across multiple activities.
+func know_wind(hour: float,story: String) -> void:
+	if hour<wind_seen: return
+	if floori(hour/24.)>floori(wind_seen/24.):
+		wind_days = 1 if hour-wind_seen>336. else mini(7,wind_days+1)
+	wind_seen = hour
+	wind_story = story
+
+
+func recognises(hour: float) -> bool:
+	return wind_days>0 and hour>=wind_seen and hour-wind_seen<=336. and floori(hour/24.)>floori(wind_seen/24.)
+
+
 func familiar_work(route: int,hour: float) -> float:
 	if helped_yard!=route or worked_again>=helped_at or floorf(hour/24.)<=floorf(helped_at/24.): return .0
-	return 1.-smoothstep(24.,72.,hour-helped_at)
+	return 1.-smoothstep(24.,120. if wind_days>=3 and recognises(hour) else 72.,hour-helped_at)
 
 
 func familiar_seat(route: int,hour: float) -> float:
 	if route!=cool_seat or revisited>=cooled_at or floorf(hour/24.)<=floorf(cooled_at/24.): return .0
-	return 1.-smoothstep(24.,72.,hour-cooled_at)
+	return 1.-smoothstep(24.,120. if wind_days>=3 and recognises(hour) else 72.,hour-cooled_at)
 
 
 func remember(id: int,hour: float) -> void:
@@ -120,7 +137,7 @@ func snapshot() -> Array:
 	return [leaning,last,since,unfinished,until,weather_delay,resumed,tried,old_friend,remembered,
 		expected,rendezvous,part_at,meetings,missed,offered,alone,last_pause,pause_count,
 		keepsake,given_by,received,exchanges,palette,shape,fold_time,carried,bundle,packed_at,brought_home,harvest,task,gesture,sharing_with,thanked_at,gesture_age,
-		cool_seat,cooled_at,revisited,packed_for,helped_yard,helped_at,worked_again]
+		cool_seat,cooled_at,revisited,packed_for,helped_yard,helped_at,worked_again,wind_days,wind_seen,wind_greeted,wind_story]
 
 
 func restore(row: Array) -> void:
@@ -171,3 +188,7 @@ func restore(row: Array) -> void:
 	helped_yard = row[40] if row.size()>40 else -1
 	helped_at = row[41] if row.size()>41 else -96.
 	worked_again = row[42] if row.size()>42 else -96.
+	wind_days = row[43] if row.size()>46 else 0
+	wind_seen = row[44] if row.size()>46 else -1000.
+	wind_greeted = row[45] if row.size()>46 else -1000.
+	wind_story = row[46] if row.size()>46 else ""

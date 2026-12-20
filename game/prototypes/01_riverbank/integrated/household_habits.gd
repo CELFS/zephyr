@@ -38,6 +38,7 @@ func _answer_knot(room: Rooms.Room,hour: float) -> void:
 		if not _near(a.body.position): continue
 		room.answered = true
 		room.remembered = hour
+		a.rhythm.know_wind(hour,"WIND_KNOT")
 		a.glance = room.wind_knot.global_position
 		a.pause = 2.4
 		a.heart.attention = -1
@@ -545,6 +546,7 @@ func _cool_down(a: Days.Local,hour: float) -> void:
 			h.thanked_at = hour
 			return
 	h.thanked_at = hour
+	h.know_wind(hour,"WIND_REST")
 	if seated:
 		h.cool_seat = a.route
 		h.cooled_at = hour
@@ -564,6 +566,27 @@ func _cool_down(a: Days.Local,hour: float) -> void:
 	days.reply(a,"BREEZE_THANKS")
 
 
+func _old_breeze(a: Days.Local,hour: float) -> void:
+	var h := a.rhythm
+	if not h.recognises(hour) or floori(hour/24.)<=floori(h.wind_greeted/24.): return
+	if a.action not in [Pastime.WALK,Pastime.REST] or a.indoors or a.homeward or a.crossing or a.heading_out or a.pause>.0 or a.bench>.0: return
+	if a.hook or a.package or a.dish>=0 or a.source_bed>=0 or h.bundle>=0 or h.harvest>0 or h.expected>=0 or h.gesture>.0 or a.social.partner>=0: return
+	if a.hunger>.76 or a.social.quiet_until>hour or days._quiet>.0 or days._bedtime(a): return
+	var point := a.body.position+Vector3.UP*1.28
+	if point.distance_squared_to(days._wind.player.position)>25. or days._homes._trade._porch._story.caption_time>.0: return
+	var puff := days._wind.sample_at(point,false,true,true,true)
+	if puff.length_squared()<.09 or puff.length_squared()>6.25: return
+	var line := h.wind_story
+	h.wind_greeted = hour
+	h.know_wind(hour,line)
+	a.glance = point-puff.normalized()*2.
+	a.heart.smile = .98
+	a.heart.seen = hour
+	a.pause = 1.74
+	_hand(a,Gesture.WAVE,a.pause)
+	days._say(a,"WIND_FRIEND" if h.wind_days>=3 else line)
+
+
 func advance(dt: float,hour: float) -> void:
 	_delay -= dt
 	var scan := _delay<=.0
@@ -579,6 +602,7 @@ func advance(dt: float,hour: float) -> void:
 		if not a.body.visible:
 			a.rhythm.gesture = .0
 			continue
+		if a.rhythm.wind_days>0 and days._wind.count>days._wind.swirl_count: _old_breeze(a,hour)
 		if scan and not a.indoors: _pause(a,hour)
 		if (a.pause>.0 or a.bench>.96) and days._wind.count>days._wind.swirl_count and _near(a.body.position):
 			_cool_down(a,hour)

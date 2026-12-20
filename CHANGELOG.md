@@ -26,6 +26,9 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 - Let puppies recognise familiar footsteps and bow in greeting. Cats can settle beside the family member who last played with them.
 - Let puppies explore before the children arrive, greet passing neighbours and bring back a ball moved by the player.
 - Let house cats bat yarn across the floor, meet returning family members and remember a breeze at the window.
+- Follow two children and their puppy along the lane to gather flowers and visit a neighbour. Families display the flowers at home and refill the puppy's water bowl after walks.
+- Let puppies follow a member of the household for a short walk and turn back when the weather changes.
+- Remember a helpful breeze across visits on different days. Familiar residents recall where they met the player and remember favourite resting places and workshops for longer.
 
 ### Changed
 

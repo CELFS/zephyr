@@ -4007,3 +4007,48 @@ msgstr "今天也等我回来陪你玩呀？"
 
 msgid "SAY_OUT_CAT_ROLL"
 msgstr "接好，别让线团滚到桌子底下去。"
+
+msgid "SAY_OUT_PUP_FOLLOW"
+msgstr "跟紧我，走到前面那个弯就回家。"
+
+msgid "SAY_OUT_WALK_TOGETHER"
+msgstr "带上小包吧，看看路边有什么。"
+
+msgid "SAY_OUT_WALK_FLOWER"
+msgstr "快看，草丛里藏着一小束花。"
+
+msgid "SAY_OUT_WALK_BREEZE"
+msgstr "是你吹动了花呀！我们带几朵回去。"
+
+msgid "SAY_OUT_WALK_CALL"
+msgstr "你们俩来啦！从哪儿采的花？"
+
+msgid "SAY_OUT_WALK_AGAIN"
+msgstr "又一起来看我啦？上次的花我还记得。"
+
+msgid "SAY_OUT_WALK_LATER"
+msgstr "好像有事走开了。下次再来吧。"
+
+msgid "SAY_OUT_WALK_VASE"
+msgstr "你们带回来的花，正好插在窗边。"
+
+msgid "SAY_OUT_WIND_MILL"
+msgstr "这阵风我认得，上回你帮我们转过风轮。"
+
+msgid "SAY_OUT_WIND_KNOT"
+msgstr "又见面啦！还记得我窗边那个青结吗？"
+
+msgid "SAY_OUT_WIND_REST"
+msgstr "上回歇脚的时候，也是你送来的凉风吧？"
+
+msgid "SAY_OUT_WIND_PLAY"
+msgstr "孩子们说，陪他们玩风车的风又来了。"
+
+msgid "SAY_OUT_WIND_FLOWERS"
+msgstr "孩子们告诉我，是你帮他们找到那些花的。"
+
+msgid "SAY_OUT_WIND_FRIEND"
+msgstr "听见这阵风，我就知道是老朋友来了。"
+
+msgid "SAY_OUT_PUP_WATER"
+msgstr "跑了这么远，给你添点水。"

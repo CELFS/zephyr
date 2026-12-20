@@ -1452,6 +1452,7 @@ func _advance(a: Local,dt: float,away: bool) -> void:
 				if near: _say(a,"WORK_AGAIN")
 			if _clock>=yard.player_wind and _clock-yard.player_wind<.006 and yard.player_wind>a.rhythm.helped_at:
 				a.rhythm.helped_at = yard.player_wind
+				a.rhythm.know_wind(_clock,"WIND_MILL")
 				a.rhythm.helped_yard = a.route
 	if sewing and not walking:
 		var porch := looms.stalls[a.route]
@@ -2050,6 +2051,8 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		target = Vector3(r.width-1.02,.03,.16+.41*(a.place-1))
 	if a.freight or a.unpacking:
 		target = r.stand()
+	elif r.answering==a.id and not guest and not a.heading_out:
+		target = Vector3(.0,.03,1.48)
 	elif not guest and r.folding>.0 and p.distance_squared_to(r.by_window())<.08:
 		target = r.by_window()
 	elif not guest and r.linen_ready(_clock) and not r.company.is_empty() and r.company[0]==a.id and a.dish<0 and a.source_bed<0:
@@ -2077,7 +2080,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 		if r.fire>.31 and target.x>.0: focus = r.flame.global_position
 		if target.z>1.3: focus = r.plant.global_position
 		elif target.x<-.9: focus = r.leaf.global_position
-		if _clock>=a.work and not a.freight and not a.unpacking and r.folding<=.0:
+		if _clock>=a.work and not a.freight and not a.unpacking and r.folding<=.0 and r.answering!=a.id:
 			_keep_house(a,r)
 			a.work = _clock+.24
 		r.drying = maxf(.0,r.drying-dt*.003)
@@ -2088,6 +2091,7 @@ func _inside(a: Local,dt: float,night: bool,near: bool) -> void:
 	var point := r.root.to_global(step)
 	if near:
 		if a.freight or a.unpacking: focus = r.board()
+		elif r.answering==a.id: focus = r.root.to_global(Vector3(0,1.,2.71))
 		elif r.towel and target==r.by_window(): focus = r.towel.global_position
 		elif r.cat and r.playmate==a.id and _clock-r.played<.052: focus = r.cat.global_position
 		a.body.work(point,focus,_wind.elapsed,dt,false,a.freight!=null,true)

@@ -4007,3 +4007,48 @@ msgstr "Were you waiting for me to come home and play again?"
 
 msgid "SAY_OUT_CAT_ROLL"
 msgstr "Catch it before it rolls under the table!"
+
+msgid "SAY_OUT_PUP_FOLLOW"
+msgstr "Stay close. Just to the bend, then home."
+
+msgid "SAY_OUT_WALK_TOGETHER"
+msgstr "Bring your bag. Let’s see what we find along the lane."
+
+msgid "SAY_OUT_WALK_FLOWER"
+msgstr "Look, a little bunch of flowers in the grass!"
+
+msgid "SAY_OUT_WALK_BREEZE"
+msgstr "You made the flowers dance! Let’s take a few home."
+
+msgid "SAY_OUT_WALK_CALL"
+msgstr "Hello, you two! Where did you find those flowers?"
+
+msgid "SAY_OUT_WALK_AGAIN"
+msgstr "Back together again? I remember those flowers."
+
+msgid "SAY_OUT_WALK_LATER"
+msgstr "Looks like they stepped out. Let’s come back another day."
+
+msgid "SAY_OUT_WALK_VASE"
+msgstr "The flowers you brought home will look lovely by the window."
+
+msgid "SAY_OUT_WIND_MILL"
+msgstr "I know that breeze. You helped turn the sails last time."
+
+msgid "SAY_OUT_WIND_KNOT"
+msgstr "There you are! Remember the green knot at my window?"
+
+msgid "SAY_OUT_WIND_REST"
+msgstr "Was that you keeping me cool the last time I stopped to rest?"
+
+msgid "SAY_OUT_WIND_PLAY"
+msgstr "The children said the breeze that spun their pinwheel was back."
+
+msgid "SAY_OUT_WIND_FLOWERS"
+msgstr "The children told me you helped them find those flowers."
+
+msgid "SAY_OUT_WIND_FRIEND"
+msgstr "I’d know that breeze anywhere. Hello, old friend!"
+
+msgid "SAY_OUT_PUP_WATER"
+msgstr "That was quite a walk. Let me top up your bowl."

@@ -12,39 +12,41 @@ const TILE := Color("9b4930")
 static func fittings(site: Node3D, width: float, eave: float, h: float, ridge: float, quay: bool) -> void:
 	var timber := Shapes.new()
 	var metal := Shapes.new()
-	var dye := Color("365261") if quay else TILE
 	for side: int in [-1,1]:
 		var x := side*(width+.086)
 		var pitch := atan2(ridge+.23,eave+.47)
 		for end: int in [-1,1]:
-			var corner := Vector3(side*(width+.36),h-.18,end*(eave+.44))
-			timber.rod(corner,Vector3(corner.x,h+ridge,0),.095,SHADE,1.,6)
+			if not quay:
+				var corner := Vector3(side*(width+.36),h-.18,end*(eave+.44))
+				timber.rod(corner,Vector3(corner.x,h+ridge,0),.095,SHADE,1.,6)
 			timber.box(Vector3(x*.981,h*.49,end*(eave-.046)),Vector3(.167,h,.132),OAK)
 			var root := Vector3(side*(width-.02),h-.6,end*eave)
 			timber.rod(root,root+Vector3(.0,.54,end*.39),.084,OAK,.78,6)
-			for k in 9:
-				var beam := Vector3((k-4)*width*.23,h-.191,end*(eave+.24))
-				if side<0:
-					timber.box(beam,Vector3(.104,.134,.48),SHADE,Basis(Vector3.RIGHT,pitch*end))
+			if not quay:
+				for k in 9:
+					var beam := Vector3((k-4)*width*.23,h-.191,end*(eave+.24))
+					if side<0:
+						timber.box(beam,Vector3(.104,.134,.48),SHADE,Basis(Vector3.RIGHT,pitch*end))
 		timber.box(Vector3(x,h-.04,0),Vector3(.15,.186,eave*2.1),SHADE)
-		var center := Vector3(x,h*.567,0.)
-		timber.box(center,Vector3(.109,1.43,1.57),SHADE)
-		for j in 12:
-			var edge := center+Vector3(side*.071,0,(j-5.5)*.121)
-			timber.box(edge,Vector3(.086,1.28,.116),PATINA.darkened(.06*(j%3)))
-		for k: int in [-1,1]:
-			timber.box(center+Vector3(side*.189,.492*k,0),Vector3(.076,.082,1.47),OAK)
-			timber.box(center+Vector3(side*.198,0,.344*k),Vector3(.071,1.27,.069),OAK)
-			timber.box(center+Vector3(side*.104,.715*k,0),Vector3(.284,.091,1.788),LINEN)
-		for k in 6:
-			var base := Vector3(x,h+.099,(k-2.5)*.171)
-			timber.box(base,Vector3(.092,ridge*.72*(1.-absf(k-2.5)*.172),.081),SHADE)
-		for j in 15:
-			var base := Vector3((2.*width+.84)*(j/15.-.5),h+ridge+.035,0)
-			if side<0:
-				timber.rod(base,base+Vector3.RIGHT*((2.*width+.84)/15.+.016),.129,dye,.88,10)
-			var seam := Vector3(base.x,h+ridge+.043,0.)
-			timber.rod(seam,seam+Vector3(0,-ridge-.23,side*(eave+.47)),.042,dye.lightened(.095),.97,6)
+		if not quay:
+			var center := Vector3(x,h*.567,0.)
+			timber.box(center,Vector3(.109,1.43,1.57),SHADE)
+			for j in 12:
+				var edge := center+Vector3(side*.071,0,(j-5.5)*.121)
+				timber.box(edge,Vector3(.086,1.28,.116),PATINA.darkened(.06*(j%3)))
+			for k: int in [-1,1]:
+				timber.box(center+Vector3(side*.189,.492*k,0),Vector3(.076,.082,1.47),OAK)
+				timber.box(center+Vector3(side*.198,0,.344*k),Vector3(.071,1.27,.069),OAK)
+				timber.box(center+Vector3(side*.104,.715*k,0),Vector3(.284,.091,1.788),LINEN)
+			for k in 6:
+				var base := Vector3(x,h+.099,(k-2.5)*.171)
+				timber.box(base,Vector3(.092,ridge*.72*(1.-absf(k-2.5)*.172),.081),SHADE)
+			for j in 15:
+				var base := Vector3((2.*width+.84)*(j/15.-.5),h+ridge+.035,0)
+				if side<0:
+					timber.rod(base,base+Vector3.RIGHT*((2.*width+.84)/15.+.016),.129,TILE,.88,10)
+				var seam := Vector3(base.x,h+ridge+.043,0.)
+				timber.rod(seam,seam+Vector3(0,-ridge-.23,side*(eave+.47)),.042,TILE.lightened(.095),.97,6)
 		var bracket := Vector3(side*(width-.38),h-.24,eave+.23)
 		timber.rod(bracket,bracket+Vector3.DOWN*.43,.015,SHADE)
 		metal.rod(bracket+Vector3.DOWN*.4,bracket+Vector3.DOWN*.65,.117,Color("efb458"),.82,9)

@@ -16,7 +16,7 @@ const BELL := Vector3(-1.68,2.09,2.01)
 static func build(site: Node3D, quay: bool) -> void:
 	var shell := Shapes.new()
 	var render := Shapes.new()
-	var tiles := Shapes.new()
+	var tiles := Shapes.new() if not quay else null
 	var pieces := Shapes.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 72 if quay else 77
@@ -41,16 +41,17 @@ static func build(site: Node3D, quay: bool) -> void:
 			render.box(Vector3(side*w,h*.5,z),Vector3(.18,h+.05,.18),BEAM)
 			pieces.rod(Vector3(side*w,h-.73,z),Vector3(side*(w-.76),h,z),.079,BEAM,1.,4)
 		render.triangle(Vector3(side*w,h,-eave),Vector3(side*w,h,eave),Vector3(side*w,h+ridge,0),wall)
-		for j in 12:
-			var u := (j+.5)/12.
-			var tile := Vector3(0,h+ridge-u*(ridge+.23),side*u*(eave+.47))
-			var tilt := Basis(Vector3.RIGHT,side*atan2(ridge+.23,eave+.47))
-			for k in 15:
-				var width := (2*w+.84)/15.
-				var tone := Color("48535a") if quay else Color("ac5131")
-				var cap := tile+Vector3.RIGHT*(k-7)*width+Vector3.UP*.008*sin(k*7.+j*11.)
-				var reach := Vector2(ridge+.23,eave+.47).length()/12.
-				tiles.pantile(cap,tilt,side,width,reach+.038,tone.lightened(rng.randf_range(.0,.11)))
+		if not quay:
+			for j in 12:
+				var u := (j+.5)/12.
+				var tile := Vector3(0,h+ridge-u*(ridge+.23),side*u*(eave+.47))
+				var tilt := Basis(Vector3.RIGHT,side*atan2(ridge+.23,eave+.47))
+				for k in 15:
+					var width := (2*w+.84)/15.
+					var tone := Color("ac5131")
+					var cap := tile+Vector3.RIGHT*(k-7)*width+Vector3.UP*.008*sin(k*7.+j*11.)
+					var reach := Vector2(ridge+.23,eave+.47).length()/12.
+					tiles.pantile(cap,tilt,side,width,reach+.038,tone.lightened(rng.randf_range(.0,.11)))
 		var along := Vector3(0,h,side*(eave+.09))
 		shell.box(along,Vector3(2.*w+.76,.19,.19),BEAM)
 		shell.quad(Vector3(-w,h,side*eave),Vector3(w,h,side*eave),Vector3(w,h+ridge,0),Vector3(-w,h+ridge,0),TEAK)
@@ -66,10 +67,14 @@ static func build(site: Node3D, quay: bool) -> void:
 					pieces.rod(base,base+Vector3.UP*.36,.108,DYES[(k+j)%4],1.,12)
 					pieces.rod(base+Vector3.UP*.36,base+Vector3.UP*.407,.046,BEAM)
 	if quay:
+		var exterior := preload("quay.glb").instantiate()
+		site.add_child(exterior)
+		(exterior.get_node("Oak") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TIMBER)
+		(exterior.get_node("Slate") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TILE)
 		_station(shell,pieces)
 	else:
 		_dye_house(shell,pieces)
-	tiles.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
+		tiles.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TILE))
 	render.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER if quay else Surfaces.Kind.LIME)).create_trimesh_collision()
 	shell.support(site,Surfaces.paint(Surfaces.Kind.TIMBER))
 	pieces.place(site,Vector3.ZERO,Surfaces.paint(Surfaces.Kind.TIMBER))

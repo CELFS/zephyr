@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.65.0 · A corner of my own** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.66.0 · Stories on the wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Stories on the wind
+
+Look northwest of the first bend for a red mailbox under the roots. Follow the journal clues downstream to Reed moon and out to Tide hollow. Once a place opens, stop following other trails, back up a few steps and hold **V** to draw a circle around its centre. Take one unfinished letter at a time. Circle again at its home to leave it there.
+
+Read the question in **C**. Pick a friend you have spent time with in **C → F** and release petals close to them outdoors. Or, back in your corner with no trail selected, puff at a drawing on a stand or let a pinwheel replay all three notes of your tune. The first reply you send stays with that place.
+
+Return after six the next morning. Look for a seasonal ribbon and puff at the reply. A friend’s colours and the days you spent together, a copy of your drawing or the notes you played can all become part of the landscape.
 
 ## A corner of my own
 

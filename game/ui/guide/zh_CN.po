@@ -6386,3 +6386,108 @@ msgstr "风车记住了歌"
 
 msgid "TEXT_NOOK_REPLAY"
 msgstr "纸风车把我的三个音符唱了回来。\n想换首歌，就再依次吹响三只风铃。"
+
+msgid "LETTER_TAKE"
+msgstr "离开几步，按住 V 绕中心画圈，拾起没写完的信。"
+
+msgid "LETTER_ROUTE"
+msgstr "给熟人送花，吹展架或回放角落的曲子。原处再画圈可放回。"
+
+msgid "LETTER_FULL"
+msgstr "风里已有一封信。按 C 翻看它的来处。"
+
+msgid "LETTER_WAIT"
+msgstr "明早六点以后，再来看看回信。"
+
+msgid "LETTER_READ"
+msgstr "对准飘动的回信，轻轻吹一口。"
+
+msgid "TITLE_LETTER_ROOT"
+msgstr "没有地址的信"
+
+msgid "TEXT_LETTER_ROOT"
+msgstr "树根邮局最后那封信，没有写地址。\n「搬走以后，还能收到春天吗？」\n按 C → F 找熟人，送一捧花瓣。\n也可吹自己的展架，或用风车回放曲子。"
+
+msgid "TITLE_LETTER_SENT_ROOT"
+msgstr "寄回树根邮局"
+
+msgid "TEXT_LETTER_SENT_ROOT"
+msgstr "风把回信送往树根邮局。\n明早六点以后，回到那里，\n对着飘动的回信吹一口。"
+
+msgid "TITLE_LETTER_ROOT_FRIEND"
+msgstr "寄往新家"
+
+msgid "TEXT_LETTER_ROOT_FRIEND"
+msgstr "树根下垂着一串小花，颜色和朋友的衣裳一样。\n信封上多了一行字。\n「今年的春天，寄到新家去了。」"
+
+msgid "TITLE_LETTER_ROOT_ART"
+msgstr "窗外的春天"
+
+msgid "TEXT_LETTER_ROOT_ART"
+msgstr "我的画成了一扇小窗。\n窗沿有一行细字。\n「搬到哪儿，打开它就是春天。」"
+
+msgid "TITLE_LETTER_ROOT_SONG"
+msgstr "敲门声"
+
+msgid "TEXT_LETTER_ROOT_SONG"
+msgstr "三声轻响，从树根一直传到树梢。\n「听见了！春天还是这样敲门。」"
+
+msgid "TITLE_LETTER_REED"
+msgstr "月亮的另一半"
+
+msgid "TEXT_LETTER_REED"
+msgstr "芦苇间漂着半张纸，撕口弯弯的。\n「妹妹说，要把另一半月亮留给她。」\n按 C → F 找熟人，送一捧花瓣。\n也可吹自己的展架，或用风车回放曲子。"
+
+msgid "TITLE_LETTER_SENT_REED"
+msgstr "寄回苇间月池"
+
+msgid "TEXT_LETTER_SENT_REED"
+msgstr "风把回信送往苇间月池。\n明早六点以后，回到那里，\n对着飘动的回信吹一口。"
+
+msgid "TITLE_LETTER_REED_FRIEND"
+msgstr "两朵月亮"
+
+msgid "TEXT_LETTER_REED_FRIEND"
+msgstr "朋友的花垂在水面上，一朵变成了两朵。\n「岸上这朵归我。水里那朵，跟妹妹走。」"
+
+msgid "TITLE_LETTER_REED_ART"
+msgstr "纸上的缺口"
+
+msgid "TEXT_LETTER_REED_ART"
+msgstr "画落在半张纸的缺口上，水里也多出了一幅。\n「妹妹先挑了倒影。她说那幅会动。」"
+
+msgid "TITLE_LETTER_REED_SONG"
+msgstr "轮到你了"
+
+msgid "TEXT_LETTER_REED_SONG"
+msgstr "三声风铃响过，水面又静了。\n对岸的苇叶上写着，\n「姐姐吹完，就轮到我了。」"
+
+msgid "TITLE_LETTER_TIDE"
+msgstr "等船的孩子"
+
+msgid "TEXT_LETTER_TIDE"
+msgstr "盐花把纸上的字连成了小岛。\n「雾一起，我怎么知道哪条船是爸爸的？」\n按 C → F 找熟人，送一捧花瓣。\n也可吹自己的展架，或用风车回放曲子。"
+
+msgid "TITLE_LETTER_SENT_TIDE"
+msgstr "寄回潮声洞"
+
+msgid "TEXT_LETTER_SENT_TIDE"
+msgstr "风把回信送往潮声洞。\n明早六点以后，回到那里，\n对着飘动的回信吹一口。"
+
+msgid "TITLE_LETTER_TIDE_FRIEND"
+msgstr "花结"
+
+msgid "TEXT_LETTER_TIDE_FRIEND"
+msgstr "朋友的花结在洞口晃动。\n纸鸟翅膀下有一行字。\n「爸爸说，船头也系一样的花。」"
+
+msgid "TITLE_LETTER_TIDE_ART"
+msgstr "认得的帆"
+
+msgid "TEXT_LETTER_TIDE_ART"
+msgstr "纸鸟的翅膀下多了一张帆的草图。\n帆上正是我的画。\n「这下，雾一散我就认得了。」"
+
+msgid "TITLE_LETTER_TIDE_SONG"
+msgstr "雾里的暗号"
+
+msgid "TEXT_LETTER_TIDE_SONG"
+msgstr "洞口响了三声，像有人在试船笛。\n「我和爸爸约好了。\n听到这支曲子，就去岸边接他。」"

@@ -26,6 +26,8 @@ func setup(hours: Hours, system: Interaction) -> void:
 	life.setup(book.remember)
 	book.threads.setup(life,book.village.child,book.remember)
 	corner.setup(life,book.remember)
+	corner.displayed.connect(book.threads.letters.exhibit)
+	corner.replayed.connect(book.threads.letters.sing)
 
 
 func _picture(image: Image) -> PackedByteArray:

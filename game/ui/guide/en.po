@@ -6386,3 +6386,108 @@ msgstr "The wheel remembers"
 
 msgid "TEXT_NOOK_REPLAY"
 msgstr "The pinwheel sang my three notes back to me.\nRing three chimes in another order to change its tune."
+
+msgid "LETTER_TAKE"
+msgstr "Back up a little. Hold V and circle the centre to lift an unfinished letter."
+
+msgid "LETTER_ROUTE"
+msgstr "Give petals, puff at your art or replay a tune. Circle here again to put it back."
+
+msgid "LETTER_FULL"
+msgstr "One letter at a time. Press C to find where yours came from."
+
+msgid "LETTER_WAIT"
+msgstr "Come back after six tomorrow morning for a reply."
+
+msgid "LETTER_READ"
+msgstr "Aim at the swaying reply and give it a puff."
+
+msgid "TITLE_LETTER_ROOT"
+msgstr "No forwarding address"
+
+msgid "TEXT_LETTER_ROOT"
+msgstr "The last envelope under the roots had no address.\n“Will spring still find me after I move?”\nC → F to find a friend and give petals.\nOr puff at your art stand or replay a tune at home."
+
+msgid "TITLE_LETTER_SENT_ROOT"
+msgstr "Back to the root post"
+
+msgid "TEXT_LETTER_SENT_ROOT"
+msgstr "My reply is on its way to the root post.\nAfter six tomorrow morning I’ll go back\nand puff at the swaying letter."
+
+msgid "TITLE_LETTER_ROOT_FRIEND"
+msgstr "Spring by post"
+
+msgid "TEXT_LETTER_ROOT_FRIEND"
+msgstr "A string of flowers in my friend’s colours.\nA new line on the envelope below it read,\n“This spring has gone on to the new house.”"
+
+msgid "TITLE_LETTER_ROOT_ART"
+msgstr "A little window"
+
+msgid "TEXT_LETTER_ROOT_ART"
+msgstr "My drawing had become a window.\nOn its sill someone wrote,\n“Wherever we live, open this for spring.”"
+
+msgid "TITLE_LETTER_ROOT_SONG"
+msgstr "A knock at the door"
+
+msgid "TEXT_LETTER_ROOT_SONG"
+msgstr "Three notes climbed from root to crown.\n“I heard it! Spring still knocks the same way.”"
+
+msgid "TITLE_LETTER_REED"
+msgstr "Half a moon"
+
+msgid "TEXT_LETTER_REED"
+msgstr "Half a page floated among the reeds.\n“My sister asked me to save her half the moon.”\nC → F to find a friend and give petals.\nOr puff at your art stand or replay a tune at home."
+
+msgid "TITLE_LETTER_SENT_REED"
+msgstr "Back to Reed moon"
+
+msgid "TEXT_LETTER_SENT_REED"
+msgstr "My reply is on its way to Reed moon.\nAfter six tomorrow morning I’ll go back\nand puff at the swaying letter."
+
+msgid "TITLE_LETTER_REED_FRIEND"
+msgstr "A flower each"
+
+msgid "TEXT_LETTER_REED_FRIEND"
+msgstr "Each flower had a twin beneath the water.\n“I’ll take the one above. My sister can take\nthe one that follows her along the bank.”"
+
+msgid "TITLE_LETTER_REED_ART"
+msgstr "First pick"
+
+msgid "TEXT_LETTER_REED_ART"
+msgstr "My picture filled the tear. The pool made a copy.\n“My sister picked the reflection first.\nShe said that one moves.”"
+
+msgid "TITLE_LETTER_REED_SONG"
+msgstr "Your turn"
+
+msgid "TEXT_LETTER_REED_SONG"
+msgstr "Three notes, then still water.\nAcross the pool a reed bore a tiny message.\n“My turn when my big sister finishes.”"
+
+msgid "TITLE_LETTER_TIDE"
+msgstr "Boats in the fog"
+
+msgid "TEXT_LETTER_TIDE"
+msgstr "Salt had gathered on the paper in little islands.\n“When the fog rolls in, how will I know Dad’s boat?”\nC → F to find a friend and give petals.\nOr puff at your art stand or replay a tune at home."
+
+msgid "TITLE_LETTER_SENT_TIDE"
+msgstr "Back to Tide hollow"
+
+msgid "TEXT_LETTER_SENT_TIDE"
+msgstr "My reply is on its way to Tide hollow.\nAfter six tomorrow morning I’ll go back\nand puff at the swaying letter."
+
+msgid "TITLE_LETTER_TIDE_FRIEND"
+msgstr "A knot of flowers"
+
+msgid "TEXT_LETTER_TIDE_FRIEND"
+msgstr "Flowers swung at the mouth of the cave.\nUnder a paper wing I read,\n“Dad will tie the same flowers to the bow.”"
+
+msgid "TITLE_LETTER_TIDE_ART"
+msgstr "A sail I know"
+
+msgid "TEXT_LETTER_TIDE_ART"
+msgstr "A sketch of a sail lay under a paper wing.\nIt carried my drawing.\n“Now I’ll know it as soon as the fog lifts.”"
+
+msgid "TITLE_LETTER_TIDE_SONG"
+msgstr "A signal in the mist"
+
+msgid "TEXT_LETTER_TIDE_SONG"
+msgstr "Three notes sounded like a little ship’s whistle.\n“Dad and I have a signal now.\nWhen I hear this tune I’ll meet him on shore.”"

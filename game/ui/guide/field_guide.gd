@@ -450,11 +450,16 @@ func _physics_process(delta: float) -> void:
 				rose.notice("LOAD_FAILED")
 				load_failed.emit()
 	var free := hours.threads.selected<0 and not hours.tracking and not entering
+	var friends := hours.threads.friends
+	memory.corner.answering = free and friends.pinned<0 and friends.active<0 and hours.threads.letters.carrying>=0
 	if not entering: memory.corner.advance(delta)
 	chart.home = memory.corner.home
-	var friends := hours.threads.friends
 	friends.advance(delta,free)
-	hours.threads.surprises.advance(delta,free and friends.pinned<0 and friends.active<0)
+	var roaming := free and friends.pinned<0 and friends.active<0 and not memory.corner.editing
+	var places := hours.threads.surprises
+	places.advance(delta,roaming)
+	if roaming: hours.threads.letters.advance(places.new_loop,player.global_position,memory.life._now())
+	else: hours.threads.letters.hint = ""
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -554,6 +559,7 @@ func _context() -> String:
 	if not friends.hint.is_empty() and (friends.pinned>=0 or friends.active>=0 or (_bank_hint.is_empty() and hours.threads.surprises.hint.is_empty())):
 		if friends.active>=0: return tr(friends.hint)+"   %d%%"%roundi(friends.progress*100.)
 		return tr(friends.hint)
+	if not hours.threads.letters.hint.is_empty(): return tr(hours.threads.letters.hint)
 	var relay := hours.threads.relay
 	if hours.threads.selected<0 and friends.pinned<0 and not memory.corner._focus.is_empty():
 		return tr("NOOK_TITLE")%memory.corner._focus
@@ -701,7 +707,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if not _bank_hint.is_empty() or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0 or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if not hours.threads.letters.hint.is_empty() or not _bank_hint.is_empty() or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0 or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next

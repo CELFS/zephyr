@@ -34,6 +34,7 @@ const GAMES := RELAY+1
 var relay := preload("paper_relay.gd").new()
 var games := preload("wind_games.gd").new()
 var surprises := preload("unexpected.gd").new()
+var letters := preload("wind_letters.gd").new()
 var friends := preload("wind_friends.gd").new()
 var selected := -1:
 	set(value):
@@ -81,6 +82,8 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	life.add_child(surprises)
 	surprises.setup(life,note)
 	friends.setup(life,note)
+	letters.setup(surprises)
+	friends.petals_given.connect(letters.share)
 	life.moves.find_walker = _near_walker
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
@@ -107,6 +110,7 @@ func reset() -> void:
 	games.reset()
 	surprises.restore({})
 	friends.restore({})
+	letters.restore({})
 	relay.restore({})
 	if _life: _life.moves.seek_until = .0
 	stages.fill(0)
@@ -576,13 +580,14 @@ func snapshot() -> Dictionary:
 			slots[key] = album.size()
 			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
 		rows.append([door,slots[key]])
-	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"relay":relay.snapshot(),"friends":friends.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"relay":relay.snapshot(),"letters":letters.snapshot(),"friends":friends.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
 
 
 func restore(data: Dictionary,notes: Array[String]) -> void:
 	reset()
 	games.restore(data.get("games",{}))
 	surprises.restore(data.get("surprises",{}))
+	letters.restore(data.get("letters",{}))
 	friends.restore(data.get("friends",{}))
 	relay.restore(data.get("relay",{}))
 	stages[RELAY] = relay.replies.size()

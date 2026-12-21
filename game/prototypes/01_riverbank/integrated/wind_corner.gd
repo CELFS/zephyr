@@ -1,11 +1,15 @@
 extends RefCounted
 
+signal displayed(lines: Array)
+signal replayed(tune: PackedInt32Array)
+
 const Art := preload("corner_art.gd")
 const Kind := Art.Kind
 const Life := preload("succession.gd")
 const Limit := 24
 const Span := 1.6
 const Radius := 4
+var answering := false
 var editing := false
 var home := Vector3.INF
 var kind := Kind.BED
@@ -327,6 +331,8 @@ func _play(cell: Vector2i,item: Dictionary,at: Vector3,time: float) -> void:
 				_recent.clear()
 				_life.petals.wheel_petals(at,[Art.Inks[item.ink],Art.Cream])
 		Kind.BED,Kind.FRAME,Kind.WHEEL:
+			if item.kind==Kind.FRAME and answering:
+				displayed.emit(item.lines)
 			if item.kind==Kind.WHEEL and not tune.is_empty() and _playback.is_empty() and time-_last_note>1.:
 				_speaker = cell
 				_playback = tune.duplicate()
@@ -355,6 +361,7 @@ func advance(dt: float) -> void:
 		_life.habits.sound.chime(hub,pitch)
 		_life.petals.wheel_petals(hub,[Art.Inks[pitch]])
 		_note.call("NOOK_REPLAY")
+		if answering and _playback.is_empty(): replayed.emit(tune)
 	_beat -= dt
 	var check := _beat<=.0 and not editing and field.elapsed-field.last_blow<1.
 	if check: _beat = .11
@@ -368,7 +375,7 @@ func advance(dt: float) -> void:
 		if item.kind==Kind.FRAME and eye.distance_squared_to(at)<12. and -_life.system.camera.global_basis.z.dot(eye.direction_to(at))>.89:
 			_focus = item.title
 		if check and eye.distance_squared_to(at)<49. and (item.kind in [Kind.BELL,Kind.WHEEL] or field.elapsed-motion[1]>1.25) and field.sample_at(at,false,true,true,true).length_squared()>.16:
-			if item.kind in [Kind.BELL,Kind.WHEEL]:
+			if item.kind in [Kind.BELL,Kind.WHEEL] or (answering and item.kind==Kind.FRAME):
 				var aim := -_life.system.camera.global_basis.z.dot(eye.direction_to(at))
 				var score := aim-.002*at.distance_squared_to(eye)
 				if aim>.85 and score>best:

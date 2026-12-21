@@ -4,6 +4,14 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-21
+
+### Added
+
+- Lift unfinished letters from three hidden places with a circle of wind. Read each question in the journal or put the letter back.
+- Answer with a gift of petals to a friend, an exhibited drawing or a tune played by a pinwheel. Each place has three possible endings.
+- Return the next morning to find a keepsake in the colours of the season. Puff at it to read the ending or hear the tune again. Journeys retain letters, replies and discoveries.
+
 ## [0.65.0] - 2026-12-21
 
 ### Added

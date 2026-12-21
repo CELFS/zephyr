@@ -12,6 +12,7 @@ const Calls := [Sounds.Kind.PAPER_WIND,Sounds.Kind.REEDS,Sounds.Kind.LAP]
 const Beach := Vector2(0,27)
 const Mouth := .87
 const Foyer := 3.6
+var new_loop := false
 var homes: Array[Node3D] = []
 var guests: Array[Node3D] = []
 var gifts: Array[Node3D] = []
@@ -412,6 +413,7 @@ func advance(dt: float,free: bool) -> void:
 	var hour := _life._now()
 	var eye := _wind.player.global_position
 	var loop := _wind.eddy_serial!=_serial and _wind.eddy_time>.0 and _wind.eddy_teaches
+	new_loop = loop
 	_serial = _wind.eddy_serial
 	_free = free
 	hint = ""

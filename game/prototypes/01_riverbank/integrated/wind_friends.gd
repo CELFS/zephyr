@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal petals_given(colour: Color,days: int)
+
 const Life := preload("succession.gd")
 const Days := preload("days_out.gd")
 const Habits := preload("household_habits.gd")
@@ -183,6 +185,7 @@ func _finish(a: Days.Local,kind: int) -> void:
 		a.lonely = maxf(.0,a.lonely-.23*a.rhythm.care)
 		if kind==TimeTogether.REST: a.tired = maxf(.0,a.tired-.08)
 		if row.days<=4: _pin(a)
+	if kind==TimeTogether.PETALS: petals_given.emit(a.colour,row.days)
 	_answer(a,key+"_DONE")
 	_note.call(key)
 	if fresh and row.days==2: _note.call("BOND_PIN")

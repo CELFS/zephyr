@@ -20,6 +20,14 @@ func _ready() -> void:
 			var tip := Vector3(0.0, 0.34, end * 0.72)
 			var keel := Vector3(0.0, -0.07, end * 0.37)
 			var crease := Vector3(0.0, 0.085, end * 0.41)
+			# A rolled lip along the open side catches the light above the wet fold.
+			var lip := Vector3(.005*side,.003,0)
+			var hem := rim.lerp(seam,.067)+lip
+			var point := tip.lerp(seam,.03)+lip
+			_fold(surface, rim+lip, hem, point, FOLD)
+			_fold(surface, rim+lip, point, tip+lip, PAPER)
+			_fold(surface, rim, rim+lip, tip+lip, INSIDE)
+			_fold(surface, rim, tip+lip, tip, INSIDE)
 			_fold(surface, seam, rim, tip, PAPER)
 			_fold(surface, seam, tip, keel, INSIDE)
 			_fold(surface, seam, keel, Vector3(0, -0.07, 0), FOLD)

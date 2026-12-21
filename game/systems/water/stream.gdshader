@@ -348,6 +348,15 @@ void fragment() {
 	EMISSION += vec3(.52,.73,.66)*shards*gap_light*reach*.10;
 	EMISSION += vec3(.16,.22,.17)*gap_light*filaments*bed_light;
 	ROUGHNESS = mix(.24,.42,clamp(pressure+ice_edge+.26*rainfall,0.,1.));
+	// Refraction bands narrow towards the wet margin and vanish under ice or heavy rain.
+	if (clear_stream && !simple_water && range_m<24. && bed_light>.0) {
+		vec2 shoal = water_xz*.34-current*.095*sin(elapsed*.67);
+		float bend = texture(riffles,shoal).r;
+		float crossing = texture(riffles,shoal.yx*1.62+wave*.024+elapsed*.018).r;
+		float caustic = 1.-smoothstep(.012,.095,abs(bend-crossing));
+		float clarity = gap_light*bed_light*(1.-rainfall)*(1.-smoothstep(12.,24.,range_m));
+		EMISSION += vec3(.24,.275,.16)*caustic*clarity;
+	}
 	float clear_bank = smoothstep(.32,.88,bank + .12*(pools-.5));
 	float sheen = .81 - .19*clear_bank + .22*pow(grazing,2.) + light*(.16*glint+.14*foam);
 	float clear_pool = (1.-smoothstep(5.,15.,range_m))*(1.-smoothstep(.13,.7,grazing));

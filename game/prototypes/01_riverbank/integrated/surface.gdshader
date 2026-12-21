@@ -1,10 +1,14 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+render_mode cull_disabled, diffuse_lambert_wrap;
 uniform vec4 seasons;
 uniform float wetness;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 // Red stores oak fibres, green lime pits and blue clay inclusions.
 uniform sampler2D finishes : repeat_enable,filter_linear_mipmap;
+// Packed tangent slope, roughness and reflectance. Procedural meshes use local projection.
+uniform sampler2D relief : repeat_enable,filter_linear_mipmap;
+uniform bool grain_uv = false;
+uniform float relief_range = 24.;
 uniform int finish_kind;
 uniform bool river_stone = false;
 uniform bool simple_canopy = false;
@@ -39,6 +43,7 @@ void vertex() {
 	}
 }
 void fragment() {
+	SPECULAR = 0.;
 	vec3 tint = COLOR.rgb;
 	vec2 plane = vec2(local.x + .61*local.z,local.y + .16*local.z);
 	float tone;
@@ -184,6 +189,30 @@ void fragment() {
 		tone = .36+.26*wash+.71*fleck+.24*ring;
 		float eave = smoothstep(2.48,3.36,local.y)*(1.-smoothstep(3.36,3.65,local.y));
 		tone *= 1.-.28*eave-.22*(1.-smoothstep(.08,.57,local.y))*abs(direction.z);
+		}
+	}
+	if (finish_kind == 3 || finish_kind == 5) {
+		float distance_m = length(VERTEX);
+		float near_weight = 1.-smoothstep(relief_range*.52,relief_range,distance_m);
+		float exposed = clamp(direction.y*.6+.48,.0,1.);
+		float damp = wetness*exposed*(1.-seasons.w*.76);
+		ROUGHNESS = .84-.32*damp;
+		SPECULAR = .14+.24*damp;
+		if (near_weight>.001) {
+			vec3 n = abs(direction);
+			vec2 grain_plane = n.y>max(n.x,n.z) ? local.xz : (n.x>n.z ? local.zy : local.xy);
+			vec2 coords = grain_uv ? UV : grain_plane*vec2(.58,1.23);
+			vec4 layer = texture(relief,coords);
+			float patina = layer.a-.63;
+			tone *= 1.+near_weight*(patina*.73-.16*damp);
+			ROUGHNESS = mix(ROUGHNESS,clamp(layer.b-.37*damp,.19,.98),near_weight);
+			vec2 slope = layer.rg*2.-1.;
+			if (grain_uv) {
+				NORMAL = normalize(NORMAL+(TANGENT*slope.x+BINORMAL*slope.y)*near_weight*.63);
+			} else {
+				vec3 tilt = n.y>max(n.x,n.z) ? vec3(slope.x,0.,slope.y) : (n.x>n.z ? vec3(0.,slope.y,slope.x) : vec3(slope,0.));
+				NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*tilt*near_weight*.36);
+			}
 		}
 	}
 	ALBEDO = tint*tone;

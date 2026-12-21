@@ -241,10 +241,7 @@ func _room(lamp: MeshInstance3D,route: int,door: int) -> void:
 				var start := Vector3(side*.038,.009*j,0)
 				hairs.rod(start,start+Vector3(side*(.174+.011*j),.032*(j-1),.061),.0026,Art.PAPER,.18,3)
 		r.whiskers = hairs.place(r.cat,Vector3(-.21,.16,.222))
-		var tail := Shape.new()
-		tail.rod(Vector3.ZERO,Vector3(.08,.01,.265),.048,Art.HONEY)
-		tail.rod(Vector3(.08,.01,.265),Vector3(-.13,.032,.329),.045,Art.PAPER)
-		r.tail = tail.place(r.cat,Vector3(.223,.048,.04))
+		r.tail = preload("companion_meshes.gd").attach(r.cat,&"Curl",Vector3(.223,.048,.04))
 	var pot := Shape.new()
 	pot.rod(Vector3.ZERO,Vector3.UP*.19,.104,Art.OAK,1.36,8)
 	pot.place(r.root,Vector3(x,1.023,2.02)).visibility_range_end = 36.
@@ -621,6 +618,8 @@ func advance(dt: float,hour: float) -> void:
 			for j in 2:
 				r.ears[j].rotation.z = (.18+.44*r.flick*sin(t*12.+j))*(1. if j==0 else -1.)
 			r.tail.rotation.y = .26*sin(t*.97)+r.stir*sin(t*5.)+.57*r.flick
+			r.tail.rotation.x = -.37*swipe-.17*r.stir
+			r.tail.rotation.z = .21*swipe-.12*r.flick
 		if _delay<=0.: _touch(r,hour)
 	if _delay<=0.: _delay = .23
 

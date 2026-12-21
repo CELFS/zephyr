@@ -4,6 +4,15 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-21
+
+### Changed
+
+- Reworked the quay roof, shutters and gables, with baked shading, wood grain and slate relief. Added shared roof joinery, bridge fittings, furniture and details on paper boats, chimes and pinwheels.
+- Added fern fronds, layered granite, branching crowns, island foliage and finer gravel. Morning mist settles near the valley floor and the sun catches cloud edges and shallow water.
+- Updated the tabby, puppy, hats, clothing folds and the way children walk and animals react. Existing saves and controls carry over.
+- Scaled surface detail with quality and distance. Grass highlights fade as blades narrow on screen.
+
 ## [0.66.0] - 2026-12-21
 
 ### Added

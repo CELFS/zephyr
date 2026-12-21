@@ -41,7 +41,14 @@ static func island(parent: Node3D,terrain: StaticBody3D,i: int) -> Node3D:
 			var q := Vector2(x*2,z*2)-Vector2.ONE*Isles.RADIUS
 			var h := Isles.height(i,q)
 			var cap := smoothstep(2.4,3.3,h) if i==Isles.Isle.MOON else smoothstep(12.,15.,h)
+			var strata := sin(q.x*.31+sin(q.y*.47))*.57+sin(q.y*.16-q.x*.11)*.43
 			var tint := rock.lerp(grass,cap).lightened(.07*sin(x*7.9+z*3.1))
+			if i==Isles.Isle.GATES:
+				tint = tint.lerp(Color("8d9555"),.34*smoothstep(.21,.88,strata)*smoothstep(3.,9.,h))
+			elif i==Isles.Isle.MOON:
+				var dune := smoothstep(.46,1.86,h)*(1.-cap)
+				tint = tint.lerp(Color("f7ddad"),dune*(.37+.27*strata))
+			tint = tint.darkened(.26*(1.-smoothstep(.13,1.13,h+.17*strata)))
 			if i==Isles.Isle.OCHRE: tint = tint.lerp(Color("fac27a"),.52*pow(absf(sin(h*1.16)),6.))
 			tint = tint.lerp(Color("306a72"),.62*(1.-smoothstep(-1.2,.67,h)))
 			surface.set_color(tint)
@@ -109,8 +116,17 @@ static func _dunes(rock: Shape,s: Shape) -> void:
 			var mid := stem+ray*1.21+Vector3.UP*.44
 			var tip := stem+ray*2.32-Vector3.UP*.57
 			var leaf := Color("64904d").lightened(.06*(j%4))
-			s.triangle(stem,mid+side,mid-side,leaf)
-			s.triangle(mid-side,mid+side,tip,leaf.darkened(.15))
+			# The outer pinnae droop while the crown keeps a firm midrib.
+			s.triangle(stem,mid+side*.42,mid-side*.42,leaf)
+			for n in 5:
+				var t := n*.2
+				var root := mid.lerp(tip,t)+Vector3.UP*.19*sin(t*PI)
+				var end := mid.lerp(tip,t+.2)+Vector3.UP*.19*sin((t+.2)*PI)
+				for half: int in [-1,1]:
+					var offset := side*half*(1.-t*.73)
+					var edge := root+offset-Vector3.UP*(.19+.061*sin(n+j))
+					s.triangle(root,edge,end,leaf.darkened(.09+.07*half))
+					s.triangle(end,edge,edge+ray*.179,leaf.darkened(.21))
 	for j in 84:
 		var q := Vector2(33.*sin(j*7.15),-14.+12.*sin(j*4.3))
 		if absf(q.x)<5.: continue

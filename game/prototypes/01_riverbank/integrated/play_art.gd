@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Companions := preload("companion_meshes.gd")
 const Shape := preload("shapes.gd")
 const Gait := preload("gait.gd")
 const Tailoring := preload("tailoring.gd")
@@ -27,10 +28,17 @@ static func child(second: bool,visitor := false) -> Node3D:
 	coat.rod(Vector3.UP*.386,Vector3.UP*.437,.067,SKIN,.93,9)
 	for i in 4: coat.oval(Vector3(0,.04+i*.075,-.14),Vector3.ONE*.013,Honey)
 	coat.box(Vector3(.094,.104,-.117),Vector3(.089,.079,.018),dye.darkened(.14),Basis(Vector3.UP,-.4))
+	for side: int in [-1,1]:
+		coat.rod(Vector3(.092*side,.378,-.092),Vector3(.024*side,.298,-.14),.021,Cream,.32,6)
+		coat.rod(Vector3(.027*side,.293,-.141),Vector3(.091*side,.371,-.095),.005,Honey,.82,4)
 	var eyes := Shape.new()
 	for j in 9:
 		var angle := j*.34-1.36
-		s.oval(Vector3(.164*sin(angle),.684+.02*sin(j*1.63),-.14*cos(angle)),Vector3(.045,.063,.051),hair.lightened(.046))
+		var start := Vector3(.14*sin(angle),.742,-.102*cos(angle))
+		var bend := Vector3(.186*sin(angle),.658,-.213*cos(angle))
+		var tip := Vector3(.169*sin(angle+.128),.62+.027*sin(j*1.63),-.168*cos(angle)-.012)
+		Tailoring.lock(s,start,bend,tip,.045,hair.lightened(.015*(j%3)))
+	s.oval(Vector3(0,.526,-.188),Vector3(.016,.017,.015),SKIN.darkened(.045),0,7)
 	for side: int in [-1,1]:
 		var eye := Vector3(.066*side,.557,-.178)
 		eye.y = 0.
@@ -45,9 +53,7 @@ static func child(second: bool,visitor := false) -> Node3D:
 			s.oval(Vector3(.168*side,.679,.089),Vector3.ONE*.082,hair)
 			s.rod(Vector3(.135*side,.642,.07),Vector3(.174*side,.664,.08),.067,Red)
 	if not second:
-		s.rod(Vector3.UP*.68,Vector3.UP*.713,.205,Honey,.95,14)
-		s.oval(Vector3(0,.708,-.132),Vector3(.192,.016,.13),Honey)
-		s.oval(Vector3(0,.702,.009),Vector3(.192,.115,.18),Honey)
+		Companions.wear(s,&"Straw")
 	if visitor:
 		s.rod(Vector3.UP*.641,Vector3.UP*.672,.195,Cream,1.,14)
 		s.oval(Vector3(.117,.682,-.15),Vector3.ONE*.044,Red)
@@ -81,7 +87,8 @@ static func attention(kid: Node3D,point: Vector3,time: float,dt: float) -> void:
 	var ease := 1.-exp(-dt*9.)
 	neck.rotation.y = lerp_angle(neck.rotation.y,turn,ease)
 	neck.rotation.x = lerp_angle(neck.rotation.x,pitch,ease)
-	neck.rotation.z = .051*sin(time*1.91)
+	var tilt := .047*sin(time*1.91)-.11*turn*absf(pitch)
+	neck.rotation.z = lerp_angle(neck.rotation.z,tilt,ease)
 	var eyes := neck.get_child(1) as Node3D
 	eyes.scale.y = .12+.88*smoothstep(.0,.096,absf(fposmod(time,3.73)-.12))
 
@@ -97,19 +104,7 @@ static func pup() -> Node3D:
 		var offset := Vector3((j-3)*.032,.462-.005*absf(j-3),.047)
 		s.oval(offset,Vector3(.034,.028,.108-.017*absf(j-3)),Wood.lightened(.18),0,6)
 	var trunk := s.place(dog)
-	var face := Shape.new()
-	face.oval(Vector3.ZERO,Vector3(.192,.176,.174),Honey,0,14)
-	face.oval(Vector3(0,-.053,-.146),Vector3(.114,.087,.104),Cream)
-	face.oval(Vector3(0,-.012,-.231),Vector3(.048,.031,.024),Ink)
-	face.oval(Vector3(0,-.127,-.192),Vector3(.031,.039,.017),Color("e97a6b"))
-	for side: int in [-1,1]:
-		var eye := Vector3(.086*side,.024,-.156)
-		face.oval(eye,Vector3.ONE*.023,Ink)
-		face.oval(eye+Vector3(0,.045,.013),Vector3(.035,.016,.019),Cream,0,7)
-		for j in 3:
-			face.oval(Vector3((.039+.013*j)*side,-.051-.012*(j%2),-.241+.007*j),Vector3.ONE*.005,Wood,0,4)
-		face.oval(eye+Vector3(.005,.009,-.019),Vector3.ONE*.007,Cream)
-	var head := face.place(trunk,Vector3(0,.535,-.277))
+	var head := Companions.attach(trunk,&"Puppy",Vector3(0,.535,-.277))
 	for side: int in [-1,1]:
 		var ear := Shape.new()
 		ear.oval(Vector3(.024*side,-.069,.0),Vector3(.061,.126,.089),Wood,.27*side)
@@ -120,13 +115,9 @@ static func pup() -> Node3D:
 	tail.rod(Vector3(0,.139,.17),Vector3(0,.24,.185),.039,Cream,.45)
 	tail.place(trunk,Vector3(0,.368,.227))
 	for i in 4:
-		var leg := Shape.new()
-		leg.rod(Vector3.ZERO,Vector3.DOWN*.128,.064,Honey,.7,7)
-		var joint := leg.place(trunk,Vector3(.093*(1 if i%2 else -1),.258,.178*(1 if i>1 else -1)))
-		var paw := Shape.new()
-		paw.rod(Vector3.UP*.012,Vector3.DOWN*.077,.046,Cream,.91,7)
-		paw.oval(Vector3(0,-.091,-.016),Vector3(.054,.047,.073),Cream,0.,7)
-		paw.place(joint,Vector3.DOWN*.123)
+		var hip := Vector3(.093*(1 if i%2 else -1),.258,.178*(1 if i>1 else -1))
+		var joint := Companions.attach(trunk,&"Haunch",hip)
+		Companions.attach(joint,&"Sock",Vector3.DOWN*.123)
 	return dog
 
 
@@ -138,10 +129,13 @@ static func pinwheel(dyes: Array[Color]) -> Mesh:
 		var dye := dyes[i%dyes.size()]
 		var fold := .218*edge+.083*tip+Vector3.BACK*.073
 		var corner := .29*tip+Vector3.BACK*.015
-		rotor.triangle(Vector3.ZERO,.276*edge,fold,dye)
+		var curl := fold.lerp(.276*edge,.49)+Vector3.BACK*.026
+		rotor.triangle(Vector3.ZERO,.276*edge,curl,dye)
+		rotor.triangle(Vector3.ZERO,curl,fold,dye.lightened(.12))
 		rotor.triangle(Vector3.ZERO,fold,corner,dye.darkened(.22))
 		rotor.triangle(.32*edge,corner,fold,dye.lightened(.24))
-		rotor.triangle(.32*edge,.276*edge,fold,Cream)
+		rotor.triangle(.32*edge,.276*edge,curl,Cream)
+		rotor.triangle(.32*edge,curl,fold,Cream.darkened(.09))
 	rotor.oval(Vector3.BACK*.045,Vector3.ONE*.047,Honey)
 	rotor.oval(Vector3.BACK*.084,Vector3.ONE*.018,Ink,.0,6)
 	return rotor.finish()

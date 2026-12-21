@@ -77,7 +77,7 @@ static func distant(skin: Color,hair: Color,coat: Color,cap: bool,bun: bool,pain
 
 
 # The parting and tapered tips follow the skull, leaving the eyelids clear.
-static func _lock(body: Shapes,a: Vector3,b: Vector3,c: Vector3,wide: float,tint: Color) -> void:
+static func lock(body: Shapes,a: Vector3,b: Vector3,c: Vector3,wide: float,tint: Color) -> void:
 	var last := a
 	var span := Vector3.RIGHT*wide*.64
 	var ridge := Vector3.FORWARD*wide*.35
@@ -123,9 +123,9 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 		var taper := Vector3(tip_x,tip_y,-.024-.151*sqrt(1.-pow(tip_x/.154,2.)))
 		var bend := Vector3(u-part*.013,.751+.021*rise,-.203+.051*absf(u)*8.)
 		var tint := hair.lightened(.026*(j%3))
-		_lock(body,root,bend,taper,.023+.004*cos(j+identity),tint)
+		lock(body,root,bend,taper,.023+.004*cos(j+identity),tint)
 		var sweep := Vector3(.006*part,.001,-.011)
-		_lock(body,root+sweep,bend+sweep,taper+sweep*.26,.004,tint.lightened(.074))
+		lock(body,root+sweep,bend+sweep,taper+sweep*.26,.004,tint.lightened(.074))
 	for j in 13:
 		var angle := -.34+j*(PI+.68)/12.
 		var tuft := Vector3(cos(angle)*.124,.077+.013*sin(j*3.7),sin(angle)*.136+.025)

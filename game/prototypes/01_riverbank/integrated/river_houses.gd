@@ -69,8 +69,8 @@ static func build(site: Node3D, quay: bool) -> void:
 	if quay:
 		var exterior := preload("quay.glb").instantiate()
 		site.add_child(exterior)
-		(exterior.get_node("Oak") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TIMBER)
-		(exterior.get_node("Slate") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TILE)
+		(exterior.get_node("Oak") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TIMBER,true)
+		(exterior.get_node("Slate") as MeshInstance3D).material_override = Surfaces.paint(Surfaces.Kind.TILE,true)
 		_station(shell,pieces)
 	else:
 		_dye_house(shell,pieces)

@@ -71,6 +71,12 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color,count: int) -> vo
 	for j: int in [-1,1]:
 		for k: int in [-1,1]:
 			wood.box(desk+Vector3(.53*j,-.39,.36*k),Vector3(.082,.78,.082),OAK)
+	for side: int in [-1,1]:
+		s.box(desk+Vector3(0,-.091,.36*side),Vector3(1.09,.108,.044),OAK)
+		s.box(desk+Vector3(.53*side,-.55,0),Vector3(.051,.068,.72),OAK)
+		for end: int in [-1,1]:
+			var corner := desk+Vector3(.53*side,-.091,.406*end)
+			s.rod(corner,corner+Vector3.BACK*.012*end,.017,HONEY,.88,5)
 	Supper.cup(s,desk+Vector3(-.44,.044,.19),dye)
 	s.box(desk+Vector3(.22,.059,.15),Vector3(.61,.03,.41),dye)
 	s.box(desk+Vector3(.22,.094,.15),Vector3(.58,.051,.38),PAPER)
@@ -84,7 +90,11 @@ static func furnish(root: Node3D,w: float,kind: int,dye: Color,count: int) -> vo
 	wood.box(chest+Vector3.UP*.34,Vector3(.66,.066,.94),HONEY)
 	for i in 2:
 		s.box(chest+Vector3(.32,(i-.5)*.266,0),Vector3(.031,.237,.83),dye)
-		s.oval(chest+Vector3(.35,(i-.5)*.266,0),Vector3.ONE*.046,Supper.GOLD)
+		var pull := chest+Vector3(.342,(i-.5)*.266,0)
+		s.box(pull,Vector3(.02,.075,.14),INK)
+		s.oval(pull+Vector3.RIGHT*.028,Vector3(.035,.034,.057),Supper.GOLD,0,6)
+		for edge: int in [-1,1]:
+			s.box(pull+Vector3(-.005,edge*.093,0),Vector3(.013,.016,.76),HONEY)
 	var shelf := Vector3(w-.32,1.31,-.38)
 	wood.box(shelf,Vector3(.47,.071,1.12),OAK)
 	for i in 3:
@@ -192,18 +202,7 @@ static func eyes() -> Mesh:
 
 
 static func cat() -> Mesh:
-	var s := Shape.new()
-	var fur := Color("ce7940")
-	s.oval(Vector3(0,.14,0),Vector3(.35,.164,.208),fur)
-	s.oval(Vector3(-.21,.21,.095),Vector3(.162,.148,.149),PAPER)
-	for j: int in [-1,1]:
-		var cheek := Vector3(-.21+j*.074,.21,.223)
-		s.oval(cheek+Vector3(-.024*j,-.039,.009),Vector3(.057,.034,.039),PAPER)
-		s.rod(cheek+Vector3(-.031,.004,.004),cheek+Vector3(.031,.004,.004),.004,INK,.65,4)
-	s.oval(Vector3(-.21,.185,.27),Vector3(.022,.014,.013),Color("b87065"))
-	for i in 4:
-		s.oval(Vector3(.026+i*.064,.274-.015*i,.047),Vector3(.021,.04,.114),OAK)
-	return s.finish()
+	return preload("companion_meshes.gd").piece(&"Tabby")
 
 
 static func leaf() -> Mesh:

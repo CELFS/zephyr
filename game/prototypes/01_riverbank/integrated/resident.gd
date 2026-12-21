@@ -246,9 +246,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 			portrait.rod(glass+Vector3(side*.046,0,0),Vector3(side*.172,.659,.0),.005,BOOT)
 		portrait.rod(Vector3(-.02,.668,-.184),Vector3(.02,.668,-.184),.005,BOOT)
 	elif keeper:
-		portrait.oval(Vector3(0,.826,0),Vector3(.179,.092,.182),coat)
-		portrait.oval(Vector3(0,.784,-.141),Vector3(.139,.022,.116),BOOT)
-		portrait.oval(Vector3(0,.794,-.148),Vector3(.142,.018,.119),coat.lightened(.11))
+		preload("companion_meshes.gd").wear(portrait,&"Cap",coat)
 		for k in 12:
 			var rim := Vector3(.173,.804,0).rotated(Vector3.UP,k*TAU/12.)
 			portrait.rod(rim,rim.rotated(Vector3.UP,TAU/12.),.008,lining,1.,4)

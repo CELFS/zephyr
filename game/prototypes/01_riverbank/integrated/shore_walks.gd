@@ -315,7 +315,7 @@ func _doorsteps() -> void:
 		root.set_meta(&"floor",Vector2(width,level))
 		root.set_meta(&"height",2.56 if i>1 else 3.21)
 		var base := Vector3(0,level,-2.62)
-		Houses._house(walls,trim,base,color,width,2.56 if i>1 else 3.21,true,paths.occupants.get(Vector2i(i,-1),1))
+		Houses._house(root,walls,trim,base,color,width,2.56 if i>1 else 3.21,true,paths.occupants.get(Vector2i(i,-1),1))
 		var panes := Shapes.new()
 		panes.oval(Vector3.ZERO,Vector3(.115,.19,.115),Color("ffdb7c"))
 		var light := panes.place(root,base+Vector3(.73,1.92,2.32),glow)

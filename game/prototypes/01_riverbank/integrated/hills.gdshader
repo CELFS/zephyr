@@ -148,13 +148,21 @@ void fragment() {
 	turf = mix(turf,vec3(.71,.8,.87)*(.83+.29*flecks),dusting*.93);
 	turf *= 1.-wetness*(.12+.17*worn+.063*low+.31*tread);
 	ROUGHNESS = .94-wetness*(.17+.32*low);
-	if (!simple_ground && far_bank<.6) {
+	if (!simple_ground && length(VERTEX)<16.) {
 		vec2 gravel = p*vec2(17.,21.)+vec2(p.y*.6,sin(p.x*4.)*.12);
-		vec2 chips = fract(gravel)-.5;
-		float pebble = seed(floor(gravel));
-		float lip = (1.-smoothstep(.19,.37,length(chips)))*smoothstep(.48,.87,pebble);
+		// Offset and flatten each grain inside its cell. Fade before the rim becomes subpixel.
+		vec2 cell = floor(gravel);
+		float pebble = seed(cell);
+		float drift = seed(cell+vec2(37.,13.));
+		vec2 chips = fract(gravel)-.5-(vec2(pebble,drift)-.5)*.23;
+		chips.y = chips.y*(1.+.71*drift)+chips.x*(pebble-.5);
+		float rim_size = .13+.164*drift;
+		float radius = length(chips);
+		float lip = 1.-smoothstep(rim_size*.53,rim_size,radius);
 		float exposed = max(max(beach,worn),max(bank,rock));
-		turf += vec3(.136,.101,.073)*lip*(.51-chips.y)*exposed*(1.-dusting)*(1.-smoothstep(3.,16.,length(VERTEX)));
+		float gravel_mix = exposed*(1.-dusting)*(1.-smoothstep(3.,16.,length(VERTEX)));
+		float relief_chip = lip*(.69-chips.y)-(1.-smoothstep(rim_size,rim_size+.064,radius))*.31;
+		turf += mix(vec3(.13,.103,.076),vec3(.098,.112,.136),pebble)*relief_chip*gravel_mix*smoothstep(.24,.72,pebble);
 	}
 	turf *= 1.-.24*cloud_shade(grain,p,sun_ray,simple_ground);
 	turf *= mix(vec3(1.),vec3(.56,.65,.72),contact*(1.-.57*dusting));

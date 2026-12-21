@@ -190,7 +190,9 @@ func _process(delta: float) -> void:
 			_last_curl[i] = _curl[i]
 		var upper := ARM+LINKS*i
 		var thigh := LEG+LINKS*i
-		set_bone_pose_rotation(BENDS+i*2,Quaternion.IDENTITY.slerp(_controls[upper+1].quaternion,.5))
+		# Keep the elbow fold aligned with flexion while pronation follows the wrist.
+		var elbow := _controls[upper+1].rotation
+		set_bone_pose_rotation(BENDS+i*2,Quaternion.from_euler(Vector3(elbow.x*.5,elbow.y*.19,elbow.z*.5)))
 		set_bone_pose_rotation(BENDS+i*2+1,Quaternion.IDENTITY.slerp(_controls[thigh+1].quaternion,.5))
 		set_bone_pose(upper,to_spine*_controls[upper].transform)
 		set_bone_pose(thigh,Transform3D(_controls[thigh].basis,_controls[thigh].position-pelvis))
@@ -212,6 +214,12 @@ static func _tube(tool: SurfaceTool,offset: int,origin: Vector3,rows: Array[Vect
 			var angle := TAU*j/STEPS
 			var axis := Vector3(cos(angle),0,sin(angle))
 			var pleat := .028*sin(5.*angle+section.x*19.) if cloth!=2 else .0
+			# Cloth gathers on the inside of a bent elbow and behind the knee.
+			if cloth==0 or cloth==3:
+				var crease := .36 if cloth==3 else .278
+				var inside := maxf(.0,axis.z if cloth==3 else -axis.z)
+				var gather := 1.-smoothstep(.0,.105,absf(section.x-crease))
+				pleat += gather*inside*.077*cos((section.x-crease)*91.+axis.x*2.)
 			var ring := axis*Vector3(section.y,0,section.z)*(1.+pleat)
 			var end_weight := .0
 			if cloth==2: end_weight = smoothstep(.498,.548,section.x)*.68

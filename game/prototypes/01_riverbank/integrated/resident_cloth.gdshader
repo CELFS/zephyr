@@ -43,6 +43,11 @@ void fragment() {
 			float wave = .498+.009*abs(sin(UV.x*41.));
 			if (edge>.58 || abs(drop-.438)<.007 || abs(drop-wave)<.006) tint = linen;
 			if (abs(drop-.463)<.008 && stitch<.21) tint = mix(linen,cuff,.36);
+			// Double topstitch on the turned pocket, with shadow below the lip.
+			float pocket = max(edge*.28-.114,abs(drop-.634)-.084);
+			float border = max(fwidth(pocket),.0008);
+			tint *= 1.-.18*(1.-smoothstep(.0,.009,abs(pocket)));
+			tint = mix(tint,linen,.44*(1.-smoothstep(.001,.001+border,abs(pocket+.008))));
 			tint *= .86+.14*cos(UV.x*19.);
 		}
 	} else if (UV2.x>2.5) {
@@ -73,5 +78,5 @@ void fragment() {
 	tint *= 1.+.11*edge*edge;
 	BACKLIGHT = tint*.16;
 	ALBEDO = tint*(1.+.09*thread*fabric*sin(weave.x*6.283)*sin(weave.y*6.283));
-	ROUGHNESS = .87;
+	ROUGHNESS = mix(.69,.89,fabric);
 }

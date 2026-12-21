@@ -230,7 +230,7 @@ func pose(kid: Node3D) -> void:
 			kid.position = FOOT.lerp(Vector3(1.45,0,0),1.-sit)
 	kid.rotation.y = -PI*.5
 	torso.position.y = lerpf(.51,.084,sit)
-	torso.rotation.x = pump-.09*sit
+	torso.rotation = Vector3(pump-.09*sit,0,0)
 	for j in 2:
 		var leg := kid.get_child(j+1) as MeshInstance3D
 		var arm := torso.get_child(j) as Node3D

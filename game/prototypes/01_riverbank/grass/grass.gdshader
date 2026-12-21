@@ -110,9 +110,10 @@ void fragment() {
 	float rib = 1.-smoothstep(.04,.36,abs(UV.x-.5));
 	ALBEDO = blade_color*(.89+.14*rib+.12*UV.x);
 	float lip = smoothstep(.27,.49,abs(UV.x-.5));
-	ALBEDO *= 1.+.07*lip+.086*sin(UV.x*23.)*UV.y;
+	float resolved = 1.-smoothstep(.11,.37,fwidth(UV.x));
+	ALBEDO *= 1.+.07*lip+.086*sin(UV.x*23.)*UV.y*resolved;
 	BACKLIGHT = blade_color*UV.y*vec3(.32,.28,.15);
 	ALBEDO += against_light*vec3(.101,.078,.008)*(.31+lip);
 	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
-	EMISSION = blade_color*vec3(.24,.18,.045)*against_light + vec3(1.35,1.17,.76)*drop*bead+against_light*lip*vec3(.063,.049,.004);
+	EMISSION = blade_color*vec3(.24,.18,.045)*against_light + vec3(1.35,1.17,.76)*drop*bead*resolved+against_light*lip*vec3(.063,.049,.004);
 }

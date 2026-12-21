@@ -27,12 +27,20 @@ func build(parent: Node3D) -> void:
 	_lake(parent)
 
 
-static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float,open := false,residents := 1) -> void:
+static func _house(parent: Node3D,walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h: float,open := false,residents := 1) -> void:
 	if open:
 		preload("room_art.gd").shell(walls,wood,p,tint,w,h,residents)
 		if residents>1: h += 2.36
 	else:
 		walls.box(p+Vector3.UP*(h*.5-.23),Vector3(w*2,h+.44,4.3),SNOW)
+	# Keep the structural roof for landing and distant views. All homes share the trim mesh.
+	var roof := preload("roof.glb").instantiate() as Node3D
+	parent.add_child(roof)
+	roof.position = p+Vector3.UP*h
+	roof.scale.x = w/2.4
+	var timber := roof.get_node("Carpentry") as MeshInstance3D
+	timber.material_override = Surfaces.paint(Surfaces.Kind.TIMBER)
+	timber.visibility_range_end = 54.
 	for side: int in [-1,1]:
 		var x := side*w
 		walls.triangle(p+Vector3(x,h,-2.15),p+Vector3(x,h+1.68,0),p+Vector3(x,h,2.15),SNOW)
@@ -61,10 +69,13 @@ static func _house(walls: Shapes,wood: Shapes,p: Vector3,tint: Color,w: float,h:
 
 func _harbour(parent: Node3D) -> void:
 	var site := Country.PORT
+	var base := Node3D.new()
+	parent.add_child(base)
+	base.position = site
 	var walls := Shapes.new()
 	var pier := Shapes.new()
 	for i in 3:
-		_house(walls,pier,Vector3((i-1)*7.47,0,-5.1+.74*cos(i*2.)),[RUST,BLUE,SLATE][i],2.92,3.11+.62*(i%2))
+		_house(base,walls,pier,Vector3((i-1)*7.47,0,-5.1+.74*cos(i*2.)),[RUST,BLUE,SLATE][i],2.92,3.11+.62*(i%2))
 	for i in 27:
 		var z := i*1.64+4.
 		var breadth := 4.3 if i<23 else 11.
@@ -80,9 +91,6 @@ func _harbour(parent: Node3D) -> void:
 		pier.rod(p,p+Vector3.UP*1.01,.41,OAK,.87,14)
 		for k in 3:
 			pier.rod(p+Vector3.UP*(.14+.32*k),p+Vector3.UP*(.2+.32*k),.422-.017*k,SLATE,1.,14)
-	var base := Node3D.new()
-	parent.add_child(base)
-	base.position = site
 	walls.support(base,Surfaces.paint(Surfaces.Kind.LIME))
 	pier.support(base,Surfaces.paint(Surfaces.Kind.TIMBER))
 
@@ -108,8 +116,8 @@ func _beacon(parent: Node3D) -> void:
 	iron.rod(Vector3.UP*23.12,Vector3.UP*24.73,2.59,RUST,.12,24)
 	iron.rod(Vector3.UP*24.5,Vector3.UP*26.6,.091,BRASS)
 	iron.box(Vector3(0,1.39,3.82),Vector3(1.79,2.81,.14),BLUE)
-	_house(tower,iron,Vector3(6.21,0,-.62),RUST,2.27,2.97)
 	var base := Node3D.new()
+	_house(base,tower,iron,Vector3(6.21,0,-.62),RUST,2.27,2.97)
 	base.position = Country.LIGHT
 	parent.add_child(base)
 	tower.support(base,Surfaces.paint(Surfaces.Kind.LIME))

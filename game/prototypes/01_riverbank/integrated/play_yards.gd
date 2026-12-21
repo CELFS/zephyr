@@ -539,6 +539,9 @@ func _kid(y: Yard,i: int,dt: float,playing: bool,ride: bool) -> bool:
 	var chest := kid.get_child(0) as Node3D
 	chest.position.y = lerpf(.51,seat.y+.075,y.seated)+.011*sin(y.phase*3.+i)
 	chest.rotation.x = -.1*y.seated+.048*sin(y.phase*3.+i)
+	var sway := sin(y.stride[i]) if moving else .0
+	chest.rotation.y = lerp_angle(chest.rotation.y,-.084*sway,1.-exp(-dt*11.))
+	chest.rotation.z = lerp_angle(chest.rotation.z,.044*sway,1.-exp(-dt*11.))
 	for j in 2:
 		var leg := kid.get_child(j+1) as MeshInstance3D
 		var arm := chest.get_child(j) as Node3D
@@ -663,10 +666,11 @@ func _dog(y: Yard,dt: float,playing: bool,outside: bool,hour: float) -> void:
 	var body := dog.get_child(0) as Node3D
 	var head := body.get_child(0) as Node3D
 	var tail := body.get_child(1) as Node3D
-	head.rotation.x = -.37 if y.chasing or not moving and not y.carrying else .09
+	var sniff := -.37 if y.chasing or not moving and not y.carrying else .09
+	var nod := .057*sin(y.stride.z*2.-.65) if moving and not y.carrying else .0
 	var bow := sin(PI*y.bow/1.28) if not moving else .0
 	body.rotation.x = -.22*bow
-	head.rotation.x += .49*bow
+	head.rotation.x = lerp_angle(head.rotation.x,sniff+nod+.49*bow,1.-exp(-dt*14.))
 	if y.walk.drink>.0 or food and not moving:
 		body.rotation.x = -.45
 		head.rotation.x = -.64+.072*sin(y.phase*18.)

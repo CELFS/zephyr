@@ -1,5 +1,5 @@
 """Rebuild the riverside station's editable roof and shutters and export the game GLB.
-Run from zephyr with Blender 4.5 LTS. Regeneration replaces both files.
+Run from zephyr with Blender 4.5 LTS. Regeneration replaces the model, GLB and packed material maps.
  /Applications/Blender.app/Contents/MacOS/Blender -b -t 2 --factory-startup --python-exit-code 1 -P source-assets/quay/build.py
 """
 from math import cos, sin, pi
@@ -8,12 +8,74 @@ from random import Random
 
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parents[1] / "game/prototypes/01_riverbank/integrated/quay.glb"
 rng = Random(72)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
+
+
+def relief_maps():
+    # Periodic fibres and mineral pores. RG store tangent slopes, B roughness, A reflectance.
+    size = 512
+    y, x = np.mgrid[:size,:size] / size
+    noise = np.random.default_rng(72)
+    def field(w, h):
+        grid = noise.normal(size=(h,w))
+        a, b = (x*w).astype(int), (y*h).astype(int)
+        f, g = x*w-a, y*h-b
+        f, g = f*f*(3-2*f), g*g*(3-2*g)
+        lower = grid[b,a]*(1-f)+grid[b,(a+1)%w]*f
+        upper = grid[(b+1)%h,a]*(1-f)+grid[(b+1)%h,(a+1)%w]*f
+        return lower*(1-g)+upper*g
+    grit = field(256,256)
+    pores = field(40,40)*.5+field(96,96)*.35+grit*.26
+    rings = y*27 + field(4,6)*.45 + field(7,20)*.12
+    knots = np.zeros_like(x)
+    for u,v in [(.28,.31),(.73,.79)]:
+        r = np.hypot((x-u)*8,(y-v)*23)
+        knots += np.exp(-r*r)*(.6+.4*np.cos(16*r))
+        rings += (y-v)*51*np.exp(-r*r*.38)
+    oak = .36*np.sin(2*pi*rings)+field(8,175)*.45+grit*.09-1.75*knots
+    for name, height in [('oak',oak),('slate',pores)]:
+        dx,dy = [np.roll(height,1,i)-np.roll(height,-1,i) for i in (1,0)]
+        pixels = np.stack((.5+.19*dx,.5-.19*dy,.76+.12*height,.63+.22*height),axis=-1)
+        image = bpy.data.images.new(name,size,size,alpha=True)
+        image.colorspace_settings.name = 'Non-Color'
+        image.alpha_mode = 'CHANNEL_PACKED'
+        image.pixels.foreach_set(np.clip(pixels,.04,.96).astype('f').ravel())
+        image.filepath_raw = str(TARGET.with_name(name+"_relief.png"))
+        image.file_format = 'PNG'
+        image.save()
+        bpy.data.images.remove(image)
+
+
+def bake(mesh, tree):
+    # Project along the longest edge of each board. Bake short-range occlusion into the tint.
+    uv = mesh.uv_layers.new(name='Grain')
+    attr = mesh.color_attributes['Tint']
+    points = mesh.vertices
+    for face in mesh.polygons:
+        n = face.normal
+        edges = [points[i].co-points[j].co for i,j in face.edge_keys]
+        along = max(edges,key=lambda e:e.length_squared).normalized()
+        across = n.cross(along)
+        rays = [(n*.65+along*cos(i*pi/4)+across*sin(i*pi/4)).normalized() for i in range(8)]
+        for k in face.loop_indices:
+            i = mesh.loops[k].vertex_index
+            p = points[i].co
+            uv.data[k].uv = (p.dot(along)*.58,p.dot(across)*1.23)
+            source = p.lerp(face.center,.06)+n*.004
+            shade = 0.
+            for ray in rays:
+                distance = tree.ray_cast(source,ray,.36)[3]
+                if distance is not None:
+                    shade += (1-distance/.36)*.061
+            colour = attr.data[i].color
+            attr.data[i].color = (*(c*(1-shade) for c in colour[:3]),1.)
 
 
 class Finish:
@@ -42,7 +104,7 @@ class Finish:
         self.face([a+p for p in reversed(ring)], colour, .82)
         self.face([b+p for p in ring], colour, .92)
 
-    def finish(self):
+    def finish(self, tree):
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata(self.vertices, [], self.faces)
         assert not mesh.validate()
@@ -50,6 +112,7 @@ class Finish:
         for dst, src in zip(attr.data, self.colours):
             dst.color = src
         mesh.color_attributes.active_color = attr
+        bake(mesh, tree)
         mat = bpy.data.materials.new(self.name)
         mat.use_nodes = True
         nodes = mat.node_tree.nodes
@@ -127,7 +190,10 @@ for j in range(15):
         end = x if j==0 else x+.41
         slate.face([arch(end,k*pi/8,.145 if j==0 else .128) for k in range(9)][::1 if j==0 else -1],"354959")
 
+relief_maps()
+tree = BVHTree.FromPolygons(oak.vertices+slate.vertices, oak.faces+[
+    tuple(i+len(oak.vertices) for i in face) for face in slate.faces])
 for finish in (oak, slate):
-    finish.finish()
+    finish.finish(tree)
 bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "quay.blend"), compress=True)
 bpy.ops.export_scene.gltf(filepath=str(TARGET), export_format='GLB', export_vertex_color='ACTIVE')

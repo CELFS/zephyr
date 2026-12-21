@@ -19,6 +19,9 @@ static func apply(scene: Node,quality: int,resolution: int) -> void:
 	Rig.detail_distance = profile.people
 	var world := scene.get_node("World")
 	var land := world.get_node("Landscape") as Landscape
+	for mapped in [false,true]:
+		for kind in [Landscape.Surfaces.Kind.TIMBER,Landscape.Surfaces.Kind.TILE]:
+			Landscape.Surfaces.paint(kind,mapped).set_shader_parameter("relief_range",profile.detail*.78)
 	var sun := land.daylight.sun
 	sun.shadow_enabled = profile.shadow>0.
 	sun.directional_shadow_max_distance = maxf(1.,profile.shadow)

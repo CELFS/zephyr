@@ -28,10 +28,18 @@ func _ready() -> void:
 	_rng.seed = 514
 	for tint: Color in [Color("236350"), Color("528433"), Color("347565"), Color("8e9639")]:
 		_register(_shrub(tint, _meshes.size()))
-	_register(_fern())
+	var understory := preload("understory.glb").instantiate()
+	var bracken := (understory.get_node("Bracken") as MeshInstance3D).mesh
+	var granite := (understory.get_node("Granite") as MeshInstance3D).mesh
+	understory.free()
+	# Wind uniforms belong to this valley even when another save shares the imported mesh.
+	var fern := bracken.duplicate() as Mesh
+	fern.surface_set_material(0,land.foliage)
+	granite.surface_set_material(0,Surfaces.paint(Surfaces.Kind.STONE))
+	_register(fern)
 	_register(_broadleaf(Color("34583b"),false))
 	_register(_broadleaf(Color("627c39"),true))
-	_register(_outcrop())
+	_register(granite)
 	_register(_lily())
 	_register(_dry_grass())
 	for color: Color in [Color("416449"),Color("759344"),Color("53805b"),Color("a99d47")]:
@@ -144,21 +152,6 @@ func _fold(bush: Shapes,base: Vector3,end: Vector3,width: float,tint: Color) -> 
 	bush.surface.set_uv(Vector2.ZERO)
 
 
-func _fern() -> Mesh:
-	var shape := Shapes.new()
-	for j in 9:
-		var axis := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4)
-		var side := axis.cross(Vector3.UP)
-		for i in 7:
-			var t := (i + 1) / 8.0
-			var mid := axis * t * 0.75 + Vector3.UP * (sin(t * 2.36) * 0.53 + 0.08 * sin(j))
-			var tone := Color("387548").lerp(Color("afcb54"), t)
-			for k: int in [-1, 1]:
-				shape.triangle(mid, mid + axis * 0.14 + side * k * (0.19 - t * 0.115), mid + axis * 0.132 + Vector3.UP * 0.027, tone)
-		shape.triangle(Vector3.ZERO, Vector3.UP * 0.57 + axis * 0.47, axis * 0.84 + Vector3.UP * 0.34, Color("488344"))
-	return shape.finish(land.foliage)
-
-
 func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 	var shape := Shapes.new()
 	var bark := Shapes.new()
@@ -205,8 +198,8 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 		for j in 8:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8.+k)
 			var next := dir.rotated(Vector3.UP,TAU/8.)
-			var a := dir*size*(.69+.11*cos(j*PI*.75))
-			var b := next*size*(.69+.11*cos((j+1)*PI*.75))
+			var a := dir*size*(.7+.14*cos(j*PI*.75+k*1.3))
+			var b := next*size*(.7+.14*cos((j+1)*PI*.75+k*1.3))
 			var high := center+Vector3.UP*size.y*.78+axis*.16
 			var low := center-Vector3.UP*size.y*.63
 			var mid := center+Vector3.UP*size.y*.53+axis*.12
@@ -221,6 +214,12 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 			if (k+j)%3==0:
 				shape.clump(crest,Vector3(.69,.51,.72)*(.87+.19*sin(k+j)),shade.lerp(Color("99ab4d"),.17),j+k)
 			var tuft := center+a+Vector3.UP*(.39*cos(k+j*3.1))
+			# Branchlets emerge below the leaf cards, with a short fork at the light-facing tip.
+			if (j+k)%2==0:
+				var joint := center.lerp(skirt,.78)-Vector3.UP*size.y*.12
+				bark.rod(center,joint,.054,BRANCH.darkened(.36),.45,4)
+				bark.rod(joint,tuft,.026,BRANCH.darkened(.21),.28,3)
+				bark.triangle(joint-dir*.022,joint+dir*.022,edge,BRANCH.darkened(.24))
 			var wide := dir.cross(Vector3.UP)*.43
 			var tip := tuft+dir*.49-Vector3.UP*.19
 			var sprig := tip-tuft+dir*.51+Vector3.UP*(.23+.6*sin(j+k))
@@ -235,31 +234,6 @@ func _broadleaf(tint: Color,tall: bool,habit := 0) -> Mesh:
 	bark.surface.commit(mesh)
 	lace.commit(mesh)
 	return mesh
-
-
-func _outcrop() -> Mesh:
-	var shape := Shapes.new()
-	for j in 4:
-		var base := Vector3.RIGHT.rotated(Vector3.UP, j * 2.4) * j * 0.48
-		var span := Vector3(1.48,1.54,1.21)*(1.-j*.176)
-		var ridge := base+Vector3(.17,span.y,-.21)
-		for k in 9:
-			var axis := Vector3.RIGHT.rotated(Vector3.UP,j+k*TAU/9.)
-			var next := axis.rotated(Vector3.UP,TAU/9.)
-			var a := axis*span*(.93+.14*sin(k*TAU/3.))
-			var b := next*span*(.93+.14*sin((k+1)*TAU/3.))
-			var upper := ridge+a*.64+Vector3.UP*(a.x*.19-.17)
-			var end := ridge+b*.64+Vector3.UP*(b.x*.19-.17)
-			var tone := Color("646362").lightened(.049*(k%4))
-			var moss := Color("6e813d").lightened(.034*(k%3))
-			shape.triangle(upper,end,ridge,moss if k<6 else tone.lightened(.16))
-			var p := base+a-Vector3.UP*.63
-			var q := base+b-Vector3.UP*.63
-			var seam := upper.lerp(p,.21+.13*cos(k*TAU/3.))
-			var cut := end.lerp(q,.21+.13*cos((k+1)*TAU/3.))
-			shape.quad(p,q,cut,seam,tone)
-			shape.quad(seam,cut,end,upper,moss.darkened(.21) if k<5 else tone.lightened(.048))
-	return shape.finish(Surfaces.paint(Surfaces.Kind.STONE))
 
 
 func _lily() -> Mesh:

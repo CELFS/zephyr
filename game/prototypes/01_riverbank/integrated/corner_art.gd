@@ -69,12 +69,22 @@ static func build(data: Dictionary) -> Array[Mesh]:
 				for z in [-.19,.19]:
 					base.box(Vector3(x,.21,z),Vector3(.08,.42,.08),Wood)
 				base.rod(Vector3(x,.29,-.19),Vector3(x,.92,-.31),.041,Wood)
+				base.box(Vector3(x,.172,0),Vector3(.062,.065,.42),Wood)
+				base.box(Vector3(x,.412,0),Vector3(.093,.049,.56),Wood)
 			for j in 4: base.box(Vector3(0,.45,(j-1.5)*.14),Vector3(1.42,.073,.132),Cedar)
 			for j in 2: base.box(Vector3(0,.68+.16*j,-.25-.03*j),Vector3(1.39,.14,.052),ink)
-			base.box(Vector3(.31,.53,.02),Vector3(.48,.09,.44),Cream)
+			base.oval(Vector3(.31,.537,.02),Vector3(.32,.077,.235),Cream,0,12)
+			for i in 12:
+				var a := TAU*i/12.
+				var b := TAU*(i+1)/12.
+				base.rod(Vector3(.31+.32*cos(a),.537,.02+.235*sin(a)),Vector3(.31+.32*cos(b),.537,.02+.235*sin(b)),.008,ink,1.,4)
 		Kind.SHADE:
 			for x in [-.68,.68]:
 				for z in [-.68,.68]: base.rod(Vector3(x,0,z),Vector3(x,1.93,z),.045,Wood)
+			base.rod(Vector3(-.79,2.247,0),Vector3(.79,2.247,0),.023,Wood)
+			for sign_x: int in [-1,1]:
+				for sign_z: int in [-1,1]:
+					base.rod(Vector3(sign_x*.68,1.92,sign_z*.74),Vector3(sign_x*.68,2.247,0),.026,Wood)
 			for j in 8:
 				var x := j*.2-.8
 				var dye := ink if j%2 else Cream
@@ -103,7 +113,10 @@ static func build(data: Dictionary) -> Array[Mesh]:
 			for j in 3:
 				var p := Vector3((j-1)*.28,.12,0)
 				detail.rod(p,p+Vector3.UP*.15,.011,Wood)
-				detail.oval(p,Vector3(.121,.105,.121),Brass,.0,8)
+				detail.oval(p,Vector3(.11,.103,.11),Brass,.0,8)
+				detail.rod(p,p+Vector3.DOWN*.079,.11,Brass.darkened(.09),1.12,10)
+				detail.rod(p+Vector3.DOWN*.076,p+Vector3.DOWN*.09,.128,Wood,.97,10)
+				detail.oval(p+Vector3.DOWN*.111,Vector3.ONE*.031,Brass,.0,6)
 				detail.rod(p,p+Vector3.DOWN*.24,.009,Wood)
 				detail.box(p+Vector3.DOWN*.4,Vector3(.118,.36-.034*data.ink,.016),ink if j!=1 else Cream)
 			moving = detail.finish()

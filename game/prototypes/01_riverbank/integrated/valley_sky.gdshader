@@ -152,6 +152,10 @@ void sky() {
 		vec3 shadow = mix(vec3(.294,.41,.58),vec3(.3,.21,.36),amber);
 		vec3 cloud = mix(shadow,lit,clamp(.12+rim*.79+solar*.16,0.,1.));
 		cloud *= mix(vec3(1.),vec3(.54,.63,.73),overcast);
+		// A thin warm edge wraps the side of the cloud facing the low sun.
+		float forward_scatter = pow(solar,12.)*(1.-overcast*.84);
+		float silver = rim*(1.-mass)*forward_scatter;
+		cloud += mix(vec3(.86,.82,.69),vec3(1.,.51,.21),amber)*silver*1.44;
 		cloud += vec3(.31,.21,.12)*solar*mass*(1.-mass)*3.;
 		air = mix(air,mix(cloud,vec3(.026,.045,.088)+vec3(.22,.27,.35)*pow(lunar,18.)*rim*moon_fill,night),mass*.96);
 	}

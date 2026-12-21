@@ -116,7 +116,7 @@ func _process(_delta: float) -> void:
 			var cell := sky.terrain[i]
 			_powder.set_pixel(i%sky.WIDTH,floori(float(i)/sky.WIDTH),Color(sky.snow[i],cell.z,cell.y,cell.w))
 		_cover.update(_powder)
-		for paint: ShaderMaterial in [hills,leaf_paint,foliage,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE),Surfaces.paint(Surfaces.Kind.VERGE),Surfaces.paint(Surfaces.Kind.LILY)]:
+		for paint: ShaderMaterial in [hills,leaf_paint,foliage,meadow._material,Surfaces.paint(Surfaces.Kind.CANOPY),Surfaces.paint(Surfaces.Kind.PINE),Surfaces.paint(Surfaces.Kind.TILE),Surfaces.paint(Surfaces.Kind.TILE,true),Surfaces.paint(Surfaces.Kind.VERGE),Surfaces.paint(Surfaces.Kind.LILY)]:
 			paint.set_shader_parameter("seasons",sky.season)
 		meadow._material.set_shader_parameter("powder",_cover)
 	var nearby := field.breeze+field.climate.flow(field.player.position)*.18
@@ -135,7 +135,9 @@ func _process(_delta: float) -> void:
 	if absf(_last_wetness-wetness)>.005:
 		_last_wetness = wetness
 		hills.set_shader_parameter("wetness",wetness)
-		Surfaces.paint(Surfaces.Kind.TILE).set_shader_parameter("wetness",wetness)
+		for mapped in [false,true]:
+			Surfaces.paint(Surfaces.Kind.TIMBER,mapped).set_shader_parameter("wetness",wetness)
+			Surfaces.paint(Surfaces.Kind.TILE,mapped).set_shader_parameter("wetness",wetness)
 		Surfaces.paint(Surfaces.Kind.LIME).set_shader_parameter("wetness",wetness)
 	hills.set_shader_parameter("sun_ray",sun_dir)
 	leaf_paint.set_shader_parameter("sun_ray",sun_dir)
@@ -156,6 +158,10 @@ func _process(_delta: float) -> void:
 	var haze := .00068+.00048*low+.00082*dew*low+.00038*low*sky_light
 	environment.fog_sun_scatter = (.15+.21*dew+.19*daylight.twilight)*(1.-sky.cover)*(1.-night)
 	var inside := smoothstep(Climate.CLOUD_BASE,Climate.CLOUD_BASE+8.,height)*(1.-smoothstep(Climate.CLOUD_TOP-8.,Climate.CLOUD_TOP,height))
+	# Mist settles near the floodplain before the sun clears the valley.
+	var mist_layer := dew*low*(1.-sky.cover*.56)
+	environment.fog_height = 2.4+mist_layer*4.
+	environment.fog_height_density = .058*mist_layer
 	environment.fog_density = haze+(.0036+.017*inside)*sky.mist+.00135*sky.shower
 	_sky.set_shader_parameter("overcast",field.climate.cover)
 	var amber := daylight.twilight

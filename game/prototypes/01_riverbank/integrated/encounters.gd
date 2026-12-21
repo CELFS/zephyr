@@ -131,6 +131,11 @@ func _bridge() -> void:
 			var foot := _deck(-6.8 + i * 1.36, side * 0.97)
 			rail.box(foot + Vector3.UP * 0.4, Vector3(0.13, 1.18, 0.13), WOOD)
 			rail.clump(foot + Vector3.UP, Vector3.ONE * 0.116, Color("b5814e"), 0.6)
+			# Keep bindings and the arch fascia off the collision mesh.
+			for y: float in [.18,.84]:
+				axle.box(foot+Vector3.UP*y,Vector3(.148,.056,.148),Color("445347"))
+				var stud := foot+Vector3(.0,y,side*.072)
+				axle.rod(stud,stud+Vector3.BACK*side*.018,.017,SUN,.83,6)
 			if i in [1, 2, 8, 9]:
 				planks.rod(Vector3(foot.x, -0.4, foot.z), foot, 0.132, WOOD)
 				var base := Vector3(foot.x,.07,foot.z)
@@ -139,6 +144,11 @@ func _bridge() -> void:
 			if i == 10:
 				continue
 			var other := _deck(-6.8 + (i + 1) * 1.36, side * 0.97)
+			var lip := Vector3(0,-.161,side*.11)
+			axle.rod(foot+lip,other+lip,.087,WOOD.darkened(.18),1.,6)
+			var brace := foot if i<5 else other
+			axle.rod(brace+Vector3.DOWN*.46,foot.lerp(other,.5)+Vector3.DOWN*.114,.048,WOOD,1.,5)
+			axle.rod(brace-Vector3.UP*.49,brace-Vector3.UP*.16,.077,WOOD,1.,5)
 			for h: float in [-0.13, 0.46, 0.88]:
 				rail.rod(foot + Vector3.UP * h, other + Vector3.UP * h, 0.061, WOOD)
 			var pennant := Shapes.new()

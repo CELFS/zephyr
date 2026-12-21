@@ -97,7 +97,11 @@ func _make_tuft(simple := false) -> ArrayMesh:
 		var tip := root+Vector3.UP*height+outward*reach+turn
 		var mid := root+Vector3.UP*(height*.57)+outward*reach*.18
 		var shoulder := root+Vector3.UP*(height*.85)+outward*reach*.54+turn*.38
-		var points := [root-across*width,root+across*width,mid-across*width*.86,mid+across*width*.86,shoulder-across*width*.48,shoulder+across*width*.48,tip]
+		# The upper edges twist as a blade unfurls. Both detail levels keep the same roots.
+		var twist := sin(i*4.73)*.91
+		var spine := across.rotated(Vector3.UP,twist*.37)*width*.86
+		var end := across.rotated(Vector3.UP,twist)*width*.48
+		var points := [root-across*width,root+across*width,mid-spine,mid+spine,shoulder-end,shoulder+end,tip]
 		if simple:
 			for j: int in [0,1,2,3,6]:
 				surface.set_uv(Vector2(.5 if j==6 else float(j%2),minf(1.,floorf(j*.5)*.57)))

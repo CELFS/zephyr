@@ -4,6 +4,17 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-20
+
+### Added
+
+- Residents can ask for a walk, a quiet pause or a game of catch with a folded paper bird. Friends recall shared moments when you meet again.
+- Deliver petals to a busy friend outdoors. A lapel flower and ribbons mark days spent together.
+
+### Changed
+
+- The companions page now includes residents, their current activities, a trail to find them and five recent memories. Multiple activities on the same day count as one day together.
+
 ## [0.62.0] - 2026-12-20
 
 ### Added

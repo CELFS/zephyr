@@ -34,7 +34,11 @@ var _leave_game := Rect2()
 const Flow := preload("res://systems/wind/holding_current.gd")
 const Wind := preload("res://systems/wind/wind_system.gd")
 var field: Wind
-var tracking: Flow
+var tracking: Flow:
+	set(value):
+		tracking = value
+		threads.friends.pinned = -1
+var _people: Array[int] = []
 var _friends: Array[Flow] = []
 var _friend := 0
 var _visiting := false
@@ -187,6 +191,7 @@ func reset_book() -> void:
 	tracking = null
 	_friends.clear()
 	_visiting = false
+	_people.clear()
 	keepsake = []
 	notes.clear()
 	sightings.clear()
@@ -233,7 +238,9 @@ func expand(value: bool,journal := false) -> void:
 		page = maxi(0,notes.size()-1)
 		for flow in field.currents:
 			if flow.breath.roaming and not flow.releasing and not flow.design.is_empty(): _friends.append(flow)
+		_people = threads.friends.contacts()
 		_friend = maxi(0,_friends.find(tracking))
+		if _people.has(threads.friends.pinned): _friend = _friends.size()+_people.find(threads.friends.pinned)
 	dial = value
 	offset = 0
 	_toast = 0.0
@@ -249,7 +256,7 @@ func handle(event: InputEvent) -> bool:
 	if reading and ((click and not _visiting and _games_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"wind_self")):
 		show_games(not playing)
 		return false
-	if reading and not _friends.is_empty() and ((click and _friends_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"anchor")):
+	if reading and _count_friends()>0 and ((click and _friends_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"anchor")):
 		playing = false
 		_visiting = not _visiting
 		choosing = false
@@ -282,12 +289,18 @@ func handle(event: InputEvent) -> bool:
 		queue_redraw()
 		return false
 	if _visiting:
-		if event.is_action_pressed(&"ui_left") or (click and _left.has_point(get_local_mouse_position())): _friend = posmod(_friend-1,_friends.size())
-		if event.is_action_pressed(&"ui_right") or (click and _right.has_point(get_local_mouse_position())): _friend = (_friend+1)%_friends.size()
+		if event.is_action_pressed(&"ui_left") or (click and _left.has_point(get_local_mouse_position())): _friend = posmod(_friend-1,_count_friends())
+		if event.is_action_pressed(&"ui_right") or (click and _right.has_point(get_local_mouse_position())): _friend = (_friend+1)%_count_friends()
 		if event.is_action_pressed(&"ui_accept") or (click and _friend_pin().has_point(get_local_mouse_position())):
 			threads.workshops().prints.pinned = -1
 			threads.errands().pinned = -1
-			tracking = null if tracking==_friends[_friend] else _friends[_friend]
+			if _friend<_friends.size():
+				tracking = null if tracking==_friends[_friend] else _friends[_friend]
+			else:
+				var id := _people[_friend-_friends.size()]
+				var stop := threads.friends.pinned==id
+				tracking = null
+				threads.friends.pinned = -1 if stop else id
 			threads.selected = -1
 			threads.target = Vector3.INF
 			seeking.emit()
@@ -434,7 +447,7 @@ func _draw() -> void:
 	_button(_switch,tr("OPEN_TIME" if reading else "OPEN_BOOK"))
 	if reading:
 		_button(_paths_button,tr("THREAD_BOOK" if choosing else "THREAD_OPEN"))
-		if not _friends.is_empty(): _button(_friends_button,tr("PAL_BACK" if _visiting else "PAL_OPEN"))
+		if _count_friends()>0: _button(_friends_button,tr("PAL_BACK" if _visiting else "PAL_OPEN"))
 		if not _visiting: _button(_games_button,tr("PLAY_BOOK" if playing else "PLAY_OPEN"))
 		if playing: _draw_games()
 		elif _visiting: _draw_friend()
@@ -723,13 +736,48 @@ func _friend_pin() -> Rect2:
 	return Rect2(size*.5+Vector2(-127,192),Vector2(254,39))
 
 
+func _count_friends() -> int:
+	return _friends.size()+_people.size()
+
+
+func _resident_page(id: int) -> void:
+	var friends := threads.friends
+	var a := friends.person(id)
+	var row: Dictionary = friends.records.get(id,{})
+	var center := size*.5
+	_label(tr("BOND_NAME_"+str(id))+"    %d / %d"%[_friend+1,_count_friends()],center+Vector2(0,-170),21,Brass)
+	var crest := center+Vector2(-195,-46)
+	for j in 5:
+		draw_circle(crest+Vector2.RIGHT.rotated(TAU*j/5.)*24.,19.,a.colour)
+	draw_circle(crest,16.,Brass)
+	_label(tr("BOND_DAYS")%int(row.get("days",0)),center+Vector2(-195,38),17,Milk)
+	_label(tr("TITLE_"+str(friends.Moments[friends.preference(id)])),center+Vector2(-195,66),15,Brass)
+	var note := "BOND_NEW" if a.rhythm.wind_days==0 else "BOND_KNOWN"
+	if not row.is_empty():
+		for j in row.history.size():
+			var event: Array = row.history[-1-j]
+			var stamp := tr("DATE")%(floori(event[1]/24.)+1)+"   "+Daylight.stamp(fposmod(event[1],24.))
+			_label(stamp,center+Vector2(13,-106+j*37),15,Silver)
+			_label(tr("TITLE_"+str(event[0])),center+Vector2(176,-106+j*37),16,Milk)
+	else:
+		_label(tr(note),center+Vector2(91,-46),16,Milk)
+	_label(tr(friends.status(id)),center+Vector2(0,103),16,Brass)
+	_label(tr("BOND_GUIDE"),center+Vector2(0,136),15,Silver)
+	_button(_left,tr("PAL_PREV"))
+	_button(_right,tr("PAL_NEXT"))
+	_button(_friend_pin(),tr("THREAD_STOP" if friends.pinned==id else "PAL_FIND"),true)
+
+
 func _draw_friend() -> void:
+	if _friend>=_friends.size():
+		_resident_page(_people[_friend-_friends.size()])
+		return
 	var flow := _friends[_friend]
 	var mind := flow.breath.companion
 	var center := size*.5
 	var title := mind.title if not mind.title.is_empty() else tr("PAL_NAME")%flow.breath.identity
 	if mind.title.is_empty() and not flow.motif.is_empty(): title = tr("MOTIF_"+flow.motif)
-	var heading := title+"    %d / %d"%[_friend+1,_friends.size()]
+	var heading := title+"    %d / %d"%[_friend+1,_count_friends()]
 	var px := 21
 	while px>13 and font.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>670.: px -= 1
 	_label(heading,center+Vector2(0,-170),px,Brass)

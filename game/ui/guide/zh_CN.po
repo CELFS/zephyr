@@ -5807,3 +5807,351 @@ msgstr "风把花种在这里"
 
 msgid "TEXT_LOST_FLOWER"
 msgstr "花瓣散尽时，金种子落进了泥里。\n入夜后，我还认得那一点亮光。\n下一阵风，会把花种在哪儿？"
+
+msgid "BOND_READY"
+msgstr "现在有空，靠近后朝我轻吹一口。"
+
+msgid "BOND_HOME"
+msgstr "我在屋里。等我出门再一起玩吧。"
+
+msgid "BOND_BUSY"
+msgstr "这会儿走不开，待会儿再来吧。"
+
+msgid "BOND_HELLO"
+msgstr "朝这位居民轻吹一口，打个招呼。"
+
+msgid "BOND_NEW"
+msgstr "附近有位新朋友，去打个招呼吧。"
+
+msgid "BOND_KNOWN"
+msgstr "这位居民还记得以前的风。"
+
+msgid "BOND_GUIDE"
+msgstr "陪我走走或停下来歇一会儿。也可以按住 V 画圈，接住纸鸟。"
+
+msgid "BOND_DAYS"
+msgstr "相伴过 %d 天"
+
+msgid "BOND_STEP"
+msgstr "跟着脚步走，再吹一口邀我歇脚，或按住 V 画圈。"
+
+msgid "BOND_PAUSE"
+msgstr "靠近按 X 陪我歇一会儿，或按住 V 画圈。"
+
+msgid "BOND_CATCH"
+msgstr "飞过去，接住红翅纸鸟！"
+
+msgid "BOND_NEAR"
+msgstr "落后了，靠近一点。"
+
+msgid "BOND_SAVED"
+msgstr "记下了这次相伴。按 C、F 再找这位朋友。"
+
+msgid "BOND_PINNED"
+msgstr "重逢的纪念，朋友把花别在了胸前。"
+
+msgid "BOND_LATER"
+msgstr "先各自忙去，改天再见。"
+
+msgid "SAY_OUT_BOND_WALK_ASK"
+msgstr "陪我走一段吧。"
+
+msgid "SAY_OUT_BOND_REST_ASK"
+msgstr "今天有点累。再吹一口，一起歇歇吧。"
+
+msgid "SAY_OUT_BOND_BIRD_ASK"
+msgstr "画个圈，我把纸鸟抛给你！"
+
+msgid "SAY_OUT_BOND_AGAIN"
+msgstr "今天又碰上了！"
+
+msgid "SAY_OUT_BOND_WALK"
+msgstr "上次那条路，咱们还走吗？"
+
+msgid "SAY_OUT_BOND_REST"
+msgstr "还记得上次一起歇脚吗？"
+
+msgid "SAY_OUT_BOND_BIRD"
+msgstr "红翅膀还在，要再接一次吗？"
+
+msgid "SAY_OUT_BOND_WALK_DONE"
+msgstr "有你陪着，这段路好短。"
+
+msgid "SAY_OUT_BOND_REST_DONE"
+msgstr "好多了。谢谢你没催我。"
+
+msgid "SAY_OUT_BOND_BIRD_DONE"
+msgstr "接住了！下次也一起玩。"
+
+msgid "TITLE_BOND_WALK"
+msgstr "并肩走过"
+
+msgid "TEXT_BOND_WALK"
+msgstr "我试着跟上一个人的脚步。\n不用赶路，偶尔停下也好。\n日记里按 F，还能再找到对方。"
+
+msgid "TITLE_BOND_REST"
+msgstr "一起歇脚"
+
+msgid "TEXT_BOND_REST"
+msgstr "我停下来，听一个人慢慢喘匀了气。\n树叶也安静了一会儿。"
+
+msgid "TITLE_BOND_BIRD"
+msgstr "接住纸鸟"
+
+msgid "TEXT_BOND_BIRD"
+msgstr "风画了一个圈。\n红翅膀从朋友手边飞起，\n我刚好接住。"
+
+msgid "TITLE_BOND_PIN"
+msgstr "别在胸前的花"
+
+msgid "TEXT_BOND_PIN"
+msgstr "隔了一天，又遇见了。\n朋友把一朵小花别在衣襟上。\n远远看去，花下的丝带也在招手。"
+
+msgid "BOND_NAME_0"
+msgstr "阿澄"
+
+msgid "BOND_NAME_1"
+msgstr "小满"
+
+msgid "BOND_NAME_2"
+msgstr "南枝"
+
+msgid "BOND_NAME_3"
+msgstr "春生"
+
+msgid "BOND_NAME_4"
+msgstr "阿禾"
+
+msgid "BOND_NAME_5"
+msgstr "青岚"
+
+msgid "BOND_NAME_6"
+msgstr "长安"
+
+msgid "BOND_NAME_7"
+msgstr "小溪"
+
+msgid "BOND_NAME_8"
+msgstr "云帆"
+
+msgid "BOND_NAME_9"
+msgstr "阿棠"
+
+msgid "BOND_NAME_10"
+msgstr "秋实"
+
+msgid "BOND_NAME_11"
+msgstr "清和"
+
+msgid "BOND_NAME_12"
+msgstr "木兰"
+
+msgid "BOND_NAME_13"
+msgstr "竹青"
+
+msgid "BOND_NAME_14"
+msgstr "明远"
+
+msgid "BOND_NAME_15"
+msgstr "晚晴"
+
+msgid "BOND_NAME_16"
+msgstr "初夏"
+
+msgid "BOND_NAME_17"
+msgstr "阿陶"
+
+msgid "BOND_NAME_18"
+msgstr "小荷"
+
+msgid "BOND_NAME_19"
+msgstr "石头"
+
+msgid "BOND_NAME_20"
+msgstr "白露"
+
+msgid "BOND_NAME_21"
+msgstr "晓风"
+
+msgid "BOND_NAME_22"
+msgstr "冬梅"
+
+msgid "BOND_NAME_23"
+msgstr "小雨"
+
+msgid "BOND_NAME_24"
+msgstr "青松"
+
+msgid "BOND_NAME_25"
+msgstr "素心"
+
+msgid "BOND_NAME_26"
+msgstr "远山"
+
+msgid "BOND_NAME_27"
+msgstr "柳絮"
+
+msgid "BOND_NAME_28"
+msgstr "麦冬"
+
+msgid "BOND_NAME_29"
+msgstr "阿林"
+
+msgid "BOND_NAME_30"
+msgstr "春晓"
+
+msgid "BOND_NAME_31"
+msgstr "山月"
+
+msgid "BOND_NAME_32"
+msgstr "海生"
+
+msgid "BOND_NAME_33"
+msgstr "明珠"
+
+msgid "BOND_NAME_34"
+msgstr "小帆"
+
+msgid "BOND_NAME_35"
+msgstr "沐阳"
+
+msgid "BOND_NAME_36"
+msgstr "红叶"
+
+msgid "BOND_NAME_37"
+msgstr "怀玉"
+
+msgid "BOND_NAME_38"
+msgstr "阿锦"
+
+msgid "BOND_NAME_39"
+msgstr "子安"
+
+msgid "BOND_NAME_40"
+msgstr "茉莉"
+
+msgid "BOND_NAME_41"
+msgstr "玉兰"
+
+msgid "BOND_NAME_42"
+msgstr "清泉"
+
+msgid "BOND_NAME_43"
+msgstr "夏木"
+
+msgid "BOND_NAME_44"
+msgstr "松年"
+
+msgid "BOND_NAME_45"
+msgstr "朝露"
+
+msgid "BOND_NAME_46"
+msgstr "景行"
+
+msgid "BOND_NAME_47"
+msgstr "阿月"
+
+msgid "BOND_NAME_48"
+msgstr "听雨"
+
+msgid "BOND_NAME_49"
+msgstr "桂香"
+
+msgid "BOND_NAME_50"
+msgstr "知秋"
+
+msgid "BOND_NAME_51"
+msgstr "山青"
+
+msgid "BOND_NAME_52"
+msgstr "云舒"
+
+msgid "BOND_NAME_53"
+msgstr "星野"
+
+msgid "BOND_NAME_54"
+msgstr "小苗"
+
+msgid "BOND_NAME_55"
+msgstr "阿福"
+
+msgid "BOND_NAME_56"
+msgstr "小麦"
+
+msgid "BOND_NAME_57"
+msgstr "海棠"
+
+msgid "BOND_NAME_58"
+msgstr "青瓷"
+
+msgid "BOND_NAME_59"
+msgstr "白芷"
+
+msgid "BOND_NAME_60"
+msgstr "阿石"
+
+msgid "BOND_NAME_61"
+msgstr "小海"
+
+msgid "BOND_NAME_62"
+msgstr "丹青"
+
+msgid "BOND_NAME_63"
+msgstr "茶香"
+
+msgid "BOND_NAME_64"
+msgstr "黎明"
+
+msgid "BOND_NAME_65"
+msgstr "潮生"
+
+msgid "BOND_NAME_66"
+msgstr "雨桐"
+
+msgid "BOND_NAME_67"
+msgstr "春茶"
+
+msgid "BOND_NAME_68"
+msgstr "小松"
+
+msgid "BOND_NAME_69"
+msgstr "阿杏"
+
+msgid "BOND_NAME_70"
+msgstr "谷雨"
+
+msgid "BOND_NAME_71"
+msgstr "立夏"
+
+msgid "BOND_NAME_72"
+msgstr "沙鸥"
+
+msgid "BOND_NAME_73"
+msgstr "青贝"
+
+msgid "BOND_NAME_74"
+msgstr "小窑"
+
+msgid "BOND_NAME_75"
+msgstr "阿焰"
+
+msgid "BOND_NAME_76"
+msgstr "新芽"
+
+msgid "BOND_NAME_77"
+msgstr "小竹"
+
+msgid "BOND_GIFT"
+msgstr "这会儿走不开。带些花瓣来，在我身边按右键放开吧。"
+
+msgid "SAY_OUT_BOND_PETALS"
+msgstr "还记得那天一路跟着我的花瓣吗？"
+
+msgid "SAY_OUT_BOND_PETALS_DONE"
+msgstr "一路都有花陪着，谢谢你！"
+
+msgid "TITLE_BOND_PETALS"
+msgstr "一路有花"
+
+msgid "TEXT_BOND_PETALS"
+msgstr "朋友忙着赶路。\n我在身旁放开一捧花瓣，\n那张笑脸也跟着走远了。"

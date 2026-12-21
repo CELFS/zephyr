@@ -5807,3 +5807,351 @@ msgstr "Planted by the wind"
 
 msgid "TEXT_LOST_FLOWER"
 msgstr "A golden seed fell as the petals scattered.\nAfter dark I still knew that speck of light.\nWhere will the next gust plant a flower?"
+
+msgid "BOND_READY"
+msgstr "I’m free. Come closer and give me a puff."
+
+msgid "BOND_HOME"
+msgstr "I’m indoors. Catch me when I go out."
+
+msgid "BOND_BUSY"
+msgstr "I’m busy just now. Come back in a little while."
+
+msgid "BOND_HELLO"
+msgstr "Give this neighbour a puff to say hello."
+
+msgid "BOND_NEW"
+msgstr "Someone nearby is free to meet you."
+
+msgid "BOND_KNOWN"
+msgstr "This neighbour remembers a past visit."
+
+msgid "BOND_GUIDE"
+msgstr "Walk or rest with me. Or hold V, draw a circle and catch my paper bird."
+
+msgid "BOND_DAYS"
+msgstr "Days together  %d"
+
+msgid "BOND_STEP"
+msgstr "Keep pace, puff again to rest, or hold V and circle me."
+
+msgid "BOND_PAUSE"
+msgstr "Brake nearby with X or hold V and draw a circle."
+
+msgid "BOND_CATCH"
+msgstr "Fly out to catch the red paper bird!"
+
+msgid "BOND_NEAR"
+msgstr "Come a little closer."
+
+msgid "BOND_SAVED"
+msgstr "Visit saved in the journal. Find your friend with C then F."
+
+msgid "BOND_PINNED"
+msgstr "Your friend pinned on a flower to remember your return."
+
+msgid "BOND_LATER"
+msgstr "Time to go our separate ways. See you again."
+
+msgid "SAY_OUT_BOND_WALK_ASK"
+msgstr "Walk a little way with me?"
+
+msgid "SAY_OUT_BOND_REST_ASK"
+msgstr "A little tired today. Another puff and we can stop."
+
+msgid "SAY_OUT_BOND_BIRD_ASK"
+msgstr "Draw a circle and I’ll toss you a bird!"
+
+msgid "SAY_OUT_BOND_AGAIN"
+msgstr "Twice in one day!"
+
+msgid "SAY_OUT_BOND_WALK"
+msgstr "Shall we take that path again?"
+
+msgid "SAY_OUT_BOND_REST"
+msgstr "Remember our quiet break?"
+
+msgid "SAY_OUT_BOND_BIRD"
+msgstr "I kept the red bird. Another catch?"
+
+msgid "SAY_OUT_BOND_WALK_DONE"
+msgstr "That felt like such a short walk with you."
+
+msgid "SAY_OUT_BOND_REST_DONE"
+msgstr "I feel better. Thanks for waiting."
+
+msgid "SAY_OUT_BOND_BIRD_DONE"
+msgstr "You caught it! Let’s play again."
+
+msgid "TITLE_BOND_WALK"
+msgstr "Side by side"
+
+msgid "TEXT_BOND_WALK"
+msgstr "I matched my pace to a pair of footsteps.\nThere was time to stop along the way.\nF in the journal brings us together again."
+
+msgid "TITLE_BOND_REST"
+msgstr "A quiet break"
+
+msgid "TEXT_BOND_REST"
+msgstr "I stopped until a friend caught their breath.\nFor a moment even the leaves were still."
+
+msgid "TITLE_BOND_BIRD"
+msgstr "Catch the bird"
+
+msgid "TEXT_BOND_BIRD"
+msgstr "I drew a circle in the air.\nRed wings lifted from a friend’s hand.\nI was there to catch them."
+
+msgid "TITLE_BOND_PIN"
+msgstr "A flower to wear"
+
+msgid "TEXT_BOND_PIN"
+msgstr "On another day we met again.\nMy friend pinned a flower to their coat.\nEven the ribbon waved to me."
+
+msgid "BOND_NAME_0"
+msgstr "Cheng"
+
+msgid "BOND_NAME_1"
+msgstr "Xiaoman"
+
+msgid "BOND_NAME_2"
+msgstr "Nanzhi"
+
+msgid "BOND_NAME_3"
+msgstr "Chunsheng"
+
+msgid "BOND_NAME_4"
+msgstr "He"
+
+msgid "BOND_NAME_5"
+msgstr "Qinglan"
+
+msgid "BOND_NAME_6"
+msgstr "Chang’an"
+
+msgid "BOND_NAME_7"
+msgstr "Xiaoxi"
+
+msgid "BOND_NAME_8"
+msgstr "Yunfan"
+
+msgid "BOND_NAME_9"
+msgstr "Tang"
+
+msgid "BOND_NAME_10"
+msgstr "Qiushi"
+
+msgid "BOND_NAME_11"
+msgstr "Qinghe"
+
+msgid "BOND_NAME_12"
+msgstr "Mulan"
+
+msgid "BOND_NAME_13"
+msgstr "Zhuqing"
+
+msgid "BOND_NAME_14"
+msgstr "Mingyuan"
+
+msgid "BOND_NAME_15"
+msgstr "Wanqing"
+
+msgid "BOND_NAME_16"
+msgstr "Chuxia"
+
+msgid "BOND_NAME_17"
+msgstr "Tao"
+
+msgid "BOND_NAME_18"
+msgstr "Xiaohe"
+
+msgid "BOND_NAME_19"
+msgstr "Shitou"
+
+msgid "BOND_NAME_20"
+msgstr "Bailu"
+
+msgid "BOND_NAME_21"
+msgstr "Xiaofeng"
+
+msgid "BOND_NAME_22"
+msgstr "Dongmei"
+
+msgid "BOND_NAME_23"
+msgstr "Xiaoyu"
+
+msgid "BOND_NAME_24"
+msgstr "Qingsong"
+
+msgid "BOND_NAME_25"
+msgstr "Suxin"
+
+msgid "BOND_NAME_26"
+msgstr "Yuanshan"
+
+msgid "BOND_NAME_27"
+msgstr "Liuxu"
+
+msgid "BOND_NAME_28"
+msgstr "Maidong"
+
+msgid "BOND_NAME_29"
+msgstr "Lin"
+
+msgid "BOND_NAME_30"
+msgstr "Chunxiao"
+
+msgid "BOND_NAME_31"
+msgstr "Shanyue"
+
+msgid "BOND_NAME_32"
+msgstr "Haisheng"
+
+msgid "BOND_NAME_33"
+msgstr "Mingzhu"
+
+msgid "BOND_NAME_34"
+msgstr "Xiaofan"
+
+msgid "BOND_NAME_35"
+msgstr "Muyang"
+
+msgid "BOND_NAME_36"
+msgstr "Hongye"
+
+msgid "BOND_NAME_37"
+msgstr "Huaiyu"
+
+msgid "BOND_NAME_38"
+msgstr "Jin"
+
+msgid "BOND_NAME_39"
+msgstr "Zi’an"
+
+msgid "BOND_NAME_40"
+msgstr "Moli"
+
+msgid "BOND_NAME_41"
+msgstr "Yulan"
+
+msgid "BOND_NAME_42"
+msgstr "Qingquan"
+
+msgid "BOND_NAME_43"
+msgstr "Xiamu"
+
+msgid "BOND_NAME_44"
+msgstr "Songnian"
+
+msgid "BOND_NAME_45"
+msgstr "Zhaolu"
+
+msgid "BOND_NAME_46"
+msgstr "Jingxing"
+
+msgid "BOND_NAME_47"
+msgstr "Yue"
+
+msgid "BOND_NAME_48"
+msgstr "Tingyu"
+
+msgid "BOND_NAME_49"
+msgstr "Guixiang"
+
+msgid "BOND_NAME_50"
+msgstr "Zhiqiu"
+
+msgid "BOND_NAME_51"
+msgstr "Shanqing"
+
+msgid "BOND_NAME_52"
+msgstr "Yunshu"
+
+msgid "BOND_NAME_53"
+msgstr "Xingye"
+
+msgid "BOND_NAME_54"
+msgstr "Xiaomiao"
+
+msgid "BOND_NAME_55"
+msgstr "Fu"
+
+msgid "BOND_NAME_56"
+msgstr "Xiaomai"
+
+msgid "BOND_NAME_57"
+msgstr "Haitang"
+
+msgid "BOND_NAME_58"
+msgstr "Qingci"
+
+msgid "BOND_NAME_59"
+msgstr "Baizhi"
+
+msgid "BOND_NAME_60"
+msgstr "Shi"
+
+msgid "BOND_NAME_61"
+msgstr "Xiaohai"
+
+msgid "BOND_NAME_62"
+msgstr "Danqing"
+
+msgid "BOND_NAME_63"
+msgstr "Chaxiang"
+
+msgid "BOND_NAME_64"
+msgstr "Liming"
+
+msgid "BOND_NAME_65"
+msgstr "Chaosheng"
+
+msgid "BOND_NAME_66"
+msgstr "Yutong"
+
+msgid "BOND_NAME_67"
+msgstr "Chuncha"
+
+msgid "BOND_NAME_68"
+msgstr "Xiaosong"
+
+msgid "BOND_NAME_69"
+msgstr "Xing"
+
+msgid "BOND_NAME_70"
+msgstr "Guyu"
+
+msgid "BOND_NAME_71"
+msgstr "Lixia"
+
+msgid "BOND_NAME_72"
+msgstr "Sha’ou"
+
+msgid "BOND_NAME_73"
+msgstr "Qingbei"
+
+msgid "BOND_NAME_74"
+msgstr "Xiaoyao"
+
+msgid "BOND_NAME_75"
+msgstr "Yan"
+
+msgid "BOND_NAME_76"
+msgstr "Xinya"
+
+msgid "BOND_NAME_77"
+msgstr "Xiaozhu"
+
+msgid "BOND_GIFT"
+msgstr "I can’t stop. Release petals near me with right-click."
+
+msgid "SAY_OUT_BOND_PETALS"
+msgstr "Remember the petals that followed me down the road?"
+
+msgid "SAY_OUT_BOND_PETALS_DONE"
+msgstr "Flowers for the road! Thank you."
+
+msgid "TITLE_BOND_PETALS"
+msgstr "Petals for the road"
+
+msgid "TEXT_BOND_PETALS"
+msgstr "My friend had somewhere to be.\nI let the petals go beside them.\nThey kept walking, smiling all the way."

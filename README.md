@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.62.0 · The unexpected** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.63.0 · Someone remembers this wind** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Someone remembers this wind
+
+Press **C**, then **F** to find companions. Use **Left** and **Right** to choose a resident and **Enter** to follow their trail. Check what they're doing before you visit. If they're indoors, the trail leads to the door.
+
+Fly close and send a short puff their way. Follow their stride for four metres, or let the breeze settle, puff again and hold **X** beside them for four seconds. For a game of catch, circle with **V** nearby and fly out to meet the paper bird.
+
+Come back another day. If a friend is busy outdoors, release gathered petals beside them as you pass. Their page keeps the last five moments you shared. A flower on their coat marks your second day together, with ribbons on later visits.
 
 ## The unexpected
 

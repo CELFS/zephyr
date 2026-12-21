@@ -188,7 +188,7 @@ var _figure_label := ""
 
 
 func _seek() -> void:
-	_follow(0 if hours.tracking else -1)
+	_follow(0 if hours.tracking or hours.threads.friends.pinned>=0 else -1)
 	if hours.tracking: chart.destination = hours.tracking.center
 
 
@@ -240,7 +240,7 @@ func _notification(what: int) -> void:
 
 func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
-		if hours.threads.selected<0 and not hours.tracking: _map_before = chart.enabled
+		if hours.threads.selected<0 and not hours.tracking and hours.threads.friends.pinned<0: _map_before = chart.enabled
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
 	_quiet_view = false
@@ -367,7 +367,8 @@ func _input(event: InputEvent) -> void:
 		var point := get_local_mouse_position()
 		if not _open and _offer_threads() and not player.looking and _threads_button.has_point(point):
 			_set_open(true,true,true)
-			if _offer_games(): hours.show_games(true)
+			if hours.threads.friends.pinned>=0: hours._visiting = true
+			elif _offer_games(): hours.show_games(true)
 			else: hours.choose(true)
 		elif not _open and not player.looking and hours.over_clock(point):
 			_set_open(true, true)
@@ -417,13 +418,17 @@ func _physics_process(delta: float) -> void:
 			else:
 				rose.notice("LOAD_FAILED")
 				load_failed.emit()
-	hours.threads.surprises.advance(delta,hours.threads.selected<0 and not hours.tracking and not entering)
+	var free := hours.threads.selected<0 and not hours.tracking and not entering
+	var friends := hours.threads.friends
+	friends.advance(delta,free)
+	hours.threads.surprises.advance(delta,free and friends.pinned<0 and friends.active<0)
 	_tick -= delta
 	if _tick > 0.0:
 		return
 	_tick = 0.18
 	hours.threads.advance(.18,player.global_position)
 	chart.destination = hours.threads.target
+	if friends.pinned>=0: chart.destination = friends.target(friends.pinned)
 	if hours.tracking:
 		if not hours.tracking.breath.roaming or hours.tracking.releasing or not wind.field.currents.has(hours.tracking):
 			hours.tracking = null
@@ -465,7 +470,7 @@ func _notify(message: String, seconds: float) -> void:
 
 func _bank_guidance() -> String:
 	_bank_target = Vector3.INF
-	if control.active or control.recall or wind.brush or hours.tracking: return ""
+	if control.active or control.recall or wind.brush or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0: return ""
 	var trail := hours.threads
 	var pinned := trail.selected==trail.BOAT
 	if not pinned and (trail.selected>=0 or not _first_flight or _carried): return ""
@@ -511,6 +516,10 @@ func _context() -> String:
 	if hours.tracking:
 		if hours.tracking.center.distance_squared_to(eye)<25.: return tr("PAL_CALL")
 		return tr("PAL_ROUTE")
+	var friends := hours.threads.friends
+	if not friends.hint.is_empty() and (friends.pinned>=0 or friends.active>=0 or (_bank_hint.is_empty() and hours.threads.surprises.hint.is_empty())):
+		if friends.active>=0: return tr(friends.hint)+"   %d%%"%roundi(friends.progress*100.)
+		return tr(friends.hint)
 	if hours.threads.selected<0 and not hours.threads.surprises.hint.is_empty(): return tr(hours.threads.surprises.hint)
 	if not _bank_hint.is_empty(): return tr(_bank_hint)
 	if hours.threads.selected>=0: return hours.trail_hint()
@@ -640,11 +649,11 @@ func _context() -> String:
 func _offer_games() -> bool:
 	var trails := hours.threads
 	if trails.selected>=0: return trails.selected==trails.GAMES
-	return not hours.tracking and trails.stages[trails.BOAT]!=1
+	return not hours.tracking and trails.friends.pinned<0 and trails.stages[trails.BOAT]!=1
 
 
 func _offer_threads() -> bool:
-	return _enabled and (hours.tracking or not _first_flight or visit.cleared_bend or _carried or hours.threads.selected>=0 or (_moved and _bank_hint.is_empty()))
+	return _enabled and (hours.tracking or hours.threads.friends.pinned>=0 or not _first_flight or visit.cleared_bend or _carried or hours.threads.selected>=0 or (_moved and _bank_hint.is_empty()))
 
 
 func _process(delta: float) -> void:
@@ -652,7 +661,7 @@ func _process(delta: float) -> void:
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if not _bank_hint.is_empty() or hours.tracking or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if not _bank_hint.is_empty() or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0 or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -719,6 +728,7 @@ func _draw() -> void:
 				var places := hours.threads.Villages.PLACES
 				title = tr("TITLE_"+str(places[prints.carrying].key))+" → "+tr("TITLE_"+str(places[prints.suggested].key))
 		if hours.tracking: title = tr("PAL_"+hours.tracking.breath.companion.mood)
+		if hours.threads.friends.pinned>=0: title = tr("BOND_NAME_"+str(hours.threads.friends.pinned))
 		_pill(_threads_button,Dark)
 		var width := _threads_button.size.x
 		if choice==hours.threads.COLORS:
@@ -739,7 +749,7 @@ func _draw() -> void:
 			var span := Vector2(width-44.,0.)
 			draw_line(bar,bar+span,Color(Paper,.24),2.)
 			draw_line(bar,bar+span*meter,Gold,2.5)
-		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking) and chart.visible and chart.destination.is_finite():
+		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking or hours.threads.friends.pinned>=0) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)

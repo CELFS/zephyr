@@ -32,6 +32,7 @@ const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","FIRST_SAIL"
 const GAMES := FAIR+1
 var games := preload("wind_games.gd").new()
 var surprises := preload("unexpected.gd").new()
+var friends := preload("wind_friends.gd").new()
 var selected := -1:
 	set(value):
 		if selected==GAMES and value!=GAMES: games.stop()
@@ -77,6 +78,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	games.family.setup(life.play)
 	life.add_child(surprises)
 	surprises.setup(life,note)
+	friends.setup(life,note)
 	life.moves.find_walker = _near_walker
 	life.company.sketched.connect(_seen)
 	life.play.wheel_spun.connect(_spin)
@@ -101,6 +103,7 @@ func reset() -> void:
 	selected = -1
 	games.reset()
 	surprises.restore({})
+	friends.restore({})
 	if _life: _life.moves.seek_until = .0
 	stages.fill(0)
 	for route in colors:
@@ -565,13 +568,14 @@ func snapshot() -> Dictionary:
 			slots[key] = album.size()
 			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
 		rows.append([door,slots[key]])
-	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"friends":friends.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
 
 
 func restore(data: Dictionary,notes: Array[String]) -> void:
 	reset()
 	games.restore(data.get("games",{}))
 	surprises.restore(data.get("surprises",{}))
+	friends.restore(data.get("friends",{}))
 	selected = clampi(data.get("selected",-1),-1,Paths.size()-1)
 	var saved: PackedInt32Array = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
 	for i in mini(Notes.size(),saved.size()): stages[i] = saved[i]

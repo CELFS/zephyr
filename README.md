@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.67.0 · The visible wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.68.0 · Different each time** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -105,6 +105,8 @@ Open **C → G → At home**. The gold mark follows the ball, yarn or pinwheel. 
 **Reed watcher.** Find the bird in the western side channel. Face it from two to six metres away and hold **X** to stop. Follow it between three perches. A gust or a close approach startles it. Give it extra time in winter.
 
 **Home with the tide.** Approach the shells from the dry side of the western beach. Aim out to sea. When the white foam reaches a shell, give it a short puff. Wait for a fresh wave at the next shell. Summer waves come further apart.
+
+**Carry the wind.** The four walks form two pairs each season. Finish either end first, then follow the suggestion in Woods and seasons. The second walk gets a lift for winged seeds, a slower echo, a closer view of the bird or an earlier push on the ebb. Finish both before the season turns to leave matching ribbons at the two sites. The ribbons stay. Unfinished pairs change with the season, even when spring comes round again.
 
 **Fill a season.** The four dots by each walk run from spring to winter. A filled dot marks a win. Complete all four places in one season to earn its journal page. **H → S** saves your seasonal bests. **Y → Shift + Y → Enter** moves the valley forward two days. A change of season restarts an unfinished walk with the new conditions.
 

@@ -6491,3 +6491,24 @@ msgstr "A signal in the mist"
 
 msgid "TEXT_LETTER_TIDE_SONG"
 msgstr "Three notes sounded like a little ship’s whistle.\n“Dad and I have a signal now.\nWhen I hear this tune I’ll meet him on shore.”"
+
+msgid "PAIR_START"
+msgstr "Finish here, then try %s. Pairs change each season."
+
+msgid "PAIR_NEXT"
+msgstr "Finish %s this season to tie ribbons at both sites."
+
+msgid "PAIR_TIED"
+msgstr "Ribbons tied at both sites"
+
+msgid "PAIR_GIFT_0"
+msgstr "A rising breeze lifts the seeds higher."
+
+msgid "PAIR_GIFT_1"
+msgstr "The wheels flash at a slower beat. Watch before you blow."
+
+msgid "PAIR_GIFT_2"
+msgstr "The bird lets you come closer. Keep the air still."
+
+msgid "PAIR_GIFT_3"
+msgstr "Push the shells out a little earlier as the tide recedes."

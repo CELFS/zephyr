@@ -6491,3 +6491,24 @@ msgstr "雾里的暗号"
 
 msgid "TEXT_LETTER_TIDE_SONG"
 msgstr "洞口响了三声，像有人在试船笛。\n「我和爸爸约好了。\n听到这支曲子，就去岸边接他。」"
+
+msgid "PAIR_START"
+msgstr "先完成这里，再去「%s」。换季后两地重新配对。"
+
+msgid "PAIR_NEXT"
+msgstr "本季再完成「%s」，两地都会系上彩带。"
+
+msgid "PAIR_TIED"
+msgstr "两地已系上当季彩带"
+
+msgid "PAIR_GIFT_0"
+msgstr "风托起翅果，这一次它会飞得更高。"
+
+msgid "PAIR_GIFT_1"
+msgstr "风轮的闪光间隔变长了，听清节拍再吹。"
+
+msgid "PAIR_GIFT_2"
+msgstr "芦间的鸟肯让你靠近一些，别对它吹气。"
+
+msgid "PAIR_GIFT_3"
+msgstr "退潮时可以更早把贝壳吹回海里。"

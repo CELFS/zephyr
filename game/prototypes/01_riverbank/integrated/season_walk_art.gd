@@ -2,6 +2,7 @@ extends RefCounted
 
 const Shapes := preload("shapes.gd")
 const Art := preload("wind_game_art.gd")
+const Paint := preload("surfaces.gd")
 const Bark := Color("674635")
 const Moss := Color("647e3f")
 const Stone := Color("807568")
@@ -109,3 +110,27 @@ static func foam(parent: Node3D) -> MeshInstance3D:
 		var p := Vector3((j-12)*.183,.0,.11*sin(j*1.72))
 		shape.clump(p,Vector3(.165,.038,.09+.05*sin(j)),Color("e3f5ed"),j*.93)
 	return Art.painted(shape,parent,Vector3.ZERO)
+
+
+static func ribbon(parent: Node3D,at: Vector3,q: int,beach: bool) -> MeshInstance3D:
+	var shape := Shapes.new()
+	var axis := Vector3.RIGHT.rotated(Vector3.UP,q*PI*.5+.43)
+	var side := axis.cross(Vector3.UP)*.052
+	var tone: Color = Dyes[q]
+	var start := axis*.065
+	var bend := axis*.27+Vector3.UP*.055
+	var tip := axis*.48-Vector3.UP*.19+side
+	shape.rod(Vector3.ZERO,start,.058,tone,.74,6)
+	for signum: int in [-1,1]:
+		var edge := side*signum
+		shape.quad(start,start+edge,bend+edge,bend+Vector3.UP*.018,tone.lightened(.09))
+		shape.quad(bend+Vector3.UP*.018,bend+edge,tip+edge,tip-axis*.09,tone.darkened(.12))
+	if beach:
+		shape.rod(Vector3.DOWN*.62,Vector3.UP*.04,.044,Bark,.77,6)
+		at += Vector3(.15*(q-1.5),.41+.05*sin(q),.06*cos(q))
+	else:
+		at.y -= q*.1
+	var piece := shape.place(parent,at,Paint.paint(Paint.Kind.VERGE))
+	piece.visibility_range_end = 32.
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return piece

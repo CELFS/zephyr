@@ -4,6 +4,13 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-21
+
+### Added
+
+- Choose which end of a seasonal pair to visit first. Carry the wind to the other walk to change how seeds fly, wheels flash, birds react or shells ride the tide.
+- Follow the next destination in Woods and seasons and leave a ribbon in the season’s color at both sites. Saved journeys keep ribbons and unfinished pairs. Earlier saves retain their seasonal records.
+
 ## [0.67.0] - 2026-12-21
 
 ### Changed

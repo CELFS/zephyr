@@ -19,7 +19,13 @@ const Quarters := [
 ]
 var sites: Array[PackedVector3Array] = []
 var stamps: Dictionary[String,Vector4i] = {}
+var cycle := -1
+var _visited := 0
+var _colors := Vector4i.ZERO
+var _ties: Array[Node3D] = []
+var carried := false
 var region := -1
+var started_turn := -1
 var season := 0
 var target := Vector3.INF
 var progress := 0
@@ -95,6 +101,37 @@ func setup(parent: Node3D,paths: Paths,control: System,sound: Sound) -> void:
 		var patch := shape.place(parent,Vector3.ZERO,Paint.paint(Paint.Kind.VERGE))
 		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		patch.visibility_range_end = 78.
+		var knot := marks[1]-Vector3.UP*.35
+		if r==Region.COAST: knot = paths.ground(Vector2(marks[1].x,marks[1].z-1.42))
+		for q in 4:
+			var tie := Art.ribbon(parent,knot,q,r==Region.COAST)
+			tie.hide()
+			_ties.append(tie)
+
+
+func turn() -> int:
+	return floori(_control.field.climate.clock/Year.HOURS)
+
+
+# The three possible pairings rotate, including across the new year.
+func partner(i: int) -> int:
+	return i ^ (1+posmod(turn(),3))
+
+
+func visited(i: int) -> bool:
+	return cycle==turn() and (_visited & (1<<i))!=0
+
+
+func snapshot() -> Dictionary:
+	return {"turn":cycle,"visited":_visited,"colors":_colors}
+
+
+func restore(data: Dictionary) -> void:
+	cycle = data.get("turn",-1)
+	_visited = int(data.get("visited",0)) & 15
+	_colors = data.get("colors",Vector4i.ZERO)
+	for i in _ties.size():
+		_ties[i].visible = (_colors[i>>2] & (1<<(i%4)))!=0
 
 
 func quarter() -> int:
@@ -114,6 +151,15 @@ func complete(q: int) -> bool:
 
 
 func record() -> bool:
+	if cycle!=turn():
+		cycle = turn()
+		_visited = 0
+	_visited |= 1<<region
+	var other := partner(region)
+	if visited(other):
+		for i: int in [region,other]:
+			_colors[i] |= 1<<season
+			_ties[i*4+season].show()
 	var key: String = Keys[region]
 	var row: Vector4i = stamps.get(key,Vector4i.ZERO)
 	var best := row[season]==0 or result<row[season]
@@ -135,6 +181,8 @@ func clear() -> void:
 func start(index: int,parent: Node3D,wins: int) -> void:
 	clear()
 	region = index
+	carried = visited(partner(index)) and not visited(index)
+	started_turn = turn()
 	season = quarter()
 	progress = 0
 	total = 3
@@ -154,8 +202,8 @@ func start(index: int,parent: Node3D,wins: int) -> void:
 	meter = -1.
 	var dye: Color = Art.Dyes[season]
 	var marks := sites[region]
-	var offset := (season+wins)%3
-	var step := 1 if (season+wins)%2==0 else -1
+	var offset := (turn()+wins)%3
+	var step := 1 if (turn()+wins)%2==0 else -1
 	for i in 3: _order.append(posmod(offset+i*step,3))
 	match index:
 		Region.FOREST:
@@ -224,7 +272,7 @@ func _forest(eye: Vector3,dt: float) -> void:
 		_started = true
 		_active = true
 		_velocity = wind.normalized()*2.8
-		_velocity.y = maxf(.86,_velocity.y)
+		_velocity.y = maxf(1.48 if carried else .86,_velocity.y)
 		_sound.hit(stem,Sound.Kind.LEAF,.46)
 	_timer += dt
 	var drift: float = Quarters[season].drift
@@ -274,8 +322,9 @@ func _echo(eye: Vector3,dt: float) -> void:
 		hint = "WALK_REPEAT" if _gap>0. else "WALK_LOOK"
 		if _gap>0.: return
 		_timer += dt
-		var i := progress+floori(_timer/1.03)
-		var on := fposmod(_timer,1.03)
+		var beat := 1.34 if carried else 1.03
+		var i := progress+floori(_timer/beat)
+		var on := fposmod(_timer,beat)*1.03/beat
 		meter = minf(1.,(i+on)/total)
 		_shine(_order[i] if i<total and on>.26 and on<.95 else -1)
 		if i>=total:
@@ -332,7 +381,7 @@ func _watch(eye: Vector3,dt: float) -> void:
 		_timer = 0.
 		return
 	_started = true
-	if distance<2. or _control.field.player_wind(point).length_squared()>.36:
+	if distance<(1.4 if carried else 2.) or _control.field.player_wind(point).length_squared()>.36:
 		_timer = .0
 		_from = point
 		_gap = 1.65
@@ -381,7 +430,8 @@ func _surf(eye: Vector3,dt: float) -> void:
 	meter = 1.-wave
 	_foam.position = Vector3(point.x,lerpf(point.y+.023,Paths.Country.SEA+.05,smoothstep(.0,.26,wave)),point.z+wave*2.81)
 	var push := _control.field.player_wind(point)
-	hint = "WALK_PUSH" if wave<.27 else "WALK_COAST_HOW"
+	var opening := .42 if carried else .27
+	hint = "WALK_PUSH" if wave<opening else "WALK_COAST_HOW"
 	if _gap>0.: hint = "WALK_EARLY"
 	if _quiet<.18 and push.length_squared()>=.18: hint = "WALK_RELEASE"
 	if push.length_squared()<.18:
@@ -389,7 +439,7 @@ func _surf(eye: Vector3,dt: float) -> void:
 		return
 	if _quiet>.18 and eye.distance_to(point)<11.:
 		_moves += 1
-		if wave<.27 and push.z>.27:
+		if wave<opening and push.z>.27:
 			_active = true
 			_timer = .0
 			_gap = .0

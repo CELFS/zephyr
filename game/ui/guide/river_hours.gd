@@ -487,7 +487,12 @@ func trail_hint() -> String:
 	if threads.selected==threads.GAMES:
 		var game := threads.games
 		if game.finished:
-			return tr("PLAY_NEW" if game.best else "PLAY_DONE")%_score(game.mode,game.score)
+			var score := tr("PLAY_NEW" if game.best else "PLAY_DONE")%_score(game.mode,game.score)
+			var walk := game.walks
+			if walk.region>=0 and walk.visited(walk.region):
+				var other := walk.partner(walk.region)
+				return score+" · "+(tr("PAIR_TIED") if walk.visited(other) else "→ "+tr(walk.Keys[other]))
+			return score
 		return tr(game.hint)
 	var key := threads.hint()
 	if key=="FAIR_STIR":
@@ -950,8 +955,17 @@ func _draw_games() -> void:
 		for key: String in games.Walks.Keys:
 			if games.walks.stamps.get(key,Vector4i.ZERO)[season]>0: found += 1
 		_label(tr("WALK_PROGRESS")%[tr(Daylight.Year.NAMES[season]),found],size*.5+Vector2(0,115),16,Brass)
-		_label(tr("WALK_WEATHER_"+str(season)),size*.5+Vector2(0,139),15,Milk)
-		_label(tr("WALK_CALENDAR"),size*.5+Vector2(0,163),14,Silver)
+		_label(tr("WALK_WEATHER_"+str(season)),size*.5+Vector2(0,132),14,Milk)
+		_label(tr("WALK_CALENDAR"),size*.5+Vector2(0,149),13,Silver)
+		var walk := games.walks
+		var local := _game-start
+		var other := walk.partner(local)
+		var line := tr("PAIR_START")%tr(walk.Keys[other])
+		if walk.visited(local):
+			line = tr("PAIR_TIED") if walk.visited(other) else tr("PAIR_NEXT")%tr(walk.Keys[other])
+		elif walk.visited(other):
+			line = tr("PAIR_GIFT_"+str(local))
+		_label(line,size*.5+Vector2(0,167),14,Milk)
 	var action := "PLAY_START"
 	if games.mode==_game: action = "PLAY_AGAIN" if games.finished else "PLAY_STOP"
 	_button(_pin,tr(action),true)

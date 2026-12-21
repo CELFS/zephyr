@@ -105,6 +105,7 @@ func nearby(eye: Vector3) -> int:
 func reset() -> void:
 	stop()
 	walks.stamps.clear()
+	walks.restore({})
 	family.restore({})
 	records.resize(Keys.size())
 	records.fill(0)
@@ -116,6 +117,7 @@ func reset() -> void:
 func restore(data: Dictionary) -> void:
 	reset()
 	var seasons: Dictionary = data.get("seasons",{})
+	walks.restore(data.get("pairs",{}))
 	family.restore(data.get("ribbons",{}))
 	for key: String in Walks.Keys:
 		if seasons.get(key) is Vector4i: walks.stamps[key] = seasons[key]
@@ -127,7 +129,7 @@ func restore(data: Dictionary) -> void:
 
 
 func snapshot() -> Dictionary:
-	var data := {"seasons":walks.stamps.duplicate(),"ribbons":family.ribbons.duplicate()}
+	var data := {"pairs":walks.snapshot(),"seasons":walks.stamps.duplicate(),"ribbons":family.ribbons.duplicate()}
 	for i in Keys.size():
 		if wins[i]>0: data[Keys[i]] = Vector2i(records[i],wins[i])
 	return data
@@ -321,7 +323,7 @@ func _physics_process(delta: float) -> void:
 		Game.DOVE: _fly_with(eye,delta)
 		Game.LIGHTS: _lights(eye,delta)
 		_:
-			if walks.season!=walks.quarter():
+			if walks.started_turn!=walks.turn():
 				start(mode)
 				return
 			walks.advance(eye,delta)

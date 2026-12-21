@@ -6155,3 +6155,93 @@ msgstr "Petals for the road"
 
 msgid "TEXT_BOND_PETALS"
 msgstr "My friend had somewhere to be.\nI let the petals go beside them.\nThey kept walking, smiling all the way."
+
+msgid "THREAD_RELAY"
+msgstr "A little breeze"
+
+msgid "RELAY_START"
+msgstr "Follow the dot to a playground. Hold left click to spin the wheel."
+
+msgid "RELAY_WAIT"
+msgstr "After 7 tomorrow, visit the shared table near %s."
+
+msgid "RELAY_PICK"
+msgstr "Face the table. Blow left for %s or right for %s."
+
+msgid "RELAY_OTHER"
+msgstr "Spin the other wheel at the dot to send the pattern to %s."
+
+msgid "RELAY_VISIT"
+msgstr "Spin the new wheel at the %s table to pick up a reply."
+
+msgid "RELAY_RETURN"
+msgstr "Return to %s. Spin the original wheel to hang the reply."
+
+msgid "RELAY_DONE"
+msgstr "Two villages sent pennants back to %s."
+
+msgid "RELAY_DINED"
+msgstr "Shared a meal here"
+
+msgid "RELAY_FEAST"
+msgstr "Remember this wheel? Neighbours shared a meal beneath it."
+
+msgid "SAY_OUT_RELAY_MEAL"
+msgstr "Remember that meal? The wheel was still spinning when we finished."
+
+msgid "TITLE_RELAY_FOLD"
+msgstr "Little hands at work"
+
+msgid "TEXT_RELAY_FOLD"
+msgstr "I spun a wheel. The children folded paper to match its wings.\nCome back tomorrow. Press C → Tab and follow A little breeze."
+
+msgid "TITLE_RELAY_PAIR"
+msgstr "Two wheels under the eaves"
+
+msgid "TEXT_RELAY_PAIR"
+msgstr "Two wheels hang by the table, each in different colours.\nThe neighbours will pass along the pattern of the one I spin."
+
+msgid "TITLE_RELAY_SENT"
+msgstr "A pattern on its way"
+
+msgid "TEXT_RELAY_SENT"
+msgstr "A sheet of folding instructions slipped into a satchel.\nWill I recognise those colours at the other table tomorrow?"
+
+msgid "TITLE_RELAY_ARRIVED"
+msgstr "Familiar colours far from home"
+
+msgid "TEXT_RELAY_ARRIVED"
+msgstr "The other village made a wheel too. People like to gather here at mealtimes.\nSpin it to see what they made in return."
+
+msgid "TITLE_RELAY_BACK"
+msgstr "A pennant on the breeze"
+
+msgid "TEXT_RELAY_BACK"
+msgstr "They cut pennants from the leftover paper.\nTake them to the first playground and spin the wheel again."
+
+msgid "TITLE_RELAY_HOME"
+msgstr "A gift for the playground"
+
+msgid "TEXT_RELAY_HOME"
+msgstr "Pennants flutter below the wheel. The same colours hang at both tables.\nOne more village has yet to see the other pattern."
+
+msgid "TITLE_RELAY_BOTH"
+msgstr "Both villages wrote back"
+
+msgid "TEXT_RELAY_BOTH"
+msgstr "Two strings of pennants now hang beneath the first wheel.\nI recognise its colours at three different tables."
+
+msgid "TITLE_RELAY_MEAL"
+msgstr "Supper under the wheel"
+
+msgid "TEXT_RELAY_MEAL"
+msgstr "Neighbours ate together under the paper wings I set in motion.\nPerhaps they’ll remember that meal when we meet again."
+
+msgid "RELAY_TODAY"
+msgstr "After 7 this morning, visit the shared table near %s."
+
+msgid "SAY_OUT_RELAY_ONE"
+msgstr "Look! They sent us flags in our colours!"
+
+msgid "SAY_OUT_RELAY_TWO"
+msgstr "Both villages sent flags! Make them dance again!"

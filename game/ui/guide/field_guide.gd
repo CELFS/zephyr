@@ -511,6 +511,7 @@ func _bank_guidance() -> String:
 func _context() -> String:
 	var eye := player.global_position
 	if hours.threads.selected==hours.threads.GAMES: return hours.trail_hint()
+	if hours.threads.selected==hours.threads.RELAY: return hours.trail_hint()
 	if _until > wind.field.elapsed and (not control.active or not control.active.style.is_empty()) and not hours.dial:
 		return _notice
 	if hours.tracking:
@@ -520,6 +521,10 @@ func _context() -> String:
 	if not friends.hint.is_empty() and (friends.pinned>=0 or friends.active>=0 or (_bank_hint.is_empty() and hours.threads.surprises.hint.is_empty())):
 		if friends.active>=0: return tr(friends.hint)+"   %d%%"%roundi(friends.progress*100.)
 		return tr(friends.hint)
+	var relay := hours.threads.relay
+	if hours.threads.selected<0 and friends.pinned<0 and relay.nearby>=0:
+		if relay.nearby in relay.meals: return tr("RELAY_FEAST") if relay.step==relay.Step.DONE else hours.relay_hint()
+		return hours.relay_hint()
 	if hours.threads.selected<0 and not hours.threads.surprises.hint.is_empty(): return tr(hours.threads.surprises.hint)
 	if not _bank_hint.is_empty(): return tr(_bank_hint)
 	if hours.threads.selected>=0: return hours.trail_hint()

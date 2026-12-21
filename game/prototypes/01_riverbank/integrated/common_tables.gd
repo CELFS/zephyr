@@ -19,6 +19,7 @@ signal supplied(source: int,route: int,carrier: int,hour: float)
 signal dispatched(source: int,route: int,carrier: int,hour: float)
 var seasonal: Callable
 var gathering: Callable
+var paper_meal: Callable
 var partners: Callable
 var road_priority: Callable
 const SEATS := 4

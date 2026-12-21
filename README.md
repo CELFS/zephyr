@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.63.0 · Someone remembers this wind** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.64.0 · What came of a little breeze** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## What came of a little breeze
+
+Press **C**, then **Tab**, and follow **A little breeze**. Spin a playground wheel with the left mouse button. After 7 the next morning, look under the eaves of the nearby shared table. Face the shelter and blow on either wheel to choose which village gets the pattern first.
+
+Visit that village after 7 the following morning. Spin its new wheel, then return to the original playground and spin the first wheel again to hang a string of pennants. The other pattern is still waiting at the first table.
+
+Look for familiar colours at mealtimes. The journal records a gathering when neighbours actually eat together. You can leave the trail, follow another one and come back later.
 
 ## Someone remembers this wind
 

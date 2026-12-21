@@ -6155,3 +6155,93 @@ msgstr "一路有花"
 
 msgid "TEXT_BOND_PETALS"
 msgstr "朋友忙着赶路。\n我在身旁放开一捧花瓣，\n那张笑脸也跟着走远了。"
+
+msgid "THREAD_RELAY"
+msgstr "一件小事的后来"
+
+msgid "RELAY_START"
+msgstr "跟着金点去游乐场，靠近纸风车，按住左键吹转它。"
+
+msgid "RELAY_WAIT"
+msgstr "明早七点后，去%s附近的公共饭桌找纸风车。"
+
+msgid "RELAY_PICK"
+msgstr "面向饭棚，吹左轮送往%s，吹右轮送往%s。"
+
+msgid "RELAY_OTHER"
+msgstr "吹转金点处的另一只风车，把花样送往%s。"
+
+msgid "RELAY_VISIT"
+msgstr "%s的饭棚挂上了新风车，吹转它捎回礼。"
+
+msgid "RELAY_RETURN"
+msgstr "回到%s，吹转最初那只风车，挂上回礼。"
+
+msgid "RELAY_DONE"
+msgstr "%s的风车下，挂着两村送回的彩旗。"
+
+msgid "RELAY_DINED"
+msgstr "有人在风车下同桌吃过饭"
+
+msgid "RELAY_FEAST"
+msgstr "还记得这只风车吗？村里人曾在它下面一起吃饭。"
+
+msgid "SAY_OUT_RELAY_MEAL"
+msgstr "还记得那天吗？饭吃完了，纸风车还在转。"
+
+msgid "TITLE_RELAY_FOLD"
+msgstr "小手学着折"
+
+msgid "TEXT_RELAY_FOLD"
+msgstr "我吹转了院里的风车。孩子们照着叶片折起了彩纸。\n明早再来看看吧。按 C → Tab 追踪「一件小事的后来」。"
+
+msgid "TITLE_RELAY_PAIR"
+msgstr "檐下多了两只风车"
+
+msgid "TEXT_RELAY_PAIR"
+msgstr "饭棚前挂起了两只纸风车，一只一种配色。\n我吹动哪一只，乡亲们就把那张花样捎去邻村。"
+
+msgid "TITLE_RELAY_SENT"
+msgstr "花样上路了"
+
+msgid "TEXT_RELAY_SENT"
+msgstr "一张画着折痕的纸夹进了行囊。\n明早去邻村的饭棚下看看，能认出那抹颜色吗？"
+
+msgid "TITLE_RELAY_ARRIVED"
+msgstr "在别处看见熟悉的颜色"
+
+msgid "TEXT_RELAY_ARRIVED"
+msgstr "邻村的饭棚下也有一只了。到了饭点，大家更爱往这儿来。\n吹转它，看看他们准备了什么回礼。"
+
+msgid "TITLE_RELAY_BACK"
+msgstr "风里捎着一面小旗"
+
+msgid "TEXT_RELAY_BACK"
+msgstr "他们用余下的彩纸剪了一串小旗。\n带它回最初的院子，再吹一次那只风车。"
+
+msgid "TITLE_RELAY_HOME"
+msgstr "院子里的回礼"
+
+msgid "TEXT_RELAY_HOME"
+msgstr "彩旗挂在了风车下。两处饭棚也留下了相同的颜色。\n饭桌旁还有另一只风车，另一座村子还没见过它。"
+
+msgid "TITLE_RELAY_BOTH"
+msgstr "两串彩旗"
+
+msgid "TEXT_RELAY_BOTH"
+msgstr "最初只有一只风车，如今两串小旗从它下面垂下来。\n走远了，也能在三处饭桌边认出这些颜色。"
+
+msgid "TITLE_RELAY_MEAL"
+msgstr "风车下的饭香"
+
+msgid "TEXT_RELAY_MEAL"
+msgstr "我吹过的花样挂在檐下时，有人在这里同桌吃饭。\n也许下回相遇，他们还会提起这顿饭。"
+
+msgid "RELAY_TODAY"
+msgstr "今天早上七点后，去%s附近的公共饭桌找纸风车。"
+
+msgid "SAY_OUT_RELAY_ONE"
+msgstr "看，他们送来的小旗，和我们的风车一个颜色！"
+
+msgid "SAY_OUT_RELAY_TWO"
+msgstr "两边的旗子都到了！再吹一次，让它们跳舞吧！"

@@ -9,7 +9,7 @@ const Shapes := preload("shapes.gd")
 const Stories := preload("workshop_stories.gd")
 const Villages := preload("village_lanes.gd")
 const Yards := preload("play_yards.gd")
-const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN","THREAD_WORKSHOP","THREAD_FAIR"]
+const Paths := ["THREAD_SKETCH","THREAD_BOAT","THREAD_SEED","THREAD_COLORS","THREAD_SIGN","THREAD_WORKSHOP","THREAD_FAIR","THREAD_RELAY"]
 const FAIR := 6
 const Errands := preload("seasonal_errands.gd")
 const WORKSHOP := 5
@@ -29,7 +29,9 @@ var colors: Array[int] = []
 var _wheels: Dictionary[int,Yards.Yard] = {}
 var _next_wheel := -1
 const Notes := [["","THREAD_SEEN","THREAD_HUNG","THREAD_REPLY"],["","FIRST_SAIL","THREAD_LAUNCH","THREAD_WHEEL"],["","THREAD_ROOT","","THREAD_BLOOM"]]
-const GAMES := FAIR+1
+const RELAY := FAIR+1
+const GAMES := RELAY+1
+var relay := preload("paper_relay.gd").new()
 var games := preload("wind_games.gd").new()
 var surprises := preload("unexpected.gd").new()
 var friends := preload("wind_friends.gd").new()
@@ -37,7 +39,7 @@ var selected := -1:
 	set(value):
 		if selected==GAMES and value!=GAMES: games.stop()
 		selected = value
-var stages := PackedInt32Array([0,0,0,0,0,0,0])
+var stages := PackedInt32Array([0,0,0,0,0,0,0,0])
 var target := Vector3.INF
 var _life: Life
 var _visit: Visit
@@ -89,6 +91,7 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	life.petals.garland_painted.connect(_painted)
 	for y in life.play.courts:
 		_wheels[y.room.route] = y
+	relay.setup(life,_wheels,note)
 	life.outings.home_arrival.connect(_arrived)
 	life.system.dispersing.connect(_release)
 	life.system.scattered.connect(_scatter)
@@ -104,6 +107,7 @@ func reset() -> void:
 	games.reset()
 	surprises.restore({})
 	friends.restore({})
+	relay.restore({})
 	if _life: _life.moves.seek_until = .0
 	stages.fill(0)
 	for route in colors:
@@ -198,6 +202,7 @@ func flag_hint() -> String:
 
 
 func _spin(route: int) -> void:
+	relay.spin(route)
 	var y := _wheels[route]
 	var p := y.rotor.global_position
 	if colors.size()<3:
@@ -474,7 +479,10 @@ func advance(dt: float,eye: Vector3) -> void:
 	var field := _life.system.field
 	var t := field.elapsed
 	_tricks(eye,t)
+	relay.advance(dt,eye,selected==RELAY or (selected<0 and friends.pinned<0 and friends.active<0))
+	stages[RELAY] = relay.replies.size()
 	target = _wheel_target(eye) if selected==COLORS else Vector3.INF
+	if selected==RELAY: target = relay.target(eye)
 	if selected==GAMES: target = games.target
 	stages[SIGN] = _life.habits.signs.stage
 	stages[WORKSHOP] = _life.habits.signs.stories.printed_count()
@@ -568,7 +576,7 @@ func snapshot() -> Dictionary:
 			slots[key] = album.size()
 			album.append(print_data.compress(FileAccess.COMPRESSION_DEFLATE))
 		rows.append([door,slots[key]])
-	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"friends":friends.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
+	return {"selected":-1 if selected==GAMES else selected,"games":games.snapshot(),"surprises":surprises.snapshot(),"relay":relay.snapshot(),"friends":friends.snapshot(),"flags":flags.duplicate(),"ready_flag":ready_flag,"colors":colors.duplicate(),"stages":stages.duplicate(),"witness":_witness,"print":_portrait,"remembered":_remembered,"album":album,"sheets":rows,"flower":_flower,"pollen":_next_pollen}
 
 
 func restore(data: Dictionary,notes: Array[String]) -> void:
@@ -576,6 +584,8 @@ func restore(data: Dictionary,notes: Array[String]) -> void:
 	games.restore(data.get("games",{}))
 	surprises.restore(data.get("surprises",{}))
 	friends.restore(data.get("friends",{}))
+	relay.restore(data.get("relay",{}))
+	stages[RELAY] = relay.replies.size()
 	selected = clampi(data.get("selected",-1),-1,Paths.size()-1)
 	var saved: PackedInt32Array = data.get("stages",PackedInt32Array([0,2 if notes.has("PAPER") else 0,0]))
 	for i in mini(Notes.size(),saved.size()): stages[i] = saved[i]

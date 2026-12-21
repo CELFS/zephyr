@@ -38,6 +38,7 @@ class Yard:
 	var invitation := ""
 	var invited := -1000.
 	var last_spin := -INF
+	var replies := 0
 	var ball: Node3D
 	var dog: Node3D
 	var children: Array[Node3D] = []
@@ -448,7 +449,8 @@ func _wind(y: Yard,hour: float,playing: bool,outside: bool) -> void:
 		if playing and y.walk.stage==Walk.Stage.HOME and hour-y.helped>.12:
 			y.ride.wind_day = floori(hour/24.)
 			y.helped = hour
-			_say(y.children[y.turn],"SLIDE_SPIN" if y.ride.kind==Kind.SLIDE else "PLAY_SPIN")
+			if y.replies>0: _say(y.children[y.turn],"RELAY_TWO" if y.replies==2 else "RELAY_ONE")
+			else: _say(y.children[y.turn],"SLIDE_SPIN" if y.ride.kind==Kind.SLIDE else "PLAY_SPIN")
 	if not outside or y.walk.stage!=Walk.Stage.HOME: return
 	if y.carrying:
 		if wind.sample_at(y.ball.global_position,false,true,true,true).length_squared()>.16: y.called = 1.4

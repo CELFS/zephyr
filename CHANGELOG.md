@@ -4,6 +4,17 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-21
+
+### Added
+
+- A playground pinwheel starts a story across three neighbourhoods. Pick which village receives a pattern first and bring two strings of pennants back to the playground.
+- Shared tables keep their folded wheels. Children notice the returning flags, and the journal records shared meals and the next place to visit.
+
+### Changed
+
+- Residents are more likely to visit decorated tables around lunch and supper. The new trail preserves pending deliveries, replies and gatherings across saves.
+
 ## [0.63.0] - 2026-12-20
 
 ### Added

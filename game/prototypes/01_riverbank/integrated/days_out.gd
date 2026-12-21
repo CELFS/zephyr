@@ -617,6 +617,8 @@ func _choose(a: Local,rain: float,wind: float) -> void:
 				var t := tables.places[a.route]
 				var hour_bonus := maxf(.0,1.-minf(absf(day-12.2),absf(day-18.1))*.62)
 				if tables.gathering.is_valid() and a.hunger>.32: score += tables.gathering.call(a.route,_clock)
+				if hour_bonus>.0 and a.hunger>.32 and tables.paper_meal.is_valid() and tables.paper_meal.call(a.route):
+					score += .38*hour_bonus
 				score += a.hunger*1.57+hour_bonus*.57+tables.supply(a.route)*.46-.58
 				score += .099*(4-t.seats.count(-1))-.005*absf(t.at-a.at)
 				if a.host>=0 and t.seats.has(a.host): score += 1.3

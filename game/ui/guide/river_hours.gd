@@ -151,7 +151,7 @@ func resize_book(bounds: Vector2) -> void:
 		_game_rows.append(Rect2(size*.5+Vector2(-322,-145+i*62),Vector2(644,57)))
 	_choices.clear()
 	for i in threads.Paths.size():
-		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*48),Vector2(644,45)))
+		_choices.append(Rect2(size*.5+Vector2(-322,-158+i*42),Vector2(644,40)))
 	_pin = Rect2(size*.5+Vector2(-146,182),Vector2(292,46))
 	_season = Rect2(_center + Vector2(-157,-263),Vector2(314,36))
 	_apply = Rect2(_center + Vector2(-99, 198), Vector2(198, 39))
@@ -483,6 +483,7 @@ func _draw() -> void:
 
 
 func trail_hint() -> String:
+	if threads.selected==threads.RELAY: return relay_hint()
 	if threads.selected==threads.GAMES:
 		var game := threads.games
 		if game.finished:
@@ -500,6 +501,26 @@ func trail_hint() -> String:
 		if errands.guide_route()==errands.last_table and sky.hour<span.y:
 			return tr("FAIR_WAIT")%[int(span.x),int(span.y)]
 	return tr(key)
+
+
+func _relay_place(route: int) -> String:
+	if route>=threads.Villages.FIRST: return _village_name(route)
+	return tr("THREAD_RIVER" if route==0 else "THREAD_COAST")
+
+
+func relay_hint() -> String:
+	var r := threads.relay
+	match r.step:
+		r.Step.FOLD,r.Step.TRAVEL:
+			var where := _relay_place(r.origin if r.step==r.Step.FOLD else r.away)
+			return tr("RELAY_TODAY" if floori(r.ready/24.)<sky.day else "RELAY_WAIT")%where
+		r.Step.CHOOSE:
+			if r.replies.size()==1: return tr("RELAY_OTHER")%_relay_place(r.choices[1-r.choices.find(r.replies[0])])
+			return tr("RELAY_PICK")%[_relay_place(r.choices[0]),_relay_place(r.choices[1])]
+		r.Step.VISIT: return tr("RELAY_VISIT")%_relay_place(r.away)
+		r.Step.RETURN: return tr("RELAY_RETURN")%_relay_place(r.origin)
+		r.Step.DONE: return tr("RELAY_DONE")%_relay_place(r.origin)
+	return tr("RELAY_START")
 
 
 func _village_name(route: int) -> String:
@@ -687,7 +708,16 @@ func _journal() -> void:
 			for point: Vector3 in stroke[0]:
 				path.append(note+Vector2(0,112)+Vector2(point.x,-point.y)*58.)
 			draw_polyline(path,Brass if stroke[1]==0 else Silver,2.5,true)
-	if notes[page].begins_with("FAIR_CLOTH"):
+	if key.begins_with("RELAY_"):
+		var r := threads.relay
+		_label(relay_hint(),note+Vector2(0,105),16,Brass)
+		for i in r.choices.size():
+			var route := r.choices[i]
+			var point := note+Vector2((i-.5)*285,149)
+			draw_circle(point-Vector2(104,5),7.,threads.Yards.SITES[route][2],route in r.replies,-1. if route in r.replies else 2.,true)
+			_label(_relay_place(route),point,18,Milk)
+			if route in r.meals: _label(tr("RELAY_DINED"),point+Vector2(0,24),14,Silver)
+	elif notes[page].begins_with("FAIR_CLOTH"):
 		_cloth_record(note)
 	elif _garland_page() or notes[page] in ["FAIR_FOUR","FAIR_FOUR_ARRIVED"]:
 		_four_record(note)
@@ -717,7 +747,7 @@ func _journal() -> void:
 			_stamp(i,note+Vector2((i-1)*88,129),Brass)
 	var origin := _print_page()
 	if origin>=0: _print_record(origin,note+Vector2(0,124))
-	_entry_text(key,note,84. if origin>=0 or key=="RUB_ALBUM" or key.begins_with("FAIR_") else 187.)
+	_entry_text(key,note,84. if origin>=0 or key=="RUB_ALBUM" or key.begins_with("FAIR_") or key.begins_with("RELAY_") else 187.)
 	if _cloth_page(): _button(_friend_pin(),tr("FAIR_CLOTH_PIN"),true)
 	elif _gift_page()>=0: _button(_friend_pin(),tr("FAIR_PIN_RING" if _garland_page() else "FAIR_PIN"),true)
 	elif _can_return(origin): _button(_friend_pin(),tr("RUB_PIN"),true)
@@ -940,6 +970,7 @@ func _draw_choices() -> void:
 		var active := i==threads.selected
 		if i==_cursor: draw_line(point+Vector2(2,9),point+Vector2(2,37),Brass,4.,true)
 		var total := threads.Villages.PLACES.size() if i in [threads.WORKSHOP,threads.FAIR] else 3
+		if i==threads.RELAY: total = threads.relay.choices.size() if threads.relay.origin>=0 else 2
 		draw_set_transform(point+Vector2(40,22),.0,Vector2.ONE*.71)
 		_stamp(i,Vector2.ZERO,Brass if i==_cursor or stage==total else Silver)
 		draw_set_transform(Vector2.ZERO)
@@ -963,12 +994,15 @@ func _draw_choices() -> void:
 				continue
 			var done := threads.flags.has(k) if sharing else stage>k
 			draw_circle(dot,6.,Brass if done else Silver,done,-1. if done else 1.3,true)
-		var line := tr("FAIR_INVITE_"+threads.errands().Tags[threads.errands().season]) if i==threads.FAIR else tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
+		var line: String
+		if i==threads.RELAY: line = relay_hint()
+		elif i==threads.FAIR: line = tr("FAIR_INVITE_"+threads.errands().Tags[threads.errands().season])
+		else: line = tr(threads.flag_hint()) if sharing else tr(key+"_"+str(stage))
 		if i==threads.COLORS and threads.colors.size()==2: line = tr("THREAD_ONE_MORE")
 		if active and (stage<3 or i in [threads.SIGN,threads.WORKSHOP,threads.FAIR]): line = trail_hint()
 		var px := 16
 		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>542.: px -= 1
-		draw_string(font,point+Vector2(76,39),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
+		draw_string(font,point+Vector2(76,35),line,HORIZONTAL_ALIGNMENT_LEFT,542,px,Milk)
 	_button(_pin,tr("THREAD_STOP" if threads.selected==_cursor else "THREAD_PIN"),true)
 
 
@@ -1008,6 +1042,10 @@ func _stamp(index: int,p: Vector2,tint: Color) -> void:
 			draw_polyline(PackedVector2Array([p+Vector2(-13,-6),p+Vector2(0,-19),p+Vector2(13,-6)]),tint,2.,true)
 			draw_rect(Rect2(p+Vector2(-14,-6),Vector2(28,21)),tint,false,2.)
 			draw_polyline(PackedVector2Array([p+Vector2(-9,1),p+Vector2(0,8),p+Vector2(9,1)]),tint,2.,true)
+		threads.RELAY:
+			for side in [-1,1]:
+				draw_arc(p+Vector2(side*9,0),11.,0.,TAU,24,tint,2.,true)
+			draw_circle(p,3.,Brass)
 		threads.COLORS:
 			for k in 6:
 				var ray := Vector2.UP.rotated(k*TAU/6.)

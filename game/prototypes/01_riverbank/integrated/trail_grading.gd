@@ -63,6 +63,7 @@ func fit(land: Valley) -> PackedFloat32Array:
 	paths.setup(land,true,_points)
 	_blend_junctions()
 	_level_treads()
+	_fit_clearings()
 	_fit_quay(land.quay())
 	arrays[Mesh.ARRAY_VERTEX] = _points
 	# Keep row-major indices for ground queries and every culled river strip.
@@ -341,6 +342,46 @@ func _stamp(p: Vector3,pad: float,link := false) -> void:
 			_width[i] = width
 			_target[i] += p.y*weight
 			_weights[i] += weight
+
+
+# Match the whole clearing to the approach after grading. The outer bank
+# triangles span five metres, so the level area extends beyond the walls.
+func _fit_clearings() -> void:
+	paths._vertices = _points
+	for j in Valley.Country.FOLDS.size():
+		var centre: Vector2 = Valley.Country.FOLDS[j].at
+		var lane := paths.upland[j]
+		var entry := lane.sample_baked(lane.get_baked_length()-18.)
+		var height := paths.ground(Vector2(entry.x,entry.z)).y
+		_terrace(centre,height,18.,32.)
+	for i in Paths.Villages.PLACES.size():
+		var lane := paths.tracks[Paths.Villages.FIRST+i]
+		var at := lane.get_baked_length()*Paths.Villages.WORK
+		var p := lane.sample_baked(at)
+		var side := (lane.sample_baked(at+1.)-p).cross(Vector3.UP).normalized()
+		var site := p+side*Paths.Villages.WORK_OFFSET
+		_terrace(Vector2(site.x,site.z),paths.ground(Vector2(p.x,p.z)).y,7.,12.)
+	var beacon := Valley.Country.LIGHT
+	_terrace(Vector2(beacon.x+2.2,beacon.z),beacon.y,10.,15.)
+	var port := Valley.Country.PORT
+	# Keep the apron on land, leaving the water below the jetty.
+	_terrace(Vector2(port.x,port.z-5.),port.y,14.,19.,port.z)
+
+
+func _terrace(centre: Vector2,height: float,inner: float,outer: float,shore := INF) -> void:
+	var stride := paths._offsets.size()+1
+	var bank := paths._rows.size() if centre.x>0. else 0
+	var first := paths._rows.bsearch(centre.y-outer)
+	var last := paths._rows.bsearch(centre.y+outer)
+	for row in range(first,last):
+		var start := (row+bank)*stride
+		for i in range(start,start+stride):
+			var p := _points[i]
+			var distance := Vector2(p.x,p.z).distance_to(centre)
+			if distance<outer:
+				var blend := smoothstep(inner,outer,distance)
+				if p.z>shore: blend = maxf(blend,smoothstep(shore,shore+4.,p.z))
+				_points[i].y = lerpf(height,p.y,blend)
 
 
 # The quay faces west. Cut the bank under the rear wall after grading the nearby path.

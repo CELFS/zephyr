@@ -31,6 +31,9 @@ class Stop:
 	var charge := .0
 	var cooldown := .0
 	var locals: Array[Body] = []
+	var walks: Array[PackedVector3Array] = []
+	var moving := PackedByteArray([0,0,0,0])
+	var retry := PackedFloat32Array([0.,0.,0.,0.])
 	var rest := PackedFloat32Array([.0,.0,.0,.0])
 	var destinations := PackedInt32Array([0,1,2,3])
 	var shifts := PackedInt32Array([0,0,0,0])
@@ -128,27 +131,81 @@ func setup(days: Days,note: Callable,sow: Callable) -> void:
 
 
 func _orchard(s: Stop,dye: Color) -> void:
-	var plants := Art.Shape.new()
-	for j in 22:
-		var p := Vector3(sin(j*2.4)*1.82,.0,cos(j*2.4)*.91)
-		plants.clump(p,Vector3(.49,.68,.47),Art.MOSS,j)
-		plants.clump(p+Vector3.UP*.61,Vector3.ONE*.19,dye.lightened(.25),j)
-	s.crop = plants.place(s.root,Vector3(4.9,.19,1.48))
+	s.crop = Art.garden(s.root,dye)
 	for j in 4:
 		var person := Body.new()
 		s.locals.append(person)
+		s.walks.append(PackedVector3Array())
 		s.root.add_child(person)
 		person.dress(j%2==0,j==3,dye.lerp(Art.PAPER,j*.15))
 		var stack := Art.Shape.new()
 		stack.oval(Vector3.ZERO,Vector3(.21,.16,.16),Tables.PALETTE[j])
-		s.table.dishes.append(stack.place(s.root,Vector3((j-1.5)*.67,1.06,-.19)))
+		s.table.dishes.append(stack.place(s.root,Vector3((j-1.5)*.67,.91,-.19)))
 		var bud := Art.Shape.new()
 		bud.clump(Vector3.ZERO,Vector3.ONE*.18,Art.STRAW,j)
 		s.table.flowers.append(bud.place(s.root,Vector3(.47*j-1.,2.99,.0)))
 
 
 func _door(j: int) -> Vector3:
-	return Vector3(0,.14,-9.4-1.41*cos(j*1.7)).rotated(Vector3.UP,-.94+j*.72+.11*cos(j*5.))
+	return Art.frontage(j)*Vector3(0,0,2.34)
+
+
+func _station(j: int,post: int) -> Vector3:
+	match post:
+		0: return Vector3((j-1.5)*.76,0,-.94)
+		1: return Vector3(Art.BED.x+(j-1.5)*Art.ROW_STEP,0,Art.BED.z+1.18)
+		2: return Vector3(-3.64,0,1.54*j-2.46)
+	return _door(j)
+
+
+# Reach the houses from the back aisle, keeping the beds, counter and tools clear.
+func _walk(s: Stop,j: int,from: int,to: int) -> void:
+	var points := PackedVector3Array()
+	var gate := Vector3([2.18,.82,-1.32,-3.42][j],0,-3.84)
+	if from!=to:
+		var entry := _access(j,from,gate,false)
+		var exit := _access(j,to,gate,true)
+		var lane := -1.61 if exit.x>entry.x else -2.32
+		if from==1: points.append(Vector3(_station(j,1).x,0,entry.z))
+		points.append(entry)
+		points.append(Vector3(entry.x,0,lane))
+		points.append(Vector3(exit.x,0,lane))
+		points.append(exit)
+		if to==1: points.append(Vector3(_station(j,1).x,0,exit.z))
+	points.append(_station(j,to))
+	s.walks[j] = points
+	s.moving[j] = 0
+	s.retry[j] = .0
+
+
+func _access(j: int,post: int,gate: Vector3,arriving: bool) -> Vector3:
+	match post:
+		0: return _station(j,0)
+		1: return Vector3(2.54,0,.54) if arriving else Vector3(1.87,0,-.32)
+		2: return Vector3(-3.09 if arriving else -2.46,0,_station(j,2).z)
+	return gate
+
+
+# Wait at the work station, never in the middle of a shared aisle.
+# Only compare remaining segments on departure or after a short wait.
+func _clear(s: Stop,j: int,dt: float) -> bool:
+	if s.moving[j]: return true
+	s.retry[j] -= dt
+	if s.retry[j]>.0: return false
+	for k in 4:
+		if not s.moving[k]: continue
+		var a := s.locals[j].position
+		for b in s.walks[j]:
+			var c := s.locals[k].position
+			for d in s.walks[k]:
+				var pair := Geometry3D.get_closest_points_between_segments(a,b,c,d)
+				if pair[0].distance_squared_to(pair[1])<.36:
+					s.retry[j] = .32
+					return false
+				c = d
+			a = b
+	s.moving[j] = 1
+	return true
 
 
 func _berth(s: Stop) -> Vector3:
@@ -217,6 +274,7 @@ func reset(hour: float) -> void:
 		for j in 4:
 			s.locals[j].position = _door(j)
 			s.destinations[j] = j
+			_walk(s,j,3,j)
 		_days.tables._show(s.table)
 	for i in sails.size():
 		var a := sails[i]
@@ -467,13 +525,18 @@ func _tend(s: Stop,dt: float,hour: float) -> void:
 	for j in 4:
 		var person := s.locals[j]
 		person.visible = near
-		s.rest[j] -= dt
 		var post := s.destinations[j]
-		var at := _door(j)
-		if post==0: at = Vector3((j-1.5)*.86,0,1.04)
-		if post==1: at = Vector3(3.5+j*.79,0,2.68)
-		if post==2: at = Vector3(-4.,0,1.54*j-2.46)
-		var reached := person.position.distance_squared_to(at)<.036
+		var steps := s.walks[j]
+		while steps.size()>1 and person.position.distance_squared_to(steps[0])<.0064:
+			steps.remove_at(0)
+			s.walks[j] = steps
+		var at := steps[0]
+		var reached := steps.size()==1 and person.position.distance_squared_to(at)<.0064
+		if reached:
+			s.moving[j] = 0
+			s.rest[j] -= dt
+		elif not _clear(s,j,dt):
+			at = person.position
 		if reached and s.rest[j]<=.0:
 			s.shifts[j] += 1
 			if post==1:
@@ -493,14 +556,21 @@ func _tend(s: Stop,dt: float,hour: float) -> void:
 			elif s.friend[j]>=0 and s.destinations[s.friend[j]]==1 and post==2: job = 1
 			elif s.ties[j]>0 and post!=0 and (time>17. or s.visits%3==2): job = 0
 			s.destinations[j] = job
+			_walk(s,j,post,job)
 			s.rest[j] = 6.+j*1.3
 		if near:
-			var aim := Vector3.UP if post==0 else Vector3(0,1,3.7)
-			if reached and s.friend[j]>=0 and s.destinations[s.friend[j]]==post:
+			var aim := Vector3.UP
+			if post==1: aim = Vector3(at.x,.44,Art.BED.z)
+			if post==2: aim = s.tools[j].position
+			if post==3: aim = Art.frontage(j).origin+Vector3.UP
+			if reached and post==0 and s.friend[j]>=0 and s.destinations[s.friend[j]]==post:
 				aim = s.locals[s.friend[j]].position+Vector3.UP
-			person.work(at,aim,_field.elapsed+j,dt,post==2 and reached,post==1)
+			person.work(at,aim,_field.elapsed+j,dt,post==2 and reached,false)
 			person.feel(_field.disturbance(person.global_position+Vector3.UP),dt)
-			if reached and post==1: person.chest.rotation.x = -.48+.11*sin(_field.elapsed*2.)
+			if reached and post==1:
+				var reach := sin(_field.elapsed*2.+j)
+				person.chest.rotation.x = -.48+.11*reach
+				person.arms[1].rotation.x = .47+.22*reach
 		else:
 			person.position = person.position.move_toward(at,dt)
 
@@ -667,7 +737,7 @@ func snapshot() -> Dictionary:
 	for s in stops:
 		var points := PackedVector3Array()
 		for person in s.locals: points.append(person.position)
-		ports.append([s.visits,s.design,s.signed_at,s.moisture,s.spores,s.growth,s.table.pantry,s.table.imports,s.table.served,s.table.soil,s.table.bloom,s.ties,s.shifts,s.destinations,s.rest,points,s.charge,s.friend])
+		ports.append([s.visits,s.design,s.signed_at,s.moisture,s.spores,s.growth,s.table.pantry,s.table.imports,s.table.served,s.table.soil,s.table.bloom,s.ties,s.shifts,s.destinations,s.rest,points,s.charge,s.friend,s.walks.duplicate(true),s.moving.duplicate()])
 	for a in sails:
 		var index := _trade.goods.find(a.cargo) if _cargo_valid(a) else -1
 		fleet.append([a.leg,a.distance,a.wait,a.docked,index,a.speed,a.deliveries,a.design,a.signed_at])
@@ -700,7 +770,14 @@ func restore(data: Dictionary,hour: float) -> void:
 		s.rest = row[14]
 		s.charge = row[16]
 		s.friend = row[17]
-		for j in 4: s.locals[j].position = row[15][j]
+		for j in 4:
+			if row.size()>19:
+				s.locals[j].position = row[15][j]
+				s.walks[j] = row[18][j]
+				s.moving[j] = row[19][j]
+			else:
+				# Old positions could be inside the new beds or on the shelves.
+				_walk(s,j,3,s.destinations[j])
 		_days.tables._show(s.table)
 	for i in sails.size():
 		var a := sails[i]

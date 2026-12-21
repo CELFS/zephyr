@@ -57,19 +57,60 @@ static func dock(parent: Node3D,dye: Color) -> void:
 		s.box(Vector3(x,.72,0),Vector3(.332,.09,.74),WOOD.lightened(.05*(k%3)))
 		s.triangle(Vector3(x-.17,2.87,0),Vector3(x+.17,2.87,0),Vector3(x,2.45+.14*sin(k),.06),PAPER if k%2 else dye)
 	s.rod(Vector3(-1.5,2.91,0),Vector3(1.5,2.91,0),.05,WOOD)
-	s.place(parent).visibility_range_end = 184.
+	var counter := s.place(parent)
+	counter.visibility_range_end = 184.
+	counter.create_trimesh_collision()
+
+
+const BED := Vector3(4.44,0,-2.18)
+const ROW_STEP := .76
+
+
+static func garden(root: Node3D,dye: Color) -> MeshInstance3D:
+	var border := Shape.new()
+	var plants := Shape.new()
+	for row in 2:
+		var z := (row-.5)*.58
+		border.box(BED+Vector3(0,.066,z),Vector3(3.08,.19,.52),Color("704632"))
+		for j in 8:
+			var seed := j+row*8
+			var foot := Vector3((j-3.5)*ROW_STEP*.5,0,z+.041*sin(seed*3.7))
+			var bud := foot+Vector3(.047*cos(seed),.38+.085*sin(seed*2.1),.026)
+			plants.rod(foot,bud,.022,MOSS)
+			for n in 5:
+				var axis := Vector3.RIGHT.rotated(Vector3.UP,n*2.4+seed)
+				var side := axis.cross(Vector3.UP)*.057
+				var base := foot.lerp(bud,.13*n)
+				var mid := base+axis*.092+Vector3.UP*.11
+				plants.quad(base,mid+side,base+axis*.19+Vector3.UP*.14,mid-side,MOSS.darkened(n*.08))
+			plants.clump(bud,Vector3(.072,.096,.072),dye.lerp(PAPER,.18),seed)
+	for side: int in [-1,1]:
+		border.box(BED+Vector3(0,.09,side*.59),Vector3(3.22,.22,.075),WOOD)
+		border.box(BED+Vector3(side*1.57,.09,0),Vector3(.08,.22,1.12),WOOD)
+	border.support(root)
+	return plants.place(root,BED+Vector3.UP*.15)
+
+
+static func frontage(j: int) -> Transform3D:
+	var turn := Basis(Vector3.UP,-.94+j*.72+.11*cos(j*5.))
+	return Transform3D(turn,turn*Vector3(0,0,-9.4-1.41*cos(j*1.7)))
 
 
 static func village(root: Node3D,kind: int,dye: Color,paths: Paths) -> void:
 	var s := Shape.new()
 	var trim := Shape.new()
 	for j in 4:
-		var angle := -.94+j*.72+.11*cos(j*5.)
-		var turn := Basis(Vector3.UP,angle)
-		var p := turn*Vector3(0,0,-9.4-1.41*cos(j*1.7))
+		var frame := frontage(j)
+		var turn := frame.basis
+		var p := frame.origin
 		var w := 1.83+.42*sin(j*3.9)
 		var h := 2.64+.31*cos(j)
 		s.box(p,Vector3(w*2,.22,3.68),STONE,turn)
+		if kind==2:
+			trim.box(p+Vector3.UP*2.19-turn.z*.84,Vector3(2.61,.085,.09),WOOD,turn)
+			for side: int in [-1,1]:
+				var end := p+turn.x*side*1.23+Vector3.UP*2.19
+				trim.rod(end-turn.z*1.68,end-turn.z*.84,.044,WOOD)
 		for side: float in [-1.,1.]:
 			var beam := turn.x*w*side
 			for z: float in [-1.63,1.63]:
@@ -87,7 +128,7 @@ static func village(root: Node3D,kind: int,dye: Color,paths: Paths) -> void:
 		s.box(p+turn.z*1.67+Vector3.UP*2.17,Vector3(w*2,.23,.17),WOOD,turn)
 		for k in 4:
 			var shelf := p+turn.x*(k-1.5)*.61-turn.z*.84
-			trim.box(shelf+Vector3.UP*.48,Vector3(.62,.79,.51),WOOD,turn)
+			trim.box(shelf+Vector3.UP*.48,Vector3(.59,.79,.51),WOOD,turn)
 			match kind:
 				0:
 					trim.oval(shelf+Vector3.UP*1.08,Vector3(.23,.26,.23),dye)
@@ -127,7 +168,10 @@ static func village(root: Node3D,kind: int,dye: Color,paths: Paths) -> void:
 		for n in 13:
 			var a := PI*(n+.5)/13.
 			arch.box(Vector3(5.6*cos(a),5.6*sin(a),12.),Vector3(2.44,1.5,2.8+.29*cos(n)),STONE.lightened(.04*(n%3)),Basis(Vector3.BACK,a))
-		arch.place(root).create_trimesh_collision()
+		# Centre the opening on the actual approach, clear of both stone feet.
+		var lane := paths.upland[kind]
+		var entry := root.to_local(lane.sample_baked(lane.get_baked_length()-13.))
+		arch.place(root,Vector3(entry.x,0,0)).create_trimesh_collision()
 
 
 # The same axle supports three different ways of catching the air.
@@ -165,5 +209,7 @@ static func workshop(root: Node3D,craft: int,dye: Color) -> Array[MeshInstance3D
 					var h := Vector3.BACK*.56
 					spindle.quad(a-h,a+h,b+h,b-h,PAPER.lerp(dye,.48 if k==7 else .04*j))
 		spindles.append(spindle.place(root,at))
-	rack.place(root).visibility_range_end = 112.
+	var frame := rack.place(root)
+	frame.visibility_range_end = 112.
+	frame.create_trimesh_collision()
 	return spindles

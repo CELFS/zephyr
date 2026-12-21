@@ -322,7 +322,8 @@ func _doorsteps() -> void:
 		light.visibility_range_end = 117.
 		light.hide()
 		windows[i] = light
-		walls.box(base-Vector3.UP*1.55,Vector3(width*2.,3.1,4.3),Color("817564"))
+		var depth := paths.foundation(root,base,width,2.15,3.1)
+		walls.box(base-Vector3.UP*(depth*.5),Vector3(width*2.,depth,4.3),Color("817564"))
 		for k in 4:
 			var p := Vector3(-width+.4*k,.0,.22)
 			trim.rod(p-Vector3.UP*.48,p+Vector3.UP*.86,.041,OAK)

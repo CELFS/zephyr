@@ -260,16 +260,26 @@ func _trace(knots: Array,bridge := false) -> Curve3D:
 
 # Keep the back of the room above the bank even on a rising lane.
 func floor_height(root: Node3D,width: float) -> float:
-	var level := .14
+	return pad_height(root.global_transform.translated_local(Vector3(0,0,-2.62)),width+.07,2.17,.14)
+
+
+# Reverse the vertical axis to find the lowest contact with the same triangle test.
+func foundation(root: Node3D,base: Vector3,width: float,depth: float,minimum: float) -> float:
+	var frame := root.global_transform.translated_local(base)
+	frame.basis.y = Vector3.DOWN
+	return pad_height(frame,width,depth,minimum)
+
+
+func pad_height(frame: Transform3D,width: float,depth: float,minimum := .0) -> float:
+	var level := minimum
 	# A clipped triangle peaks at a floor corner, an interior vertex or an edge crossing.
-	var half := Vector3(width+.07,200.,2.17)
+	var half := Vector3(width,200.,depth)
 	var bounds := AABB(-half,half*2.)
-	var frame := root.global_transform.translated_local(Vector3(0,0,-2.62))
 	var local := frame.affine_inverse()
 	for x in [-half.x,half.x]:
 		for z in [-half.z,half.z]:
 			var p := frame*Vector3(x,0,z)
-			level = maxf(level,ground(Vector2(p.x,p.z)).y-frame.origin.y+.07)
+			level = maxf(level,(local*ground(Vector2(p.x,p.z))).y+.07)
 	var radius := Vector2(half.x,half.z).length()
 	var stride := _offsets.size()+1
 	var bank := _rows.size()*stride if frame.origin.x>land.stream_x(frame.origin.z) else 0

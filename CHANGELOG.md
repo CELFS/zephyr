@@ -4,6 +4,13 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-22
+
+### Fixed
+
+- Fitted homes and work areas to the terrain at Mist Hollow, Echo Gate and Cloud Comb. Aligned the stone arch with the approach, supported the harbour and lighthouse cottages, and fitted workshop floors, meal shelters and foundations to slopes.
+- Replaced the ring of plants with planted rows. Villagers walk around the counter and planting beds, wait for shared aisles to clear and tend crops without carrying parcels. Older journeys keep their jobs and friendships.
+
 ## [0.77.0] - 2026-12-22
 
 ### Changed

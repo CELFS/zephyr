@@ -9,7 +9,7 @@ const Villages := preload("village_lanes.gd")
 const Year := preload("res://systems/wind/almanac.gd")
 const Craft := Villages.Craft
 const FIRST := Villages.FIRST
-const WORK := .414
+const WORK := Villages.WORK
 
 enum Stage { FREE, LIFT, ROAD, HOME, LOWER, TABLE }
 
@@ -155,12 +155,13 @@ func setup(paths: Paths,trade: Trade,brush: Stitches,note: Callable) -> void:
 		var p := lane.sample_baked(y.at)
 		var dir := (lane.sample_baked(y.at+1.)-p).slide(Vector3.UP).normalized()
 		var side := dir.cross(Vector3.UP)
-		var center := p+side*5.16
+		var center := p+side*Villages.WORK_OFFSET
 		y.worker = paths.ground(Vector2(p.x+side.x*1.31,p.z+side.z*1.31))
 		add_child(y.root)
 		y.root.transform = Transform3D(Basis(-dir,Vector3.UP,-side),paths.ground(Vector2(center.x,center.z)))
 		# A level stone apron connects the work table to the sloping lane.
-		var floor_y := maxf(y.worker.y,y.root.position.y)
+		var apron := y.root.global_transform.translated_local(Vector3(0,0,.15))
+		var floor_y := maxf(y.worker.y,y.root.position.y+paths.pad_height(apron,2.78,3.97))
 		var rise := maxf(0.,floor_y-p.y)
 		y.root.position.y = floor_y
 		y.worker.y = floor_y

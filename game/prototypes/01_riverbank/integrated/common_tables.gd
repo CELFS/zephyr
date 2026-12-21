@@ -165,6 +165,9 @@ func _site(t: Supper,paths: Paths,lane: Curve3D) -> void:
 			t.depth = maxf(.34,high-low+.32)
 			center.y = high+.018
 			t.root.transform = Transform3D(Basis(dir,Vector3.UP,side),center)
+	var lift := paths.pad_height(t.root.global_transform,1.82,1.69)
+	t.root.position.y += lift
+	t.depth = paths.foundation(t.root,Vector3.ZERO,1.815,1.685,t.depth+lift)
 	var rise := t.root.position.y-lane.sample_baked(t.at).y
 	if rise>.14:
 		var steps := Shape.new()

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const WORK := .414
+const WORK_OFFSET := 5.16
 # The order of these lanes is also the save order for households.
 const FIRST := 9
 enum Craft { MILL, SALT, CLAY, TEA }

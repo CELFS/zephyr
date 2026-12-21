@@ -34,7 +34,8 @@ static func dwelling(parent: Node3D,paths: Paths,lane: Curve3D,j: int,tint: Colo
 	var base := Vector3(0,level,-2.62)
 	var dye := tint.lerp(SLATE,.17*(j%3))
 	House._house(root,wall,trim,base,dye,w,h,true,paths.occupants.get(Vector2i(paths.tracks.find(lane),j),1))
-	wall.box(base-Vector3.UP*1.54,Vector3(w*2.,3.09,4.31),ROCK)
+	var depth := paths.foundation(root,base,w,2.155,3.09)
+	wall.box(base-Vector3.UP*(depth*.5-.005),Vector3(w*2.,depth,4.31),ROCK)
 	light.oval(base+Vector3(.73,1.92,2.32),Vector3(.115,.19,.115),LIGHT)
 	for side: int in [-1,1]:
 		var post := Vector3(side*(w+.43),.0,.24)

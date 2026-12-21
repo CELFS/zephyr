@@ -6512,3 +6512,90 @@ msgstr "芦间的鸟肯让你靠近一些，别对它吹气。"
 
 msgid "PAIR_GIFT_3"
 msgstr "退潮时可以更早把贝壳吹回海里。"
+
+msgid "JOURNEY_OPEN"
+msgstr "L   我的旅程   %d / 3"
+
+msgid "JOURNEY_BACK"
+msgstr "L   回到日记"
+
+msgid "JOURNEY_WRITE"
+msgstr "用这一段收尾"
+
+msgid "JOURNEY_READ"
+msgstr "重读最后一页"
+
+msgid "JOURNEY_CHOOSE"
+msgstr "上下选择最后一页要记住的事。写下后仍可自由旅行。"
+
+msgid "JOURNEY_STAY"
+msgstr "三段经历不分先后，离开前记得按 H → S 保存。"
+
+msgid "GO_WIND_BANK"
+msgstr "看看河岸的故事"
+
+msgid "GO_WIND_ROADS"
+msgstr "去山林与四季"
+
+msgid "GO_WIND_HOME"
+msgstr "看看朋友"
+
+msgid "TITLE_WIND_BANK"
+msgstr "河岸起风的地方"
+
+msgid "FIND_WIND_BANK"
+msgstr "把纸船、画作或花种的故事走到最后。"
+
+msgid "KEPT_WIND_BANK"
+msgstr "很小的一阵风，也把故事送到了远处。"
+
+msgid "TEXT_WIND_BANK"
+msgstr "绕了一大圈，河水还是从脚下流过。那天我只轻轻吹了一口气。后来，有些东西借着别人的手、别处的泥土，走得比我还远。"
+
+msgid "TITLE_WIND_ROADS"
+msgstr "系在两地的颜色"
+
+msgid "FIND_WIND_ROADS"
+msgstr "同一季走完一对山林与四季的游戏，留下两条彩带。"
+
+msgid "KEPT_WIND_ROADS"
+msgstr "两处相隔很远的风景，记住了同一季。"
+
+msgid "TEXT_WIND_ROADS"
+msgstr "我从一条彩带飞向另一条。中途落过雨，太阳也曾偏过一寸。到达时，另一头仍是出发那天的颜色。"
+
+msgid "TITLE_WIND_HOME"
+msgstr "再来时的问候"
+
+msgid "FIND_WIND_HOME"
+msgstr "在不同日子陪伴同一位居民，或隔天回到拾信处吹开回音。"
+
+msgid "KEPT_WIND_HOME"
+msgstr "隔了一夜，再回来时，有了回应。"
+
+msgid "TEXT_WIND_HOME"
+msgstr "原以为风走过的地方，安静下来就什么也不剩了。可我又来了一次。只轻轻一吹，那一天就回到了身边。"
+
+msgid "JOURNAL_HELP"
+msgstr "C → L 我的旅程　G 游戏　Tab 故事　F 朋友"
+
+msgid "FRONT_DEMO"
+msgstr "试玩版"
+
+msgid "FRONT_FLIGHT"
+msgstr "第一次飞行"
+
+msgid "FRONT_FLIGHT_0"
+msgstr "你是风。移动鼠标看向河面，按 W A S D 飞行，按住 X 刹住。"
+
+msgid "FRONT_FLIGHT_1"
+msgstr "飞到白纸船后，朝船头方向按住鼠标左键，把它吹出回水湾。"
+
+msgid "FRONT_FLIGHT_2"
+msgstr "也可以去找花。右键收起花瓣，再按一次，让花瓣落在你喜欢的地方。"
+
+msgid "FRONT_FLIGHT_3"
+msgstr "按 C 打开手记，再按 L 看旅程、G 选游戏，或按 Tab 跟随故事。"
+
+msgid "FRONT_FLIGHT_4"
+msgstr "按 H 打开手册，再按 S 保存。下次从标题画面继续。"

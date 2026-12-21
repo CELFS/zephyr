@@ -122,6 +122,10 @@ func visited(i: int) -> bool:
 	return cycle==turn() and (_visited & (1<<i))!=0
 
 
+func has_ribbons() -> bool:
+	return _colors!=Vector4i.ZERO
+
+
 func snapshot() -> Dictionary:
 	return {"turn":cycle,"visited":_visited,"colors":_colors}
 

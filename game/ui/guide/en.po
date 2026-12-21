@@ -6512,3 +6512,90 @@ msgstr "The bird lets you come closer. Keep the air still."
 
 msgid "PAIR_GIFT_3"
 msgstr "Push the shells out a little earlier as the tide recedes."
+
+msgid "JOURNEY_OPEN"
+msgstr "L   My journey   %d / 3"
+
+msgid "JOURNEY_BACK"
+msgstr "L   Back to journal"
+
+msgid "JOURNEY_WRITE"
+msgstr "End with this memory"
+
+msgid "JOURNEY_READ"
+msgstr "Read the ending"
+
+msgid "JOURNEY_CHOOSE"
+msgstr "Choose one memory with ↑ ↓. You can keep flying after the last page."
+
+msgid "JOURNEY_STAY"
+msgstr "In any order. Save with H → S before you leave."
+
+msgid "GO_WIND_BANK"
+msgstr "Browse river stories"
+
+msgid "GO_WIND_ROADS"
+msgstr "Woods and seasons"
+
+msgid "GO_WIND_HOME"
+msgstr "Visit friends"
+
+msgid "TITLE_WIND_BANK"
+msgstr "Where the wind began"
+
+msgid "FIND_WIND_BANK"
+msgstr "Finish the story of the paper boat, the drawing or the seed."
+
+msgid "KEPT_WIND_BANK"
+msgstr "A little gust carried a story further than you could see."
+
+msgid "TEXT_WIND_BANK"
+msgstr "I came all the way round to the same bend in the river. All I gave it was a breath. Other hands and other patches of earth carried the story farther than I flew."
+
+msgid "TITLE_WIND_ROADS"
+msgstr "Two ends of a ribbon"
+
+msgid "FIND_WIND_ROADS"
+msgstr "Finish a pair of walks in one season to leave matching ribbons."
+
+msgid "KEPT_WIND_ROADS"
+msgstr "Two distant places remember the same season."
+
+msgid "TEXT_WIND_ROADS"
+msgstr "I flew from one ribbon to its twin. Rain crossed my path and the sun shifted a little. The far end still wore the colour of the day I left."
+
+msgid "TITLE_WIND_HOME"
+msgstr "A welcome on the way back"
+
+msgid "FIND_WIND_HOME"
+msgstr "Visit one friend on two days or return to blow on a reply next morning."
+
+msgid "KEPT_WIND_HOME"
+msgstr "After a night away, something answered."
+
+msgid "TEXT_WIND_HOME"
+msgstr "I thought that when the wind fell quiet, nothing of it stayed. Then I went back. One soft breath brought that day close again."
+
+msgid "JOURNAL_HELP"
+msgstr "C → L Journey    G Games    Tab Trails    F Friends"
+
+msgid "FRONT_DEMO"
+msgstr "Demo"
+
+msgid "FRONT_FLIGHT"
+msgstr "First flight"
+
+msgid "FRONT_FLIGHT_0"
+msgstr "You are the wind. Look around with the mouse, fly with W A S D and hold X to stop."
+
+msgid "FRONT_FLIGHT_1"
+msgstr "Fly behind the paper boat. Aim towards the bow and hold left click to blow it free."
+
+msgid "FRONT_FLIGHT_2"
+msgstr "Or visit a flower. Right-click to gather petals, then right-click again to let them fall."
+
+msgid "FRONT_FLIGHT_3"
+msgstr "Open the journal with C. Press L for your journey, G for games or Tab for a story."
+
+msgid "FRONT_FLIGHT_4"
+msgstr "Press H for the field guide, then S to save. Choose Continue next time."

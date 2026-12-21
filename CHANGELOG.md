@@ -4,6 +4,31 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-22
+
+### Changed
+
+- Added First flight to the title screen, with controls for new players and a direct route to the existing slot picker. The demo retains all three save slots and supports existing journeys.
+
+## [0.71.0] - 2026-12-22
+
+### Changed
+
+- Show completed and untried activities across all five game tabs and let players return to My journey from any journal section.
+
+## [0.70.0] - 2026-12-22
+
+### Changed
+
+- Resume unfinished walks, stories and visits from the journal. Clear competing map targets when changing activities. Fit floors to the bank and cut back the ground under the quay.
+
+## [0.69.0] - 2026-12-22
+
+### Added
+
+- Open My journey from the journal to see which river stories, seasonal walks and return visits count toward an ending. Existing journeys keep their progress.
+- Choose one of three memories for the last page, then return to the valley and keep playing.
+
 ## [0.68.0] - 2026-12-21
 
 ### Added

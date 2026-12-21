@@ -63,6 +63,7 @@ func fit(land: Valley) -> PackedFloat32Array:
 	paths.setup(land,true,_points)
 	_blend_junctions()
 	_level_treads()
+	_fit_quay(land.quay())
 	arrays[Mesh.ARRAY_VERTEX] = _points
 	# Keep row-major indices for ground queries and every culled river strip.
 	# SurfaceTool.generate_normals reorders the first two rows of each bank.
@@ -340,3 +341,19 @@ func _stamp(p: Vector3,pad: float,link := false) -> void:
 			_width[i] = width
 			_target[i] += p.y*weight
 			_weights[i] += weight
+
+
+# The quay faces west. Cut the bank under the rear wall after grading the nearby path.
+func _fit_quay(site: Vector3) -> void:
+	var stride := paths._offsets.size()+1
+	var first := paths._rows.bsearch(site.z-2.72)-1
+	var last := paths._rows.bsearch(site.z+2.72)
+	for row in range(first,last+1):
+		var start := (paths._rows.size()+row)*stride
+		for col in stride:
+			var i := start+col
+			var dx := _points[i].x-site.x
+			if dx>4.: break
+			if dx< -4.: continue
+			var blend := 1.-smoothstep(2.75,4.,dx)
+			_points[i].y = minf(_points[i].y,lerpf(_points[i].y,site.y-.1,blend))

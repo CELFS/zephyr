@@ -12,7 +12,7 @@ const PREFS := "user://zephyr.cfg"
 const LANG := ["","en","zh_CN"]
 const TYPE := ["Baskerville","Georgia","Songti SC","SimSun","serif"]
 const FACE := ["Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","sans-serif"]
-enum Page { INTRO, HOME, LOAD, NEW, REPLACE, OPTIONS, RETURN, LOADING }
+enum Page { INTRO, HOME, LOAD, NEW, REPLACE, OPTIONS, RETURN, LOADING, FLIGHT }
 var _page := Page.HOME
 var _intro_time := .0
 var _reply := -1.
@@ -117,9 +117,11 @@ func _show(next: Page) -> void:
 	match next:
 		Page.HOME:
 			_scan()
-			_items.assign(["NEW","LOAD","PREFS","QUIT"])
+			_items.assign(["NEW","LOAD","FLIGHT","PREFS","QUIT"])
 			if _latest>=0:
 				_items.push_front("CONTINUE")
+		Page.FLIGHT:
+			_items.assign(["NEW","BACK"])
 		Page.NEW,Page.LOAD:
 			_scan()
 			_items.assign(["0","1","2","BACK"])
@@ -169,7 +171,7 @@ func _back() -> void:
 		Page.RETURN: _resume()
 		Page.REPLACE: _show(Page.NEW)
 		Page.OPTIONS: _show(Page.RETURN if _scene else Page.HOME)
-		Page.LOAD,Page.NEW: _show(Page.HOME)
+		Page.LOAD,Page.NEW,Page.FLIGHT: _show(Page.HOME)
 
 
 func _choose(step := 1) -> void:
@@ -185,6 +187,7 @@ func _choose(step := 1) -> void:
 		"CONTINUE":
 			_slot = _latest
 			_enter(false)
+		"FLIGHT": _show(Page.FLIGHT)
 		"LOAD": _show(Page.LOAD)
 		"NEW": _show(Page.NEW)
 		"PREFS": _show(Page.OPTIONS)
@@ -305,7 +308,8 @@ func _process(delta: float) -> void:
 
 func _row(i: int) -> Rect2:
 	var height := 67. if _page in [Page.LOAD,Page.NEW] else (43. if _page==Page.OPTIONS else 54.)
-	return Rect2(113.,273.+i*height,417.,height-3.)
+	var top := 488. if _page==Page.FLIGHT else 273.
+	return Rect2(113.,top+i*height,417.,height-3.)
 
 
 func _zoom() -> float:
@@ -391,6 +395,13 @@ func _draw() -> void:
 		return
 	var title := "NAME"
 	match _page:
+		Page.FLIGHT:
+			title = "FLIGHT"
+			for i in 5:
+				var line := tr("FRONT_FLIGHT_"+str(i))
+				var px := 20
+				while px>14 and _face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width-260.: px -= 1
+				_text(line,Vector2(131,293+i*40),px,Art.PAPER,_face)
 		Page.NEW: title = "NEW"
 		Page.LOAD: title = "LOAD"
 		Page.OPTIONS: title = "PREFS"
@@ -424,7 +435,7 @@ func _draw() -> void:
 		_text(_error,Vector2(131,634 if _page==Page.OPTIONS else 586),18,Art.LIGHT,_face)
 	_text(tr("FRONT_HINT"),Vector2(131,654),15,Color(Art.PAPER,.79),_face)
 	if _page==Page.HOME:
-		_text(_credits,Vector2(131,686),14,Color(Art.PAPER,.73),_face)
+		_text(tr("FRONT_DEMO")+"   ·   "+_credits,Vector2(131,686),14,Color(Art.PAPER,.73),_face)
 		_draw_brand(z,width)
 
 

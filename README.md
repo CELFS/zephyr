@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.68.0 · Different each time** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.76.0 · Public demo** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,22 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## Public demo
+
+Choose **First flight** on the title screen for a short introduction to moving, blowing, gathering petals and saving. Start in an empty slot or go back to your existing journey. On Windows, extract the entire archive before running Zephyr.exe. On macOS, extract Zephyr.app before opening it.
+
+## A complete world
+
+Press **H** to see the journal shortcuts. From any journal section, press **L** for your journey or **G** for Wind games. Small marks below each game tab show which activities you have completed. A hollow mark is an invitation to try something new.
+
+## Discovering the world again
+
+Choose an unfinished memory in **C → L** to pick up a story, look for the other end of a seasonal walk or visit someone you know. After winning the first walk, open **C → G** to see its partner. Starting a new trail clears the previous destination.
+
+## A complete journey
+
+Press **C → L** to open My journey. Finish a river story about the boat, drawing or seed, tie two seasonal ribbons on paired walks, and spend time with the same resident on two different days or return to open a letter’s reply. You can do these in any order. Use **↑ ↓** to pick a memory and **Enter** to write one ending per journey. Keep flying, reread the page whenever you like and save with **H → S**.
 
 ## The visible wind
 

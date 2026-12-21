@@ -24,6 +24,10 @@ var dial := false
 var reading := false
 var threads := preload("res://prototypes/01_riverbank/integrated/wind_returns.gd").new()
 var _switch := Rect2()
+const Endings := ["WIND_BANK","WIND_ROADS","WIND_HOME"]
+var _journey := false
+var _memory := 0
+var _journey_button := Rect2()
 var choosing := false
 var playing := false
 var _games_button := Rect2()
@@ -138,6 +142,7 @@ func resize_book(bounds: Vector2) -> void:
 	_center = size * 0.5 + Vector2(0, -6)
 	_return = Rect2(size * 0.5 + Vector2(207, -252), Vector2(145, 38))
 	_switch = Rect2(size*.5+Vector2(-352,-252),Vector2(166,38))
+	_journey_button = Rect2(size*.5+Vector2(-155,-192),Vector2(310,36))
 	_paths_button = Rect2(size*.5+Vector2(-176,-252),Vector2(185,38))
 	_friends_button = Rect2(size*.5+Vector2(19,-252),Vector2(178,38))
 	_nearby_button = Rect2(size*.5+Vector2(178,-192),Vector2(172,36))
@@ -187,6 +192,7 @@ func remember(key: String,nearby := false) -> void:
 
 
 func reset_book() -> void:
+	_journey = false
 	threads.reset()
 	tracking = null
 	_friends.clear()
@@ -228,6 +234,7 @@ func over_clock(point: Vector2) -> bool:
 
 
 func expand(value: bool,journal := false) -> void:
+	_journey = false
 	playing = false
 	_sighting = -1
 	choosing = false
@@ -258,6 +265,7 @@ func handle(event: InputEvent) -> bool:
 		return false
 	if reading and _count_friends()>0 and ((click and _friends_button.has_point(get_local_mouse_position())) or event.is_action_pressed(&"anchor")):
 		playing = false
+		_journey = false
 		_visiting = not _visiting
 		choosing = false
 		queue_redraw()
@@ -265,6 +273,20 @@ func handle(event: InputEvent) -> bool:
 	if reading and ((click and _paths_button.has_point(get_local_mouse_position())) or (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_TAB)):
 		choose(not choosing)
 		return false
+	if reading:
+		var journal := not (playing or choosing or _visiting) and _sighting<0
+		if (journal and click and _journey_button.has_point(get_local_mouse_position())) or (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_L):
+			playing = false
+			choosing = false
+			_visiting = false
+			_sighting = -1
+			_journey = not _journey
+			_memory = maxi(0,threads.journey_marks().find(false))
+			queue_redraw()
+			return false
+		if _journey:
+			_handle_journey(event,click)
+			return false
 	if playing:
 		if threads.games.mode>=0 and click and _leave_game.has_point(get_local_mouse_position()):
 			_stop_game()
@@ -314,9 +336,7 @@ func handle(event: InputEvent) -> bool:
 			for i in _choices.size():
 				if _choices[i].has_point(get_local_mouse_position()): _cursor = i
 		if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
-			tracking = null
-			threads.workshops().prints.pinned = -1
-			threads.errands().pinned = -1
+			_clear_trail()
 			threads.selected = -1 if threads.selected==_cursor else _cursor
 			threads.target = Vector3.INF
 			following.emit(threads.selected)
@@ -452,6 +472,7 @@ func _draw() -> void:
 		if playing: _draw_games()
 		elif _visiting: _draw_friend()
 		elif choosing: _draw_choices()
+		elif _journey: _draw_journey()
 		else: _journal()
 		return
 	var value := fposmod(sky.hour + offset, 24.0)
@@ -690,12 +711,78 @@ func _pennants(center: Vector2) -> void:
 		_label(tr("TITLE_"+str(places[c.destination].key)),pos+Vector2(0,54),14,Silver)
 
 
+func _last_page() -> int:
+	for key: String in Endings:
+		if notes.has(key): return notes.find(key)
+	return -1
+
+
+func _memory_row(i: int) -> Rect2:
+	return Rect2(size*.5+Vector2(-318,-131+i*84),Vector2(636,76))
+
+
+func _handle_journey(event: InputEvent,click: bool) -> void:
+	if event.is_action_pressed(&"ui_up"): _memory = posmod(_memory-1,3)
+	if event.is_action_pressed(&"ui_down"): _memory = (_memory+1)%3
+	if click:
+		for i in 3:
+			if _memory_row(i).has_point(get_local_mouse_position()): _memory = i
+	if event.is_action_pressed(&"ui_accept") or (click and _pin.has_point(get_local_mouse_position())):
+		var last := _last_page()
+		if last>=0:
+			page = last
+			_journey = false
+		elif not threads.journey_marks().has(false):
+			remember(Endings[_memory])
+			_journey = false
+		elif _memory==0:
+			choose(true)
+			_cursor = threads.BOAT
+			for i in threads.Notes.size():
+				if threads.stages[i]>threads.stages[_cursor]: _cursor = i
+		elif _memory==1:
+			show_games(true)
+			_game = _next_walk()
+		else:
+			_visiting = _count_friends()>0
+			for i in _people.size():
+				if threads.friends.records.has(_people[i]):
+					_friend = _friends.size()+i
+					break
+			_journey = false
+	queue_redraw()
+
+
+func _draw_journey() -> void:
+	_button(_journey_button,tr("JOURNEY_BACK"))
+	var marks := threads.journey_marks()
+	var ready := not marks.has(false)
+	var last := _last_page()
+	for i in 3:
+		var box := _memory_row(i)
+		_panel(box,Color("315a58") if i==_memory else Color("183b43"))
+		var center := box.get_center()
+		_stamp([1,2,0][i],center-Vector2(270,0),Brass if marks[i] else Silver)
+		var key: String = Endings[i]
+		_label(tr("TITLE_"+key),center+Vector2(18,-15),19,Brass if marks[i] else Milk)
+		var line := tr(("KEPT_" if marks[i] else "FIND_")+key)
+		var px := 16
+		while px>12 and font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>510.: px -= 1
+		_label(line,center+Vector2(24,13),px,Milk)
+		draw_circle(center+Vector2(292,0),7.,Brass,marks[i],-1. if marks[i] else 1.5,true)
+	var action: String = "JOURNEY_READ" if last>=0 else ("JOURNEY_WRITE" if ready else "GO_"+Endings[_memory])
+	if _memory==2 and not ready and last<0 and _count_friends()==0: action = "JOURNEY_BACK"
+	_label(tr("JOURNEY_CHOOSE" if ready and last<0 else "JOURNEY_STAY"),size*.5+Vector2(0,148),16,Silver)
+	_button(_pin,tr(action),true)
+
+
 func _journal() -> void:
 	var note := size*.5
 	if not sightings.is_empty(): _button(_nearby_button,tr("BANK_NEWS" if _sighting<0 else "BANK_MINE"))
 	var key: String = sightings.keys()[_sighting] if _sighting>=0 else notes[page]
-	_label(tr("BANK_NEWS" if _sighting>=0 else "JOURNAL"),note+Vector2(0,-186),17,Brass)
-	_label(sightings[key] if _sighting>=0 else times[page],note+Vector2(0,-152),16,Silver)
+	if _sighting>=0: _label(tr("BANK_NEWS"),note+Vector2(0,-186),17,Brass)
+	else: _button(_journey_button,tr("JOURNEY_OPEN")%threads.journey_marks().count(true))
+	_label(sightings[key] if _sighting>=0 else times[page],note+Vector2(0,-139),16,Silver)
 	var title := tr("TITLE_"+key)
 	var px := 29
 	while px>14 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>640.: px -= 1
@@ -845,6 +932,7 @@ func suggested() -> int:
 
 
 func choose(value: bool) -> void:
+	_journey = false
 	playing = false
 	_visiting = false
 	choosing = value
@@ -867,12 +955,29 @@ func _layout_games() -> void:
 		x += span
 
 
+func _next_walk() -> int:
+	var games := threads.games
+	var first := games.first(games.Page.SEASONS)
+	var walks := games.walks
+	if walks.region>=0 and walks.started_turn==walks.turn():
+		var next := walks.partner(walks.region)
+		if not games.finished: return games.mode
+		if not walks.visited(next): return first+next
+	for i in walks.Keys.size():
+		if not walks.visited(i) and walks.visited(walks.partner(i)): return first+i
+	return first
+
+
 func show_games(value: bool) -> void:
+	_journey = false
 	if value: _layout_games()
 	playing = value
 	_visiting = false
 	choosing = false
-	if threads.games.mode>=0:
+	var walks := threads.games.walks
+	if threads.games.finished and walks.region>=0 and walks.visited(walks.region) and not walks.visited(walks.partner(walks.region)):
+		_game = _next_walk()
+	elif threads.games.mode>=0:
 		_game = threads.games.mode
 	elif value:
 		var local := threads.games.nearby(field.player.global_position)
@@ -886,8 +991,14 @@ func _stop_game() -> void:
 	following.emit(threads.selected)
 
 
-func _play(index: int) -> void:
+func _clear_trail() -> void:
 	tracking = null
+	threads.workshops().prints.pinned = -1
+	threads.errands().pinned = -1
+
+
+func _play(index: int) -> void:
+	_clear_trail()
 	var game := threads.games
 	if index==game.mode and not game.finished:
 		_stop_game()
@@ -911,7 +1022,14 @@ func _draw_games() -> void:
 	var count: int = games.Pages[group].size()
 	var season := games.walks.quarter()
 	for i in _game_tabs.size():
-		_button(_game_tabs[i],tr(games.Titles[i]),group==i)
+		var tab := _game_tabs[i]
+		_button(tab,tr(games.Titles[i]),group==i)
+		var count_in_tab: int = games.Pages[i].size()
+		var first_game := games.first(i)
+		for j in count_in_tab:
+			var mark := tab.get_center()+Vector2((j-(count_in_tab-1)*.5)*10.,23.)
+			var won := games.wins[first_game+j]>0
+			draw_circle(mark,2.6,Brass if won else Silver,won,-1. if won else 1.,true)
 	for row in count:
 		var i := start+row
 		var box := _game_rows[row]

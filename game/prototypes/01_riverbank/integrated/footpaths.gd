@@ -261,8 +261,32 @@ func _trace(knots: Array,bridge := false) -> Curve3D:
 # Keep the back of the room above the bank even on a rising lane.
 func floor_height(root: Node3D,width: float) -> float:
 	var level := .14
-	for col in 5:
-		for row in 5:
-			var p := root.transform*Vector3((col-2)*width*.5,0,-.47-row*1.075)
-			level = maxf(level,ground(Vector2(p.x,p.z)).y-root.position.y+.07)
+	# A clipped triangle peaks at a floor corner, an interior vertex or an edge crossing.
+	var half := Vector3(width+.07,200.,2.17)
+	var bounds := AABB(-half,half*2.)
+	var frame := root.global_transform.translated_local(Vector3(0,0,-2.62))
+	var local := frame.affine_inverse()
+	for x in [-half.x,half.x]:
+		for z in [-half.z,half.z]:
+			var p := frame*Vector3(x,0,z)
+			level = maxf(level,ground(Vector2(p.x,p.z)).y-frame.origin.y+.07)
+	var radius := Vector2(half.x,half.z).length()
+	var stride := _offsets.size()+1
+	var bank := _rows.size()*stride if frame.origin.x>land.stream_x(frame.origin.z) else 0
+	var first := maxi(0,_rows.bsearch(frame.origin.z-radius)-1)
+	var last := mini(_rows.size()-1,_rows.bsearch(frame.origin.z+radius))
+	for row in range(first,last+1):
+		var dx := absf(frame.origin.x-land.stream_x(_rows[row]))-land.STREAM_HALF_WIDTH
+		var drift := radius+land.ROW_SPACING
+		for col in range(maxi(0,_offsets.bsearch(dx-drift)-1),mini(stride-1,_offsets.bsearch(dx+drift))+1):
+			var index := bank+row*stride+col
+			var a := local*_vertices[index]
+			if bounds.has_point(a): level = maxf(level,a.y+.07)
+			for step: int in [1,stride,stride+1]:
+				if (row==last and step!=1) or (col==stride-1 and step!=stride): continue
+				var b := local*_vertices[index+step]
+				if maxf(a.y,b.y)+.07<=level: continue
+				var high := a if a.y>b.y else b
+				var hit: Variant = bounds.intersects_segment(high,b if a.y>b.y else a)
+				if hit!=null: level = maxf(level,hit.y+.07)
 	return level

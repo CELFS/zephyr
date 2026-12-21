@@ -105,6 +105,20 @@ func setup(life: Life,visit: Visit,note: Callable) -> void:
 	_birds.hide()
 
 
+func journey_marks() -> Array[bool]:
+	var returned := false
+	for row: Dictionary in friends.records.values():
+		if row.days>=2:
+			returned = true
+			break
+	if not returned:
+		for reply: Dictionary in letters.replies.values():
+			if reply.open:
+				returned = true
+				break
+	return [stages[0]>=3 or stages[BOAT]>=3 or stages[SEED]>=3,games.walks.has_ribbons(),returned]
+
+
 func reset() -> void:
 	selected = -1
 	games.reset()

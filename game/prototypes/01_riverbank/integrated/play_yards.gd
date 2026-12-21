@@ -91,6 +91,9 @@ func setup(walks: Days,routines: Habits) -> void:
 		y.children = [y.root.get_node("RedCoat"),y.root.get_node("TealCoat")]
 		y.dog = y.root.get_node("Puppy")
 		courts.append(y)
+	var lanes := days.paths.tracks.duplicate()
+	lanes.append_array(days.paths.upland)
+	for link in days.paths.passes: lanes.append(link.lane)
 	for y in courts:
 		var type: Kind = SITES[y.room.route][1]
 		y.paper = Art.pinwheel([SITES[y.room.route][2],Art.Cream])
@@ -104,32 +107,66 @@ func setup(walks: Days,routines: Habits) -> void:
 		Ride.build(y.root,type)
 		y.ride.setup(y.root,type,y.children)
 		y.plank = y.root.get_node_or_null("Beam")
-		_place(y)
+		_place(y,lanes)
 		y.walk.setup(y.root,y.room,y.children,y.dog)
 		y.kin.setup(y.room,y.root)
 		y.root.hide()
 
 
-func _place(y: Yard) -> void:
+# Reserve the whole deck and its ramp before comparing slopes. The baked lanes
+# are spaced at .26 m or less, including the passes between settlements.
+func _clearance(at: Vector2,traffic: PackedVector2Array) -> float:
+	var gate := at+Vector2(-signf(at.x)*2.,1.24)
+	var door := Vector2(0,2.37)
+	var gap := 4.
+	for p in traffic:
+		var d := p-at
+		var edge := d.clamp(Vector2(-2.13,-1.3),Vector2(2.13,2.3))
+		var ramp := Geometry2D.get_closest_point_to_segment(p,door,gate)
+		gap = minf(gap,minf(d.distance_to(edge),p.distance_to(ramp)-.46))
+		if gap<1.5: break
+	return gap
+
+
+func _place(y: Yard,lanes: Array) -> void:
 	var r := y.room
+	var traffic := PackedVector2Array()
+	var local := r.root.global_transform.affine_inverse()
+	for lane: Curve3D in lanes:
+		for p in lane.get_baked_points():
+			if absf(p.x-r.root.global_position.x)>16. or absf(p.z-r.root.global_position.z)>16.: continue
+			var point := local*p
+			traffic.append(Vector2(point.x,point.z))
+	# Neighbours also walk between their front steps and the road.
+	for other in days.hearths.rooms:
+		if other==r or other.root.global_position.distance_squared_to(r.root.global_position)>24.*24.: continue
+		for i in 37:
+			var p := local*other.root.to_global(Vector3(0,0,2.2+i*.19))
+			traffic.append(Vector2(p.x,p.z))
 	var best := INF
 	# Stay on the house side of the lane and choose the gentler shoulder.
 	for side: int in [-1,1]:
-		for z in [4.55,5.65,6.47]:
-			var p := r.root.to_global(Vector3(side*5.37,0,z))
-			var center := days.paths.ground(Vector2(p.x,p.z))
-			var low := center.y
-			var high := low
-			for corner: Vector3 in [Vector3(-2,0,-1),Vector3(2,0,-1),Vector3(-2,0,2),Vector3(2,0,2)]:
-				var q := center+r.root.global_basis*corner
-				var h := days.paths.ground(Vector2(q.x,q.z)).y
-				low = minf(low,h)
-				high = maxf(high,h)
-			var cost := high-low+absf(high-r.root.global_position.y)*.78
-			if cost>=best: continue
-			best = cost
-			center.y = high+.145
-			y.root.global_transform = Transform3D(r.root.global_basis,center)
+		for x in [5.37,6.25,7.25]:
+			for z in [2.35,2.75,3.1,3.8,4.55]:
+				var at := Vector2(side*x,z)
+				var gap := _clearance(at,traffic)
+				if gap<1.5: continue
+				var p := r.root.to_global(Vector3(at.x,0,at.y))
+				var center := days.paths.ground(Vector2(p.x,p.z))
+				var low := center.y
+				var high := low
+				for i in 6:
+					for j in 5:
+						var q := center+r.root.global_basis*Vector3(-2.13+.852*i,0,-1.3+.9*j)
+						var h := days.paths.ground(Vector2(q.x,q.z)).y
+						low = minf(low,h)
+						high = maxf(high,h)
+				var cost: float = high-low+absf(high-r.root.global_position.y)*.78+.15*x+.14*absf(z-2.)-.15*gap
+				if cost>=best: continue
+				best = cost
+				center.y = high+.145
+				y.root.global_transform = Transform3D(r.root.global_basis,center)
+	assert(best<INF,"No clear playground site")
 	y.door = y.root.to_local(r.root.to_global(Vector3(0,0,2.37)))
 	y.entry = Vector3(signf(y.door.x)*2.,0,1.24)
 	var court := Shape.new()

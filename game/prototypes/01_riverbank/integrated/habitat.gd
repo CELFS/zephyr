@@ -95,6 +95,7 @@ func _register(mesh: Mesh) -> void:
 
 func _put(kind: int, point: Vector3, radius: float, stretch := 1.0) -> void:
 	var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(radius, radius * stretch, radius))
+	if _silhouettes.has(kind) and valley.tree_blocked(point,radius): return
 	_placements[kind].append(Transform3D(basis, point))
 	if (kind < 8 or kind>=GROVE and kind<GROVE_END) and absf(point.x)<128. and absf(point.z)<128.:
 		_shade(point, radius * (2.92 if kind >= 5 else 1.38))

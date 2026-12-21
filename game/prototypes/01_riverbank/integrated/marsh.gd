@@ -120,27 +120,10 @@ func _dragonflies() -> void:
 
 
 func _voices() -> void:
-	# Short, noisy calls with a falling pitch contour and irregular breath.
-	for i in 3:
-		var sound := AudioStreamWAV.new()
-		sound.format = AudioStreamWAV.FORMAT_16_BITS
-		sound.mix_rate = 22050
-		var data := PackedByteArray()
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 554 + i
-		var frames := 3012 + i*1202
-		data.resize(frames*2)
-		var phase := 0.0
-		for j in frames:
-			var u := j / float(frames)
-			var hz := 3610.0 - i*740.0 - 940.0*u + 658*sin(u*4.8) + 107*sin(u*27.)
-			phase += TAU * hz / sound.mix_rate
-			var air := rng.randf_range(-0.07,0.07)
-			var wave := sin(phase) + 0.18*sin(phase*2.01) + air
-			data.encode_s16(2*j,roundi(11000.0 * wave * sin(PI*u) * (1.0-u*.7)))
-		sound.data = data
+	for pitch: float in [.94,1.,1.06]:
 		var voice := AudioStreamPlayer3D.new()
-		voice.stream = sound
+		voice.stream = preload("res://audio/riverbank/bird.wav")
+		voice.pitch_scale = pitch
 		voice.bus = &"Vegetation"
 		voice.max_distance = 24
 		voice.unit_size = 4
@@ -169,7 +152,7 @@ func _physics_process(delta: float) -> void:
 		if DisplayServer.get_name() != "headless":
 			call.play()
 		_step += 1
-		_next = t + 5.2 + 2.93*sin(_step*11.6)
+		_next = t + 16. + 5.8*sin(_step*11.6)
 	for i in _deer.size():
 		_graze(_deer[i],i,t,delta)
 	_flies.visible = dark < 0.68

@@ -4,6 +4,17 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-22
+
+### Changed
+
+- The pocket map opens after 20 metres of flight. Press P to hide or reopen it. Each journey remembers your choice.
+- Replaced overlapping ambient loops with distinct field recordings for water, wind, plants, rain, cloth, the mill and birds.
+
+### Fixed
+
+- Moved play decks away from walking routes and kept trees clear of low beaches, docks and paths. Existing orchard plots retain their growth.
+
 ## [0.76.0] - 2026-12-22
 
 ### Changed

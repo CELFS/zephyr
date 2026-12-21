@@ -36,6 +36,7 @@ const PAPER := preload("res://audio/riverbank/paper.wav")
 
 var _air: AudioStreamPlayer3D
 var _water: AudioStreamPlayer3D
+var _shore: AudioStreamPlayer3D
 var _ripples: AudioStreamPlayer3D
 var _grass: AudioStreamPlayer3D
 var _leaves: AudioStreamPlayer3D
@@ -55,26 +56,27 @@ var _flutter_time := .0
 
 func _ready() -> void:
 	close.setup(self)
-	_rain = _voice(STREAM,&"Water",2.4,12.)
-	_fabric = _voice(RUSTLE,&"Vegetation",1.6,8.)
-	_scull = _voice(STREAM, &"Water", 2.7, 18.0)
+	_rain = _voice(preload("res://audio/riverbank/rain.wav"),&"Water",2.4,12.)
+	_fabric = _voice(preload("res://audio/riverbank/cloth.wav"),&"Vegetation",1.6,8.)
+	_scull = _voice(preload("res://audio/riverbank/shore.wav"), &"Water", 2.7, 18.0)
 	_pages = _voice(PAPER, &"Contact", 1.5, 8.0)
 	home.connect("page_opened", _turn.bind(home))
 	post.connect("letter_opened", _turn.bind(post))
 	_canopy = _voice(RUSTLE, &"Vegetation", 3.0, 16.0)
-	_mill = _voice(STREAM, &"Water", 2.4, 15.0)
-	_silk = _voice(RUSTLE, &"Vegetation", 2.0, 10.0)
+	_mill = _voice(preload("res://audio/riverbank/mill.wav"), &"Water", 2.4, 15.0)
+	_silk = _voice(preload("res://audio/riverbank/cloth.wav"), &"Vegetation", 2.0, 10.0)
 	_air = _voice(WIND, &"Wind", 1.65, 23.0)
-	_water = _voice(STREAM, &"Water", 4.5, 32.0)
-	_ripples = _voice(STREAM, &"Water", 3.6, 14.0)
+	_water = _voice(STREAM, &"Water", 2.7, 21.0)
+	_shore = _voice(preload("res://audio/riverbank/shore.wav"), &"Water", 4., 32.)
+	_ripples = _voice(preload("res://audio/riverbank/shore.wav"), &"Water", 3.6, 14.0)
 	_ripples.pitch_scale = 1.35
-	_grass = _voice(RUSTLE, &"Vegetation", 2.4, 13.0)
+	_grass = _voice(preload("res://audio/riverbank/grass.wav"), &"Vegetation", 2.4, 13.0)
 	_leaves = _voice(RUSTLE, &"Vegetation", 3.0, 17.0)
 	_leaves.pitch_scale = 0.76
-	_cloth = _voice(RUSTLE, &"Vegetation", 2.4, 12.0)
+	_cloth = _voice(preload("res://audio/riverbank/cloth.wav"), &"Vegetation", 2.4, 12.0)
 	_cloth.global_position = valley.get_node("Cottage").to_global(Vector3(-2.4, 1.68, 5.15))
 	_paper = _voice(PAPER, &"Contact", 3.0, 14.0)
-	_sources.assign([_water,_ripples,_leaves,_grass,_cloth,_canopy,_scull,_mill,_silk])
+	_sources.assign([_water,_shore,_ripples,_leaves,_grass,_cloth,_canopy,_scull,_mill,_silk])
 	boat.max_contacts_reported = 4
 	boat.contact_monitor = true
 	boat.body_entered.connect(_contact)
@@ -99,7 +101,7 @@ func _voice(sound: AudioStreamWAV, bus: StringName, near_distance: float, reach:
 	voice.max_db = -8.0
 	add_child(voice)
 	if sound != PAPER and DisplayServer.get_name() != "headless":
-		voice.play()
+		voice.play(fposmod(get_child_count()*1.73,sound.get_length()))
 	return voice
 
 
@@ -160,8 +162,8 @@ func _physics_process(_delta: float) -> void:
 		close.advance(dt,ear,wet,_indoors,height)
 		var front := field.climate.flow(ear).slide(Vector3.UP).limit_length(2.)
 		_rain.global_position = ear+Vector3.UP*1.8-front*.76
-		_rain.pitch_scale = .63 if _indoors else lerpf(1.74,.72,field.climate.frost)
-		_level(_rain,(wet+.18*(fall-wet))*(.21 if _indoors else .34),dt)
+		_rain.pitch_scale = .63 if _indoors else lerpf(1.,.72,field.climate.frost)
+		_level(_rain,(wet+.18*(fall-wet))*(.19 if _indoors else .45),dt)
 		_crackle -= dt
 		var flutter := .0
 		for r in days.hearths.rooms:
@@ -199,16 +201,16 @@ func _physics_process(_delta: float) -> void:
 		_canopy.global_position = places.grove.position + Vector3.UP * 1.4
 		var shake := field.sample_at(_canopy.global_position).length()
 		_canopy.pitch_scale = 0.68 + 0.16 * minf(shake, 3.0)
-		_level(_canopy, 0.13 + 0.46 * shake / (1.3 + shake), dt)
+		_level(_canopy,.38*smoothstep(.42,2.7,shake),dt)
 		_mill.global_position = places.bend + Vector3(3.36, 0.48, 1.98)
 		_mill.pitch_scale = 0.74 + 0.1 * sin(field.elapsed * 3.8)
 		_level(_mill, 0.29 + 0.045 * cos(field.elapsed * 5.6), dt)
 		_silk.global_position = places.kite.sail.global_position
 		_silk.pitch_scale = 1.62
-		_level(_silk, 0.12 + 0.13 * minf(field.sample_at(_silk.global_position).length(), 3.0), dt)
+		_level(_silk,.34*smoothstep(.5,2.6,field.sample_at(_silk.global_position).length()),dt)
 	var tug := field.sample_at(_cloth.global_position).length()
 	_cloth.pitch_scale = 0.52 + 0.16 * minf(tug, 3.0)
-	_level(_cloth, 0.64 * tug / (1.8 + tug), dt)
+	_level(_cloth, 0.48 * smoothstep(.43,2.5,tug), dt)
 
 
 # Check one active source per tick. Water and vegetation do not block sound.
@@ -256,16 +258,18 @@ func _stream(ear: Vector3, dt: float) -> void:
 		if island.distance_squared_to(xz)<coast.distance_squared_to(xz): coast = island
 		if coast.distance_to(xz)<32.:
 			var lap := .5+.5*sin(field.elapsed*1.32+coast.y*.42+coast.x*.16)
-			_water.global_position = Vector3(coast.x,Valley.Country.SEA,coast.y)
-			_water.pitch_scale = .58+.11*lap
-			_level(_water,.42+.32*lap,dt)
+			_shore.global_position = Vector3(coast.x,Valley.Country.SEA,coast.y)
+			_shore.pitch_scale = .92+.08*lap
+			_level(_shore,.24+.19*lap,dt)
+			_level(_water,0.,dt)
 			_level(_ripples,.0,dt)
 			return
-	_water.pitch_scale = 1.
+	_level(_shore,0.,dt)
+	var flow := .19+.055*sin(field.elapsed*.49+ear.z*.12)
 	var route := water.nearest_channel(ear)
 	if not is_equal_approx(route.x, valley.stream_x(ear.z)):
 		_water.global_position = Vector3(route.x, valley.waterline(ear.z)+.05, ear.z)
-		_level(_water, 0.34 + field.breeze.length() * 0.055, dt)
+		_level(_water, flow*.84, dt)
 		_surface_ripples(ear, ear.z, dt, true)
 		return
 	var z := clampf(ear.z, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
@@ -274,7 +278,7 @@ func _stream(ear: Vector3, dt: float) -> void:
 		var step := ((ear.x - valley.stream_x(z)) * slope + ear.z - z) / (1.0 + slope * slope)
 		z = clampf(z + step, -Valley.HALF_LENGTH, Valley.HALF_LENGTH)
 	_water.global_position = Vector3(valley.stream_x(z), valley.waterline(z)+.05, z)
-	_level(_water, 0.32 + field.breeze.length() * 0.055, dt)
+	_level(_water, flow, dt)
 	_surface_ripples(ear, z, dt)
 
 
@@ -332,7 +336,9 @@ func _wind(ear: Vector3, dt: float) -> void:
 	var scale_air := pilot.scale_air
 	_air.pitch_scale = clampf(.87+intensity*.32-.12*log(scale_air)+.16*exposed-.12*field.climate.mist,.58,1.58)
 	_wash = lerpf(_wash,intensity,1.-exp(-dt*(6. if intensity>_wash else 2.3)))
-	_level(_air,.049+minf(3.2,wind.length())*.087+_wash*.54+.069*exposed,dt)
+	# Let still air fall silent between gusts. Keep flight and player strokes distinct.
+	var gust := smoothstep(.48,2.6,wind.length())*(.12+.16*exposed)
+	_level(_air,gust+_wash*.48,dt)
 	_bow_gap -= dt
 	if _bow_gap<=.0 and boat.global_position.distance_squared_to(ear)<81.:
 		var speed := boat.linear_velocity.length()
@@ -368,12 +374,12 @@ func _rustle(ear: Vector3, dt: float) -> void:
 		close.hit(_grass.global_position,close.Kind.REEDS,pressure*.33)
 		_reed_gap = 1.35-.59*pressure+.18*cos(ear.x)
 	_grass.pitch_scale = 1.02 + 0.31 * pressure
-	_level(_grass, (0.39 + 0.40 * pressure) * pressure * smoothstep(0.0, 0.6, energy), dt)
+	_level(_grass,.65*smoothstep(.15,.68,pressure)*smoothstep(.08,.65,energy),dt)
 	var canopy := daylight.rustle_speed
 	var rustle := canopy / (1.8 + canopy)
 	_leaves.global_position = daylight.rustle_position
 	_leaves.pitch_scale = 0.71 + 0.19 * rustle
-	_level(_leaves, 0.49 * rustle, dt)
+	_level(_leaves,.34*smoothstep(.2,.74,rustle),dt)
 
 
 func _exit_tree() -> void:

@@ -71,7 +71,6 @@ var _build_button := Rect2()
 var _resume_button := Rect2()
 var _hint_button := Rect2()
 var _threads_button := Rect2()
-var _map_before := false
 var _drawing := false
 var _caption := ""
 
@@ -163,7 +162,6 @@ func reset_simulation() -> void:
 		memory.life.reset_simulation()
 		chart.restore(PackedByteArray())
 		chart.destination = Vector3.INF
-		chart.enabled = _map_before
 		card.hide()
 	_origin = (get_node("../../World/BankStart") as Marker3D).global_position
 	_stroke = false
@@ -196,11 +194,7 @@ func _seek() -> void:
 
 
 func _follow(index: int) -> void:
-	if index>=0:
-		chart.enabled = true
-		chart._veil.update(chart._visited)
-	else:
-		chart.enabled = _map_before
+	chart.follow(index>=0)
 	chart.destination = Vector3.INF
 	_age = .0
 	_tick = .0
@@ -244,7 +238,6 @@ func _notification(what: int) -> void:
 func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
 		if memory.corner.editing: memory.corner.edit(false)
-		if hours.threads.selected<0 and not hours.tracking and hours.threads.friends.pinned<0: _map_before = chart.enabled
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
 	_quiet_view = false
@@ -307,8 +300,7 @@ func _input(event: InputEvent) -> void:
 				return
 			if event.keycode==KEY_4:
 				if corner.home.is_finite():
-					chart.enabled = true
-					chart._veil.update(chart._visited)
+					chart.set_open(true)
 					_notify(tr("NOOK_FIND")%roundi(player.global_position.distance_to(corner.home)),3.)
 				else: _notify(tr("NOOK_NEW"),3.)
 				get_viewport().set_input_as_handled()
@@ -342,9 +334,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed(&"pocket_map"):
-			chart.enabled = not chart.enabled
-			_map_before = chart.enabled
-			if chart.enabled: chart._veil.update(chart._visited)
+			chart.set_open(not chart.enabled)
 			chart.visible = chart.enabled
 			get_viewport().set_input_as_handled()
 			return
@@ -453,6 +443,8 @@ func _physics_process(delta: float) -> void:
 	var friends := hours.threads.friends
 	memory.corner.answering = free and friends.pinned<0 and friends.active<0 and hours.threads.letters.carrying>=0
 	if not entering: memory.corner.advance(delta)
+	if _loaded and not entering and not player.listening and not memory.corner.editing:
+		chart.travel(player.get_position_delta().length())
 	chart.home = memory.corner.home
 	friends.advance(delta,free)
 	var roaming := free and friends.pinned<0 and friends.active<0 and not memory.corner.editing

@@ -6599,3 +6599,6 @@ msgstr "Open the journal with C. Press L for your journey, G for games or Tab fo
 
 msgid "FRONT_FLIGHT_4"
 msgstr "Press H for the field guide, then S to save. Choose Continue next time."
+
+msgid "MAP_CLOSE"
+msgstr "P  Hide map"

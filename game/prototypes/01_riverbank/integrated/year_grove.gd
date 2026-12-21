@@ -66,7 +66,9 @@ func setup(paths: Paths,field: Wind,note: Callable) -> void:
 			var mid := track.sample_baked(b.at)
 			var side := (track.sample_baked(b.at+1.)-mid).cross(Vector3.UP).normalized()
 			var p := mid+side*(1.61 if j%2 else -1.76)
-			b.position = paths.ground(Vector2(p.x,p.z))
+			b.position = _soil(mid,p)
+			if b.position.distance_squared_to(mid)>9.:
+				b.at = track.get_closest_offset(b.position)
 			b.wet = paths.land.water_distance(b.position)<5. or (i==7 and j<2)
 			for node in [b.tree,b.floor_cover]:
 				add_child(node)
@@ -77,6 +79,20 @@ func setup(paths: Paths,field: Wind,note: Callable) -> void:
 		if i>=5: _verge(i,track)
 	add_child(flock)
 	flock.setup(paths,field,note)
+
+
+# Preserve each plot index when moving a tree off a path or beach.
+func _soil(mid: Vector3,preferred: Vector3) -> Vector3:
+	var axis := (preferred-mid).slide(Vector3.UP).normalized()
+	for distance: float in [mid.distance_to(preferred),2.4,3.2,4.1,5.5,7.,9.,12.,16.,20.,25.,32.]:
+		for angle: float in [.0,PI,-.52,.52,PI-.52,PI+.52,-1.05,1.05,PI-1.05,PI+1.05]:
+			var q := mid+axis.rotated(Vector3.UP,angle)*distance
+			var point := _paths.ground(Vector2(q.x,q.z))
+			if _paths.land.tree_blocked(point,.8) or _paths.overlaps_trail(point,.45): continue
+			if _paths.land.water_distance(point)<.6 or _paths.land.cultivated(point,.5): continue
+			return point
+	push_error("No soil beside lane at %s"%mid)
+	return preferred
 
 
 func _verge(route: int,track: Curve3D) -> void:
@@ -180,7 +196,8 @@ func _paint(b: Bed,s: Vector4) -> void:
 func nearby(route: int,at: float) -> int:
 	for j in CLUMPS:
 		var index := route*CLUMPS+j
-		if absf(plots[index].at-at)<1.75: return index
+		if absf(plots[index].at-at)>=1.75: continue
+		if _paths.tracks[route].sample_baked(at).distance_squared_to(plots[index].position)<9.: return index
 	return -1
 
 

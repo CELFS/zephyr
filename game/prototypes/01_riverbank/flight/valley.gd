@@ -289,6 +289,13 @@ func cultivated(point: Vector3, margin := .0) -> bool:
 	return false
 
 
+func tree_blocked(point: Vector3,margin: float) -> bool:
+	if Country.open_shore(point,margin): return true
+	if absf(point.z-BRIDGE_Z)<1.12+margin and absf(point.x-stream_x(BRIDGE_Z))<6.8+margin: return true
+	if absf(point.z-Country.QUAY_Z)<3.38+margin and absf(point.x-quay().x)<3.64+margin: return true
+	return false
+
+
 func plantable(point: Vector3) -> bool:
 	return not braided or (point.y>waterline(point.z)+.065 and not cultivated(point,.23) and water_distance(point)>.08 and not stone_at(point,.14))
 
@@ -327,4 +334,7 @@ func _plant_groves() -> void:
 				tree.position = point - Vector3.UP * 0.35
 				tree.scale = Vector3.ONE * rng.randf_range(0.68, 1.5)
 				tree.rotation.y = rng.randf_range(-PI, PI)
+				if braided and tree_blocked(tree.position,tree.scale.x):
+					tree.free()
+					continue
 				$Vegetation.add_child(tree)

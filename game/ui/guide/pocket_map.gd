@@ -26,7 +26,14 @@ var _veil := ImageTexture.new()
 var _last := Vector2i(-99,-99)
 var _tick := .0
 var radius := 43.
-var enabled := false
+const REVEAL_DISTANCE := 20.
+enum Display { AUTO, OPEN, CLOSED }
+var preference := Display.AUTO
+var flown := .0
+var enabled := false:
+	set(value):
+		if value and not enabled: _veil.update(_visited)
+		enabled = value
 var destination := Vector3.INF
 var home := Vector3.INF
 const Surprises := preload("res://prototypes/01_riverbank/integrated/unexpected.gd")
@@ -52,7 +59,25 @@ func setup(paths: Paths,wind: Wind,font: Font) -> void:
 	hide()
 
 
-func restore(bytes: PackedByteArray) -> void:
+func set_open(value: bool) -> void:
+	preference = Display.OPEN if value else Display.CLOSED
+	enabled = value
+
+
+func follow(active: bool) -> void:
+	enabled = preference==Display.OPEN or (preference==Display.AUTO and active)
+
+
+func travel(metres: float) -> void:
+	if preference!=Display.AUTO: return
+	flown += metres
+	if flown>=REVEAL_DISTANCE: set_open(true)
+
+
+func restore(bytes: PackedByteArray,mode := Display.AUTO,distance := .0) -> void:
+	preference = mode
+	flown = clampf(distance,.0,REVEAL_DISTANCE)
+	enabled = preference==Display.OPEN
 	if bytes.size()==CELLS.x*CELLS.y:
 		_visited.set_data(CELLS.x,CELLS.y,false,Image.FORMAT_R8,bytes)
 	elif bytes.size() in [16000,25600]:
@@ -161,6 +186,12 @@ func _spot(p: Vector3) -> Vector2:
 
 
 func _draw() -> void:
+	var hint := tr("MAP_CLOSE")
+	var hint_width := _font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+26.
+	draw_line(Vector2(100.-hint_width*.5,-14),Vector2(100.+hint_width*.5,-14),INK,24.)
+	draw_circle(Vector2(100.-hint_width*.5,-14),12.,INK)
+	draw_circle(Vector2(100.+hint_width*.5,-14),12.,INK)
+	draw_string(_font,Vector2(0,-9),hint,HORIZONTAL_ALIGNMENT_CENTER,200.,14,PAPER)
 	if _row<64:
 		draw_circle(MID,92.,Color("95ad90"))
 		draw_arc(MID,82.,0,TAU*_row/64.,48,PAPER,1.5,true)

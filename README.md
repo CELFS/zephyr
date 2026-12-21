@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.76.0 · Public demo** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.77.0 · A quieter riverbank** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,12 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A quieter riverbank
+
+The pocket map opens in the lower right after 20 metres of flight. Press **P** to close or reopen it. Your choice stays with that journey.
+
+Listen for the stream at the starting bend, leaves in the woods and surf at the coast. [Field recordings and credits](source-assets/riverbank-audio.md). Play decks sit clear of walking routes, and trees leave room for the beach and piers.
 
 ## Public demo
 
@@ -524,7 +530,7 @@ Press **F2** to hide the interface. Press it again to bring it back. The valley 
 
 **Spend an afternoon outside.** Start a new journey and look beside the stream for a red float. A gust can disturb the water. Let a belonging drift past the line and see whether it comes ashore. Turn away from the stream and follow the worn path uphill. Give a rider a tailwind or press **Z** just behind the saddle to borrow their wake. Try lifting a kite from below, then look for the same people after a shower.
 
-**Find your bearings.** Press **P** to open the north-up pocket map and press it again to close it. It starts hidden. Climb for a wider view. Familiar ground gains colour, visited landmarks have small roofs and resting winds appear as open circles. Each journey keeps its own explored areas. Look for the higher cloud band roughly 48–69 metres above the local terrain.
+**Find your bearings.** Press **P** to open the north-up pocket map and press it again to close it. It opens automatically after 20 metres unless you have already chosen a setting. Climb for a wider view. Familiar ground gains colour, visited landmarks have small roofs and resting winds appear as open circles. Each journey keeps its own explored areas. Look for the higher cloud band roughly 48–69 metres above the local terrain.
 
 **Beyond the lighthouse.** Follow the path around the tower to the fishing net and the west shore. Look among the stones for shells, starfish, driftwood and small crabs. Try blowing near the sand. The five wayside benches each have a sash or seed raft that can travel on the wind.
 

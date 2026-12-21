@@ -76,9 +76,9 @@ func _harbour(parent: Node3D) -> void:
 	var pier := Shapes.new()
 	for i in 3:
 		_house(base,walls,pier,Vector3((i-1)*7.47,0,-5.1+.74*cos(i*2.)),[RUST,BLUE,SLATE][i],2.92,3.11+.62*(i%2))
-	for i in 27:
-		var z := i*1.64+4.
-		var breadth := 4.3 if i<23 else 11.
+	for i in Country.PIER_SECTIONS:
+		var z := i*Country.PIER_STEP+Country.PIER_START
+		var breadth := Country.pier_width(i)
 		for k in 6:
 			pier.box(Vector3(0,-.068,z+k*.273),Vector3(breadth,.14,.26),OAK.lightened(.042*((i+k)%4)))
 		for side: int in [-1,1]:
@@ -169,7 +169,7 @@ func _lake(parent: Node3D) -> void:
 				deck.rod(p,p+Vector3.UP*3.2,.127,OAK)
 	var hut := Node3D.new()
 	parent.add_child(hut)
-	hut.position = Vector3(-32.,0,-256.)
+	hut.position = Country.LAKE_DECK
 	deck.support(hut,Surfaces.paint(Surfaces.Kind.TIMBER))
 	var rock := Shapes.new()
 	for k in 17:

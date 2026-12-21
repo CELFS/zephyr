@@ -70,6 +70,28 @@ const EAST := [
 ]
 const LOOM := Vector3(23.4,4.,-6.7)
 const QUAY_Z := 18.
+const PIER_SECTIONS := 27
+const PIER_WIDE := 23
+const PIER_START := 4.
+const PIER_STEP := 1.64
+const LAKE_DECK := Vector3(-32.,0,-256.)
+
+
+static func pier_width(section: int) -> float:
+	return 4.3 if section<PIER_WIDE else 11.
+
+
+static func open_shore(p: Vector3,margin: float) -> bool:
+	var offset := p-PORT
+	if offset.z>=PIER_START-margin and offset.z<=PIER_START+PIER_STEP*PIER_SECTIONS+margin:
+		var section := floori((offset.z+margin-PIER_START)/PIER_STEP)
+		if absf(offset.x)<pier_width(section)*.5+margin: return true
+	offset = p-LAKE_DECK
+	if absf(offset.z)<1.46+margin and offset.x>-.16-margin and offset.x<9.13+margin: return true
+	# The beach material fades into grass above the low sand shelf.
+	return p.z>181. and p.y<4.3+margin*.25
+
+
 const FOREST := [
 	Vector4(212,-68,48,121),Vector4(207,93,42,72),Vector4(-205,84,49,104),
 	Vector4(-198,-148,38,86),Vector4(60,1,23,43),Vector4(-68,16,19,50),

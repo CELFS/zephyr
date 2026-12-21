@@ -98,7 +98,10 @@ func save() -> bool:
 	snapshot["threads"] = book.threads.snapshot()
 	snapshot["corner"] = corner.snapshot()
 	snapshot["sightings"] = book.sightings
-	if chart: snapshot["visited"] = chart._visited.get_data()
+	if chart:
+		snapshot["visited"] = chart._visited.get_data()
+		snapshot["map_mode"] = chart.preference
+		snapshot["map_distance"] = chart.flown
 	var data := var_to_bytes(snapshot)
 	if data.size()+4>SLOT_BYTES:
 		return false
@@ -204,7 +207,7 @@ func restore() -> bool:
 	life.restore(data.get("life",{}))
 	book.threads.restore(data.get("threads",{}),book.notes)
 	corner.restore(data.get("corner",{}))
-	if chart: chart.restore(data.get("visited",PackedByteArray()))
+	if chart: chart.restore(data.get("visited",PackedByteArray()),data.get("map_mode",Chart.Display.AUTO),data.get("map_distance",.0))
 	_restore_objects(data)
 	return true
 

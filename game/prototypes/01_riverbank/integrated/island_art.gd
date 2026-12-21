@@ -108,6 +108,7 @@ static func _dunes(rock: Shape,s: Shape) -> void:
 		var p := point(q,Isles.height(Isles.Isle.MOON,q)-.46)
 		if p.y<.5: continue
 		rock.clump(p,Vector3(1.6,1.48+.53*cos(k),1.28),Color("c89767"),k)
+		if Isles.sand(q)<3.05 or Isles.reserved(q+Isles.CENTRES[Isles.Isle.MOON],1.): continue
 		var stem := p+Vector3(1.,3.7+1.52*sin(k*2.),-.41)
 		s.rod(p,stem,.18,WOOD,.54,7)
 		for j in 7:

@@ -6599,3 +6599,6 @@ msgstr "按 C 打开手记，再按 L 看旅程、G 选游戏，或按 Tab 跟�
 
 msgid "FRONT_FLIGHT_4"
 msgstr "按 H 打开手册，再按 S 保存。下次从标题画面继续。"
+
+msgid "MAP_CLOSE"
+msgstr "P  收起地图"

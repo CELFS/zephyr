@@ -67,6 +67,7 @@ var _reply_until := .0
 var _until := 0.0
 var _wind_values := Vector2.ZERO
 var _guide_button := Rect2()
+var _build_button := Rect2()
 var _resume_button := Rect2()
 var _hint_button := Rect2()
 var _threads_button := Rect2()
@@ -149,6 +150,7 @@ func _resize() -> void:
 	_title = Rect2(size*.5+Vector2(305,-278),Vector2(165,45))
 	_save = Rect2(size*.5+Vector2(58,-278),Vector2(235,45))
 	_guide_button = Rect2(size.x - 158, 22, 136, 38)
+	_build_button = Rect2(size.x-414,22,102,38)
 	_resume_button = Rect2(size * 0.5 + Vector2(260, 226), Vector2(185, 42))
 	_hint_button = Rect2(size * 0.5 + Vector2(-445, 226), Vector2(285, 42))
 	queue_redraw()
@@ -156,6 +158,7 @@ func _resize() -> void:
 
 func reset_simulation() -> void:
 	if hours.sky:
+		memory.corner.restore({})
 		hours.reset_book()
 		memory.life.reset_simulation()
 		chart.restore(PackedByteArray())
@@ -240,6 +243,7 @@ func _notification(what: int) -> void:
 
 func _set_open(value: bool, clock := false,journal := false) -> void:
 	if value:
+		if memory.corner.editing: memory.corner.edit(false)
 		if hours.threads.selected<0 and not hours.tracking and hours.threads.friends.pinned<0: _map_before = chart.enabled
 		memory.life.senses.release_view(false)
 		memory.life.stitches.pen(false)
@@ -269,6 +273,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not _open and not rose.opened and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F2:
+		if memory.corner.editing: memory.corner.edit(false)
 		_quiet_view = not _quiet_view
 		visible = not _quiet_view
 		get_viewport().set_input_as_handled()
@@ -291,6 +296,27 @@ func _input(event: InputEvent) -> void:
 		memory.life.stitches.pen(false)
 		return
 	if not _open and not rose.opened:
+		if not _quiet_view and not wind.brush and not player.listening and event is InputEventKey and event.pressed and not event.echo:
+			var corner := memory.corner
+			if event.keycode==KEY_3 or (corner.editing and event.keycode==KEY_ESCAPE):
+				wind.suspend_stroke()
+				card.hide()
+				corner.edit(not corner.editing)
+				queue_redraw()
+				get_viewport().set_input_as_handled()
+				return
+			if event.keycode==KEY_4:
+				if corner.home.is_finite():
+					chart.enabled = true
+					chart._veil.update(chart._visited)
+					_notify(tr("NOOK_FIND")%roundi(player.global_position.distance_to(corner.home)),3.)
+				else: _notify(tr("NOOK_NEW"),3.)
+				get_viewport().set_input_as_handled()
+				return
+			if corner.editing and corner.handle(event.keycode):
+				queue_redraw()
+				get_viewport().set_input_as_handled()
+				return
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_2 and control.active and not control.active.design.is_empty():
 			control.queue_action(&"perform")
 			get_viewport().set_input_as_handled()
@@ -365,7 +391,12 @@ func _input(event: InputEvent) -> void:
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
-		if not _open and _offer_threads() and not player.looking and _threads_button.has_point(point):
+		if not _open and not player.looking and not memory.corner.editing and _build_button.has_point(point):
+			wind.suspend_stroke()
+			card.hide()
+			memory.corner.edit(true)
+			queue_redraw()
+		elif not _open and not memory.corner.editing and _offer_threads() and not player.looking and _threads_button.has_point(point):
 			_set_open(true,true,true)
 			if hours.threads.friends.pinned>=0: hours._visiting = true
 			elif _offer_games(): hours.show_games(true)
@@ -419,6 +450,8 @@ func _physics_process(delta: float) -> void:
 				rose.notice("LOAD_FAILED")
 				load_failed.emit()
 	var free := hours.threads.selected<0 and not hours.tracking and not entering
+	if not entering: memory.corner.advance(delta)
+	chart.home = memory.corner.home
 	var friends := hours.threads.friends
 	friends.advance(delta,free)
 	hours.threads.surprises.advance(delta,free and friends.pinned<0 and friends.active<0)
@@ -522,6 +555,8 @@ func _context() -> String:
 		if friends.active>=0: return tr(friends.hint)+"   %d%%"%roundi(friends.progress*100.)
 		return tr(friends.hint)
 	var relay := hours.threads.relay
+	if hours.threads.selected<0 and friends.pinned<0 and not memory.corner._focus.is_empty():
+		return tr("NOOK_TITLE")%memory.corner._focus
 	if hours.threads.selected<0 and friends.pinned<0 and relay.nearby>=0:
 		if relay.nearby in relay.meals: return tr("RELAY_FEAST") if relay.step==relay.Step.DONE else hours.relay_hint()
 		return hours.relay_hint()
@@ -692,6 +727,9 @@ func _draw() -> void:
 		return
 	if rose.opened:
 		return
+	if memory.corner.editing:
+		_draw_corner()
+		return
 	var moves := memory.life.moves
 	var seeking := _enabled and moves.seek_until>wind.field.elapsed and moves.audience.is_finite() and control.active and control.active.talent=="ACT_ASK"
 	if seeking: _bearing(moves.audience)
@@ -757,6 +795,8 @@ func _draw() -> void:
 		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking or hours.threads.friends.pinned>=0) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
 	_pill(_guide_button, Dark)
+	_pill(_build_button, Dark)
+	_line(tr("NOOK_OPEN"),_build_button.position+Vector2(0,25),16,Paper,_build_button.size.x)
 	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
 	if _enabled and not _hint.is_empty() and _opacity > 0.0:
 		var px := 19
@@ -766,6 +806,27 @@ func _draw() -> void:
 		var corner := Vector2((size.x - width) * 0.5, size.y - 96)
 		_pill(Rect2(corner, Vector2(width, 51)), Color(Dark, Dark.a * _opacity), 25)
 		_line(_hint, corner + Vector2(0, 33), px, Color(Paper, _opacity), width)
+
+
+func _draw_corner() -> void:
+	var c := memory.corner
+	var top := Vector2(size.x*.5,119.)
+	var low := Vector2(size.x*.5,size.y-122.)
+	var label := tr(c.Art.Keys[c.kind])
+	var option := tr("NOOK_PALETTE")%(c.ink+1)
+	if c.kind==c.Kind.BELL: option = tr(c.Art.Notes[c.ink])
+	if c.kind==c.Kind.FRAME:
+		option = tr("NOOK_SLOT")%(c.slot+1)
+		if c._has_art(): option += "  "+str(control.pattern_names.get(c.slot,"")).left(14)
+	if not c.moving.is_empty(): option = tr("NOOK_MOVING")
+	_pill(Rect2(top-Vector2(301,0),Vector2(602,49)),Dark)
+	_line("←  "+label+"  →",top+Vector2(-290,31),19,Gold,238)
+	_line(option if not c.moving.is_empty() else "↑  "+option+"  ↓",top+Vector2(-49,31),16,Paper,242)
+	_line("%d / %d"%[c.rows.size(),c.Limit],top+Vector2(198,31),15,Paper,96)
+	_pill(Rect2(low-Vector2(326,0),Vector2(652,103)),Dark)
+	_line(tr(c.message()),low+Vector2(-320,27),17,Gold,640)
+	_line(tr("NOOK_KEYS"),low+Vector2(-320,57),16,Paper,640)
+	_line(tr("NOOK_EDIT"),low+Vector2(-320,83),15,Paper,640)
 
 
 func _book() -> void:

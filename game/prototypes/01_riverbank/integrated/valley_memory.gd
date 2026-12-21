@@ -10,6 +10,7 @@ const Village := preload("village.gd")
 const FORMAT := 1
 const Chart := preload("res://ui/guide/pocket_map.gd")
 var chart: Chart
+var corner := preload("wind_corner.gd").new()
 var life := preload("succession.gd").new()
 var path := "user://riverbank-v1.save"
 var book: Hours
@@ -24,6 +25,7 @@ func setup(hours: Hours, system: Interaction) -> void:
 	control.get_parent().add_child(life)
 	life.setup(book.remember)
 	book.threads.setup(life,book.village.child,book.remember)
+	corner.setup(life,book.remember)
 
 
 func _picture(image: Image) -> PackedByteArray:
@@ -92,6 +94,7 @@ func save() -> bool:
 	snapshot["favourites"] = control.favourites
 	snapshot["keepsake"] = book.keepsake
 	snapshot["threads"] = book.threads.snapshot()
+	snapshot["corner"] = corner.snapshot()
 	snapshot["sightings"] = book.sightings
 	if chart: snapshot["visited"] = chart._visited.get_data()
 	var data := var_to_bytes(snapshot)
@@ -198,6 +201,7 @@ func restore() -> bool:
 		post._card.parts[0].dormant = false
 	life.restore(data.get("life",{}))
 	book.threads.restore(data.get("threads",{}),book.notes)
+	corner.restore(data.get("corner",{}))
 	if chart: chart.restore(data.get("visited",PackedByteArray()))
 	_restore_objects(data)
 	return true

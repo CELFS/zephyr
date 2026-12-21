@@ -2,7 +2,7 @@
 
 Zephyr is a 3D game about being the wind. Skim the grass beside a stream, scatter dandelion seeds and guide a folded paper boat around the bend.
 
-**Current prototype · 0.64.0 · What came of a little breeze** · [Changelog](CHANGELOG.md)
+**Current prototype · 0.65.0 · A corner of my own** · [Changelog](CHANGELOG.md)
 
 ## Getting started
 
@@ -13,6 +13,14 @@ Open [game/project.godot](game/project.godot) in Godot 4.8 Standard and choose *
 **First flight?** Hold the left mouse button to blow the paper boat out of the eddy. Move the mouse or one finger to look around. Fly with **W A S D** and stop with **X**. Right-click a flower to gather petals and right-click again to let them go. Press **1** to draw a body or open the **Shape gallery** at the top left. **H** opens the guide and **J** switches gentle hints on or off. By default the guide follows the system language, with English as the default and Simplified Chinese available.
 
 **On a smaller laptop.** Try **Settings → Quality → Performance** and **3D resolution → 75%**. Windows starts here unless you have saved different settings. At 1280 × 720 this draws the world at 960 × 540 while keeping the menus at window resolution. For a lighter load, try 60% or a 960 × 540 window. Choosing a window size leaves full screen. Balanced and High bring back sun shadows, thicker grass and more distant trees.
+
+## A corner of my own
+
+Fly low over a mainland clearing and press **3**. Look down until the outline turns green. **Left / Right** choose a piece, **Up / Down** change its colour, pitch or drawing, and **Tab** turns it. **Enter** places it. The first piece centres a nine-by-nine grid with room for up to 24 pieces. Water, steep ground, roads and obstacles limit the usable area.
+
+Aim at an existing piece and press **Enter** to move it, then **Enter** again to set it down. **Backspace** cancels a move or undoes a change while building. **Delete** removes a piece (**Fn + Delete** on a compact Mac keyboard). Clear the last piece to start elsewhere. Press **3** to finish, **4** to locate the house on the map and **H → S** to save.
+
+Draw with **1** and save your work in the library. Choose the art stand in build mode and browse your saved patterns. Each stand keeps its own copy. Try lining up three chimes with different pitches, then leave build mode and puff at each in turn. After the paper petals scatter, spin a pinwheel in your corner to hear the tune again.
 
 ## What came of a little breeze
 

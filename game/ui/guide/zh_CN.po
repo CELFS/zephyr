@@ -298,7 +298,7 @@ msgid "LOGGED"
 msgstr "%s   ·   按 C 阅读"
 
 msgid "CLOCK_HELP"
-msgstr "C   河岸手记    ·    Y   时间    ·    1   化形"
+msgstr "C 手记  ·  Y 时间  ·  1 化形  ·  3 布置  ·  4 找家"
 
 msgid "BEACON_HINT"
 msgstr "朝铜灯罩吹一阵风，让渡口的灯露出来。"
@@ -6245,3 +6245,144 @@ msgstr "看，他们送来的小旗，和我们的风车一个颜色！"
 
 msgid "SAY_OUT_RELAY_TWO"
 msgstr "两边的旗子都到了！再吹一次，让它们跳舞吧！"
+
+msgid "NOOK_BED"
+msgstr "野花箱"
+
+msgid "NOOK_DECK"
+msgstr "拼木台"
+
+msgid "NOOK_BENCH"
+msgstr "双人长椅"
+
+msgid "NOOK_SHADE"
+msgstr "条纹凉棚"
+
+msgid "NOOK_BELL"
+msgstr "五音风铃"
+
+msgid "NOOK_WHEEL"
+msgstr "纸风车"
+
+msgid "NOOK_FRAME"
+msgstr "作品展架"
+
+msgid "NOOK_DO"
+msgstr "宫 · Do"
+
+msgid "NOOK_RE"
+msgstr "商 · Re"
+
+msgid "NOOK_MI"
+msgstr "角 · Mi"
+
+msgid "NOOK_SOL"
+msgstr "徵 · Sol"
+
+msgid "NOOK_LA"
+msgstr "羽 · La"
+
+msgid "NOOK_LOW"
+msgstr "离地面太远了，飞低一点。"
+
+msgid "NOOK_LAND"
+msgstr "回到大陆的草地上找个角落。"
+
+msgid "NOOK_DRY"
+msgstr "这里容易进水，往岸上挪一挪。"
+
+msgid "NOOK_SLOPE"
+msgstr "这里太陡，找一块平缓的地面。"
+
+msgid "NOOK_PATH"
+msgstr "给过路人留条路，往旁边移一点。"
+
+msgid "NOOK_BLOCK"
+msgstr "这里有东西挡着，再找块空地吧。"
+
+msgid "NOOK_RANGE"
+msgstr "离角落太远，按 4 看地图上的小屋。"
+
+msgid "NOOK_OCCUPIED"
+msgstr "回车搬动这件摆设，Delete 收起。"
+
+msgid "NOOK_EMPTY"
+msgstr "按 1 画一幅作品，存入作品库后再回来陈列。"
+
+msgid "NOOK_FULL"
+msgstr "角落摆满了。收起一件再来布置吧。"
+
+msgid "NOOK_NONE"
+msgstr "暂时没有可以撤销的布置。"
+
+msgid "NOOK_UNDONE"
+msgstr "撤销了上一次布置。"
+
+msgid "NOOK_REMOVED"
+msgstr "已收起。"
+
+msgid "NOOK_PLACED"
+msgstr "摆好了！按 3 离开布置，再吹一阵风试试。"
+
+msgid "NOOK_AIM"
+msgstr "飞低看向空地，第一件摆设决定角落的位置。"
+
+msgid "NOOK_FIND"
+msgstr "顺着地图上的小屋飞，还剩 %d 米。"
+
+msgid "NOOK_NEW"
+msgstr "按 3 在空地上摆下第一件物品。"
+
+msgid "NOOK_PALETTE"
+msgstr "配色 %d"
+
+msgid "NOOK_SLOT"
+msgstr "作品 %d"
+
+msgid "NOOK_KEYS"
+msgstr "← → 选物件　↑ ↓ 换样式　Tab 转向　回车摆放"
+
+msgid "NOOK_EDIT"
+msgstr "Delete 收起　退格撤销　4 找回角落　3 退出　H → S 存档"
+
+msgid "TITLE_NOOK_FIRST"
+msgstr "属于我的角落"
+
+msgid "TEXT_NOOK_FIRST"
+msgstr "风也有了落脚的地方。\n按 3 继续布置，按 4 在地图上寻找小屋。\n试试摆几只不同音高的风铃，一口气吹响三只。"
+
+msgid "TITLE_NOOK_SHOW"
+msgstr "留下来的画"
+
+msgid "TEXT_NOOK_SHOW"
+msgstr "我把画挂在了木架上。哪怕后来换了画册里的原稿，\n这幅画也会留在这里，等我吹动它。"
+
+msgid "TITLE_NOOK_SONG"
+msgstr "第一段旋律"
+
+msgid "TEXT_NOOK_SONG"
+msgstr "风从三只铃间穿过，卷起了一阵纸花。\n吹转角落里的纸风车，就能再听一遍。"
+
+msgid "NOOK_TAKEN"
+msgstr "这里有摆设，换块空地或按退格取消搬动。"
+
+msgid "NOOK_MOVE"
+msgstr "回车放到新位置，Tab 转向，退格取消。"
+
+msgid "NOOK_MOVING"
+msgstr "搬动中"
+
+msgid "NOOK_TITLE"
+msgstr "《%s》 · 吹一吹，让画动起来。"
+
+msgid "NOOK_OPEN"
+msgstr "3   布置"
+
+msgid "NOOK_ADD"
+msgstr "跟着绿框摆放，试试把三只风铃排成一行。"
+
+msgid "TITLE_NOOK_REPLAY"
+msgstr "风车记住了歌"
+
+msgid "TEXT_NOOK_REPLAY"
+msgstr "纸风车把我的三个音符唱了回来。\n想换首歌，就再依次吹响三只风铃。"

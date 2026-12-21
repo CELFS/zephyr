@@ -298,7 +298,7 @@ msgid "LOGGED"
 msgstr "%s   ·   C to read"
 
 msgid "CLOCK_HELP"
-msgstr "C   Journal    ·    Y   Time    ·    1   Shape the wind"
+msgstr "C Journal   Y Time   1 Draw   3 Build   4 Home"
 
 msgid "BEACON_HINT"
 msgstr "Blow across the copper shutter to uncover the landing light."
@@ -6245,3 +6245,144 @@ msgstr "Look! They sent us flags in our colours!"
 
 msgid "SAY_OUT_RELAY_TWO"
 msgstr "Both villages sent flags! Make them dance again!"
+
+msgid "NOOK_BED"
+msgstr "Wildflowers"
+
+msgid "NOOK_DECK"
+msgstr "Deck"
+
+msgid "NOOK_BENCH"
+msgstr "Bench"
+
+msgid "NOOK_SHADE"
+msgstr "Canopy"
+
+msgid "NOOK_BELL"
+msgstr "Wind chimes"
+
+msgid "NOOK_WHEEL"
+msgstr "Pinwheel"
+
+msgid "NOOK_FRAME"
+msgstr "Art stand"
+
+msgid "NOOK_DO"
+msgstr "Do"
+
+msgid "NOOK_RE"
+msgstr "Re"
+
+msgid "NOOK_MI"
+msgstr "Mi"
+
+msgid "NOOK_SOL"
+msgstr "Sol"
+
+msgid "NOOK_LA"
+msgstr "La"
+
+msgid "NOOK_LOW"
+msgstr "Fly closer to the ground."
+
+msgid "NOOK_LAND"
+msgstr "Choose a clearing on the mainland."
+
+msgid "NOOK_DRY"
+msgstr "Too close to the water. Move inland."
+
+msgid "NOOK_SLOPE"
+msgstr "This slope is too steep. Look for level ground."
+
+msgid "NOOK_PATH"
+msgstr "Leave the path clear. Try a little to one side."
+
+msgid "NOOK_BLOCK"
+msgstr "Something is in the way. Try a clear spot."
+
+msgid "NOOK_RANGE"
+msgstr "Outside your corner. Press 4 and follow the house on the map."
+
+msgid "NOOK_OCCUPIED"
+msgstr "Enter to move this piece. Delete to remove it."
+
+msgid "NOOK_EMPTY"
+msgstr "Press 1 to draw and save a pattern, then return to display it."
+
+msgid "NOOK_FULL"
+msgstr "Your corner is full. Remove a piece to make room."
+
+msgid "NOOK_NONE"
+msgstr "No changes to undo."
+
+msgid "NOOK_UNDONE"
+msgstr "Last change undone."
+
+msgid "NOOK_REMOVED"
+msgstr "Piece removed."
+
+msgid "NOOK_PLACED"
+msgstr "Placed! Press 3 to finish, then try a puff."
+
+msgid "NOOK_AIM"
+msgstr "Look down at open ground. Your first piece marks your corner."
+
+msgid "NOOK_FIND"
+msgstr "Follow the house on the map. %d m to go."
+
+msgid "NOOK_NEW"
+msgstr "Press 3 to place your first piece on open ground."
+
+msgid "NOOK_PALETTE"
+msgstr "Colour %d"
+
+msgid "NOOK_SLOT"
+msgstr "Work %d"
+
+msgid "NOOK_KEYS"
+msgstr "← → Piece    ↑ ↓ Variant    Tab Rotate    Enter Place"
+
+msgid "NOOK_EDIT"
+msgstr "Delete Remove   Backspace Undo   4 Locate   3 Exit   H → S Save"
+
+msgid "TITLE_NOOK_FIRST"
+msgstr "A corner of my own"
+
+msgid "TEXT_NOOK_FIRST"
+msgstr "I have a place to come back to.\nPress 3 to build and 4 to find the house on the map.\nTry different pitches and ring three chimes in quick succession."
+
+msgid "TITLE_NOOK_SHOW"
+msgstr "A picture to keep"
+
+msgid "TEXT_NOOK_SHOW"
+msgstr "I hung a picture on a wooden stand. Even if I change the original,\nthis one will wait here for another breeze."
+
+msgid "TITLE_NOOK_SONG"
+msgstr "A first melody"
+
+msgid "TEXT_NOOK_SONG"
+msgstr "I swept past three chimes and lifted a flurry of paper petals.\nSpin a pinwheel in your corner to hear those notes again."
+
+msgid "NOOK_TAKEN"
+msgstr "Occupied. Find an empty spot or press Backspace to cancel."
+
+msgid "NOOK_MOVE"
+msgstr "Enter to move here, Tab to turn, Backspace to cancel."
+
+msgid "NOOK_MOVING"
+msgstr "Moving"
+
+msgid "NOOK_TITLE"
+msgstr "“%s” · Give the picture a puff."
+
+msgid "NOOK_OPEN"
+msgstr "3   Build"
+
+msgid "NOOK_ADD"
+msgstr "Place on the green outline. Try lining up three chimes."
+
+msgid "TITLE_NOOK_REPLAY"
+msgstr "The wheel remembers"
+
+msgid "TEXT_NOOK_REPLAY"
+msgstr "The pinwheel sang my three notes back to me.\nRing three chimes in another order to change its tune."

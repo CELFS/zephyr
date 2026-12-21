@@ -11,6 +11,7 @@ var _cursor := 0
 var _rain := .0
 var _quiet := .0
 var _stride: Dictionary[int,int] = {}
+var _bell: AudioStreamWAV
 
 
 func setup(root: Node3D) -> void:
@@ -105,6 +106,28 @@ func hit(point: Vector3,kind: Kind,gain: float) -> void:
 	v.pitch_scale = _rng.randf_range(.82,1.13)
 	v.volume_db = linear_to_db(maxf(.001,gain))
 	if DisplayServer.get_name()!="headless": v.play()
+
+
+func chime(point: Vector3,note: int) -> void:
+	if not _bell:
+		_bell = AudioStreamWAV.new()
+		_bell.format = AudioStreamWAV.FORMAT_16_BITS
+		_bell.mix_rate = RATE
+		var wave := PackedByteArray()
+		wave.resize(RATE*2)
+		for i in RATE:
+			var t := float(i)/RATE
+			var phase := t*TAU*523.25
+			var tone := sin(phase)+.31*sin(phase*2.007)+.16*sin(phase*4.17)
+			wave.encode_s16(i*2,roundi(tone*16900.*smoothstep(.0,.012,t)*exp(-5.6*t)*(1.-smoothstep(.94,1.,t))))
+		_bell.data = wave
+	var voice := voices[_cursor]
+	_cursor = (_cursor+1)%voices.size()
+	voice.global_position = point
+	voice.stream = _bell
+	voice.pitch_scale = pow(2.,[0.,2.,4.,7.,9.][note]/12.)
+	voice.volume_db = -6.
+	if DisplayServer.get_name()!="headless": voice.play()
 
 
 func bead(point: Vector3,water: bool,amount: float) -> void:

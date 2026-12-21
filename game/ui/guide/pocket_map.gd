@@ -28,6 +28,7 @@ var _tick := .0
 var radius := 43.
 var enabled := false
 var destination := Vector3.INF
+var home := Vector3.INF
 const Surprises := preload("res://prototypes/01_riverbank/integrated/unexpected.gd")
 var surprises: Surprises
 
@@ -226,6 +227,11 @@ func _draw() -> void:
 		draw_circle(Vector2(72,182),11.,INK)
 		draw_circle(Vector2(128,182),11.,INK)
 		draw_string(_font,Vector2(2,187),tr("THREAD_DISTANCE")%metres,HORIZONTAL_ALIGNMENT_CENTER,196,14,PAPER)
+	if home.is_finite():
+		var hut := MID+(_spot(home)-MID).limit_length(86.)
+		draw_circle(hut,9.,INK)
+		draw_rect(Rect2(hut+Vector2(-4,-1),Vector2(8,6)),PAPER)
+		draw_colored_polygon(PackedVector2Array([hut+Vector2(-7,0),hut+Vector2(0,-6),hut+Vector2(7,0)]),Color("ff9a61"))
 	var forward := -_pilot.camera.global_basis.z
 	var f := Vector2(forward.x,forward.z).normalized()
 	if f.is_zero_approx(): f = Vector2.UP

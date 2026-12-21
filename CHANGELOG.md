@@ -4,6 +4,18 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-21
+
+### Added
+
+- Build a personal corner in a mainland clearing. Arrange decks, benches, striped canopies, flower boxes, chimes, pinwheels and art stands.
+- Hang independent copies of drawings from the library. Play a three-note melody on wind chimes and hear it again from a pinwheel.
+- Move, turn, remove and undo placements. The pocket map marks the corner, and saved journeys retain its layout, art and tune.
+
+### Changed
+
+- The field guide includes building controls. The placement preview checks slopes, water, paths and obstacles before a piece can be placed.
+
 ## [0.64.0] - 2026-12-21
 
 ### Added

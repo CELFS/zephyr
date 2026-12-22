@@ -137,12 +137,12 @@ func sit(amount := 1.) -> void:
 
 
 func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color.TRANSPARENT,identity := -1) -> void:
-	_cap = keeper and not mender
+	_cap = keeper and not mender and (identity<0 or identity==82 or identity%5 in [0,3])
 	if identity>=0:
 		var frame := sin(identity*4.79+.53)
-		_build = 1.+.142*frame
-		_height = 1.+.112*cos(identity*2.19)
-		_depth = 1.+.097*frame+.048*cos(identity*1.46)
+		_build = .91+.124*frame
+		_height = 1.11+.093*cos(identity*2.19)
+		_depth = .91+.089*frame+.048*cos(identity*1.46)
 		_shoulders = 1.+.085*sin(identity*1.74+.16)
 		_skeleton.cut = roundi(frame)
 	var coat := Color("375262") if keeper else Color("885039")
@@ -163,7 +163,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	if not keeper:
 		Tailoring.garment(apron,[Vector4(-.54,.278,.231,.028),Vector4(-.35,.262,.197,.018),Vector4(-.095,.228,.158,.014)],Color("354d50"),.084)
 	Tailoring.garment(vest,[Vector4(.049,.201,.159,0),Vector4(.107,.192,.148,0)],BOOT,.0)
-	vest.rod(Vector3.UP*.405,Vector3.UP*.556,.087,SKIN,1.,10)
+	vest.rod(Vector3.UP*.405,Vector3.UP*.528,.064,SKIN,1.,10)
 	vest.rod(Vector3.UP*.411,Vector3.UP*.464,.142,SHIRT,.79,12)
 	if dye.a>0.:
 		for j in 3:
@@ -206,9 +206,12 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 	var portrait := Shapes.new()
 	var complexion := SKIN
 	if identity>=0:
-		complexion = SKIN.lerp(Color("f2b78d"),.18+.17*sin(identity*3.73))
+		complexion = SKIN.lerp(Color("a05030") if identity%3==1 else Color("f2b78d"),.31+.21*sin(identity*3.73))
 		hair = hair.lerp(Color("783f2c"),.14+.13*cos(identity*1.71))
-	Tailoring.face(portrait,complexion,hair,keeper,identity>=0,identity,mender)
+		if identity==81: hair = Color("c8c3ac")
+		if identity==83: hair = Color("251e26")
+		if identity==82: hair = Color("703a24")
+	Tailoring.face(portrait,complexion,hair,_cap,identity>=0,identity,mender)
 	if identity>=0:
 		var side := -1. if identity%2==0 else 1.
 		var band := thread.lerp(SHIRT,.26)
@@ -245,7 +248,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 				portrait.rod(a,b,.004,BOOT)
 			portrait.rod(glass+Vector3(side*.046,0,0),Vector3(side*.172,.659,.0),.005,BOOT)
 		portrait.rod(Vector3(-.02,.668,-.184),Vector3(.02,.668,-.184),.005,BOOT)
-	elif keeper:
+	elif _cap:
 		preload("companion_meshes.gd").wear(portrait,&"Cap",coat)
 		for k in 12:
 			var rim := Vector3(.173,.804,0).rotated(Vector3.UP,k*TAU/12.)
@@ -255,6 +258,17 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 			portrait.oval(Vector3(0,.529,-.081),Vector3(.074,.035,.071),hair)
 		for j in 4:
 			vest.oval(Vector3(0,.149+j*.064,-.162),Vector3.ONE*.012,Color("cb9352"),0,6)
+	elif keeper:
+		# Longer temples and a layered jawline on the older ferrymen.
+		for j in 13:
+			var arch := (j-6)*.22
+			var jaw := Vector3(.119*sin(arch),.556+.052*absf(arch),-.12*cos(arch))
+			var chin := jaw+Vector3(-jaw.x*.32,-.08-.046*cos(arch),-.012)
+			portrait.rod(jaw,chin,.032,hair.lightened(.026*(j%4)),.29,7)
+	elif identity>=0 and identity%3==2:
+		for j in 8:
+			var strand := Vector3(.042*sin(j*2.8),.764-j*.071,.164+.074*sin(j*.4))
+			portrait.oval(strand,Vector3(.073-.004*j,.081,.063),hair if j!=6 else lining,.41*cos(j))
 	else:
 		portrait.oval(Vector3(0,.83,.132),Vector3(.105,.097,.101),hair)
 		portrait.rod(Vector3(-.14,.799,.082),Vector3(.156,.839,.129),.008,Tailoring.STITCH)
@@ -310,7 +324,7 @@ func dress(keeper: bool,mender := false,dye := Color.TRANSPARENT,thread := Color
 		var rest := Shapes.new()
 		Tailoring.face(rest,complexion,hair,false,true,identity,false)
 		_rest_head = rest.finish(Paint.paint(Paint.Kind.PORTRAIT))
-	head.scale = Vector3(1./_build,1./_height,1./_depth)
+	head.scale = Vector3(.675/_build,.704/_height,.71/_depth)
 	head.position = NECK-head.basis*NECK
 	var strip := Shapes.new()
 	for k in 6:

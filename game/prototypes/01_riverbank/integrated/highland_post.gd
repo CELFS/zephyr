@@ -121,7 +121,7 @@ func setup(days: Days,note: Callable,sow: Callable) -> void:
 		add_child(a.hull)
 		Art.launch(a.hull,FOLDS[i].dye)
 		a.hull.add_child(a.pilot)
-		a.pilot.dress(false,false,FOLDS[i].dye)
+		a.pilot.dress(true,false,FOLDS[i].dye,Art.PAPER,70+i)
 		a.pilot.position = Vector3(-.55,.12,-.12)
 		a.flag = _trade._porch._story._home._cloth(a.hull,Vector3(0,1.51,1.19),Vector2(1.78,1.04))
 		for j in a.route.size():
@@ -137,7 +137,9 @@ func _orchard(s: Stop,dye: Color) -> void:
 		s.locals.append(person)
 		s.walks.append(PackedVector3Array())
 		s.root.add_child(person)
-		person.dress(j%2==0,j==3,dye.lerp(Art.PAPER,j*.15))
+		var identity := 50+stops.find(s)*4+j
+		var trim := Tables.PALETTE[(identity+stops.find(s))%4] as Color
+		person.dress(identity%3==0,j==3,dye.lerp(trim,.24+j*.093),Art.PAPER,identity)
 		var stack := Art.Shape.new()
 		stack.oval(Vector3.ZERO,Vector3(.21,.16,.16),Tables.PALETTE[j])
 		s.table.dishes.append(stack.place(s.root,Vector3((j-1.5)*.67,.91,-.19)))

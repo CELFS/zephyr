@@ -117,13 +117,7 @@ static func village(root: Node3D,kind: int,dye: Color,paths: Paths) -> void:
 				var foot := p+beam+turn.z*z
 				s.rod(foot-Vector3.UP*.31,foot+Vector3.UP*h,.11,WOOD)
 			s.box(p+beam+Vector3.UP*.57,Vector3(.16,1.12,3.35),PAPER,turn)
-			var apex := p+Vector3.UP*(h+1.04)
-			var lip := p+beam*1.26+Vector3.UP*(h-.09)
-			var eave := turn.z*2.41
-			s.quad(apex-eave,apex+eave,lip+eave,lip-eave,dye.darkened(.08*j))
-			for k in 11:
-				var v := eave*(k*.2-1.)
-				trim.rod(apex+v,lip+v,.038,STRAW if kind==1 else INK)
+		preload("ridge_roofs.gd").build(root,s,frame,w,h,kind,j)
 		s.box(p-turn.z*1.68+Vector3.UP*1.24,Vector3(w*2,2.48,.16),PAPER,turn)
 		s.box(p+turn.z*1.67+Vector3.UP*2.17,Vector3(w*2,.23,.17),WOOD,turn)
 		for k in 4:

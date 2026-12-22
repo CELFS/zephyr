@@ -10,6 +10,8 @@ const Village := preload("village.gd")
 const FORMAT := 1
 const Chart := preload("res://ui/guide/pocket_map.gd")
 var chart: Chart
+var flowers := preload("butterfly_path.gd").new()
+var song := preload("refrain.gd").new()
 var corner := preload("wind_corner.gd").new()
 var life := preload("succession.gd").new()
 var path := "user://riverbank-v1.save"
@@ -24,6 +26,12 @@ func setup(hours: Hours, system: Interaction) -> void:
 	garden = control.get_node("../FerryGarden") as Garden
 	control.get_parent().add_child(life)
 	life.setup(book.remember)
+	control.get_parent().add_child(song)
+	song.setup(life.outings.paths,control.get_node("../../Player/WindInput"),life.highlands.stops[3].root)
+	song.memory.connect(book.remember)
+	control.get_parent().add_child(flowers)
+	flowers.setup(life.outings.paths,life.outings.grove,song._wind)
+	flowers.memory.connect(book.remember)
 	book.threads.setup(life,book.village.child,book.remember)
 	corner.setup(life,book.remember)
 	corner.displayed.connect(book.threads.letters.exhibit)
@@ -91,6 +99,8 @@ func save() -> bool:
 		return false
 	var snapshot := _snapshot()
 	snapshot["life"] = life.snapshot()
+	snapshot["song"] = song.snapshot()
+	snapshot["butterfly_path"] = flowers.snapshot()
 	snapshot["patterns"] = control.patterns
 	snapshot["pattern_names"] = control.pattern_names
 	snapshot["favourites"] = control.favourites
@@ -135,6 +145,7 @@ func restore() -> bool:
 	for key: String in _snapshot():
 		if not data.has(key):
 			return false
+	if not song.valid(data.get("song",{})) or not flowers.valid(data.get("butterfly_path",{})): return false
 	if data.notes.size()!=data.times.size() or data.notes.is_empty():
 		return false
 	var village := book.village
@@ -205,6 +216,8 @@ func restore() -> bool:
 		post._card.show()
 		post._card.parts[0].dormant = false
 	life.restore(data.get("life",{}))
+	song.restore(data.get("song",{}))
+	flowers.restore(data.get("butterfly_path",{}))
 	book.threads.restore(data.get("threads",{}),book.notes)
 	corner.restore(data.get("corner",{}))
 	if chart: chart.restore(data.get("visited",PackedByteArray()),data.get("map_mode",Chart.Display.AUTO),data.get("map_distance",.0))

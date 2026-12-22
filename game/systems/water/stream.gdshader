@@ -185,7 +185,7 @@ void fragment() {
 	slope += direction * ripple * pressure * (.18+.11*light) + wake * vec2(0.04, -0.06);
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(slope.x, 1.0, slope.y+UV2.y));
 	float pools = .5 + .3 * sin(water_xz.x * .94 + sin(water_xz.y*.73)) + .2 * cos(water_xz.y * 1.1);
-	vec3 water = mix(vec3(.005,.043,.042), vec3(.012,.098,.074),pools);
+	vec3 water = mix(vec3(.002,.034,.031), vec3(.008,.123,.078),pools);
 	water = mix(water,vec3(.094,.238,.157), smoothstep(.63,1.,bank+.13*(pools-.5)));
 	float lace_edge = smoothstep(.934,.993,bank + .03 * sin(downstream * 6.8 + wave));
 	water += light * lace_edge * vec3(.058,.082,.049) * (.54 + .34 * sin(wave));
@@ -211,7 +211,7 @@ void fragment() {
 	// Break up reflected crowns along the current without another reflection pass.
 	float streak = smoothstep(.27,.87,crest*.25+.44+wave*.16+slope.y*3.1);
 	float canopy = branches*(.68+.32*streak);
-	water = mix(water,vec3(.013,.056,.039)+vec3(.033,.041,.005)*streak,canopy*.86);
+	water = mix(water,vec3(.004,.027,.022)+vec3(.041,.067,.012)*streak,canopy*.86);
 	water += vec3(.009,.029,.023)*streak*(1.-canopy)*light*(1.-far_wave);
 	water += vec3(.027,.043,.021)*light*branches*smoothstep(.71,1.,crest);
 	// In the shallows the two crossing wave trains focus light on the bed.
@@ -309,13 +309,27 @@ void fragment() {
 		reflected = mix(reflected,vec3(.85,.88,.83),cloud*(1.-smoothstep(26.,42.,range_m)));
 	}
 	reflected = mix(reflected,vec3(.91,.427,.187),sunset*smoothstep(.15,.94,facet));
-	ALBEDO = mix(ALBEDO,reflected,(.14+.15*streak)*gap_light*reach);
+	// A grazing view picks up the sky. Looking down reveals the green
+	// channel, with narrow reflected leaves broken by the moving current.
+	float fresnel = .024+.976*pow(clamp(grazing,0.,1.),4.);
+	float mirror = (.12+.19*streak+.37*fresnel)*gap_light*reach;
+	ALBEDO = mix(ALBEDO,reflected,mirror);
+	if (clear_stream && !simple_water && range_m<28.) {
+		vec2 moving = (water_xz-current*elapsed*.36)*vec2(.46,1.39);
+		float thread = texture(riffles,moving+slope*.36).r;
+		float broken = smoothstep(.52,.85,thread+.076*streak);
+		float reflected_edge = 4.*branches*(1.-branches);
+		float bank_light = daylight*direct_light*(1.-smoothstep(17.,28.,range_m));
+		vec3 green = mix(vec3(.001,.026,.015),vec3(.136,.184,.042),broken);
+		ALBEDO = mix(ALBEDO,green,bank_light*reflected_edge*(.19+.58*fresnel));
+		EMISSION += bank_light*broken*fresnel*(1.-branches)*skylight*.42;
+	}
 	float spark = smoothstep(.91,.995,facet)*smoothstep(.63,.97,crest)*smoothstep(.12,.9,wave);
 	EMISSION += vec3(.81,.76,.51)*spark*gap_light*(1.-far_wave);
 	if (clear_stream && !simple_water && range_m<27. && daylight>.0) {
 		vec4 house = cottage((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,ray);
 		float reflection = house.a*daylight*(1.-low_canopy)*smoothstep(.19,.79,grazing);
-		ALBEDO = mix(ALBEDO,house.rgb,.44*reflection);
+		ALBEDO = mix(ALBEDO,house.rgb,.67*reflection);
 		EMISSION += house.rgb*reflection*direct_light*.18;
 	}
 	float moon = smoothstep(.968,1.,dot(ray,moon_ray))*moonlight*smoothstep(.0,.14,moon_ray.y);

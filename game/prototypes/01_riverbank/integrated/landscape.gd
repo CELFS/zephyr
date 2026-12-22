@@ -32,6 +32,7 @@ const Meadow := preload("../grass/meadow.gd")
 const River := preload("../water/riverbank_water.gd")
 @onready var river: River = $"../WaterSystem"
 var hills := ShaderMaterial.new()
+var shafts := preload("canopy_light.gd").new()
 var foliage := ShaderMaterial.new()
 var fabric := ShaderMaterial.new()
 var dusk := 0.0
@@ -56,8 +57,8 @@ func _ready() -> void:
 	environment.fog_density = .00151
 	environment.fog_sun_scatter = .19
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.128
-	environment.adjustment_saturation = 1.045
+	environment.adjustment_contrast = 1.087
+	environment.adjustment_saturation = 1.014
 	environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	environment.sky.sky_material = _sky
@@ -79,6 +80,7 @@ func _ready() -> void:
 	leaf_paint.shader = preload("leaf_spray.gdshader")
 	leaf_paint.set_shader_parameter("branch",Arbor.texture())
 	leaf_paint.set_shader_parameter("grain",preload("grain.tres"))
+	add_child(shafts)
 	_canopies()
 	_borders()
 
@@ -153,9 +155,10 @@ func _process(_delta: float) -> void:
 	var morning := daylight.hour+1.45*(sky.season.y-sky.season.w)
 	var dew := smoothstep(5.62,6.47,morning)*(1.-smoothstep(7.18,9.28,morning))
 	meadow.morning(dew)
+	shafts.light(sun_dir,field.elapsed,sky.cover,dew,daylight.twilight)
 	leaf_paint.set_shader_parameter("moisture",maxf(wetness,dew*.58)*(1.-sky.season.w))
 	var low := 1.-smoothstep(5.,33.,height)
-	var haze := .00068+.00048*low+.00082*dew*low+.00038*low*sky_light
+	var haze := .00091+.00062*low+.00164*dew*low+.00069*low*sky_light
 	environment.fog_sun_scatter = (.15+.21*dew+.19*daylight.twilight)*(1.-sky.cover)*(1.-night)
 	var inside := smoothstep(Climate.CLOUD_BASE,Climate.CLOUD_BASE+8.,height)*(1.-smoothstep(Climate.CLOUD_TOP-8.,Climate.CLOUD_TOP,height))
 	# Mist settles near the floodplain before the sun clears the valley.
@@ -168,9 +171,9 @@ func _process(_delta: float) -> void:
 	_sky.set_shader_parameter("axis", daylight.solar_axis)
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("amber", amber)
-	environment.fog_light_color = Color("92b7ca").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
-	environment.ambient_light_color = Color("c5e1ef").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
-	environment.ambient_light_energy = .249-night*.043+sky.cover*.069+.062*sky_light
+	environment.fog_light_color = Color("83acbf").lerp(Color("f39b79"), amber).lerp(Color("28375b"), night)
+	environment.ambient_light_color = Color("b5d6ec").lerp(Color("ffdbab"),sky.season.z*.46).lerp(Color("bfd4ff"),sky.season.w*.81).lerp(Color("f7bac2"), amber).lerp(Color("849fc6"), night)
+	environment.ambient_light_energy = .251-night*.045+sky.cover*.092+.025*sky_light
 	environment.tonemap_exposure = .972+.086*daylight.twilight+.042*night
 	for mat: ShaderMaterial in [foliage, fabric]:
 		mat.set_shader_parameter("elapsed", field.elapsed)
@@ -324,6 +327,7 @@ func _canopies() -> void:
 	trees.append($"../Plants/NearTree")
 	Arbor.overhang($"../Plants/NearTree",leaf_paint,Surfaces.paint(Surfaces.Kind.BARK))
 	for tree in trees:
+		if tree.position.length_squared()<6400. and (tree==daylight.tree or valley.water_distance(tree.global_position)<4.): shafts.below(tree)
 		(tree.get_node("Trunk") as MeshInstance3D).hide()
 		(tree.get_node("Branch") as MeshInstance3D).hide()
 		var branches := MeshInstance3D.new()

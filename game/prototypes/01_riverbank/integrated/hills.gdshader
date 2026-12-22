@@ -165,10 +165,10 @@ void fragment() {
 		turf += mix(vec3(.13,.103,.076),vec3(.098,.112,.136),pebble)*relief_chip*gravel_mix*smoothstep(.24,.72,pebble);
 	}
 	turf *= 1.-.24*cloud_shade(grain,p,sun_ray,simple_ground);
-	turf *= mix(vec3(1.),vec3(.56,.65,.72),contact*(1.-.57*dusting));
-	float distant = smoothstep(105.,480.,length(VERTEX));
+	turf *= mix(vec3(1.),vec3(.38,.51,.59),contact*(1.-.57*dusting));
+	float distant = smoothstep(79.,404.,length(VERTEX));
 	float hollow = 1.-smoothstep(9.,79.,terrain.y+15.*relief);
 	float veil = distant*(.27+.36*hollow)+.13*smoothstep(370.,670.,length(VERTEX));
 	turf = mix(turf,vec3(.119,.209,.232),veil*(1.-dusting*.71));
-	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.41,.61,.68),shade);
+	ALBEDO = turf*(.79+.31*herbs+.1*flecks)*mix(vec3(1.),vec3(.31,.51,.64),shade);
 }

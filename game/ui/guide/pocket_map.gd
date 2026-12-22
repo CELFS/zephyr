@@ -10,6 +10,7 @@ const MID := Vector2(100,100)
 const Isles := Country.Isles
 const SIZE := Vector2i(400,(400+Isles.EDGE)/2)
 const CELLS := Vector2i(160,(400+Isles.EDGE)/5)
+var roots := PackedVector4Array()
 var _sheet := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
 var _paper := TextureRect.new()
 var _ink := ShaderMaterial.new()
@@ -238,6 +239,11 @@ func _draw() -> void:
 				var label := tr("TITLE_"+key)
 				var width := _font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
 				draw_string(_font,Vector2(clampf(at.x-width*.5,26.,174.-width),at.y+18.),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,INK)
+	for root in roots:
+		var at := _spot(Vector3(root.x,root.y,root.z))
+		if at.distance_to(MID)<84.:
+			draw_circle(at,2.4,INK)
+			draw_circle(at,1.7,preload("res://prototypes/01_riverbank/integrated/butterfly_path.gd").PALETTE[int(root.w)])
 	for flow in _wind.currents:
 		if flow.anchored and not flow.releasing:
 			var at := _spot(flow.center)

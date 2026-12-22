@@ -21,6 +21,7 @@ var wing := 0.
 var _turn_lean := .0
 var _settle := .0
 var riding := false
+var song_draft := Vector3.ZERO
 var passage := Vector3.ZERO
 var body_load := 0.
 var body_glide := 0.
@@ -90,7 +91,12 @@ var _dragging := false
 var glide_rate: float = 0.0
 
 
+func song_override() -> bool:
+	return Input.is_action_pressed(&"brake") or not Input.get_vector(&"fly_left",&"fly_right",&"fly_forward",&"fly_back").is_zero_approx() or not is_zero_approx(Input.get_axis(&"fly_down",&"fly_up"))
+
+
 func start_at(marker: Marker3D) -> void:
+	song_draft = Vector3.ZERO
 	leave_body()
 	listening = false
 	brush_drag = .0
@@ -166,6 +172,9 @@ func _physics_process(delta: float) -> void:
 		riding = false
 	if braking:
 		velocity = velocity.move_toward(Vector3.ZERO, brake_deceleration * delta)
+	elif not moving and not song_draft.is_zero_approx():
+		velocity = song_draft
+		glide_rate = .0
 	elif riding:
 		var drift := (passage+body_draft*.46+afterglow)*pace/(1.+body_load*.32)
 		velocity = velocity.lerp(drift,1.-exp(-delta*2.36))

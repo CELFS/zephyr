@@ -6589,10 +6589,10 @@ msgid "FRONT_FLIGHT_0"
 msgstr "你是风。移动鼠标看向河面，按 W A S D 飞行，按住 X 刹住。"
 
 msgid "FRONT_FLIGHT_1"
-msgstr "飞到白纸船后，朝船头方向按住鼠标左键，把它吹出回水湾。"
+msgstr "朝纸船按住左键。船绕过河湾后，听听岸边少了哪一声。"
 
 msgid "FRONT_FLIGHT_2"
-msgstr "也可以去找花。右键收起花瓣，再按一次，让花瓣落在你喜欢的地方。"
+msgstr "朝铜铃吹风，再跟着纸燕飞。也可以去找凤蝶，吹起花种。"
 
 msgid "FRONT_FLIGHT_3"
 msgstr "按 C 打开手记，再按 L 看旅程、G 选游戏，或按 Tab 跟随故事。"
@@ -6602,3 +6602,120 @@ msgstr "按 H 打开手册，再按 S 保存。下次从标题画面继续。"
 
 msgid "MAP_CLOSE"
 msgstr "P  收起地图"
+
+msgid "SONG_BANK"
+msgstr "阿岑　以前我只敲两下。第三下，两个孩子抢着接。"
+
+msgid "SONG_SEA"
+msgstr "阿汐　我守灯以后，阿砚还跟我抢第三声吗？"
+
+msgid "SONG_PAPER"
+msgstr "阿砚　姐说海上纸会湿。我把谱折进了翅膀。"
+
+msgid "SONG_HOME"
+msgstr "阿岑　这回听清了。你也在里面。"
+
+msgid "SONG_FOG"
+msgstr "阿汐　把这声也带上。起雾时，我就这样给船指路。"
+
+msgid "SONG_LETTER"
+msgstr "阿砚　别把折痕抹平。那是换气的地方。"
+
+msgid "SONG_EAST"
+msgstr "阿岑　纸燕认得这条山路。阿砚在雾纸坞。"
+
+msgid "SONG_SOUTH"
+msgstr "阿岑　这条路我熟。阿汐头回去灯塔，我送了她一天。"
+
+msgid "SONG_AGAIN"
+msgstr "风里还留着那天的旋律。"
+
+msgid "SONG_GLIDE"
+msgstr "松开停下 · W A S D 随时接手"
+
+msgid "SONG_CHOOSE"
+msgstr "左键吹铃接第三声 · 低音去海边，高音去山里"
+
+msgid "SONG_ANSWER"
+msgstr "看向一枚铜铃，按左键回一句"
+
+msgid "SONG_FREE"
+msgstr "左键吹铃 · 停下来听回声"
+
+msgid "SONG_FLY"
+msgstr "对准纸燕，按住左键随它飞"
+
+msgid "TITLE_SONG_BANK"
+msgstr "隔岸的第三声"
+
+msgid "TEXT_SONG_BANK"
+msgstr "一长，一短。第三枚铜铃底下的绳子磨得最细。今天轮到我接了。"
+
+msgid "TITLE_SONG_SEA"
+msgstr "雾中的灯"
+
+msgid "TEXT_SONG_SEA"
+msgstr "阿汐每晚把灯擦两遍。头一遍给海上的人，第二遍给隔着一座山、根本看不见灯的阿砚。"
+
+msgid "TITLE_SONG_PAPER"
+msgstr "折痕"
+
+msgid "TEXT_SONG_PAPER"
+msgstr "阿砚记得姐姐学会吹口哨那天。她一口气没换，吹到最后只剩下笑声。"
+
+msgid "TITLE_SONG_END_1"
+msgstr "潮声先到家"
+
+msgid "TEXT_SONG_END_1"
+msgstr "阿岑说，阿汐赢了。她把我吹过的四个音又往高处唱了一遍，像把灯提到窗前。"
+
+msgid "TITLE_SONG_END_2"
+msgstr "山影先到家"
+
+msgid "TEXT_SONG_END_2"
+msgstr "这一回阿砚抢到了。阿岑把谱对折，我往上吹的地方，她往下唱。两半刚好合上。"
+
+msgid "SEED_PICK"
+msgstr "对准凤蝶旁的花丛，按住左键带走花种"
+
+msgid "SEED_FLIGHT"
+msgstr "凤蝶跟来了 · 贴着草地飞，按住左键播种"
+
+msgid "SEED_MIX"
+msgstr "两种花香混在了一起 · 低飞吹出一条花径"
+
+msgid "SEED_GROW"
+msgstr "风过的地方开花了 · 松开就停"
+
+msgid "SEED_LAST"
+msgstr "最后一粒也落地了"
+
+msgid "SEED_ORCHARD"
+msgstr "凤蝶落在了果树的花蕊上"
+
+msgid "TITLE_BUTTERFLY"
+msgstr "蝶径"
+
+msgid "TEXT_BUTTERFLY"
+msgstr "风落在土里，原来可以留这么久。地图上那几点花色，记得我飞过的方向。"
+
+msgid "TITLE_CROSSBLOOM"
+msgstr "同一阵风"
+
+msgid "TEXT_CROSSBLOOM"
+msgstr "两岸的花没见过彼此。今天它们沿一条小路，隔一株就能碰见。"
+
+msgid "TITLE_BLOSSOM_VISIT"
+msgstr "有客来访"
+
+msgid "TEXT_BLOSSOM_VISIT"
+msgstr "野花把凤蝶引到了果园。等枝头沉下来，我再来看看。"
+
+msgid "SEED_SONG"
+msgstr "顺着花径飞，或倒过来听"
+
+msgid "TITLE_SONG_GARDEN"
+msgstr "风把歌种在了地上"
+
+msgid "TEXT_SONG_GARDEN"
+msgstr "我沿花径往回飞，最先听见了最后唱的那一声。每种花都记住了一家人的一种声音。"

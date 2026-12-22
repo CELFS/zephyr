@@ -140,10 +140,10 @@ static func face(body: Shapes, skin: Color, hair: Color, keeper: bool, expressiv
 		body.rod(wing+Vector3.FORWARD*.007,wing+Vector3(side*.005,-.002,-.004),.002,skin.darkened(.42),.74,4)
 	for sign_x: int in [-1,1]:
 		var eye := center+Vector3(sign_x*.053,.012,-.139)
-		body.oval(eye,Vector3(.026,.015,.009),Color("ffe5c6"),0,10)
+		body.oval(eye,Vector3(.024,.011,.009),Color("ffe5c6"),0,10)
 		body.rod(eye+Vector3(-sign_x*.018,-.009,-.006),eye+Vector3(sign_x*.021,-.008,.001),.0027,skin.darkened(.16),.56,4)
 		if not expressive:
-			body.oval(eye+Vector3(0,0,-.005),Vector3(.014,.014,.009),INK,0,9)
+			body.oval(eye+Vector3(0,0,-.005),Vector3(.011,.011,.009),INK,0,9)
 		body.rod(eye+Vector3(-sign_x*.018,.008,-.004),eye+Vector3(sign_x*.024,.01,.003),.004,hair,.56,6)
 		for fleck in (3 if identity%3==0 else 1):
 			var x := .064+fleck*.009

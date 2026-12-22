@@ -6589,10 +6589,10 @@ msgid "FRONT_FLIGHT_0"
 msgstr "You are the wind. Look around with the mouse, fly with W A S D and hold X to stop."
 
 msgid "FRONT_FLIGHT_1"
-msgstr "Fly behind the paper boat. Aim towards the bow and hold left click to blow it free."
+msgstr "Hold left click on the boat. Past the bend, listen for a missing note."
 
 msgid "FRONT_FLIGHT_2"
-msgstr "Or visit a flower. Right-click to gather petals, then right-click again to let them fall."
+msgstr "Blow on a bell and follow the paper swift. Or find a butterfly and lift seeds."
 
 msgid "FRONT_FLIGHT_3"
 msgstr "Open the journal with C. Press L for your journey, G for games or Tab for a story."
@@ -6602,3 +6602,120 @@ msgstr "Press H for the field guide, then S to save. Choose Continue next time."
 
 msgid "MAP_CLOSE"
 msgstr "P  Hide map"
+
+msgid "SONG_BANK"
+msgstr "Cen   I used to play just two notes. My children raced to play the third."
+
+msgid "SONG_SEA"
+msgstr "Xi   Since I took the lighthouse, does Yan still try to beat me to it?"
+
+msgid "SONG_PAPER"
+msgstr "Yan   My sister says paper gets wet at sea. I folded the tune into the wings."
+
+msgid "SONG_HOME"
+msgstr "Cen   There. I can hear you in it, too."
+
+msgid "SONG_FOG"
+msgstr "Xi   Take this sound with you. It brings the boats in through the fog."
+
+msgid "SONG_LETTER"
+msgstr "Yan   Leave the creases in. They show you where to breathe."
+
+msgid "SONG_EAST"
+msgstr "Cen   The swift knows the mountain road. Yan lives in Mist Hollow."
+
+msgid "SONG_SOUTH"
+msgstr "Cen   I walked that way all day with Xi when she first went to the light."
+
+msgid "SONG_AGAIN"
+msgstr "The wind still carries the tune from that day."
+
+msgid "SONG_GLIDE"
+msgstr "Release to stop · Steer with W A S D to leave"
+
+msgid "SONG_CHOOSE"
+msgstr "Blow with left click · Low for sea, high for hills"
+
+msgid "SONG_ANSWER"
+msgstr "Aim at a bell and left-click to answer"
+
+msgid "SONG_FREE"
+msgstr "Play with left click · Pause for an echo"
+
+msgid "SONG_FLY"
+msgstr "Aim at the swift and hold left click to fly with it"
+
+msgid "TITLE_SONG_BANK"
+msgstr "The Third Note"
+
+msgid "TEXT_SONG_BANK"
+msgstr "One long, one short. The cord of the third bell has worn thinner than the rest. Today it was my turn."
+
+msgid "TITLE_SONG_SEA"
+msgstr "A Light in Fog"
+
+msgid "TEXT_SONG_SEA"
+msgstr "Xi polishes the lens twice each evening. Once for the sailors. Once for Yan, who lives a mountain too far away to see it."
+
+msgid "TITLE_SONG_PAPER"
+msgstr "Where to Breathe"
+
+msgid "TEXT_SONG_PAPER"
+msgstr "Yan remembers the day his sister learnt to whistle. She tried the whole tune in one breath. The last note came out as a laugh."
+
+msgid "TITLE_SONG_END_1"
+msgstr "The Tide Came Home First"
+
+msgid "TEXT_SONG_END_1"
+msgstr "Xi won, said Cen. She lifted my four notes higher, as if holding a lantern up to the window."
+
+msgid "TITLE_SONG_END_2"
+msgstr "The Hills Came Home First"
+
+msgid "TEXT_SONG_END_2"
+msgstr "Yan got there first. Cen folded the tune in half. Where I went up, she sang down. The two halves fit."
+
+msgid "SEED_PICK"
+msgstr "Hold left click on the flowers to lift seeds"
+
+msgid "SEED_FLIGHT"
+msgstr "Fly low over grass and hold left click to sow"
+
+msgid "SEED_MIX"
+msgstr "Scents mingle · Fly low and blow a trail of flowers"
+
+msgid "SEED_GROW"
+msgstr "A trail in bloom · Release to stop sowing"
+
+msgid "SEED_LAST"
+msgstr "The last seed has settled"
+
+msgid "SEED_ORCHARD"
+msgstr "A butterfly settles on the orchard blossom"
+
+msgid "TITLE_BUTTERFLY"
+msgstr "The Butterfly Path"
+
+msgid "TEXT_BUTTERFLY"
+msgstr "Wind can stay a long time in soil. The flecks of colour on my map remember which way I flew."
+
+msgid "TITLE_CROSSBLOOM"
+msgstr "One Breath"
+
+msgid "TEXT_CROSSBLOOM"
+msgstr "Flowers from opposite banks met for the first time today, taking turns along a narrow path."
+
+msgid "TITLE_BLOSSOM_VISIT"
+msgstr "An Orchard Visitor"
+
+msgid "TEXT_BLOSSOM_VISIT"
+msgstr "The wildflowers drew a butterfly into the orchard. I will come back when the boughs hang heavy."
+
+msgid "SEED_SONG"
+msgstr "Follow the flowers or play them backwards"
+
+msgid "TITLE_SONG_GARDEN"
+msgstr "A Song in the Soil"
+
+msgid "TEXT_SONG_GARDEN"
+msgstr "On the way back I heard the last note first. Each colour had kept a different voice from the family."

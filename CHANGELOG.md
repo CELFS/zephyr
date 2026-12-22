@@ -4,6 +4,20 @@ This file records notable changes to Zephyr, following [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-22
+
+### Added
+
+- A family song across the riverbank, lighthouse and Mist Hollow. Play the missing note, follow a paper swift or find your own way and bring back one of two replies. Return for a performance or play a new phrase.
+- Butterfly paths. Carry seeds between patches, mix colours, plant by flying low and attract pollinators to flowering orchards. Revisit the path after bringing the song home to play it in either direction.
+- Saved music, seeds, flowers, journal entries and map traces. Existing journeys keep their original garden and can join the song from the riverbank.
+
+### Changed
+
+- Follow the same left-click breath from the first boat to the bells. Moving air leaves short visible traces. Release or steer to leave a guided flight.
+- Reworked adult proportions, dress, hair and the silhouettes of the twelve mountain workshops. Added editable Blender sources for the meadow, butterfly, instruments, paper swift and mantles.
+- Revisited the title illustration, water reflections, grass, canopy light and distance haze. Performance mode limits butterflies and omits the shafts of light.
+
 ## [0.78.0] - 2026-12-22
 
 ### Fixed

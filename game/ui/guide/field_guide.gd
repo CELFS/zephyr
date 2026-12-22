@@ -158,6 +158,8 @@ func _resize() -> void:
 func reset_simulation() -> void:
 	if hours.sky:
 		memory.corner.restore({})
+		memory.song.restore({})
+		memory.flowers.restore({})
 		hours.reset_book()
 		memory.life.reset_simulation()
 		chart.restore(PackedByteArray())
@@ -381,7 +383,7 @@ func _input(event: InputEvent) -> void:
 		_toggle()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var point := get_local_mouse_position()
-		if not _open and not player.looking and not memory.corner.editing and _build_button.has_point(point):
+		if not _open and not player.looking and not memory.corner.editing and not memory.song.carry and _build_button.has_point(point):
 			wind.suspend_stroke()
 			card.hide()
 			memory.corner.edit(true)
@@ -404,7 +406,7 @@ func _input(event: InputEvent) -> void:
 			_toggle()
 		elif _open and _resume_button.has_point(point):
 			_set_open(false)
-		elif not _open and not player.looking and _guide_button.has_point(point):
+		elif not _open and not player.looking and not memory.song.carry and _guide_button.has_point(point):
 			_set_open(true)
 		else:
 			return
@@ -428,6 +430,7 @@ func _toggle() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _open or rose.opened:
+		if memory.song.carry: memory.song.stop()
 		return
 	if not _loaded and plants._planted and hours.watch._ready_sites:
 		_loaded = true
@@ -448,6 +451,10 @@ func _physics_process(delta: float) -> void:
 	chart.home = memory.corner.home
 	friends.advance(delta,free)
 	var roaming := free and friends.pinned<0 and friends.active<0 and not memory.corner.editing
+	var music_free := roaming and _loaded and not player.listening and not control.active and not player.trailing
+	memory.song.advance(delta,music_free,visit.cleared_bend,hours.sky.night)
+	memory.flowers.advance(delta,music_free and not memory.song.carry and not wind.brush and not player.riding and not memory.song.hint in ["SONG_ANSWER","SONG_CHOOSE","SONG_FREE"],hours.sky.night,memory.song.carry,memory.song.score)
+	chart.roots = memory.flowers.trail
 	var places := hours.threads.surprises
 	places.advance(delta,roaming)
 	if roaming: hours.threads.letters.advance(places.new_loop,player.global_position,memory.life._now())
@@ -458,6 +465,8 @@ func _physics_process(delta: float) -> void:
 	_tick = 0.18
 	hours.threads.advance(.18,player.global_position)
 	chart.destination = hours.threads.target
+	if music_free and memory.song.invited and memory.song.target>=0:
+		chart.destination = memory.song.sites[memory.song.target].position
 	if friends.pinned>=0: chart.destination = friends.target(friends.pinned)
 	if hours.tracking:
 		if not hours.tracking.breath.roaming or hours.tracking.releasing or not wind.field.currents.has(hours.tracking):
@@ -486,6 +495,11 @@ func _physics_process(delta: float) -> void:
 		_last_count = count
 		_drawing = Input.is_action_pressed(&"trace_current")
 		queue_redraw()
+	if not memory.song.hint.is_empty():
+		_bank_hint = ""
+		_bank_target = memory.song.focus
+		if memory.song.carry: _caption = ""
+		elif not memory.song.line.is_empty(): _caption = tr(memory.song.line)
 	var next := _context() if _enabled and not entering else ""
 	if next != _hint:
 		_hint = next
@@ -539,6 +553,8 @@ func _bank_guidance() -> String:
 
 
 func _context() -> String:
+	if not memory.flowers.hint.is_empty(): return tr(memory.flowers.hint)
+	if not memory.song.hint.is_empty(): return tr(memory.song.hint)
 	var eye := player.global_position
 	if hours.threads.selected==hours.threads.GAMES: return hours.trail_hint()
 	if hours.threads.selected==hours.threads.RELAY: return hours.trail_hint()
@@ -691,15 +707,16 @@ func _offer_games() -> bool:
 
 
 func _offer_threads() -> bool:
+	if not memory.song.hint.is_empty(): return false
 	return _enabled and (hours.tracking or hours.threads.friends.pinned>=0 or not _first_flight or visit.cleared_bend or _carried or hours.threads.selected>=0 or (_moved and _bank_hint.is_empty()))
 
 
 func _process(delta: float) -> void:
-	chart.visible = chart.enabled and not player.listening and not entering and not _open and not rose.opened and not card.visible
+	chart.visible = chart.enabled and not memory.song.carry and not player.listening and not entering and not _open and not rose.opened and not card.visible
 	if _open or not _enabled or rose.opened:
 		return
 	_age += delta
-	var target := 1.0 if not hours.threads.letters.hint.is_empty() or not _bank_hint.is_empty() or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0 or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
+	var target := 1.0 if not memory.flowers.hint.is_empty() or not memory.song.hint.is_empty() or not hours.threads.letters.hint.is_empty() or not _bank_hint.is_empty() or hours.tracking or hours.threads.friends.pinned>=0 or hours.threads.friends.active>=0 or hours.threads.selected>=0 or _age < (12. if _first_flight else 5.) else 0.0
 	var next := move_toward(_opacity, target, delta * 3.0)
 	if next != _opacity:
 		_opacity = next
@@ -739,7 +756,7 @@ func _draw() -> void:
 			var radius := 23.+age*33.
 			for side in [0.,PI]:
 				draw_arc(at,radius,side+.28,side+PI-.28,24,Color(Gold,1.-age/.86),2.2,true)
-	if not _caption.is_empty() and not (_first_flight and not _moved):
+	if not _caption.is_empty() and (not _first_flight or _moved or not memory.song.line.is_empty()):
 		var span := _font.get_string_size(_caption,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+48.
 		var at := Vector2((size.x-span)*.5,size.y-153.)
 		_pill(Rect2(at,Vector2(span,42)),Dark)
@@ -792,10 +809,11 @@ func _draw() -> void:
 			draw_line(bar,bar+span*meter,Gold,2.5)
 		if not seeking and not _bank_target.is_finite() and (choice>=0 or hours.tracking or hours.threads.friends.pinned>=0) and chart.visible and chart.destination.is_finite():
 			_bearing(chart.destination)
-	_pill(_guide_button, Dark)
-	_pill(_build_button, Dark)
-	_line(tr("NOOK_OPEN"),_build_button.position+Vector2(0,25),16,Paper,_build_button.size.x)
-	_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
+	if not memory.song.carry:
+		_pill(_guide_button, Dark)
+		_pill(_build_button, Dark)
+		_line(tr("NOOK_OPEN"),_build_button.position+Vector2(0,25),16,Paper,_build_button.size.x)
+		_line(tr("OPEN"), _guide_button.position + Vector2(0, 25), 16, Paper, _guide_button.size.x)
 	if _enabled and not _hint.is_empty() and _opacity > 0.0:
 		var px := 19
 		var room := size.x-(474. if chart.visible else 52.)

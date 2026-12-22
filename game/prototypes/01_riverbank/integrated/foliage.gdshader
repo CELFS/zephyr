@@ -25,6 +25,7 @@ void vertex() {
 		air += (i < swirl_count ? vec3(-d.z, 0., d.x) : flows[i].xyz) * flows[i].w * w * w;
 	}
 	float h = abs(VERTEX.y);
+	bool hanging = !fabric && VERTEX.y<-.08;
 	float force = length(air);
 	vec3 lean = air / (1.25 + force);
 	if (fabric) {
@@ -36,7 +37,11 @@ void vertex() {
 	} else {
 		vec3 away = base-CAMERA_POSITION_WORLD;
 		float brushing = (1.-smoothstep(.21,.92,length(away.xz)))*(1.-smoothstep(.84,1.48,abs(away.y)));
-		VERTEX.y -= h * (dot(lean, lean) * 0.42+.83*brushing);
+		if (hanging) {
+			// Long pendulous leaves lift at the tip under pressure.
+			VERTEX.y += h*dot(lean,lean)*.34;
+			lean *= .53;
+		} else VERTEX.y -= h * (dot(lean, lean) * 0.42+.83*brushing);
 		lean.xz += away.xz*brushing*1.34;
 		if (UV.y>0.) {
 			float rim = max(0.,dot(normalize(away),sun_ray));
@@ -58,7 +63,7 @@ void fragment() {
 		cloth *= (.72+.28*pleats+.14*weave*close)*mix(vec3(.72,.79,.91),vec3(1.08,1.04,.94),smoothstep(.01,.31,abs(threads.y)));
 		EMISSION = cloth*vec3(.19,.16,.11)*light_through;
 	} else {
-		cloth *= mix(vec3(.53,.68,.79),vec3(1.,.97,.83),smoothstep(.02,.89,threads.y));
+		cloth *= mix(vec3(.53,.68,.79),vec3(1.,.97,.83),smoothstep(.02,.89,abs(threads.y)));
 		if (UV.y>0.) {
 			float edge = abs(UV.x);
 			float width = max(.014,fwidth(UV.x));

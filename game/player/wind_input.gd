@@ -180,6 +180,7 @@ func _physics_process(delta: float) -> void:
 		if brush:
 			return
 	if _player.free_flight and _holding:
+		if not _player.song_draft.is_zero_approx(): return
 		pressure = minf(1.,pressure+delta/.36)
 		_pulse -= delta
 		if _pulse<=0.:

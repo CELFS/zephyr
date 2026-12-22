@@ -101,7 +101,10 @@ void vertex() {
 	tip = mix(tip,mix(vec3(.52,.18,.031),vec3(.91,.59,.126),flush),seasons.z*.84);
 	base = mix(base,vec3(.29,.26,.21),seasons.w*.72);
 	tip = mix(tip,vec3(.77,.84,.87),min(1.,seasons.w*(.66+.32*pool)+depth_snow));
-	blade_color = mix(base, tip, height * 0.68 + height * height * 0.32) * (1.0 + 0.21 * length(bend) + sheen);
+	// Cool occlusion at the sheath gives way to a thin sunlit edge.
+	base *= mix(vec3(.48,.62,.74),vec3(.79,.83,.76),pool_light);
+	tip = mix(tip,tip*vec3(1.41,1.12,.61),pool_light*flush*(1.-seasons.w));
+	blade_color = mix(base, tip, height * 0.52 + height * height * 0.48) * (1.0 + 0.21 * length(bend) + sheen);
 }
 
 void fragment() {
@@ -115,5 +118,5 @@ void fragment() {
 	BACKLIGHT = blade_color*UV.y*vec3(.32,.28,.15);
 	ALBEDO += against_light*vec3(.101,.078,.008)*(.31+lip);
 	float drop = smoothstep(.885,.96,UV.y)*(1.-smoothstep(.975,1.,UV.y));
-	EMISSION = blade_color*vec3(.24,.18,.045)*against_light + vec3(1.35,1.17,.76)*drop*bead*resolved+against_light*lip*vec3(.063,.049,.004);
+	EMISSION = blade_color*vec3(.57,.43,.099)*against_light + vec3(1.35,1.17,.76)*drop*bead*resolved+against_light*lip*vec3(.063,.049,.004);
 }
